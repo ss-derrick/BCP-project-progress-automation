@@ -29,6 +29,33 @@ export interface NewHostCompany {
   // portal-only MID-row values (the portal page uses the one it has)
   hostSwingPriority: number;     // APH
   dba: string;                   // Fassbayar (max 25)
+  // More MID rows of the same company ("Add another MID"), rows 1, 2, ... Same host as row 0.
+  extraMids?: ExtraMid[];
+}
+
+// One more MID row: its own unique MID, card schemes and payment types (portal-only values like row 0)
+export interface ExtraMid {
+  mid: string;
+  cardSchemes: string[];
+  paymentTypes: PaymentTypeKey[];
+  hostSwingPriority: number;     // APH
+  dba: string;                   // Fassbayar
+}
+
+// The company with one more MID row of the same host, e.g. Aeon Credit "Member Info on its own MID"
+// (baseline CMP-009). MID = row 0's 12-digit stamp + 3 other random digits, so it is unique and traceable.
+export function withExtraMid(
+  data: NewHostCompany,
+  row: { cardSchemes: string[]; paymentTypes: PaymentTypeKey[] }
+): NewHostCompany {
+  const taken = new Set([data.mid, ...(data.extraMids ?? []).map((m) => m.mid)]);
+  let mid = data.mid;
+  while (taken.has(mid)) mid = `${data.mid.slice(0, 12)}${String(randInt(0, 999)).padStart(3, '0')}`;
+  if (!data.host.midPattern.test(mid)) {
+    throw new Error(`Generated MID ${mid} does not match ${data.host.name}'s rule ${data.host.midPattern}`);
+  }
+  const extra: ExtraMid = { mid, ...row, hostSwingPriority: data.hostSwingPriority, dba: data.dba };
+  return { ...data, extraMids: [...(data.extraMids ?? []), extra] };
 }
 
 // yyMMddHHmmss, e.g. 261118103045

@@ -2,7 +2,7 @@ import { test } from '../../fixtures/portal';
 import { testCase } from '../../utils/testCase';
 import { loginAs } from '../../flows/loginFlow';
 import { hostsFor, ENV_NAME, PORTAL_PROFILE } from '../../../portals.config';
-import { createCompanyForHost } from '../../creation/hostCompanyData';
+import { createCompanyForHost, withExtraMid } from '../../creation/hostCompanyData';
 
 // SHARED: runs on every portal (APH + Fassbayar) from this one file.
 // The portal (ENV_NAME) decides the host profile, the form rules and the
@@ -11,6 +11,7 @@ import { createCompanyForHost } from '../../creation/hostCompanyData';
 // Dry run without Confirm: explore/scan/addCompanyGp.scan.ts
 
 const HOST_CODE = 'GP';   // Global Payment = the sample host
+const ACS_CODE = 'ACS';   // Aeon Credit (TC-COMP-009)
 const otherHosts = hostsFor().filter((h) => h.code !== HOST_CODE).map((h) => h.name);
 
 test.describe('Add a Company (shared)', () => {
@@ -60,12 +61,87 @@ test.describe('Add a Company (shared)', () => {
         await addCompanyFormPage.verifyReview(data);
       });
 
+      // Baseline TC-APH-BP-CMP-008 / TC-FB-BP-CMP-008 (Tier S): labels on the review, Back keeps the values
+      await test.step('Review labels: "Maximum Charged Amount per Transaction / Day / Month", "Partner Prefix"', async () => {
+        await addCompanyFormPage.verifyReviewLabels(data);
+      });
+
+      await test.step('Back returns to the form with the values kept; Submit again', async () => {
+        await addCompanyFormPage.backKeepsValues(data);
+        await addCompanyFormPage.submit();
+        await addCompanyFormPage.verifyReview(data);
+      });
+
       await test.step('Confirm (creates the company)', async () => {
         await addCompanyFormPage.confirm();
       });
 
       await test.step(`Company list shows ${data.mid}${host!.midSuffix}`, async () => {
         await addCompanyFormPage.verifyListed(data);
+      });
+    }
+  );
+
+  // Baseline TC-APH-BP-CMP-009 / TC-FB-BP-CMP-009 (Tier S). Host Matrix HM-ACS-01 (Retail + QR on one MID,
+  // card schemes Aeon VISA / Aeon Mastercard) and HM-ACS-02 (Member Info on its own MID, card scheme "—").
+  // Fassbayar follows the APH ACS set-up (QA Lead 22 Nov). !! Confirm CREATES a real company.
+  test(
+    'Add an Aeon Credit company: Retail + QR on one MID, Member Info on its own MID',
+    testCase({
+      id: 'TC-COMP-009', module: 'Add a Company', priority: 'High',
+      gaps: [
+        {
+          description: 'HM-ACS-03 (IPP on its own MID, with plan code and tenure) is not added; only HM-ACS-01 and HM-ACS-02.',
+          impact: 'A defect when adding an Aeon Credit IPP MID would not be caught by this test.'
+        },
+        {
+          description: 'Company Details checks MID Settings only (service provider, payment types, card schemes, Host Swing Priority / DBA); the other sections are not compared.',
+          impact: 'A defect in the saved business / authoriser details would not be caught here.'
+        }
+      ]
+    }),
+    async ({ loginPage, consolePage, homePage, addCompanyFormPage, companyDetailsPage }) => {
+
+      const host = hostsFor().find((h) => h.code === ACS_CODE);
+      test.skip(!host, `${ACS_CODE} is not a host of ${ENV_NAME} (portals.config.ts)`);
+      const data = withExtraMid(
+        { ...createCompanyForHost(host!), cardSchemes: host!.cardSchemes, paymentTypes: ['retail', 'qr'] },   // HM-ACS-01
+        { cardSchemes: [], paymentTypes: ['member'] }                                                       // HM-ACS-02
+      );
+      const mids = [data, ...data.extraMids!];
+
+      await loginAs({ loginPage, consolePage });
+
+      await test.step('Open All Companies > Add a Company', async () => {
+        await homePage.openAllCompanies();
+        await addCompanyFormPage.open();
+      });
+
+      await test.step(`MID 1 ${data.mid}: ${host!.name}, Retail + QR, ${host!.cardSchemes.join(' / ')}`, async () => {
+        await addCompanyFormPage.fillCompany(data);
+      });
+
+      await test.step(`Add another MID: ${data.extraMids![0].mid}, ${host!.name}, Member Info`, async () => {
+        await addCompanyFormPage.fillExtraMids(data);
+      });
+
+      await test.step('Submit -> Review & Confirm shows both MIDs', async () => {
+        await addCompanyFormPage.submit();
+        await addCompanyFormPage.verifyReview(data);
+        await addCompanyFormPage.verifyReviewExtraMids(data);
+      });
+
+      await test.step('Confirm (creates the company)', async () => {
+        await addCompanyFormPage.confirm();
+      });
+
+      await test.step('All Companies lists it Active with both MIDs', async () => {
+        await addCompanyFormPage.verifyListedActiveWithAllMids(data);
+      });
+
+      await test.step('Company Details > MID Settings: both MIDs as entered', async () => {
+        await companyDetailsPage.openFor(data.mid);
+        for (const m of mids) await companyDetailsPage.verifyMid(host!, m);
       });
     }
   );

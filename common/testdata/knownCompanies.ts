@@ -21,3 +21,28 @@ export const syncCompany: KnownCompany = {
   authoriser: 'Nur Hazirah',
   status: 'ACTIVE'
 };
+
+// Reference company = Test Data TD-06 of each baseline workbook (v1.1, 24 Nov 2026): READ ONLY, never
+// edited, suspended or toggled. Used by the Company Summary search case (CMP-002). The sheet names only
+// the company, so the test finds it by part of its name and reads its MID and authoriser from the list.
+export interface ReferenceCompany {
+  businessName: string;   // as in the Test Data sheet
+  partialName: string;    // part of the business name to search with (CMP-002 step 2)
+  note: string;
+}
+
+export const referenceCompanies: Record<string, ReferenceCompany> = {
+  'UAT-APH': {
+    businessName: 'onn parent company',
+    partialName: 'onn parent',
+    note: 'APH baseline v1.1 Test Data TD-06 (a child company: search All Companies, not Parent Company Summary)'
+  },
+  'UAT-FASSBAYAR': {
+    businessName: 'SS FP TEST',
+    partialName: 'SS FP',
+    note: 'Fassbayar baseline v1.1 Test Data TD-06 (all-host QA account)'
+  }
+};
+
+export const referenceCompanyFor = (env: string): ReferenceCompany | undefined =>
+  Object.entries(referenceCompanies).find(([name]) => name.toUpperCase() === env.toUpperCase())?.[1];

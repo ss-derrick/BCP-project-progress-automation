@@ -82,6 +82,13 @@ export interface AdministratorRules {
   testPlanProvider: string;          // its Service Provider host code where the form has one, as on the list ('' = first option)
 }
 
+// All Companies > Company Summary (baseline Field Registry SCR-CMP-S01, v1.1, 24 Nov 2026).
+// The rest of the screen is the same on every portal (common/pages/CompanySummaryPage.ts).
+export interface CompanySummaryRules {
+  exportButtons: string[];           // buttons under the list (Fassbayar adds "Export SSO List", FR-CMP-S01-020)
+  statuses: string[];                // Status filter options, in order (FR-CMP-S01-002; Fassbayar adds "Disabled")
+}
+
 // Manage Readers (explore/scan/readers.scan.ts 23 Nov 2026 + each workbook's Test Data sheet)
 export interface ReaderRules {
   quicklinks: string[];              // left panel on Reader Summary
@@ -100,6 +107,7 @@ export interface PortalProfile {
   creditSettlement: CreditSettlementRules;
   administrator: AdministratorRules;
   readers: ReaderRules;
+  companySummary: CompanySummaryRules;
   features: {
     sstTin: boolean;          // SST / TIN / bank / MCC / references / DBA fields on Add a Company
     logoUpload: boolean;      // Upload / Remove Company Logo
@@ -138,6 +146,7 @@ export const portals: Record<Portal, PortalProfile> = {
       testBankUser: 'test_email', resetUser: 'test_email', loginTestUser: 'qaautotest01',
       testPlanCode: '789', testPlanProvider: ''
     },
+    companySummary: { exportButtons: ['Export to CSV'], statuses: ['Select One', 'Active', 'Suspended'] },
     readers: {
       quicklinks: ['Reader Summary', 'Register New Readers'],
       detailsButtons: ['View Company Details', 'Status History >>', 'View Sync History >>', 'Retrigger Fassbayar Sync'],
@@ -187,6 +196,8 @@ export const portals: Record<Portal, PortalProfile> = {
       testBankUser: 'hGtkMDzs', resetUser: '', loginTestUser: 'hGtkMDzs',
       testPlanCode: '789', testPlanProvider: 'MBB'   // MBB = Maybank (list shows the host code)
     },
+    // Status: "Disabled" confirmed on the Fassbayar portal (Kai Wen, sheet FR-CMP-S01-002 updated 24 Nov 14:03)
+    companySummary: { exportButtons: ['Export SSO List', 'Export to CSV'], statuses: ['Select One', 'Active', 'Suspended', 'Disabled'] },
     readers: {
       quicklinks: ['Reader Summary', 'Register New Readers', 'Readers Replacement Report', 'Replace Readers', 'Fasstap Summary'],
       detailsButtons: ['View Company Details', 'Status History >>'],

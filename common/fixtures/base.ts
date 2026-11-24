@@ -11,6 +11,7 @@ import { TransactionDetailsPage } from '../pages/TransactionDetailsPage';
 import { CreditSettlementPage } from '../pages/CreditSettlementPage';
 import { AdministratorPage } from '../pages/AdministratorPage';
 import { ReadersPage } from '../pages/ReadersPage';
+import { CompanyDetailsPage } from '../pages/CompanyDetailsPage';
 import { cssFailMarks, cssMarks, markedScreenshot } from '../utils/screenMarks';
 import { explainMessages } from '../utils/explainFailure';
 
@@ -33,6 +34,7 @@ type SharedPages = {
   creditSettlementPage: CreditSettlementPage;
   administratorPage: AdministratorPage;
   readersPage: ReadersPage;
+  companyDetailsPage: CompanyDetailsPage;
 };
 
 type AutoFixtures = {
@@ -52,6 +54,7 @@ export const test = base.extend<SharedPages & AutoFixtures>({
   creditSettlementPage: async ({ page }, use) => { await use(new CreditSettlementPage(page)); },
   administratorPage: async ({ page }, use) => { await use(new AdministratorPage(page)); },
   readersPage: async ({ page }, use) => { await use(new ReadersPage(page)); },
+  companyDetailsPage: async ({ page }, use) => { await use(new CompanyDetailsPage(page)); },
 
   // A step screenshot of EVERY page the test lands on (report: one per screen, in order), so a failure
   // can be traced screen by screen. Pages whose page objects already shoot every screen are left out:

@@ -43,6 +43,24 @@
         "row": 22
       }
     ],
+    "TC-COMP-007": [
+      {
+        "sheetId": "TC-FB-BP-CMP-001",
+        "row": 21
+      }
+    ],
+    "TC-COMP-008": [
+      {
+        "sheetId": "TC-FB-BP-CMP-002",
+        "row": 22
+      }
+    ],
+    "TC-COMP-009": [
+      {
+        "sheetId": "TC-FB-BP-CMP-009",
+        "row": 29
+      }
+    ],
     "TC-TRX-001": [
       {
         "sheetId": "TC-FB-BP-TXN-006",

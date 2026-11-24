@@ -33,6 +33,16 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-11-24 15:53: TC-COMP-009 Aeon Credit company with two MIDs (baseline CMP-009)](#2026-11-24-1553-tc-comp-009-aeon-credit-company-with-two-mids-baseline-cmp-009)
+- [2026-11-24 15:27: "Maximum Changed Amount per Day / Month" marked as an existing issue (TC-COMP-001)](#2026-11-24-1527-maximum-changed-amount-per-day--month-marked-as-an-existing-issue-tc-comp-001)
+- [2026-11-24 15:16: TC-COMP-001 review label failure shows the label the portal shows](#2026-11-24-1516-tc-comp-001-review-label-failure-shows-the-label-the-portal-shows)
+- [2026-11-24 15:00: TC-COMP-001 review checks fixed after the first Fassbayar run (label spacing, Back)](#2026-11-24-1500-tc-comp-001-review-checks-fixed-after-the-first-fassbayar-run-label-spacing-back)
+- [2026-11-24 14:52: TC-COMP-001 checks the Review & Confirm labels and Back (baseline CMP-008)](#2026-11-24-1452-tc-comp-001-checks-the-review--confirm-labels-and-back-baseline-cmp-008)
+- [2026-11-24 14:34: Suspended company Created Date follows the portal (one date)](#2026-11-24-1434-suspended-company-created-date-follows-the-portal-one-date)
+- [2026-11-24 14:04: Company Summary Status options per portal (Fassbayar has "Disabled")](#2026-11-24-1404-company-summary-status-options-per-portal-fassbayar-has-disabled)
+- [2026-11-24 12:18: Company Summary fixes after the first Fassbayar run (labels, results on every page)](#2026-11-24-1218-company-summary-fixes-after-the-first-fassbayar-run-labels-results-on-every-page)
+- [2026-11-24 12:12: TC-COMP-007 / 008 check every expected result of CMP-001 / CMP-002](#2026-11-24-1212-tc-comp-007--008-check-every-expected-result-of-cmp-001--cmp-002)
+- [2026-11-24 11:48: Company Summary: page check (TC-COMP-007) and search by MID / name / authoriser (TC-COMP-008)](#2026-11-24-1148-company-summary-page-check-tc-comp-007-and-search-by-mid--name--authoriser-tc-comp-008)
 - [2026-11-24 12:00: Pushed to GitHub on branch readers-admin-report-highlights; local scan results ignored](#2026-11-24-1200-pushed-to-github-on-branch-readers-admin-report-highlights-local-scan-results-ignored)
 - [2026-11-24 11:25: Report: failed screens highlighted red in the screenshot flow; "starts failing here"](#2026-11-24-1125-report-failed-screens-highlighted-red-in-the-screenshot-flow-starts-failing-here)
 - [2026-11-24 11:10: TC-RDR-016: each kind of blank remarks tried separately](#2026-11-24-1110-tc-rdr-016-each-kind-of-blank-remarks-tried-separately)
@@ -96,6 +106,316 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-11-18: Structure built: one codebase, two portals](#2026-11-18-structure-built-one-codebase-two-portals)
 
 ---
+
+### 2026-11-24 15:53: TC-COMP-009 Aeon Credit company with two MIDs (baseline CMP-009)
+**Why:** Request (Kai Wen): write TC-APH-BP-CMP-009 / TC-FB-BP-CMP-009 (Tier S): "Create a company with an
+ACS - Aeon Credit MID: Retail + QR on one MID; Member Info on its own MID", then open Company Details.
+Host Matrix HM-ACS-01 (Retail + QR, Aeon VISA / Aeon Mastercard) and HM-ACS-02 (Member Info, card scheme "—").
+Fassbayar follows the APH ACS set-up (QA Lead 22 Nov). Same screens on both portals -> shared code in `common/`;
+the portal's extra MID field (APH Host Swing Priority, Fassbayar DBA) comes from `portals.config.ts`.
+
+| File / folder | Change |
+|---|---|
+| `common/tests/allCompanies/addCompany.spec.ts` | New test **TC-COMP-009** (2nd test in the file, Confirm creates a company) |
+| `common/creation/hostCompanyData.ts` | New `ExtraMid`, `NewHostCompany.extraMids?`, `withExtraMid(data, row)` (unique MID = row 0 stamp + 3 other digits) |
+| `common/pages/AddCompanyFormPage.ts` | New `addAnotherMidLink`, `fillExtraMids()` (also: only the host's payment types enabled on the new row), `verifyReviewExtraMids()`, `verifyListedActiveWithAllMids()` |
+| `common/pages/CompanyDetailsPage.ts` | **New** shared page (SCR-CMP-S12): `openFor(mid)` (Quicklink View Details + Go), `midBlock(mid)`, `verifyMid(host, mid)` |
+| `common/fixtures/base.ts` | New fixture `companyDetailsPage` |
+| `report-notes/uat-aph/sheet_links.json`, `report-notes/uat-fassbayar/sheet_links.json` | TC-COMP-009 -> TC-APH-BP-CMP-009 (row 30) / TC-FB-BP-CMP-009 (row 29) |
+| `README.md` | TC-COMP-009 in the Add a Company row and the "creates real data" note |
+
+| CMP-009 expected result | Checked by |
+|---|---|
+| Company created and listed Active on All Companies | `confirm()`, `verifyListedActiveWithAllMids()` (both MIDs with -ACS, Status Active) |
+| Company Details > MID Settings: service provider, payment types, card schemes as entered (+ DBA / Host Swing Priority) | `CompanyDetailsPage.verifyMid()` for each MID |
+| Payment types not allowed for the host are disabled on the form | `fillExtraMids()`: enabled boxes on the new row = Aeon Credit's (retail, qr, member, ipp) |
+
+**Assumption to confirm on the first run:** the Member Info MID gets no card scheme (Host Matrix "—"). If the
+form requires one, Submit shows it and nothing is created.
+
+**Key code**
+```ts
+const data = withExtraMid(
+  { ...createCompanyForHost(host!), cardSchemes: host!.cardSchemes, paymentTypes: ['retail', 'qr'] },   // HM-ACS-01
+  { cardSchemes: [], paymentTypes: ['member'] });                                                     // HM-ACS-02
+await addCompanyFormPage.fillExtraMids(data);
+for (const m of mids) await companyDetailsPage.verifyMid(host!, m);
+```
+
+**How to run / check** (Confirm CREATES a real company; `-g` runs only this test)
+```powershell
+$env:DEMO='false'; $env:ENV_NAME='UAT-Fassbayar'; npx playwright test common/tests/allCompanies/addCompany.spec.ts -g "Aeon Credit"
+$env:DEMO='false'; $env:ENV_NAME='UAT-APH'; npx playwright test common/tests/allCompanies/addCompany.spec.ts -g "Aeon Credit"
+```
+`tsc --noEmit` OK; `--list` = 2 tests in addCompany.spec.ts on both portals. Not run on UAT.
+
+### 2026-11-24 15:27: "Maximum Changed Amount per Day / Month" marked as an existing issue (TC-COMP-001)
+**Why:** Request (Kai Wen, 24 Nov 15:20): "remark this as existing issue". Both portals show "Maximum **Changed**
+Amount per Day / per Month" on the Add a Company review (APH OQ-APH-01, Fassbayar OQ-FB-01). TC-COMP-001 no
+longer fails on it; the report notes it instead (same `finding` annotation as e.g. `bankUsers.spec.ts` OQ-APH-23).
+
+| Portal shows | Result |
+|---|---|
+| "Maximum Changed Amount per Day / Month" (today) | **Pass**, report note `Finding: Existing issue OQ-APH-01 / OQ-FB-01: review shows "Maximum Changed Amount per Day / per Month" (expected "Charged"); not failed until the portal is fixed` |
+| "Maximum Charged Amount ..." (portal fixed) | Pass, no note |
+| Any other label (e.g. "Charge", missing) | **Fail**, as before |
+
+The limit values under the labels are still checked.
+
+| File / folder | Change |
+|---|---|
+| `common/pages/AddCompanyFormPage.ts` | New `REVIEW_EXISTING_ISSUE`; `verifyReviewLabels()` notes the existing issue as a `finding`; imports `test` |
+
+**Key code**
+```ts
+export const REVIEW_EXISTING_ISSUE = { id: 'OQ-APH-01 / OQ-FB-01', expected: 'Charged', shown: 'Changed' };
+if (labelShown !== label && labelShown === label.replace(REVIEW_EXISTING_ISSUE.expected, REVIEW_EXISTING_ISSUE.shown)) existing.push(...);
+test.info().annotations.push({ type: 'finding', description: `Existing issue ${REVIEW_EXISTING_ISSUE.id}: ...` });
+```
+
+**How to run / check** (Confirm CREATES a real company)
+```powershell
+$env:DEMO='false'; $env:ENV_NAME='UAT-Fassbayar'; npx playwright test common/tests/allCompanies/addCompany.spec.ts
+$env:DEMO='false'; $env:ENV_NAME='UAT-APH'; npx playwright test common/tests/allCompanies/addCompany.spec.ts
+```
+`tsc --noEmit` OK. Logic checked on the page text of the Fassbayar run (today: no failure + finding; fixed: no
+finding; another wrong label: fails). Expected on UAT: TC-COMP-001 passes with the finding note.
+**Workbook:** with write-back on, CMP-008 would get **Pass**; its Remarks already describe the issue.
+
+### 2026-11-24 15:16: TC-COMP-001 review label failure shows the label the portal shows
+**Why:** Fassbayar run 24 Nov 15:00 (Kai Wen): every locator worked (Back, values kept, Confirm, company listed:
+screenshots 11-16); TC-COMP-001 failed only on the portal defect "Maximum **Changed** Amount per Day / per Month"
+(OQ-FB-01). But the report printed `portal showed "�����` (the whole review page), so it looked like a locator
+problem. The check now compares the label the portal shows, so the report reads e.g.
+`expected "Maximum Charged Amount per Day", portal showed "Maximum Changed Amount per Day"`. Same pass / fail result.
+
+| File / folder | Change |
+|---|---|
+| `common/pages/AddCompanyFormPage.ts` | `verifyReviewLabels()`: finds "Maximum <word> Amount per Transaction / Day / Month" in the review text and compares it to the expected label |
+
+**Key code**
+```ts
+const shownLabel = reviewText.match(new RegExp(`Maximum\\s*\\S+\\s*Amount\\s*${ending}`))?.[0] ?? '(no ... label on the review)';
+expect.soft(shownLabel.replace(/Amount\s*per/, 'Amount per'), `Review label "${label}"`).toBe(label);
+```
+
+**How to run / check** (Confirm CREATES a real company)
+```powershell
+$env:DEMO='false'; $env:ENV_NAME='UAT-Fassbayar'; npx playwright test common/tests/allCompanies/addCompany.spec.ts
+```
+`tsc --noEmit` OK. Checked on the page text of the 14:53 run: Transaction PASS, Day / Month FAIL with
+"portal showed: Maximum Changed Amount per Day / Month". Expected on UAT: the same 2 failures until the portal is fixed.
+
+### 2026-11-24 15:00: TC-COMP-001 review checks fixed after the first Fassbayar run (label spacing, Back)
+**Why:** First Fassbayar run of the CMP-008 checks (Kai Wen, 24 Nov 14:53): TC-COMP-001 failed on 4 points.
+Two were the test, one is the known portal defect. The run stopped at Back, before Confirm: **no company was created**.
+
+| Failure | Cause | Done |
+|---|---|---|
+| "Maximum Charged Amount per Transaction" not found | Test: "per Transaction" is its own element, the page text reads "Maximum Charged Amount**per** Transaction" | Label check accepts any spacing between the words |
+| Back not found | Test: Back is plain text beside Confirm, not a link / button to the browser | `backButton` = the text "Back" inside `#step2` |
+| "Maximum Charged Amount per Day / per Month" | **Portal**: shows "Maximum **Changed** Amount per Day / Month" (OQ-FB-01, sheet: fail until fixed) | Kept: expected fail |
+
+Passed in that run: the 3 limit values (999999999), "Partner Prefix" and its value.
+
+| File / folder | Change |
+|---|---|
+| `common/pages/AddCompanyFormPage.ts` | `verifyReviewLabels()`: label regex with `\s*` between words; `backButton` locator |
+
+**Key code**
+```ts
+await expect.soft(this.step2, `Review label "${label}"`).toContainText(new RegExp(label.split(' ').join('\\s*')));
+readonly backButton = this.page.locator('#step2').getByText('Back', { exact: true }).first();
+```
+
+**How to run / check** (Confirm CREATES a real company)
+```powershell
+$env:DEMO='false'; $env:ENV_NAME='UAT-Fassbayar'; npx playwright test common/tests/allCompanies/addCompany.spec.ts
+```
+`tsc --noEmit` OK. Expected: fails only on "Maximum Charged Amount per Day / per Month" (portal "Changed");
+Back, the values and Confirm run; a company is created.
+
+### 2026-11-24 14:52: TC-COMP-001 checks the Review & Confirm labels and Back (baseline CMP-008)
+**Why:** Request (Kai Wen): add the validation points of TC-APH-BP-CMP-008 / TC-FB-BP-CMP-008 (Tier S, linked
+to TC-COMP-001). TC-COMP-001 checked the entered values on the review but not the labels, so it passed while the
+sheets' Remarks say it should fail ("Changed" instead of "Charged", OQ-APH-01 / OQ-FB-01). Same on both portals,
+so the code is in the common page (new methods; `verifyReview()` unchanged, the card-scheme tests use it too).
+
+| File / folder | Change |
+|---|---|
+| `common/pages/AddCompanyFormPage.ts` | New `REVIEW_LIMITS`, `REVIEW_PREFIX_LABEL`, `verifyReviewLabels(data)` (labels "Maximum Charged Amount per Transaction / Day / Month" + their values, "Partner Prefix" + its value), `backButton`, `backKeepsValues(data)` (Back returns to the form, business name / BRN / authoriser name / e-mail / prefix / MID kept) |
+| `common/tests/allCompanies/addCompany.spec.ts` | TC-COMP-001: 2 new steps after the review: labels, then Back + Submit again + review again, then Confirm as before |
+
+| Expected result (CMP-008) | Field IDs |
+|---|---|
+| "Maximum Charged Amount per Transaction / per Day / per Month" | APH FR-CMP-S02-118..120, FB 127..129 |
+| "Partner Prefix" | APH FR-CMP-S02-114, FB 121 |
+| Back returns to the form with values kept | APH FR-CMP-S02-140, FB 138 |
+
+**Expected result now:** TC-COMP-001 **fails** on both portals on "Maximum Charged Amount per Day / per Month"
+(portal shows "Changed") until the portal is fixed. Soft checks: the run still goes on to Confirm, so the
+company is still created and every other check still runs.
+
+**Key code**
+```ts
+await expect.soft(this.step2, `Review label "${label}"`).toContainText(label);   // 'Maximum Charged Amount per Day'
+await addCompanyFormPage.backKeepsValues(data); await addCompanyFormPage.submit();
+```
+
+**How to run / check** (Confirm CREATES a real company)
+```powershell
+$env:DEMO='false'; $env:ENV_NAME='UAT-Fassbayar'; npx playwright test common/tests/allCompanies/addCompany.spec.ts
+$env:DEMO='false'; $env:ENV_NAME='UAT-APH'; npx playwright test common/tests/allCompanies/addCompany.spec.ts
+```
+`tsc --noEmit` OK; `--list` = 1 test on both portals. Not run on UAT.
+
+### 2026-11-24 14:34: Suspended company Created Date follows the portal (one date)
+**Why:** TC-COMP-007 failed on both portals (APH 12:13 "01 Oct 2026", Fassbayar 14:15 "09 Jul 2026") because
+Field Registry FR-CMP-S01-018 expects "{created} /{suspended}" for a suspended company. Every suspended company
+on both portals shows only the created date. Request (Kai Wen): follow the portal's behaviour. Same on both
+portals, so the change is in the common test (not `portals.config.ts`).
+
+| File / folder | Change |
+|---|---|
+| `common/tests/allCompanies/companySummary.spec.ts` | TC-COMP-007 suspended-company step: Created Date = one date `DD Mon YYYY` (was `{created} /{suspended}`) |
+
+**Sheet:** FR-CMP-S01-018 in both v1.1 workbooks still says "{created} /{suspended}" (not changed here).
+
+**Key code**
+```ts
+expect.soft(shown.date.replace(/\s+/g, ' '), 'Created Date = created date only "DD Mon YYYY"').toMatch(/\d{2}\s[A-Za-z]{3}\s\d{4}/);   // pattern given by Kai Wen 14:38
+```
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-Fassbayar'; npx playwright test common/tests/allCompanies/companySummary.spec.ts
+$env:ENV_NAME='UAT-APH'; npx playwright test common/tests/allCompanies/companySummary.spec.ts
+```
+`tsc --noEmit` OK. Expected: TC-COMP-004 / 007 / 008 all pass on both portals.
+
+### 2026-11-24 14:04: Company Summary Status options per portal (Fassbayar has "Disabled")
+**Why:** Fassbayar re-run (24 Nov 13:46) failed TC-COMP-007 on the extra Status option "Disabled". Kai Wen
+confirmed the Fassbayar portal does have it and updated the Fassbayar sheet (Field Registry FR-CMP-S01-002 =
+"Select One / Active / Suspended / Disabled", 14:03). APH stays without it. A portal difference, so it goes in
+`portals.config.ts` (no portal branching in the test).
+
+| File / folder | Change |
+|---|---|
+| `portals.config.ts` | `CompanySummaryRules` new `statuses`; APH `Select One / Active / Suspended`, Fassbayar adds `Disabled` |
+| `common/pages/CompanySummaryPage.ts` | Removed `COMPANY_STATUSES` (now per portal) |
+| `common/tests/allCompanies/companySummary.spec.ts` | TC-COMP-007 checks `PORTAL_PROFILE.companySummary.statuses` |
+
+**Still open (QA Lead / sheet):** suspended company 112233445566778-HLB shows Created Date "09 Jul 2026" only;
+FR-CMP-S01-018 expects "{created} /{suspended}". TC-COMP-007 keeps failing on that one check until decided.
+
+**Key code**
+```ts
+companySummary: { exportButtons: ['Export SSO List', 'Export to CSV'], statuses: ['Select One', 'Active', 'Suspended', 'Disabled'] },
+const statuses = PORTAL_PROFILE.companySummary.statuses;
+```
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-Fassbayar'; npx playwright test common/tests/allCompanies/companySummary.spec.ts
+```
+`tsc --noEmit` OK. Expected on Fassbayar: TC-COMP-004 / 008 pass; TC-COMP-007 fails only on the Created Date check.
+
+### 2026-11-24 12:18: Company Summary fixes after the first Fassbayar run (labels, results on every page)
+**Why:** First run of the Company Summary tests on UAT-Fassbayar (Kai Wen, 24 Nov 12:14-12:15):
+TC-COMP-004 pass, TC-COMP-007 fail, TC-COMP-008 fail. Three of the failures were the test, two are real
+differences between the portal and the baseline sheet.
+
+| Failure | Cause | Done |
+|---|---|---|
+| TC-COMP-007 label "Status" read as "Select One", "Date" as "to" | Test: the label is its own element before the field's wrapper; the helper read the styled dropdown box / the "to" text | `labelOf()` now reads the previous sibling of the field's wrapper |
+| TC-COMP-008 "SS FP TEST" not found by authoriser | Test: authoriser "Tester" matches 71 companies on 5 pages; only page 1 was read | New `findRow()` looks through every page (page links `...&page=N`); used for the name and authoriser searches |
+| TC-COMP-007 Status has an extra option **"Disabled"** | **Portal vs sheet**: Fassbayar shows Select One / Active / Suspended / Disabled; sheet (QA Lead 22 Nov) = same as APH | Kept: finding for the QA Lead |
+| TC-COMP-007 suspended company Created Date shows only "09 Jul 2026" (112233445566778-HLB) | **Portal vs sheet**: Field Registry FR-CMP-S01-018 expects "{created} /{suspended}" | Kept: finding for the QA Lead / sheet |
+
+| File / folder | Change |
+|---|---|
+| `common/pages/CompanySummaryPage.ts` | Changed `labelOf()`; new `findRow(match)` |
+| `common/tests/allCompanies/companySummary.spec.ts` | TC-COMP-008 uses `findRow()` for the name and authoriser searches |
+
+**Key code**
+```ts
+const prev = el.previousElementSibling;   // <div>Status</div> <div>[box] <select name=status></div>
+const row = await cs.findRow((r) => isRef(r.businessName));   // every page of the results
+```
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-Fassbayar'; npx playwright test common/tests/allCompanies/companySummary.spec.ts
+```
+Expected on Fassbayar after the fix: TC-COMP-004 and 008 pass; TC-COMP-007 still fails on the two portal
+differences above (Disabled, Created Date) until the QA Lead decides. `tsc --noEmit` OK.
+
+### 2026-11-24 12:12: TC-COMP-007 / 008 check every expected result of CMP-001 / CMP-002
+**Why:** Request (Kai Wen): make sure every expected result of baseline CMP-001 / CMP-002 (and every Field
+ID they list) is verified. A line-by-line check against the v1.1 sheets found these not checked yet; added
+(read-only, same files, same structure):
+
+| File / folder | Change |
+|---|---|
+| `common/tests/allCompanies/companySummary.spec.ts` | TC-COMP-007: section label "All Companies" (FR-003); labels "Status" / "Date" next to the filters; Date from / to are picker only (read-only, FR-005 / 006); a **Suspended** company shows **Reinstate Company Access** instead of Suspend and its Created Date "{created} /{suspended}" (FR-017 / 018, Status filter only). TC-COMP-008: "{MID}-{HOST}" on the first line and the business name on its own line, checked after **each** of the 3 searches (was: first search only) |
+| `common/pages/CompanySummaryPage.ts` | New: `COMPANY_QUICKLINKS_SUSPENDED`, `COMPANY_SECTION`, `COMPANY_FILTER_LABELS`, `labelOf(name)` (text label of a filter field, never the result table's column header), `midCellLines(row)` |
+
+**Still open:** CMP-002 "Authoriser column shows the authoriser name": the Test Data sheet gives only TD-06's
+company name, so the test reads the authoriser from the list and checks that the authoriser search returns it.
+A real value check needs TD-06's authoriser per portal (to add to `referenceCompanies` in `knownCompanies.ts`).
+
+**Key code**
+```ts
+export const COMPANY_QUICKLINKS_SUSPENDED = [...COMPANY_QUICKLINKS.slice(0, -1), 'Reinstate Company Access'];
+await expect.soft(cs.input('from'), 'Date from: picker only (read-only)').not.toBeEditable();
+expect.soft(await cs.labelOf('status'), 'label next to the status field').toMatch(/\bStatus\b/);
+await expectMidCellLayout(cs, row, ref.businessName);   // after every search in TC-COMP-008
+```
+
+**How to run / check** (not run on UAT yet)
+```powershell
+$env:ENV_NAME='UAT-APH'; npx playwright test common/tests/allCompanies/companySummary.spec.ts
+$env:ENV_NAME='UAT-Fassbayar'; npx playwright test common/tests/allCompanies/companySummary.spec.ts
+```
+Checked: `tsc --noEmit` OK; `--list` = 3 Company Summary tests on both portals.
+
+### 2026-11-24 11:48: Company Summary: page check (TC-COMP-007) and search by MID / name / authoriser (TC-COMP-008)
+**Why:** Request (Kai Wen): automate baseline cases **TC-APH-BP-CMP-001** and **TC-APH-BP-CMP-002**
+(All Companies > Company Summary, Tier **S**), the same cases as TC-FB-BP-CMP-001 / 002, following the agreed
+structure (structure map). Expected content comes from the v1.1 workbooks (Field Registry SCR-CMP-S01, Test
+Data TD-06). Both are read-only (search, filter, read the list); nothing is created or changed.
+
+| File / folder | Change |
+|---|---|
+| `common/tests/allCompanies/companySummary.spec.ts` | Changed: **TC-COMP-007** (CMP-001: search box hint, Status options + default, Date from/to defaults, columns, Quicklink options of an Active company in order + Go, export buttons) and **TC-COMP-008** (CMP-002: search the reference company by part of its name, then by its full MID and its authoriser read from the list). Both `suite: ['smoke']` |
+| `common/pages/CompanySummaryPage.ts` | Changed: now extends `AdministratorPage` (reuses its list helpers: columns, dropdown options + screenshot, Quicklink options, buttons, as `ReadersPage` does); its own `search()` kept for TC-COMP-004. New: `COMPANY_SEARCH_HINT`, `COMPANY_STATUSES`, `COMPANY_COLUMNS`, `COMPANY_QUICKLINKS`, `searchHint()`, `firstRowWithStatus()`, `filterSearchButton` |
+| `common/testdata/knownCompanies.ts` | Changed: `referenceCompanies` per environment = Test Data **TD-06** (APH "onn parent company", Fassbayar "SS FP TEST"), `referenceCompanyFor()` |
+| `portals.config.ts` | Changed: `companySummary.exportButtons` per portal (Fassbayar adds **Export SSO List**, FR-CMP-S01-020) |
+| `report-notes/uat-aph/sheet_links.json`, `uat-fassbayar/sheet_links.json` | Changed: TC-COMP-007 -> CMP-001, TC-COMP-008 -> CMP-002 (v1.1 rows) |
+| `README.md` | Changed: Company Summary row |
+
+**Known:** Fassbayar's 19 Nov crawl showed an extra Status option **"Disabled"**; the QA Lead (22 Nov) says it
+should match APH, so TC-COMP-007 fails on Fassbayar until that is fixed or confirmed (the sheet notes it too).
+TC-COMP-004 (sync company, MID only) stays as it was.
+
+**Key code**
+```ts
+export const COMPANY_STATUSES = ['Select One', 'Active', 'Suspended'];
+export const COMPANY_QUICKLINKS = ['View Details', 'View Mobile Users', 'View Readers', 'View Transactions',
+  'View Credit Settlements', 'Suspend Company Access'];
+// portals.config.ts
+companySummary: { exportButtons: ['Export SSO List', 'Export to CSV'] },   // Fassbayar (APH: Export to CSV)
+// TC-COMP-008: the sheet names only the company -> find it by part of its name, read MID + authoriser
+await cs.search(ref.partialName);  ...  await cs.search(mid);  ...  await cs.search(authoriser);
+```
+
+**How to run / check** (not run on UAT yet)
+```powershell
+$env:ENV_NAME='UAT-APH'; npx playwright test common/tests/allCompanies/companySummary.spec.ts
+$env:ENV_NAME='UAT-Fassbayar'; npx playwright test common/tests/allCompanies/companySummary.spec.ts
+npm run test:aph:smoke     # Smoke now: APH 10, Fassbayar 11
+```
+Checked: `tsc --noEmit` OK; `--list` shows the 3 Company Summary tests on both portals.
 
 ### 2026-11-24 12:00: Pushed to GitHub on branch readers-admin-report-highlights; local scan results ignored
 **Why:** Request: push the code to the repo (public). Committed on a new branch (not straight onto `main`);

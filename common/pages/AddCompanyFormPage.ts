@@ -1,4 +1,4 @@
-import { Page, Locator, expect } from '@playwright/test';
+import { Page, Locator, expect, test } from '@playwright/test';
 import { BasePage } from './BasePage';
 import type { HostProfile } from '../hosts';
 import type { NewHostCompany } from '../creation/hostCompanyData';
@@ -14,6 +14,20 @@ import type { NewHostCompany } from '../creation/hostCompanyData';
 //
 // 2-step slider inside one form (#customForm):
 //   #step1 form -> [Submit] validates and slides -> #step2 review -> [Confirm] = CREATES the company
+
+// Review & Confirm labels expected by the baseline sheets (CMP-008), same on both portals.
+// field = the form box; its value on the review step is "#<field>Pass".
+export const REVIEW_LIMITS = [
+  { label: 'Maximum Charged Amount per Transaction', field: 'maxAmountPerTransac' },
+  { label: 'Maximum Charged Amount per Day', field: 'maxAmountPerDay' },
+  { label: 'Maximum Charged Amount per Month', field: 'maxAmountPerMonth' }
+];
+export const REVIEW_PREFIX_LABEL = 'Partner Prefix';   // the form calls it "User ID Prefix"
+// Existing issue on both portals (APH OQ-APH-01, Fassbayar OQ-FB-01): the review shows "Maximum Changed Amount
+// per Day / per Month". Marked as an existing issue (Kai Wen, 24 Nov 2026): reported as a finding, not failed.
+// When the portal is fixed the label simply matches; any OTHER wrong label still fails.
+export const REVIEW_EXISTING_ISSUE = { id: 'OQ-APH-01 / OQ-FB-01', expected: 'Charged', shown: 'Changed' };
+
 export class AddCompanyFormPage extends BasePage {
 
   readonly quicklink: Locator;
@@ -279,6 +293,79 @@ export class AddCompanyFormPage extends BasePage {
     await this.captureScreen('Review before Confirm');
   }
 
+  // Review step labels and their values, baseline CMP-008 (TC-APH-BP-CMP-008 / TC-FB-BP-CMP-008), both portals.
+  // Labels from the Field Registry (APH FR-CMP-S02-114, 118-120; Fassbayar FR-CMP-S02-121, 127-129).
+  // "Charged" is the expected word (QA Lead 19 Nov); the portal shows "Changed" for Day / Month
+  // (OQ-APH-01 / OQ-FB-01): an existing issue, noted as a report finding, not failed (REVIEW_EXISTING_ISSUE).
+  // Soft: every other difference is listed and fails the test.
+  async verifyReviewLabels(data: NewHostCompany): Promise<void> {
+    // The whole review as one line of text: "... Maximum Changed Amount per Day 999999999 ..."
+    const reviewText = ((await this.step2.textContent()) ?? '').replace(/\s+/g, ' ');
+    const existing: string[] = [];   // labels showing the existing issue ("per Day", "per Month")
+    for (const { label, field } of REVIEW_LIMITS) {
+      // "per Transaction" is its own element: the page text reads "Maximum Charged Amountper Transaction"
+      // (Fassbayar run 24 Nov 14:53), so any spacing between the words is accepted.
+      // Compare the label the portal shows (any 2nd word) so the report says e.g. "Maximum Changed Amount per Day".
+      const ending = label.split(' ').slice(-2).join('\\s*');                         // "per\s*Day"
+      const shownLabel = reviewText.match(new RegExp(`Maximum\\s*\\S+\\s*Amount\\s*${ending}`))?.[0]
+        ?? `(no "Maximum ... ${label.split(' ').slice(-2).join(' ')}" label on the review)`;
+      const labelShown = shownLabel.replace(/Amount\s*per/, 'Amount per');
+      // Existing issue (both sheets' Remarks): "Changed" instead of "Charged" -> noted in the report, not failed
+      if (labelShown !== label && labelShown === label.replace(REVIEW_EXISTING_ISSUE.expected, REVIEW_EXISTING_ISSUE.shown)) {
+        existing.push(labelShown.replace(/^Maximum Changed Amount /, ''));
+      } else {
+        expect.soft(labelShown, `Review label "${label}"`).toBe(label);
+      }
+      // value element "#<field>Pass" (APH registry); if a build has no such id, the value just has to be on the review
+      const entered = (await this.page.locator(`#${field}`).inputValue()).trim();
+      const shown = this.page.locator(`#${field}Pass`);
+      if (await shown.count()) {
+        expect.soft((await shown.first().innerText()).replace(/\D/g, ''), `${label}: value entered on the form`)
+          .toBe(entered.replace(/\D/g, ''));
+      } else {
+        await expect.soft(this.step2, `${label}: value ${entered} on the review`).toContainText(entered);
+      }
+    }
+    if (existing.length) {
+      test.info().annotations.push({ type: 'finding', description:
+        `Existing issue ${REVIEW_EXISTING_ISSUE.id}: review shows "Maximum Changed Amount ${existing.join(' / ')}" ` +
+        `(expected "Charged"); not failed until the portal is fixed` });
+    }
+    await expect.soft(this.step2, `Review label "${REVIEW_PREFIX_LABEL}"`).toContainText(REVIEW_PREFIX_LABEL);
+    if (data.authoriser.userIdPrefix) {
+      await expect.soft(this.step2, `${REVIEW_PREFIX_LABEL}: value "${data.authoriser.userIdPrefix}"`)
+        .toContainText(data.authoriser.userIdPrefix, { ignoreCase: true });
+    }
+    await this.scrollToElement(this.step2.getByText('Transactions Limit').first());
+    await this.captureScreen('Review - Transactions Limit and Partner Prefix labels');
+  }
+
+  // "Back" on the review step (APH FR-CMP-S02-140 / Fassbayar FR-CMP-S02-138): returns to the form with
+  // every entered value kept. Does NOT create anything. Afterwards call submit() again to return to the review.
+  // It is neither a link nor a button to the browser (Fassbayar run 24 Nov 14:53: plain text "Back" beside Confirm)
+  // (this.page, not this.step2: field initialisers run before the constructor sets step2)
+  readonly backButton = this.page.locator('#step2').getByText('Back', { exact: true }).first();
+
+  async backKeepsValues(data: NewHostCompany): Promise<void> {
+    await this.scrollToElement(this.backButton);
+    await this.backButton.click();
+    await this.submitButton.scrollIntoViewIfNeeded();
+    await expect(this.submitButton, 'Back returns to the form').toBeInViewport();
+    const kept: [string, string | undefined][] = [
+      ['#businessName', data.business.businessName],
+      ['#businessRegistrationNo', data.business.registrationNo],
+      ['#fullName', data.authoriser.fullName],
+      ['#email', data.authoriser.email],
+      ['#partnerPrefix', data.authoriser.userIdPrefix],
+      ['[name="mid0"]', data.mid]
+    ];
+    for (const [selector, value] of kept) {
+      if (value) await expect.soft(this.page.locator(selector).first(), `After Back: ${selector} kept`).toHaveValue(value);
+    }
+    await this.scrollToElement(this.page.locator('#businessName'));
+    await this.captureScreen('After Back - the form keeps the entered values');
+  }
+
   // ---------- step 3: confirm = CREATES the company ----------
 
   async confirm(): Promise<void> {
@@ -295,5 +382,61 @@ export class AddCompanyFormPage extends BasePage {
     await expect(row).toHaveCount(1);
     await expect(row).toContainText(`${data.mid}${data.host.midSuffix}`);
     await this.captureScreen('New company in the company list');
+  }
+
+  // ---------- more MID rows ("Add another MID"), baseline CMP-009 ----------
+  // Row n = #paymentOption{n} with mid{n}, serviceProvider{n}, cardScheme{n}, {type}Checkbox{n}
+  // (17 Nov 2026 dry run reached the review with 3 MIDs this way).
+
+  readonly addAnotherMidLink = this.page.locator('#step1').getByText('Add another MID', { exact: true });
+
+  // Rows 1, 2, ... of data.extraMids (row 0 = fillCompany). After choosing the host, and before ticking
+  // anything, only the host's payment types may be enabled ("not allowed for the host are disabled").
+  async fillExtraMids(data: NewHostCompany): Promise<void> {
+    for (const [i, extra] of (data.extraMids ?? []).entries()) {
+      const n = i + 1, row = this.midRow(n);
+      if (!(await row.count())) {
+        await this.scrollToElement(this.addAnotherMidLink);
+        await this.addAnotherMidLink.click();
+        await expect(row, `"Add another MID" adds MID row ${n + 1}`).toBeAttached();
+      }
+      await this.typeInto(row.locator(`[name="mid${n}"]`), extra.mid, { pressTab: true });
+      await this.selectHost(row, n, data.host);
+
+      const enabled = Object.entries(await this.readPaymentTypes(n)).filter(([, s]) => s.enabled).map(([t]) => t).sort();
+      expect.soft(enabled, `MID row ${n + 1}: only ${data.host.name}'s payment types enabled`).toEqual([...data.host.paymentTypes].sort());
+
+      for (const scheme of extra.cardSchemes) await this.chooseCardScheme(row, n, scheme);
+      for (const type of extra.paymentTypes) {
+        const box = row.locator(`[name="${type}Checkbox${n}"]`);
+        await expect(box, `Payment type "${type}" enabled for ${data.host.name} (MID row ${n + 1})`).toBeEnabled();
+        await box.check();
+      }
+      await this.fillPortalMidFields(row, n, { ...data, ...extra });   // APH Host Swing Priority / Fassbayar DBA
+      await this.scrollToElement(row);
+      await this.captureScreen(`MID row ${n + 1}: ${extra.mid} (${data.host.name}, ${extra.paymentTypes.join(' + ')})`);
+    }
+  }
+
+  // Review step: every extra MID with its Service Provider and card schemes (row 0: verifyReview)
+  async verifyReviewExtraMids(data: NewHostCompany): Promise<void> {
+    for (const extra of data.extraMids ?? []) {
+      await expect.soft(this.step2, `Review: MID ${extra.mid} with Service Provider ${data.host.name}`).toContainText(
+        new RegExp(`Merchant ID \\(MID\\)\\s*:\\s*${extra.mid}\\s*Service Provider\\s*:\\s*${data.host.name}`));
+      for (const scheme of extra.cardSchemes) await expect.soft(this.step2, `Review: card scheme ${scheme}`).toContainText(scheme);
+    }
+    await this.captureScreen('Review - every MID');
+  }
+
+  // The new company is listed ACTIVE on All Companies with every MID (<mid><host suffix>)
+  async verifyListedActiveWithAllMids(data: NewHostCompany): Promise<void> {
+    await this.page.goto(`/company/search?search=${encodeURIComponent(data.business.businessName)}`);
+    const row = this.page.locator('#dataRow tr.dataListMid').filter({ hasText: data.business.businessName });
+    await expect(row).toHaveCount(1);
+    for (const mid of [data.mid, ...(data.extraMids ?? []).map((m) => m.mid)]) {
+      await expect.soft(row, `List shows ${mid}${data.host.midSuffix}`).toContainText(`${mid}${data.host.midSuffix}`);
+    }
+    await expect.soft(row.locator('td').nth(2), 'Status on All Companies').toHaveText(/^\s*active\s*$/i);
+    await this.captureScreen('New company listed Active with every MID');
   }
 }
