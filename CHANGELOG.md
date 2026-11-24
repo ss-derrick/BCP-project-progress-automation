@@ -33,6 +33,7 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-11-24 16:25: Smoke tag on every case added today (TC-COMP-001 with CMP-008, TC-COMP-009)](#2026-11-24-1625-smoke-tag-on-every-case-added-today-tc-comp-001-with-cmp-008-tc-comp-009)
 - [2026-11-24 16:10: Merged Derrick's 945aafa (Home tests, failure cards, report sharing fixes)](#2026-11-24-1610-merged-derricks-945aafa-home-tests-failure-cards-report-sharing-fixes)
 - [2026-11-24 15:53: TC-COMP-009 Aeon Credit company with two MIDs (baseline CMP-009)](#2026-11-24-1553-tc-comp-009-aeon-credit-company-with-two-mids-baseline-cmp-009)
 - [2026-11-24 15:40: Failure cards: Excel's Expected Result next to what the portal shows, on every failed screen](#2026-11-24-1540-failure-cards-excels-expected-result-next-to-what-the-portal-shows-on-every-failed-screen)
@@ -116,6 +117,30 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-11-18: Structure built: one codebase, two portals](#2026-11-18-structure-built-one-codebase-two-portals)
 
 ---
+
+### 2026-11-24 16:25: Smoke tag on every case added today (TC-COMP-001 with CMP-008, TC-COMP-009)
+**Why:** Request (Kai Wen): every case added today is a Smoke case. Baseline Tier S: CMP-001 / 002 (TC-COMP-007 / 008,
+already `@smoke`), CMP-008 (checked in TC-COMP-001) and CMP-009 (TC-COMP-009) were not tagged yet.
+
+| File / folder | Change |
+|---|---|
+| `common/tests/allCompanies/addCompany.spec.ts` | TC-COMP-001 and TC-COMP-009: `suite: ['smoke']` |
+| `README.md` | "creates real data" note: also in a Smoke run |
+
+**Note:** a Smoke run now **creates 2 companies** per portal (TC-COMP-001 Global Payment, TC-COMP-009 Aeon Credit);
+until now Smoke was read-only. On APH, TC-COMP-001 can still fail at Confirm ("Access Denied" after Back, 24 Nov 15:34).
+
+**Key code**
+```ts
+id: 'TC-COMP-009', module: 'Add a Company', priority: 'High', suite: ['smoke'],   // baseline CMP-009 = Tier S
+```
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-APH'; npx playwright test --grep "@smoke"         # 13 tests (was 11)
+$env:ENV_NAME='UAT-Fassbayar'; npx playwright test --grep "@smoke"   # 14 tests (was 12)
+```
+`tsc --noEmit` OK; `--list --grep @smoke` = APH 13, Fassbayar 14.
 
 ### 2026-11-24 16:10: Merged Derrick's 945aafa (Home tests, failure cards, report sharing fixes)
 **Why:** Request (Kai Wen): study Derrick's latest push (github ss-derrick/BCP-project-progress-automation main,

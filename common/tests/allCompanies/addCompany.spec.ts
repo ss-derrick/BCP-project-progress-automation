@@ -19,7 +19,7 @@ test.describe('Add a Company (shared)', () => {
   test(
     'Add a company with Global Payment as Service Provider',
     testCase({
-      id: 'TC-COMP-001', module: 'Add a Company', priority: 'High',
+      id: 'TC-COMP-001', module: 'Add a Company', priority: 'High', suite: ['smoke'],   // baseline CMP-008 = Tier S
       gaps: [
         {
           description: `A company is created for Global Payment only. Not created by automation on ${PORTAL_PROFILE.name}: ${otherHosts.join(', ')}.`,
@@ -88,7 +88,7 @@ test.describe('Add a Company (shared)', () => {
   test(
     'Add an Aeon Credit company: Retail + QR on one MID, Member Info on its own MID',
     testCase({
-      id: 'TC-COMP-009', module: 'Add a Company', priority: 'High',
+      id: 'TC-COMP-009', module: 'Add a Company', priority: 'High', suite: ['smoke'],   // baseline CMP-009 = Tier S
       gaps: [
         {
           description: 'HM-ACS-03 (IPP on its own MID, with plan code and tenure) is not added; only HM-ACS-01 and HM-ACS-02.',

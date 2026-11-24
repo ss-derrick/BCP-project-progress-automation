@@ -81,7 +81,8 @@ npm run typecheck
 
 - One session per user: tests run one at a time (`workers: 1`); don't use the same account in a browser during a run.
 - Traces are off (they record the password). One debug run: `$env:TRACE='on'`.
-- TC-COMP-001 and TC-COMP-009 (Add a Company) **create real data** on every run. TC-COMP-002/003 stop before Confirm.
+- TC-COMP-001 and TC-COMP-009 (Add a Company) **create real data** on every run, also in a Smoke run (both `@smoke`
+  since 24 Nov 2026: baseline CMP-008 / CMP-009 are Tier S). TC-COMP-002/003 stop before Confirm.
 
 ## Hosts
 
