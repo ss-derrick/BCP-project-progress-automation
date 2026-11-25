@@ -33,7 +33,7 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
-- [2026-11-25 16:45: Merged Derrick's d809005 (Login AUTH tests, Home in sheet order, Failover Operator ignored)](#2026-11-25-1645-merged-derricks-d809005-login-auth-tests-home-in-sheet-order-failover-operator-ignored)
+- [2026-11-25 16:23: Merged Derrick's d809005 (Login AUTH tests, Home in sheet order, Failover Operator ignored)](#2026-11-25-1623-merged-derricks-d809005-login-auth-tests-home-in-sheet-order-failover-operator-ignored)
 - [2026-11-25 16:20: TC-COMP-009 fixed: Host Swing Priority only on a Retail MID; card schemes checked on Edit Company Details](#2026-11-25-1620-tc-comp-009-fixed-host-swing-priority-only-on-a-retail-mid-card-schemes-checked-on-edit-company-details)
 - [2026-11-25 15:30: TC-AUTH-010 waits the real 15 minutes](#2026-11-25-1530-tc-auth-010-waits-the-real-15-minutes)
 - [2026-11-25 14:53: TC-AUTH-003 uses each sheet's Test Data (Fassbayar TD-01)](#2026-11-25-1453-tc-auth-003-uses-each-sheets-test-data-fassbayar-td-01)
@@ -131,7 +131,7 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ---
 
-### 2026-11-25 16:45: Merged Derrick's d809005 (Login AUTH tests, Home in sheet order, Failover Operator ignored)
+### 2026-11-25 16:23: Merged Derrick's d809005 (Login AUTH tests, Home in sheet order, Failover Operator ignored)
 
 **Why:** Kai Wen asked to merge Derrick's latest `main` into TRYOUTII, keeping the agreed structure. Studied first: everything fits the map (tests in module folders, shared flow in `common/flows/`, portal data in `portals.config.ts`, no test branches on the portal).
 
