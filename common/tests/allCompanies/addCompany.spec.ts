@@ -95,12 +95,12 @@ test.describe('Add a Company (shared)', () => {
           impact: 'A defect when adding an Aeon Credit IPP MID would not be caught by this test.'
         },
         {
-          description: 'Company Details checks MID Settings only (service provider, payment types, card schemes, Host Swing Priority / DBA); the other sections are not compared.',
+          description: 'Only MID Settings is checked after creation: service provider and payment types on Company Details, card schemes and Host Swing Priority / DBA on Edit Company Details (Company Details does not show them); the other sections are not compared.',
           impact: 'A defect in the saved business / authoriser details would not be caught here.'
         }
       ]
     }),
-    async ({ loginPage, consolePage, homePage, addCompanyFormPage, companyDetailsPage }) => {
+    async ({ loginPage, consolePage, homePage, addCompanyFormPage, companyDetailsPage, editCompanyPage }) => {
 
       const host = hostsFor().find((h) => h.code === ACS_CODE);
       test.skip(!host, `${ACS_CODE} is not a host of ${ENV_NAME} (portals.config.ts)`);
@@ -139,9 +139,17 @@ test.describe('Add a Company (shared)', () => {
         await addCompanyFormPage.verifyListedActiveWithAllMids(data);
       });
 
-      await test.step('Company Details > MID Settings: both MIDs as entered', async () => {
+      // Expected result: "MID Settings show the service provider, payment types and card schemes as entered (plus
+      // DBA / Host Swing Priority where the form has them)". Company Details shows only the first two, so the
+      // rest is read on Edit Company Details (Kai Wen 25 Nov 2026, option A). The edit form is never submitted.
+      await test.step('Company Details > MID Settings: service provider and payment types of both MIDs', async () => {
         await companyDetailsPage.openFor(data.mid);
         for (const m of mids) await companyDetailsPage.verifyMid(host!, m);
+      });
+
+      await test.step(`Edit Company Details (read only): card schemes and ${PORTAL_PROFILE.form.midRowExtraFields.join(' / ')} of both MIDs`, async () => {
+        await companyDetailsPage.openEdit();
+        for (const m of mids) await editCompanyPage.verifyMidRow(m, PORTAL_PROFILE.form.midRowExtraFields);
       });
     }
   );

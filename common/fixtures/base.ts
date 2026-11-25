@@ -12,6 +12,8 @@ import { CreditSettlementPage } from '../pages/CreditSettlementPage';
 import { AdministratorPage } from '../pages/AdministratorPage';
 import { ReadersPage } from '../pages/ReadersPage';
 import { CompanyDetailsPage } from '../pages/CompanyDetailsPage';
+import { EditCompanyPage } from '../pages/EditCompanyPage';
+import { ParentCompanySummaryPage } from '../pages/ParentCompanySummaryPage';
 import { cssMarks, failureCardShot } from '../utils/screenMarks';
 import { sheetCases } from '../utils/sheetExpected';
 import { explainMessages, failureParts } from '../utils/explainFailure';
@@ -36,6 +38,8 @@ type SharedPages = {
   administratorPage: AdministratorPage;
   readersPage: ReadersPage;
   companyDetailsPage: CompanyDetailsPage;
+  editCompanyPage: EditCompanyPage;
+  parentCompanySummaryPage: ParentCompanySummaryPage;
 };
 
 type AutoFixtures = {
@@ -56,6 +60,8 @@ export const test = base.extend<SharedPages & AutoFixtures>({
   administratorPage: async ({ page }, use) => { await use(new AdministratorPage(page)); },
   readersPage: async ({ page }, use) => { await use(new ReadersPage(page)); },
   companyDetailsPage: async ({ page }, use) => { await use(new CompanyDetailsPage(page)); },
+  editCompanyPage: async ({ page }, use) => { await use(new EditCompanyPage(page)); },
+  parentCompanySummaryPage: async ({ page }, use) => { await use(new ParentCompanySummaryPage(page)); },
 
   // A step screenshot of EVERY page the test lands on (report: one per screen, in order), so a failure
   // can be traced screen by screen. Pages whose page objects already shoot every screen are left out:

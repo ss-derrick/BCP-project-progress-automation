@@ -100,6 +100,26 @@ export interface ReaderRules {
   secondMid: string;
 }
 
+// Company Details / Edit Company Details / Parent Company Summary / Add a Company empty submit
+// (baseline CMP-045 / 060 / 079 / 031, Field Registry v1.1 + read-only scan 25 Nov 2026,
+// explore/scan/companyScreens.scan.ts). What both portals share is in common/pages (CompanyDetailsPage,
+// EditCompanyPage, ParentCompanySummaryPage); only the differences are here.
+export interface CompanyScreenRules {
+  // Company Details (APH SCR-CMP-S04, Fassbayar SCR-CMP-S12): labels / sections only this portal has
+  detailsLabels: string[];
+  detailsMidLabels: string[];        // labels of each MID block, besides "Merchant ID (MID) :" / "Status :" ...
+  detailsToggles: string[];          // setting checkboxes by id (state is only read)
+  detailsSelects: Record<string, string[]>;   // setting dropdowns by id -> options (sheet), in order
+  detailsButtons: string[];          // buttons only this portal has
+  limitCurrency: string;             // "MYR" / "RM" in front of the Transactions Limit values
+  // Edit Company Details (APH SCR-CMP-S05, Fassbayar SCR-CMP-S15): fields only this portal has, id -> maxlength
+  editFields: Record<string, number>;
+  // Add a Company submitted empty (CMP-031): the messages the portal shows on step 1, in page order
+  requiredErrors: string[];
+  // Parent Company Summary (APH SCR-CMP-S19, Fassbayar SCR-CMP-S05)
+  parentStatuses: string[];
+}
+
 // Home (/console): Quicklinks panel boxes and their links (explore/scan/home.scan.ts 24 Nov 2026 + the APH
 // Field Registry FR-HOME-S01-001..024). heading = title of the page the link opens.
 export interface HomeLink { text: string; href: string; heading: string }
@@ -130,6 +150,7 @@ export interface PortalProfile {
   administrator: AdministratorRules;
   readers: ReaderRules;
   companySummary: CompanySummaryRules;
+  companyScreens: CompanyScreenRules;
   home: HomeRules;
   features: {
     sstTin: boolean;          // SST / TIN / bank / MCC / references / DBA fields on Add a Company
@@ -170,6 +191,23 @@ export const portals: Record<Portal, PortalProfile> = {
       testPlanCode: '789', testPlanProvider: ''
     },
     companySummary: { exportButtons: ['Export to CSV'], statuses: ['Select One', 'Active', 'Suspended'] },
+    companyScreens: {
+      // SCR-CMP-S04
+      detailsLabels: ['Fassbayar Sync Status', 'Last Sync Date', 'Last Sync Status', 'Allow Terminal to Show QR Response String',
+        'Enable Terminal QR Response', 'Enable Auto Print Receipt', 'Enable 1U Membership (OneCard/1PAY)', 'Enable FacePay'],
+      detailsMidLabels: ['Card Scheme :', 'Host Swing Priority :'],   // FR-CMP-S04-033 / 034
+      detailsToggles: ['canSupportContactlessPayment', 'canOptInMccs', 'canSSOLoginCheckbox', 'canEnableTerminalQRResponse',
+        'canEnablePrintReceipt', 'onecardMembershipCheckbox', 'facepayCheckbox', 'apiAuthenticationSettingCheckbox'],
+      detailsSelects: { changeApplicationIdentifier: ['AEON Bayar', 'Fasspay Bayar'], changeQRScanType: ['Merchant Scan', 'Customer Scan'] },
+      detailsButtons: ['View Sync History >>', 'Retrigger FassBayar Sync'],   // FR-CMP-S04-008 / 073 (073: OQ-APH-05)
+      limitCurrency: 'MYR',
+      editFields: { hostSwingPriority0: 2 },   // FR-CMP-S05-072
+      // Scan 25 Nov 2026 (the sheet marks the MID-row fields Mandatory (*); Service Provider has a default)
+      requiredErrors: ['Please enter valid Business Name', 'Please enter valid Business Short Name', 'Please enter valid Address',
+        'Please enter valid Postcode', 'Please enter valid City', 'Please enter valid Name', 'Please enter valid Contact',
+        'Please enter valid Email', 'Please enter valid User ID Prefix', 'Please enter valid MID', 'Invalid payment type'],
+      parentStatuses: ['Select One', 'Active', 'Suspended']   // FR-CMP-S19-004
+    },
     home: {
       dailySnapshot: false, headerCases: true,   // APH sheet: HOME-003..005
       panels: [
@@ -232,6 +270,31 @@ export const portals: Record<Portal, PortalProfile> = {
     },
     // Status: "Disabled" confirmed on the Fassbayar portal (Kai Wen, sheet FR-CMP-S01-002 updated 24 Nov 14:03)
     companySummary: { exportButtons: ['Export SSO List', 'Export to CSV'], statuses: ['Select One', 'Active', 'Suspended', 'Disabled'] },
+    companyScreens: {
+      // SCR-CMP-S12
+      detailsLabels: ['Sales and Services Tax (SST)', 'Tax Identification Number (TIN)', 'Bank Details', 'Business Bank Name',
+        'Business Bank Account No.', 'Business Bank Account Holder Name', 'Merchant Category Code (MCC)', 'Special Fields',
+        'Reference 1', 'Reference 2', 'Reference 3', 'Reference 4', 'Reference 5', 'Bill Payment Settings', 'Enable Bill Payment',
+        'Bypass Login Level 2', 'Enable Bypass Void', 'Enable Bypass Confirm Void', 'Enable Bypass Settlement', 'Fasstap Settings',
+        'Rental Per MUID (RM)', 'Remark', 'Enable Print Receipt', 'Enable Skip Receipt', 'Disable Signature'],
+      detailsMidLabels: ['DBA :', 'Card Scheme :'],   // FR-CMP-S12-034 / 038
+      detailsToggles: ['canSupportContactlessPayment', 'canOptInMccs', 'canEnableBillPayment', 'canDisableBypassLoginVoid',
+        'canDisableBypassConfirmVoid', 'canDisableBypassLoginSettlement', 'canSSOLoginCheckbox', 'canEnablePrintReceipt',
+        'canEnableSkipReceipt', 'canDisableSignature', 'apiAuthenticationSettingCheckbox'],
+      detailsSelects: { changeApplicationIdentifier: ['Fasspay Bayar', 'NTech', 'Aeon360'], changeQRScanType: ['Merchant Scan', 'Customer Scan'] },
+      detailsButtons: ['Edit Fasstap Setting'],   // FR-CMP-S12-053
+      limitCurrency: 'RM',
+      // FR-CMP-S15-010 .. 030
+      editFields: { businessSST: 50, businessTIN: 50, businessBankAccountNo: 50, businessBankAccountHolderName: 50,
+        specialField1Value: 100, specialField2Value: 100, specialField3Value: 100, specialField4Value: 100, specialField5Value: 100, dba0: 25 },
+      // Scan 25 Nov 2026. The sheet's CMP-031 list (FR-CMP-S02-001, 004, 005, 006, 053, 055, 060, 061, 063, 065 .. 068) says
+      // "confirm the full set on first run": this is what the portal flags (no BRN / Business Contact / Card Scheme message;
+      // Service Provider has a default); Short Name, Address, User ID Prefix and payment type are flagged too.
+      requiredErrors: ['Please enter valid Business Name', 'Please enter valid Business Short Name', 'Please enter valid Address',
+        'Please enter valid Postcode', 'Please enter valid City', 'Please enter valid Name', 'Please enter valid Contact',
+        'Please enter valid Email', 'Please enter valid User ID Prefix', 'Please enter valid MID', 'Please enter valid DBA', 'Invalid payment type'],
+      parentStatuses: ['Select One', 'Active', 'Suspended', 'Disabled']   // FR-CMP-S05-002
+    },
     home: {
       dailySnapshot: true, headerCases: false,   // Fassbayar sheet: HOME-001..002 only
       panels: [

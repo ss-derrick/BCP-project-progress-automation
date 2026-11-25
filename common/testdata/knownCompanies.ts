@@ -28,6 +28,7 @@ export const syncCompany: KnownCompany = {
 export interface ReferenceCompany {
   businessName: string;   // as in the Test Data sheet
   partialName: string;    // part of the business name to search with (CMP-002 step 2)
+  mid: string;            // its primary MID (Company Details header "MID: ..."): opens Company Details (CMP-045)
   note: string;
 }
 
@@ -35,14 +36,28 @@ export const referenceCompanies: Record<string, ReferenceCompany> = {
   'UAT-APH': {
     businessName: 'onn parent company',
     partialName: 'onn parent',
+    mid: '048800001853662',
     note: 'APH baseline v1.1 Test Data TD-06 (a child company: search All Companies, not Parent Company Summary)'
   },
   'UAT-FASSBAYAR': {
     businessName: 'SS FP TEST',
     partialName: 'SS FP',
+    mid: '800019000000001',
     note: 'Fassbayar baseline v1.1 Test Data TD-06 (all-host QA account)'
   }
 };
 
 export const referenceCompanyFor = (env: string): ReferenceCompany | undefined =>
   Object.entries(referenceCompanies).find(([name]) => name.toUpperCase() === env.toUpperCase())?.[1];
+
+// Company whose Edit Company Details form is OPENED and read (CMP-060), never submitted:
+// APH sheet = TD-07 working company (testcreate888), Fassbayar sheet = TD-06 (SS FP Test). Seen 25 Nov 2026.
+export interface EditViewCompany { businessName: string; mid: string; testData: string }
+
+export const editViewCompanies: Record<string, EditViewCompany> = {
+  'UAT-APH': { businessName: 'testcreate888', mid: '202610011060002', testData: 'TD-07' },
+  'UAT-FASSBAYAR': { businessName: 'SS FP Test', mid: '800019000000001', testData: 'TD-06' }
+};
+
+export const editViewCompanyFor = (env: string): EditViewCompany | undefined =>
+  Object.entries(editViewCompanies).find(([name]) => name.toUpperCase() === env.toUpperCase())?.[1];

@@ -245,6 +245,25 @@ export class AddCompanyFormPage extends BasePage {
     return out;
   }
 
+  // Every validation message shown on step 1, in page order: "Please enter valid ...", plus the MID row's
+  // "Invalid payment type" / "Please choose one ..." / "Duplicate ..." (Field Registry FR-CMP-S02-140 .. 148)
+  async visibleMessages(): Promise<string[]> {
+    return this.step1.locator('*').evaluateAll((els) => els
+      .filter((e) => e.children.length === 0 && (e as HTMLElement).offsetWidth > 0)
+      .map((e) => (e.textContent ?? '').replace(/\s+/g, ' ').trim())
+      .filter((t) => /^(Please enter (a )?valid|Please choose one|Invalid payment type|Duplicate |Primary MID|IPP cannot)/.test(t)));
+  }
+
+  // Submit with step 1 left as it is, when the form must refuse it on the page (CMP-031): the click only
+  // validates on the page; the review step must not slide in. Creates nothing.
+  async submitExpectingErrors(): Promise<void> {
+    await this.scrollToElement(this.submitButton);
+    await this.submitButton.click();
+    await this.page.waitForTimeout(1_500);
+    await expect(this.confirmButton, 'Review step must NOT open').not.toBeInViewport();
+    await expect(this.page, 'stays on Add a Company').toHaveURL(/\/company\/register/);
+  }
+
   // Submit = validate + slide to the review step. Does NOT create anything.
   // Step 2 sits beside step 1 in a slider: Confirm must come into the viewport.
   async submit(): Promise<void> {

@@ -33,6 +33,9 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-11-25 16:20: TC-COMP-009 fixed: Host Swing Priority only on a Retail MID; card schemes checked on Edit Company Details](#2026-11-25-1620-tc-comp-009-fixed-host-swing-priority-only-on-a-retail-mid-card-schemes-checked-on-edit-company-details)
+- [2026-11-25 14:35: Results written to the online APH workbook; workbook write-back switched on (local .env)](#2026-11-25-1435-results-written-to-the-online-aph-workbook-workbook-write-back-switched-on-local-env)
+- [2026-11-25 14:10: Four read-only baseline cases on both portals: Company Details, Edit form, Parent Company Summary, empty form (TC-COMP-010..013, Smoke)](#2026-11-25-1410-four-read-only-baseline-cases-on-both-portals-company-details-edit-form-parent-company-summary-empty-form-tc-comp-010013-smoke)
 - [2026-11-24 16:25: Smoke tag on every case added today (TC-COMP-001 with CMP-008, TC-COMP-009)](#2026-11-24-1625-smoke-tag-on-every-case-added-today-tc-comp-001-with-cmp-008-tc-comp-009)
 - [2026-11-24 16:10: Merged Derrick's 945aafa (Home tests, failure cards, report sharing fixes)](#2026-11-24-1610-merged-derricks-945aafa-home-tests-failure-cards-report-sharing-fixes)
 - [2026-11-24 15:53: TC-COMP-009 Aeon Credit company with two MIDs (baseline CMP-009)](#2026-11-24-1553-tc-comp-009-aeon-credit-company-with-two-mids-baseline-cmp-009)
@@ -117,6 +120,110 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-11-18: Structure built: one codebase, two portals](#2026-11-18-structure-built-one-codebase-two-portals)
 
 ---
+
+### 2026-11-25 16:20: TC-COMP-009 fixed: Host Swing Priority only on a Retail MID; card schemes checked on Edit Company Details
+
+**Why:** Kai Wen is fixing the APH cases one by one, starting with TC-COMP-009 (CMP-009), and chose option A. Two problems from the 14:21 Smoke run:
+1. The 2nd MID's Host Swing Priority box could not be filled. The read-only scan (`explore/scan/addCompanyMidRow2.scan.ts`) shows APH shows that box **only when Retail is ticked** on the row. The 2nd MID is Member Info only, so the box is hidden (the sheet says "Host Swing Priority *where the form has them*").
+2. Company Details does not show Card Scheme / Host Swing Priority in its MID blocks (both portals). Option A: check them on **Edit Company Details** (opened and read, never submitted). Parent Company Summary and "test_create_company" were looked at first (`explore/scan/parentDetails.scan.ts`, `findCompany.scan.ts`): a parent record has no MIDs, and the child's View Details is the same Company Details page.
+
+| File / folder | Change |
+|---|---|
+| `aph/pages/AphAddCompanyFormPage.ts` | Changed: Host Swing Priority filled only when the row shows it |
+| `common/pages/CompanyDetailsPage.ts` | Changed: `verifyMid` checks what the page shows (service provider, payment types, Fassbayar DBA); card scheme / Host Swing Priority checks moved to the Edit page |
+| `common/pages/EditCompanyPage.ts` | Changed (added): `midRowIndex()`, `verifyMidRow()`: chosen card schemes, Host Swing Priority (Retail MID) or hidden (no Retail), Fassbayar DBA |
+| `common/tests/allCompanies/addCompany.spec.ts` | Changed: TC-COMP-009 last step "Edit Company Details (read only)" |
+| `explore/scan/addCompanyMidRow2.scan.ts` · `parentDetails.scan.ts` · `findCompany.scan.ts` · `.gitignore` | New read-only scans; their output git-ignored |
+
+**Key code**
+```ts
+// AphAddCompanyFormPage: the box exists on every row but is shown only for Retail
+const box = row.locator(`[name="hostSwingPriority${n}"]`);
+if (!(await box.isVisible())) return;
+// TC-COMP-009
+await companyDetailsPage.openEdit();
+for (const m of mids) await editCompanyPage.verifyMidRow(m, PORTAL_PROFILE.form.midRowExtraFields);
+```
+
+**Runs:** APH 16:1x in fast mode (`DEMO=false`): failed at the first card scheme pick (Enter before the list was ready), before Submit, so nothing was created. APH in normal mode: **pass** (2.1 min, 1 company created), CMP-009 written as Pass to the online workbook.
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-APH'; npx playwright test common/tests/allCompanies/addCompany.spec.ts -g "Aeon Credit company"
+```
+
+### 2026-11-25 14:35: Results written to the online APH workbook; workbook write-back switched on (local .env)
+
+**Why:** Kai Wen asked for the 14:21 APH Smoke run in the online Excel, and for future runs to update it by themselves.
+
+| File / folder | Change |
+|---|---|
+| `.env` (local only, git-ignored) | Changed: `UAT_APH_WORKBOOK` / `UAT_FASSBAYAR_WORKBOOK` now point at the OneDrive-synced copies of the SharePoint workbooks (were SharePoint links = no write). Old file kept as `.env.sharepoint-links-20261125` |
+| APH baseline workbook v1.1 (SharePoint) | Changed: 18 rows written from the 14:21 run (15 Pass, 3 Fail: CMP-009, 045, 079) + Automation IDs of TC-COMP-010..013. Backup in `execution-report-uat-aph/workbook-backups/`. Online copy checked: 0 differences from the local file |
+
+**Key code**
+```powershell
+# what the reporter runs after every real run when <ENV>_WORKBOOK is set
+python tools/workbook-results/update_workbook.py --workbook <synced xlsx> --mapping report-notes/uat-aph/sheet_links.json --results execution-report-uat-aph/data/last_execution_results.json --env UAT-APH
+```
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-APH'; npx playwright test --grep "@smoke"   # workbook updated at the end; OneDrive uploads in ~5 s
+```
+Only one PC should write the workbook at a time: the whole file is replaced, so the last upload wins.
+
+### 2026-11-25 14:10: Four read-only baseline cases on both portals: Company Details, Edit form, Parent Company Summary, empty form (TC-COMP-010..013, Smoke)
+
+**Why:** Kai Wen asked to code the Smoke cases with no open questions first and run them: baseline CMP-045, CMP-060, CMP-079 and CMP-031 (APH + Fassbayar). All are read-only: nothing is saved, toggled or created. The screens were learned first with a read-only scan (`explore/scan/companyScreens.scan.ts`). Structure as in the map: shared tests in `common/tests/allCompanies/`, shared pages in `common/pages/`, portal differences in `portals.config.ts` (`companyScreens`), test data in `common/testdata/knownCompanies.ts`.
+
+| Automation ID | Sheet case (APH / Fassbayar) | What it checks |
+|---|---|---|
+| TC-COMP-010 | CMP-045 (row 54 / 65) | Company Details of TD-06: labels, MID-block labels, toggles, dropdown options, buttons (never clicked) |
+| TC-COMP-011 | CMP-060 (row 68 / 77) | Edit Company Details of APH TD-07 / Fassbayar TD-06: fields + maxlength, pre-filled = Company Details values, MID read-only, status / card scheme editable. Never submitted |
+| TC-COMP-012 | CMP-079 (row 84 / 95) | Parent Company Summary: search hint, section, Status options, dates, columns, only Master / HQ merchants, Quicklink, Export to CSV |
+| TC-COMP-013 | CMP-031 (row 44 / 52) | Add a Company submitted empty: stays on step 1, review does not open, one message per mandatory field |
+
+| File / folder | Change |
+|---|---|
+| `portals.config.ts` | Changed: new `CompanyScreenRules` / `companyScreens` per portal (labels, MID labels, toggles, dropdowns, buttons, currency, edit fields, empty-submit messages, parent statuses) |
+| `common/pages/CompanyDetailsPage.ts` | Changed (added only): `DETAILS_*` constants, `text()`, `valueOf()`, `address()`, `button()`, `expectButton()` (existing issue → finding), `openEdit()` |
+| `common/pages/EditCompanyPage.ts` | New: Edit Company Details form (fields, values, existing MID row) |
+| `common/pages/ParentCompanySummaryPage.ts` | New: extends `CompanySummaryPage`; opens the visible "Parent Company Summary" link |
+| `common/pages/AddCompanyFormPage.ts` | Changed (added only): `visibleMessages()`, `submitExpectingErrors()` |
+| `common/fixtures/base.ts` | Changed: `editCompanyPage`, `parentCompanySummaryPage` fixtures |
+| `common/testdata/knownCompanies.ts` | Changed: TD-06 MID per portal; `editViewCompanies` (APH TD-07 testcreate888, Fassbayar TD-06 SS FP Test) |
+| `common/tests/allCompanies/companyDetails.spec.ts` · `editCompany.spec.ts` · `parentCompany.spec.ts` | New: TC-COMP-010, 011, 012 |
+| `common/tests/allCompanies/addCompanyValidation.spec.ts` | Changed: TC-COMP-013 added |
+| `report-notes/uat-*/sheet_links.json` | Changed: the 4 new IDs linked to their sheet rows |
+| `explore/scan/companyScreens.scan.ts` · `.gitignore` | New read-only scan; its output (real MIDs, client secrets) git-ignored |
+
+**Key code**
+```ts
+// portals.config.ts (Fassbayar): only the differences
+companyScreens: { detailsMidLabels: ['DBA :', 'Card Scheme :'], limitCurrency: 'RM', parentStatuses: [..., 'Disabled'], ... }
+// CompanyDetailsPage: the sheet's button text differs only in case / "_" -> existing issue, not failed (OQ-APH-05)
+test.info().annotations.push({ type: 'finding', description: `Existing issue ${issue}: button shows "${like.text}" ...` });
+```
+
+**First runs (25 Nov, 13:5x–14:05 MYT)**
+
+| Test | APH | Fassbayar |
+|---|---|---|
+| TC-COMP-010 | Fail: MID blocks show no "Card Scheme :" / "Host Swing Priority :" (FR-CMP-S04-033 / 034) | Fail: no "Enable Bypass Confirm Void" (FR-CMP-S12-043); no "Card Scheme :" in MID blocks (038); Application Identifier also has "Aeon Payment Hub" (051) |
+| TC-COMP-011 | Pass | Pass |
+| TC-COMP-012 | Fail: Merchant Type column empty for every parent | Pass |
+| TC-COMP-013 | Pass | Pass |
+
+Remaining failures are portal-vs-sheet differences waiting for a decision (follow the portal or the sheet), not code errors.
+CMP-031 messages were recorded from the portal on the first run, as the Fassbayar remark asks. The sheet's Fassbayar list names BRN, Business Contact and Card Scheme, which the portal does not flag. The portal does flag Short Name, Address, User ID Prefix and payment type.
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-APH'; npx playwright test common/tests/allCompanies/companyDetails.spec.ts common/tests/allCompanies/editCompany.spec.ts common/tests/allCompanies/parentCompany.spec.ts
+$env:ENV_NAME='UAT-APH'; npx playwright test common/tests/allCompanies/addCompanyValidation.spec.ts -g "empty form"
+$env:ENV_NAME='UAT-APH'; npx playwright test --grep @smoke      # all Smoke cases
+```
 
 ### 2026-11-24 16:25: Smoke tag on every case added today (TC-COMP-001 with CMP-008, TC-COMP-009)
 **Why:** Request (Kai Wen): every case added today is a Smoke case. Baseline Tier S: CMP-001 / 002 (TC-COMP-007 / 008,

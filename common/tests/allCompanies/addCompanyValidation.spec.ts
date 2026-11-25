@@ -1,7 +1,7 @@
 import { test, expect } from '../../fixtures/portal';
 import { testCase } from '../../utils/testCase';
 import { loginAs } from '../../flows/loginFlow';
-import { hostsFor, ENV_NAME } from '../../../portals.config';
+import { hostsFor, ENV_NAME, PORTAL_PROFILE } from '../../../portals.config';
 import { expectedPaymentTypeState } from '../../utils/hostValidation';
 import { createCompanyForHost } from '../../creation/hostCompanyData';
 import { existingMidFor } from '../../testdata/existingMids';
@@ -103,6 +103,35 @@ test.describe('Add a Company - MID Settings validation (shared)', () => {
         await expect(form.duplicateMessage).toBeVisible();
         expect(await form.visibleErrors(), 'no other field errors').toEqual([]);
         await form.captureScreen('Duplicate MID refused');
+      });
+      // Confirm is never reachable here: nothing is created
+    }
+  );
+
+  // Baseline TC-APH-BP-CMP-031 / TC-FB-BP-CMP-031 (Tier S, Negative). Expected messages per portal:
+  // portals.config.ts companyScreens.requiredErrors (what each portal flags, recorded on the first run 25 Nov 2026,
+  // as the Fassbayar remark asks: "confirm the full set on first run").
+  test(
+    'Submitting an empty form flags every mandatory field',
+    testCase({ id: 'TC-COMP-013', module: 'Add a Company', priority: 'High', suite: ['smoke'] }),
+    async ({ loginPage, consolePage, homePage, addCompanyFormPage: form }) => {
+      const expected = PORTAL_PROFILE.companyScreens.requiredErrors;
+
+      await loginAs({ loginPage, consolePage });
+      await test.step('Open All Companies > Add a Company', async () => {
+        await homePage.openAllCompanies();
+        await form.open();
+      });
+
+      await test.step('Submit without entering anything: stays on step 1, review does not open', async () => {
+        await form.submitExpectingErrors();
+      });
+
+      await test.step(`A message under each mandatory field (${expected.length})`, async () => {
+        const shown = await form.visibleMessages();
+        console.log(`${ENV_NAME} | empty submit messages: ${shown.join(' | ')}`);
+        expect.soft([...shown].sort(), 'messages shown after an empty Submit').toEqual([...expected].sort());
+        await form.captureScreen('Empty form submitted - mandatory field messages');
       });
       // Confirm is never reachable here: nothing is created
     }
