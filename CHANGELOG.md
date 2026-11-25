@@ -33,6 +33,7 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-11-25 16:45: Merged Derrick's d809005 (Login AUTH tests, Home in sheet order, Failover Operator ignored)](#2026-11-25-1645-merged-derricks-d809005-login-auth-tests-home-in-sheet-order-failover-operator-ignored)
 - [2026-11-25 16:20: TC-COMP-009 fixed: Host Swing Priority only on a Retail MID; card schemes checked on Edit Company Details](#2026-11-25-1620-tc-comp-009-fixed-host-swing-priority-only-on-a-retail-mid-card-schemes-checked-on-edit-company-details)
 - [2026-11-25 15:30: TC-AUTH-010 waits the real 15 minutes](#2026-11-25-1530-tc-auth-010-waits-the-real-15-minutes)
 - [2026-11-25 14:53: TC-AUTH-003 uses each sheet's Test Data (Fassbayar TD-01)](#2026-11-25-1453-tc-auth-003-uses-each-sheets-test-data-fassbayar-td-01)
@@ -129,6 +130,31 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-11-18: Structure built: one codebase, two portals](#2026-11-18-structure-built-one-codebase-two-portals)
 
 ---
+
+### 2026-11-25 16:45: Merged Derrick's d809005 (Login AUTH tests, Home in sheet order, Failover Operator ignored)
+
+**Why:** Kai Wen asked to merge Derrick's latest `main` into TRYOUTII, keeping the agreed structure. Studied first: everything fits the map (tests in module folders, shared flow in `common/flows/`, portal data in `portals.config.ts`, no test branches on the portal).
+
+| File / folder | Change (Derrick's, unless marked) |
+|---|---|
+| `common/tests/login/auth.spec.ts` | New: TC-AUTH-001..017 = sheet AUTH-001..017 on both portals; replaces `login.spec.ts` (TC-APH-001, removed). Smoke: TC-AUTH-001, 002 |
+| `common/flows/bankUserFlow.ts` | New: find / suspend / reinstate a bank user (Administrator + AUTH-006) |
+| `common/tests/home/home.spec.ts`, `common/tests/administrator/bankUsers.spec.ts` | Changed: Home in sheet order (Fassbayar TC-HOME-006); "Failover Operator" left out of Role checks |
+| `common/tests/login/README.md`, `common/tests/home/README.md` | New: case list per module folder |
+| `portals.config.ts` | Changed: `auth` users (TD-02 / TD-03) + `home.quicklinkCase / quicklinkId`. **Conflict kept both:** Kai Wen's `companyScreens` + Derrick's `auth` |
+| `README.md`, `CHANGELOG.md` | **Conflicts kept both**: Login (AUTH) row + Add a Company row; entries interleaved newest first |
+| `report-notes/uat-*/sheet_links.json` | Auto-merged: AUTH links + TC-COMP-010..013 both kept |
+| `explore/scan/auth*.scan.ts`, `buid.scan.ts`, `.gitignore` | New read-only scans; output ignored |
+
+Local commits only (973a2e3 Kai Wen's work, 23801c0 merge); not pushed. Backup branch: `backup-before-derrick-d809005-2026-11-25`. After the merge: types OK; APH 91 tests (Smoke 18), Fassbayar 92 (Smoke 19).
+
+**Before running the AUTH tests (not Smoke):** TC-AUTH-010 / 011 wait the real idle timeout (about 16 and 30 min per portal). Fassbayar TC-AUTH-003 types a wrong password on the main user `automationfb` (its sheet's Test Data is TD-01). TC-AUTH-006 suspends the lockout user only with `ADM_ALLOW_UAT_CHANGES=true`.
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-APH'; npx playwright test --list --grep "@smoke"
+$env:ENV_NAME='UAT-APH'; npx playwright test common/tests/login -g "Login page shows|valid bank user"
+```
 
 ### 2026-11-25 16:20: TC-COMP-009 fixed: Host Swing Priority only on a Retail MID; card schemes checked on Edit Company Details
 
