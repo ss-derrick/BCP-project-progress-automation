@@ -33,6 +33,7 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-11-25 17:41: TC-COMP-014 Maybank (CMP-013) and TC-COMP-015 Fasspay QR Host (CMP-019), APH](#2026-11-25-1741-tc-comp-014-maybank-cmp-013-and-tc-comp-015-fasspay-qr-host-cmp-019-aph)
 - [2026-11-25 17:32: Area "3.3 Add a Company - MID & host": final result screenshot only](#2026-11-25-1732-area-33-add-a-company---mid--host-final-result-screenshot-only)
 - [2026-11-25 16:23: Merged Derrick's d809005 (Login AUTH tests, Home in sheet order, Failover Operator ignored)](#2026-11-25-1623-merged-derricks-d809005-login-auth-tests-home-in-sheet-order-failover-operator-ignored)
 - [2026-11-25 16:20: TC-COMP-009 fixed: Host Swing Priority only on a Retail MID; card schemes checked on Edit Company Details](#2026-11-25-1620-tc-comp-009-fixed-host-swing-priority-only-on-a-retail-mid-card-schemes-checked-on-edit-company-details)
@@ -131,6 +132,35 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-11-18: Structure built: one codebase, two portals](#2026-11-18-structure-built-one-codebase-two-portals)
 
 ---
+
+### 2026-11-25 17:41: TC-COMP-014 Maybank (CMP-013) and TC-COMP-015 Fasspay QR Host (CMP-019), APH
+
+**Why:** Kai Wen asked to code APH baseline CMP-013 and CMP-019 (Smoke, area 3.3 Add a Company - MID & host), keeping the agreed structure. The open questions were answered from the live APH form first (read-only `explore/scan/addCompanyHosts.scan.ts`, `editQrMid.scan.ts`):
+- Maybank: the form offers every card scheme in the case's steps (MBB VISA / MBB Mastercard / JCB / UPI, and MBB AMEX); Retail OR AMEX per MID row; AMEX MID = exactly 10 digits (`regex_mid_mbb_amex`); Host Swing Priority only on the Retail row.
+- Fasspay QR Host: only Fasspay Wallet; ticking it shows 11 QR scheme boxes. The sheet says "tick 4" without naming them: DuitNow, TnG, Boost (Host Matrix HM-FP-01) + GrabPay (Kai Wen to confirm).
+- Company Details shows neither card schemes nor QR schemes: both checked on Edit Company Details (read only), like TC-COMP-009.
+
+| File / folder | Change |
+|---|---|
+| `common/creation/hostCompanyData.ts` | Changed (added): `qrSchemes` on a company / extra MID, `QR_SCHEMES` (11 keys + labels), `withExtraMid` accepts its own `mid` / `midPattern`, `tenDigitMid()` |
+| `common/pages/AddCompanyFormPage.ts` | Changed (added): `tickQrSchemes()` after the payment types, on row 0 and extra rows |
+| `common/pages/EditCompanyPage.ts` | Changed (added): `verifyMidRow` checks exactly the ticked QR schemes |
+| `common/tests/allCompanies/addCompany.spec.ts` | Changed: local helper `createAndCheckMids()` (fill, review, Confirm, listed Active, Company Details, Edit page); **TC-COMP-014** (Maybank Retail 15 digits + AMEX 10 digits) and **TC-COMP-015** (Fasspay Wallet + 4 QR schemes), `suite: ['smoke']`, `screenshots: 'final'` |
+| `report-notes/uat-aph/sheet_links.json` | Changed: TC-COMP-014 -> TC-APH-BP-CMP-013 (row 33), TC-COMP-015 -> TC-APH-BP-CMP-019 (row 38). Fassbayar not linked: its CMP-013 adds an IPP MID (plan code / tenure not given) and CMP-019 adds DuitNow Static QR |
+| `explore/scan/addCompanyHosts.scan.ts` · `editQrMid.scan.ts` · `.gitignore` | New read-only scans; output git-ignored |
+
+**Key code**
+```ts
+const data = withExtraMid(retail, { mid: tenDigitMid(retail), midPattern: MAYBANK_AMEX_MID, cardSchemes: ['MBB AMEX'], paymentTypes: ['amex'] });
+const fp: NewHostCompany = { ...createCompanyForHost(host), cardSchemes: [], paymentTypes: ['fasspayWallet'], qrSchemes: ['duitNow', 'tng', 'boost', 'grabpay'] };
+```
+
+**Run (APH, 17:37-17:40):** both **pass** (2 companies created), written as Pass to the online workbook (CMP-013 row 33, CMP-019 row 38). One "Final result" screenshot each.
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-APH'; npx playwright test common/tests/allCompanies/addCompany.spec.ts -g "Maybank company|Fasspay QR Host company"
+```
 
 ### 2026-11-25 17:32: Area "3.3 Add a Company - MID & host": final result screenshot only
 

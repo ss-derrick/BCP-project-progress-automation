@@ -41,3 +41,5 @@ __pycache__/
 /explore/scan/results/parent-details-*.json
 /explore/scan/results/find-company-*.json
 /explore/scan/results/mid-row2-*.json
+/explore/scan/results/add-company-hosts-*.json
+/explore/scan/results/edit-qr-mid-*.json

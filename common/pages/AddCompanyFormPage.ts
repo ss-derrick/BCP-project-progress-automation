@@ -111,11 +111,21 @@ export class AddCompanyFormPage extends BasePage {
       await expect(box, `Payment type "${type}" should be enabled for ${host.name}`).toBeEnabled();
       await box.check();
     }
+    await this.tickQrSchemes(row, n, data.qrSchemes);
 
     await this.fillPortalMidFields(row, n, data);
 
     await this.scrollToElement(row);
     await this.captureScreen(`MID: ${data.mid} (${host.name})`);
+  }
+
+  // QR schemes under Fasspay Wallet ("<key>QRCheckbox<n>"): shown once Fasspay Wallet is ticked (baseline CMP-019)
+  private async tickQrSchemes(row: Locator, n: number, schemes: string[] = []): Promise<void> {
+    for (const qr of schemes) {
+      const box = row.locator(`[name="${qr}QRCheckbox${n}"]`);
+      await expect(box, `QR scheme "${qr}" shown on MID row ${n + 1} (after Fasspay Wallet)`).toBeVisible();
+      await box.check();
+    }
   }
 
   // OVERRIDE in the portal page for MID-row fields only that portal has
@@ -431,6 +441,7 @@ export class AddCompanyFormPage extends BasePage {
         await expect(box, `Payment type "${type}" enabled for ${data.host.name} (MID row ${n + 1})`).toBeEnabled();
         await box.check();
       }
+      await this.tickQrSchemes(row, n, extra.qrSchemes);
       await this.fillPortalMidFields(row, n, { ...data, ...extra });   // APH Host Swing Priority / Fassbayar DBA
       await this.scrollToElement(row);
       await this.captureScreen(`MID row ${n + 1}: ${extra.mid} (${data.host.name}, ${extra.paymentTypes.join(' + ')})`);

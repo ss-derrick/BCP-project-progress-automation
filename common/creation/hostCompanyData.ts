@@ -31,32 +31,51 @@ export interface NewHostCompany {
   dba: string;                   // Fassbayar (max 25)
   // More MID rows of the same company ("Add another MID"), rows 1, 2, ... Same host as row 0.
   extraMids?: ExtraMid[];
+  // QR schemes ticked under Fasspay Wallet (Fasspay QR Host), e.g. ['duitNow', 'tng', 'boost', 'grabpay']
+  qrSchemes?: QrSchemeKey[];
 }
+
+// QR scheme boxes shown under Fasspay Wallet once it is ticked (scan 25 Nov 2026, APH,
+// explore/scan/addCompanyHosts.scan.ts): key = box prefix ("<key>QRCheckbox<row>"), value = label
+export const QR_SCHEMES = {
+  fasspay: 'Fasspay QR', alipay: 'Alipay QR', boost: 'Boost QR', grabpay: 'GrabPay QR', maybank: 'Maybank QR',
+  mcash: 'MCash QR', tng: 'TnG QR', unionpay: 'UnionPay QR', shopeepay: 'ShopeePay QR', wechatpaycn: 'WeChat Pay CN',
+  duitNow: 'DuitNow QR'
+} as const;
+export type QrSchemeKey = keyof typeof QR_SCHEMES;
 
 // One more MID row: its own unique MID, card schemes and payment types (portal-only values like row 0)
 export interface ExtraMid {
   mid: string;
   cardSchemes: string[];
   paymentTypes: PaymentTypeKey[];
+  qrSchemes?: QrSchemeKey[];
   hostSwingPriority: number;     // APH
   dba: string;                   // Fassbayar
 }
 
 // The company with one more MID row of the same host, e.g. Aeon Credit "Member Info on its own MID"
 // (baseline CMP-009). MID = row 0's 12-digit stamp + 3 other random digits, so it is unique and traceable.
+// row.mid / row.midPattern: a MID with another rule than the host's, e.g. Maybank AMEX = 10 digits
+// (baseline CMP-013, MAYBANK_AMEX_MID; tenDigitMid() below).
 export function withExtraMid(
   data: NewHostCompany,
-  row: { cardSchemes: string[]; paymentTypes: PaymentTypeKey[] }
+  row: { cardSchemes: string[]; paymentTypes: PaymentTypeKey[]; qrSchemes?: QrSchemeKey[]; mid?: string; midPattern?: RegExp }
 ): NewHostCompany {
   const taken = new Set([data.mid, ...(data.extraMids ?? []).map((m) => m.mid)]);
-  let mid = data.mid;
-  while (taken.has(mid)) mid = `${data.mid.slice(0, 12)}${String(randInt(0, 999)).padStart(3, '0')}`;
-  if (!data.host.midPattern.test(mid)) {
-    throw new Error(`Generated MID ${mid} does not match ${data.host.name}'s rule ${data.host.midPattern}`);
+  let mid = row.mid ?? data.mid;
+  while (!row.mid && taken.has(mid)) mid = `${data.mid.slice(0, 12)}${String(randInt(0, 999)).padStart(3, '0')}`;
+  const rule = row.midPattern ?? data.host.midPattern;
+  if (!rule.test(mid) || taken.has(mid)) {
+    throw new Error(`MID ${mid} does not match ${data.host.name}'s rule ${rule} or is already used`);
   }
-  const extra: ExtraMid = { mid, ...row, hostSwingPriority: data.hostSwingPriority, dba: data.dba };
+  const { mid: _m, midPattern: _p, ...rest } = row;
+  const extra: ExtraMid = { mid, ...rest, hostSwingPriority: data.hostSwingPriority, dba: data.dba };
   return { ...data, extraMids: [...(data.extraMids ?? []), extra] };
 }
+
+// A 10-digit MID from row 0's timestamp (MMddHHmmss), e.g. for a Maybank AMEX MID: unique per second, traceable
+export const tenDigitMid = (data: NewHostCompany): string => data.mid.slice(2, 12);
 
 // yyMMddHHmmss, e.g. 261118103045
 function stamp(): string {

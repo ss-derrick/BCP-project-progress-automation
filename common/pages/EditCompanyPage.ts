@@ -64,8 +64,9 @@ export class EditCompanyPage extends BasePage {
   //   card schemes   = the chosen options of select cardScheme<n> (none for a MID entered without one)
   //   APH            = Host Swing Priority box hostSwingPriority<n>, only where the form has one (Retail ticked)
   //   Fassbayar      = DBA box dba<n>
-  async verifyMidRow(m: { mid: string; cardSchemes: string[]; paymentTypes: string[]; hostSwingPriority: number; dba: string },
-    extraFields: string[]): Promise<void> {
+  //   QR schemes     = with m.qrSchemes: exactly those QR boxes ticked ("<key>QRCheckbox<n>", baseline CMP-019)
+  async verifyMidRow(m: { mid: string; cardSchemes: string[]; paymentTypes: string[]; hostSwingPriority: number; dba: string;
+    qrSchemes?: string[] }, extraFields: string[]): Promise<void> {
     const n = await this.midRowIndex(m.mid);
     expect.soft(n, `Edit Company Details: MID ${m.mid} listed in MID Settings`).toBeGreaterThanOrEqual(0);
     if (n < 0) return;
@@ -82,6 +83,11 @@ export class EditCompanyPage extends BasePage {
     }
     if (extraFields.includes('dba')) {
       await expect.soft(this.form.locator(`[name="dba${n}"]`), `MID ${m.mid}: DBA "${m.dba}"`).toHaveValue(m.dba);
+    }
+    if (m.qrSchemes) {
+      const ticked = await this.form.locator(`input[type=checkbox][id$="QRCheckbox${n}"]:checked`).evaluateAll((bs) =>
+        bs.map((b) => b.id.replace(/QRCheckbox\d+$/, '')));
+      expect.soft([...ticked].sort(), `MID ${m.mid}: QR schemes as entered`).toEqual([...m.qrSchemes].sort());
     }
     await this.form.locator(`select[name="cardScheme${n}"]`).locator('xpath=..').scrollIntoViewIfNeeded().catch(() => {});
     await this.captureScreen(`Edit Company Details - MID ${m.mid} (card schemes, ${extraFields.join(' / ')})`);
