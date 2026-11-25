@@ -17,6 +17,7 @@ import { ParentCompanySummaryPage } from '../pages/ParentCompanySummaryPage';
 import { cssMarks, failureCardShot } from '../utils/screenMarks';
 import { sheetCases } from '../utils/sheetExpected';
 import { explainMessages, failureParts } from '../utils/explainFailure';
+import { finalScreenshotOnly } from '../utils/testCase';
 
 // BASE TEST for every portal.
 //   common/tests/<module>/*  import { test } from '../../fixtures/base'
@@ -45,6 +46,7 @@ type SharedPages = {
 type AutoFixtures = {
   detectBlockedEnvironment: void;
   screenEveryPage: void;
+  finalScreen: void;
   failureScreen: void;
 };
 
@@ -69,7 +71,7 @@ export const test = base.extend<SharedPages & AutoFixtures>({
   // Off for one run: $env:STEP_SCREENSHOTS='false'
   screenEveryPage: [
     async ({ page }, use, testInfo) => {
-      if (process.env.STEP_SCREENSHOTS === 'false') return use();
+      if (process.env.STEP_SCREENSHOTS === 'false' || finalScreenshotOnly(testInfo.annotations)) return use();
       let busy = Promise.resolve();
       const onNavigate = (frame: import('@playwright/test').Frame) => {
         if (frame !== page.mainFrame()) return;
@@ -89,6 +91,21 @@ export const test = base.extend<SharedPages & AutoFixtures>({
       await use();
       page.off('framenavigated', onNavigate);
       await busy;
+    },
+    { auto: true }
+  ],
+
+  // testCase({ screenshots: 'final' }) (area 3.3 Add a Company - MID & host, Kai Wen 25 Nov 2026): no step / page
+  // screenshots during the test (captureScreen, captureStep, screenEveryPage skip it), ONE "Final result"
+  // screenshot when it ends without a failure. A failed test gets the failure screens below instead.
+  finalScreen: [
+    async ({ page }, use, testInfo) => {
+      await use();
+      if (!finalScreenshotOnly(testInfo.annotations) || testInfo.errors.length) return;
+      try {
+        const body = await page.screenshot({ fullPage: true, type: 'png', style: cssMarks('Final result') });
+        await testInfo.attach('screen: Final result', { body, contentType: 'image/png' });
+      } catch { /* page closed */ }
     },
     { auto: true }
   ],

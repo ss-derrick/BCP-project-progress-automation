@@ -33,6 +33,7 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-11-25 17:32: Area "3.3 Add a Company - MID & host": final result screenshot only](#2026-11-25-1732-area-33-add-a-company---mid--host-final-result-screenshot-only)
 - [2026-11-25 16:23: Merged Derrick's d809005 (Login AUTH tests, Home in sheet order, Failover Operator ignored)](#2026-11-25-1623-merged-derricks-d809005-login-auth-tests-home-in-sheet-order-failover-operator-ignored)
 - [2026-11-25 16:20: TC-COMP-009 fixed: Host Swing Priority only on a Retail MID; card schemes checked on Edit Company Details](#2026-11-25-1620-tc-comp-009-fixed-host-swing-priority-only-on-a-retail-mid-card-schemes-checked-on-edit-company-details)
 - [2026-11-25 15:30: TC-AUTH-010 waits the real 15 minutes](#2026-11-25-1530-tc-auth-010-waits-the-real-15-minutes)
@@ -130,6 +131,33 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-11-18: Structure built: one codebase, two portals](#2026-11-18-structure-built-one-codebase-two-portals)
 
 ---
+
+### 2026-11-25 17:32: Area "3.3 Add a Company - MID & host": final result screenshot only
+
+**Why:** Kai Wen: for the 3.3 cases one screenshot of the final result is enough; a screenshot of every step made those results confusing.
+
+| File / folder | Change |
+|---|---|
+| `common/utils/testCase.ts` | Changed (added): option `screenshots: 'final'` + `finalScreenshotOnly()` |
+| `common/pages/BasePage.ts` | Changed (added): `captureScreen` / `captureStep` / `captureFullBox` skip a final-only test |
+| `common/fixtures/base.ts` | Changed (added): `screenEveryPage` skips a final-only test; new auto fixture `finalScreen` takes ONE "Final result" screenshot when the test ends without a failure. Failure screens unchanged |
+| `common/tests/allCompanies/addCompany.spec.ts`, `addCompanyValidation.spec.ts` | Changed: `screenshots: 'final'` on the 3.3 tests TC-COMP-001 (CMP-014), 002 (CMP-014), 003 (CMP-091), 009 (CMP-009) |
+
+Every other test keeps all its step screenshots (default unchanged).
+
+**Key code**
+```ts
+testCase({ id: 'TC-COMP-009', ..., screenshots: 'final' })   // -> annotation { type: 'screenshots', description: 'final' }
+if (finalScreenshotOnly(test.info().annotations)) return;   // BasePage capture helpers
+```
+
+**Checked (APH):** TC-COMP-002 passed with one screenshot (`evidence/TC-COMP-002/01-final-result.png`); TC-COMP-013 (not 3.3) still has its 5 step screenshots.
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-APH'; npx playwright test common/tests/allCompanies/addCompanyValidation.spec.ts -g "only Retail or IPP"
+# then: execution-report-uat-aph\evidence\TC-COMP-002\ holds only 01-final-result.png
+```
 
 ### 2026-11-25 16:23: Merged Derrick's d809005 (Login AUTH tests, Home in sheet order, Failover Operator ignored)
 

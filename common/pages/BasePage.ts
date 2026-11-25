@@ -1,6 +1,7 @@
 import { test, Page, Locator } from '@playwright/test';
 import { DEMO_MODE, Demo } from '../../portals.config';
 import { markedScreenshot } from '../utils/screenMarks';
+import { finalScreenshotOnly } from '../utils/testCase';
 
 // Shared helpers for all page objects. Every page class extends this.
 export abstract class BasePage {
@@ -69,6 +70,7 @@ export abstract class BasePage {
   // the test. Shown in the Test Execution Report as one of the test's
   // screenshots, in the order they were taken.
   async captureScreen(label: string): Promise<void> {
+    if (finalScreenshotOnly(test.info().annotations)) return;   // testCase screenshots: 'final'
     // caption bar + error messages boxed in red (common/utils/screenMarks.ts)
     const body = await markedScreenshot(this.page, { caption: label }, true);
     if (!body) return;
@@ -84,6 +86,7 @@ export abstract class BasePage {
   // Off for one run: $env:STEP_SCREENSHOTS='false'
   async captureStep(label: string): Promise<void> {
     if (process.env.STEP_SCREENSHOTS === 'false') return;
+    if (finalScreenshotOnly(test.info().annotations)) return;   // testCase screenshots: 'final'
     const body = await markedScreenshot(this.page, { caption: label });
     if (body) await test.info().attach(`screen: ${label}`, { body, contentType: 'image/jpeg' });
   }
@@ -92,6 +95,7 @@ export abstract class BasePage {
   // fixed height). The box is stretched to fit all its content,
   // captured, then put back.
   async captureFullBox(box: Locator, label: string): Promise<void> {
+    if (finalScreenshotOnly(test.info().annotations)) return;   // testCase screenshots: 'final'
 
     await this.scrollToElement(box);
 

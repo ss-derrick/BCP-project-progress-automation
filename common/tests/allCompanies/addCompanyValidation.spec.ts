@@ -17,6 +17,7 @@ test.describe('Add a Company - MID Settings validation (shared)', () => {
     'Global Payment: only Retail or IPP can be selected, one at a time',
     testCase({
       id: 'TC-COMP-002', module: 'Add a Company', priority: 'High',
+      screenshots: 'final',   // area 3.3 Add a Company - MID & host: final result screenshot only
       gaps: [{
         description: 'Payment-type rules are checked for Global Payment only; the rules of the other Service Providers (e.g. AmBank auto-ticks My Debit) are not.',
         impact: 'A wrong payment-type rule on another host would not be caught.'
@@ -72,6 +73,7 @@ test.describe('Add a Company - MID Settings validation (shared)', () => {
     'A MID that already exists is rejected at Submit',
     testCase({
       id: 'TC-COMP-003', module: 'Add a Company', priority: 'High',
+      screenshots: 'final',   // area 3.3 Add a Company - MID & host: final result screenshot only
       gaps: [{
         description: 'Duplicate check is tested for the MID only, with one known MID per environment (common/testdata/existingMids.ts); duplicate Business Name, BRN or User ID Prefix are not tested.',
         impact: 'A defect in the other duplicate checks would not be caught.'

@@ -17,7 +17,15 @@ export interface TestCaseMeta {
   gaps?: { description: string; impact: string }[];
   // What must be tested by hand instead -> "Human Action Required"
   manual?: { title: string; reason: string; handling: string }[];
+  // Screenshots in the report. Not set / 'all' = every step and screen (default). 'final' = only ONE
+  // "Final result" screenshot at the end; if the test fails, the red failure screens are still shown.
+  // Used by the baseline area "3.3 Add a Company - MID & host" (Kai Wen, 25 Nov 2026).
+  screenshots?: 'all' | 'final';
 }
+
+// true when the running test asked for the final screenshot only (testCase screenshots: 'final')
+export const finalScreenshotOnly = (annotations: { type: string; description?: string }[]): boolean =>
+  annotations.some((a) => a.type === 'screenshots' && a.description === 'final');
 
 // Attach report metadata to a test:
 //   test('Title', testCase({ id, module, priority }), async (...) => { ... })
@@ -31,7 +39,8 @@ export function testCase(meta: TestCaseMeta): TestDetails {
       { type: 'module', description: meta.module },
       { type: 'priority', description: meta.priority },
       ...(meta.gaps ?? []).map((g) => ({ type: 'gap', description: JSON.stringify(g) })),
-      ...(meta.manual ?? []).map((m) => ({ type: 'human-action', description: JSON.stringify(m) }))
+      ...(meta.manual ?? []).map((m) => ({ type: 'human-action', description: JSON.stringify(m) })),
+      ...(meta.screenshots === 'final' ? [{ type: 'screenshots', description: 'final' }] : [])
     ]
   };
 }
