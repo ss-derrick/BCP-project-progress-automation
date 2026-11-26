@@ -30,7 +30,7 @@ system-portal-automation/
 │   │   ├── login/                    auth.spec.ts
 │   │   ├── home/                     (empty)
 │   │   ├── allCompanies/             addCompany, addCompanyValidation, addCompanyCardScheme, companySummary, companyDetails, editCompany, parentCompany
-│   │   ├── manageMobileUsers/        (empty)
+│   │   ├── manageMobileUsers/        mobileUsers.spec.ts
 │   │   ├── manageReaders/            (empty)
 │   │   ├── manageTransactions/       transactionSummary.spec.ts
 │   │   ├── manageCreditSettlements/  creditSettlement.spec.ts
@@ -107,6 +107,7 @@ suite were removed the same day; only code written for this structure is left. T
 | Transaction Summary | shared (TC-TRX-001) |
 | Bill Payment Report | Fassbayar only (TC-BILL-001) |
 | Manage Credit Settlements | shared, written by Derrick, merged 18 Nov 2026 (TC-CS-001 … 009, `@credit-settlement`) |
+| Manage Mobile Users | shared, written by Derrick, merged 26 Nov 2026 (TC-MU-001..029 = sheet MU-001..029; APH has no MU-009, Fassbayar no 011/020/022). Page `MobileUsersPage`; portal differences: `portals.config.ts` `mobileUsers`. Details: `common/tests/manageMobileUsers/README.md` |
 | Company list, company details, Parent Company, bulk upload, logo | not rebuilt yet |
 
 Next module: write it once in `common/pages` (+ a small portal override where the screen differs),

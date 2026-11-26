@@ -43,3 +43,4 @@ __pycache__/
 /explore/scan/results/mid-row2-*.json
 /explore/scan/results/add-company-hosts-*.json
 /explore/scan/results/edit-qr-mid-*.json
+/explore/scan/results/mobileUsers-*.json

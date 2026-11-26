@@ -14,6 +14,7 @@ import { ReadersPage } from '../pages/ReadersPage';
 import { CompanyDetailsPage } from '../pages/CompanyDetailsPage';
 import { EditCompanyPage } from '../pages/EditCompanyPage';
 import { ParentCompanySummaryPage } from '../pages/ParentCompanySummaryPage';
+import { MobileUsersPage } from '../pages/MobileUsersPage';
 import { cssMarks, failureCardShot } from '../utils/screenMarks';
 import { sheetCases } from '../utils/sheetExpected';
 import { explainMessages, failureParts } from '../utils/explainFailure';
@@ -41,6 +42,7 @@ type SharedPages = {
   companyDetailsPage: CompanyDetailsPage;
   editCompanyPage: EditCompanyPage;
   parentCompanySummaryPage: ParentCompanySummaryPage;
+  mobileUsersPage: MobileUsersPage;
 };
 
 type AutoFixtures = {
@@ -64,6 +66,7 @@ export const test = base.extend<SharedPages & AutoFixtures>({
   companyDetailsPage: async ({ page }, use) => { await use(new CompanyDetailsPage(page)); },
   editCompanyPage: async ({ page }, use) => { await use(new EditCompanyPage(page)); },
   parentCompanySummaryPage: async ({ page }, use) => { await use(new ParentCompanySummaryPage(page)); },
+  mobileUsersPage: async ({ page }, use) => { await use(new MobileUsersPage(page)); },
 
   // A step screenshot of EVERY page the test lands on (report: one per screen, in order), so a failure
   // can be traced screen by screen. Pages whose page objects already shoot every screen are left out:
@@ -79,7 +82,7 @@ export const test = base.extend<SharedPages & AutoFixtures>({
           try {
             await page.waitForLoadState('load', { timeout: 15_000 });
             const path = new URL(page.url()).pathname;
-            if (/^\/(admin|reader|auth|login|console)(\/|$)/.test(path) || path === '/') return;   // shot by their page objects / login flow
+            if (/^\/(admin|reader|mobileUser|auth|login|console)(\/|$)/.test(path) || path === '/') return;   // shot by their page objects / login flow
             const title = (await page.locator('.barPaddTitle, .title24Black').first().innerText({ timeout: 1_000 }).catch(() => '')).trim();
             // caption + red boxes via screenshot-only CSS (the test may be clicking meanwhile)
             const body = await page.screenshot({ fullPage: true, type: 'jpeg', quality: 70, style: cssMarks(`Screen: ${title || path}`) });

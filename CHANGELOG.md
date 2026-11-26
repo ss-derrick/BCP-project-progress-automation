@@ -33,6 +33,8 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-11-26 10:56: Merged Derrick's e0e5d77 (Manage Mobile Users TC-MU-001..029)](#2026-11-26-1056-merged-derricks-e0e5d77-manage-mobile-users-tc-mu-001029)
+- [2026-11-26 01:21: Manage Mobile Users tests TC-MU-001..029 for both portals](#2026-11-26-0121-manage-mobile-users-tests-tc-mu-001029-for-both-portals)
 - [2026-11-25 17:41: TC-COMP-014 Maybank (CMP-013) and TC-COMP-015 Fasspay QR Host (CMP-019), APH](#2026-11-25-1741-tc-comp-014-maybank-cmp-013-and-tc-comp-015-fasspay-qr-host-cmp-019-aph)
 - [2026-11-25 17:32: Area "3.3 Add a Company - MID & host": final result screenshot only](#2026-11-25-1732-area-33-add-a-company---mid--host-final-result-screenshot-only)
 - [2026-11-25 17:23: README lists TC-COMP-010..013 (entry added 26 Nov)](#2026-11-25-1723-readme-lists-tc-comp-010013-entry-added-26-nov)
@@ -134,6 +136,70 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ---
 
+### 2026-11-26 10:56: Merged Derrick's e0e5d77 (Manage Mobile Users TC-MU-001..029)
+
+**Why:** Kai Wen asked to merge Derrick's latest commit (`ss-derrick/BCP-project-progress-automation` main, e0e5d77) into TryOut, keeping the agreed structure. Studied before merging: every new file sits in its agreed place (`common/pages/MobileUsersPage.ts`, `common/tests/manageMobileUsers/mobileUsers.spec.ts`, `explore/scan/`), the portal differences are in `portals.config.ts` (`mobileUsers`), with no portal checks in the code, data-changing cases are behind `ADM_ALLOW_UAT_CHANGES`, and no shared account gets a wrong password. Backup branch: `backup-before-derrick-e0e5d77-2026-11-26`.
+
+| File / folder | Change |
+|---|---|
+| everything in e0e5d77 | Taken as Derrick wrote it (see his 01:21 entry below) |
+| `common/fixtures/base.ts` | Conflict: kept both, i.e. Kai Wen's `companyDetailsPage`, `editCompanyPage`, `parentCompanySummaryPage` and Derrick's `mobileUsersPage` |
+| `.gitignore` | Conflict: kept both sets of scan-result patterns |
+| `CHANGELOG.md` | Conflict: kept both; Derrick's 26 Nov 01:21 entry sits above Kai Wen's 25 Nov entries (newest first) |
+| `README.md` | Changed: tree `manageMobileUsers/ mobileUsers.spec.ts`; module table row "Manage Mobile Users" |
+
+**Checks after the merge:** `tsc --noEmit` clean. Test count: APH 122 (Smoke 21), Fassbayar 123 (Smoke 22); the Mobile Users spec adds 29 on each portal. Every sheet link is valid JSON with no new shared rows. Not run on UAT.
+
+**How to run / check**
+```powershell
+npx tsc --noEmit -p .
+$env:ENV_NAME='UAT-APH'; npx playwright test --list
+$env:ENV_NAME='UAT-APH'; npx playwright test common/tests/manageMobileUsers
+```
+
+### 2026-11-26 01:21: Manage Mobile Users tests TC-MU-001..029 for both portals
+
+**Why:** the user asked for test cases from APH sheet rows 119-146 (TC-APH-BP-MU-001..029) and Fassbayar rows 134-159
+(TC-FB-BP-MU-001..029), built from every related tab and the portal, then run, with results synced to both workbooks and
+reports. Both sheets have mostly the same cases (APH has no MU-009; Fassbayar has no MU-011, 020, 022), so one shared
+spec covers both, and the IDs follow the sheet numbers.
+
+| File / folder | Change |
+|---|---|
+| `common/tests/manageMobileUsers/mobileUsers.spec.ts` | New: TC-MU-001..029 |
+| `common/tests/manageMobileUsers/README.md` | Changed: case table, test data, how the cases are run |
+| `common/pages/MobileUsersPage.ts` | New: page object (list, search, register form, flags, company finder) |
+| `common/pages/AdministratorPage.ts`, `common/pages/ReadersPage.ts` | Changed: `statusHistory()` / `exportCsv()` moved up to the shared admin page |
+| `common/fixtures/base.ts` | Changed: `mobileUsersPage` fixture; `/mobileUser` pages are shot by the page object |
+| `portals.config.ts` | Changed: `MobileUserRules` (sheet cases, TD-06 / TD-07 companies, failover / Counter No / Fasstap per portal) |
+| `report-notes/uat-aph/sheet_links.json`, `report-notes/uat-fassbayar/sheet_links.json` | Changed: TC-MU-0xx -> rows 119-146 / 134-159 |
+| `explore/scan/mobileUsers.scan.ts`, `muUsers.scan.ts`, `muDate.scan.ts` | New: read-only exploration and probes |
+| `.env` (local, not in git) | Workbook paths set back to the OneDrive files (they had been changed to SharePoint web links) |
+
+**Key code**
+
+```ts
+// a case only in the other portal's sheet: skipped as "Applicable for ... only", left out of this portal's report
+const inSheet = (n: string) => test.skip(!MU.sheetCases.includes(n), `Applicable for ${OTHER} only: ...`);
+// data-changing cases only touch the automation's own users (qamu + 6 digits) on the TD-07 working company
+```
+
+**Result (26 Nov):**
+
+| Portal | Pass | Fail | Skipped |
+|---|---|---|---|
+| APH | 18 | 4 | 6 |
+| Fassbayar | 14 | 2 | 10 |
+
+- Fails on both portals:
+  - MU-007: no MID gives "Please select at least one MID"; an existing ID gives "Duplicated. Not Available" (sheet: "Mobile User ID already exists"); a 7-digit contact is accepted. Fassbayar also rejects a 3-character ID (needs 4, OQ-FB-22).
+  - MU-014: a 7-digit contact is accepted on Edit.
+- Fails on APH only:
+  - MU-016: the Reinstate form has no "Suspended" badge.
+  - MU-022: Status History lists the oldest entry first.
+- Fassbayar register, edit and suspend cases are blocked: TD-07 TEST COMPANY AUTOMATION 1 has no Available TID.
+
+**How to run / check:** `$env:ENV_NAME='UAT-APH'; npx playwright test common/tests/manageMobileUsers` (add `$env:ADM_ALLOW_UAT_CHANGES='true'` for 005, 010, 013, 016)
 ### 2026-11-25 17:41: TC-COMP-014 Maybank (CMP-013) and TC-COMP-015 Fasspay QR Host (CMP-019), APH
 
 **Why:** Kai Wen asked to code APH baseline CMP-013 and CMP-019 (Smoke, area 3.3 Add a Company - MID & host), keeping the agreed structure. The open questions were answered from the live APH form first (read-only `explore/scan/addCompanyHosts.scan.ts`, `editQrMid.scan.ts`):
