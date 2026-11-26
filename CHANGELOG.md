@@ -35,6 +35,7 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 - [2026-11-25 17:41: TC-COMP-014 Maybank (CMP-013) and TC-COMP-015 Fasspay QR Host (CMP-019), APH](#2026-11-25-1741-tc-comp-014-maybank-cmp-013-and-tc-comp-015-fasspay-qr-host-cmp-019-aph)
 - [2026-11-25 17:32: Area "3.3 Add a Company - MID & host": final result screenshot only](#2026-11-25-1732-area-33-add-a-company---mid--host-final-result-screenshot-only)
+- [2026-11-25 17:23: README lists TC-COMP-010..013 (entry added 26 Nov)](#2026-11-25-1723-readme-lists-tc-comp-010013-entry-added-26-nov)
 - [2026-11-25 16:23: Merged Derrick's d809005 (Login AUTH tests, Home in sheet order, Failover Operator ignored)](#2026-11-25-1623-merged-derricks-d809005-login-auth-tests-home-in-sheet-order-failover-operator-ignored)
 - [2026-11-25 16:20: TC-COMP-009 fixed: Host Swing Priority only on a Retail MID; card schemes checked on Edit Company Details](#2026-11-25-1620-tc-comp-009-fixed-host-swing-priority-only-on-a-retail-mid-card-schemes-checked-on-edit-company-details)
 - [2026-11-25 15:30: TC-AUTH-010 waits the real 15 minutes](#2026-11-25-1530-tc-auth-010-waits-the-real-15-minutes)
@@ -187,6 +188,19 @@ if (finalScreenshotOnly(test.info().annotations)) return;   // BasePage capture 
 ```powershell
 $env:ENV_NAME='UAT-APH'; npx playwright test common/tests/allCompanies/addCompanyValidation.spec.ts -g "only Retail or IPP"
 # then: execution-report-uat-aph\evidence\TC-COMP-002\ holds only 01-final-result.png
+```
+
+### 2026-11-25 17:23: README lists TC-COMP-010..013 (entry added 26 Nov)
+
+**Why:** The README module table did not list the 25 Nov company-screen cases. The commit (8c62191) had no CHANGELOG entry; added on 26 Nov 9:55 during the structure check, so every change is recorded.
+
+| File / folder | Change |
+|---|---|
+| `README.md` | Changed: tree line `allCompanies/` + companyDetails, editCompany, parentCompany; module table row "Company Details / Edit Company / Parent Company Summary" (TC-COMP-010..013) |
+
+**How to run / check**
+```powershell
+npm run md   # README.html
 ```
 
 ### 2026-11-25 16:23: Merged Derrick's d809005 (Login AUTH tests, Home in sheet order, Failover Operator ignored)
