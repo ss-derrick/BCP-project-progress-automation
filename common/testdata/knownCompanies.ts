@@ -75,3 +75,31 @@ export const reinstateAuthoriserCompanies: Record<string, ReinstateAuthoriserCom
 
 export const reinstateAuthoriserCompanyFor = (env: string): ReinstateAuthoriserCompany | undefined =>
   Object.entries(reinstateAuthoriserCompanies).find(([name]) => name.toUpperCase() === env.toUpperCase())?.[1];
+
+// Company that the Suspend / Reinstate tests REALLY suspend and reinstate (CMP-067, TC-COMP-030; also the blank-remarks
+// Submit of CMP-068 / 092 and the authoriser of CMP-095, TC-COMP-038). Only with ADM_ALLOW_UAT_CHANGES=true.
+// APH: Kai Wen 30 Nov 2026 - test_create_aph, MID 202611391010001 (ACTIVE, no parent, created 30 Nov 2026).
+// Fassbayar: not given yet (to be provided by Kai Wen).
+export interface SuspendTestCompany { businessName: string; mid: string; note: string }
+
+export const suspendTestCompanies: Record<string, SuspendTestCompany> = {
+  'UAT-APH': { businessName: 'test_create_aph', mid: '202611391010001', note: 'Kai Wen 30 Nov 2026: suspended and reinstated by the tests' }
+  // 'UAT-FASSBAYAR': to be provided by Kai Wen
+};
+
+export const suspendTestCompanyFor = (env: string): SuspendTestCompany | undefined =>
+  Object.entries(suspendTestCompanies).find(([name]) => name.toUpperCase() === env.toUpperCase())?.[1];
+
+// A company that is ALREADY Suspended, read only (CMP-098, TC-COMP-041). What it has decides what can be checked:
+// View Parent only with a parent, Reinstate Authoriser only when its authoriser is suspended too.
+// Fassbayar: the sheet's 112233445566778-HLB (TEST_DUP_CHILD). APH: 112233445566778 is not on APH (scan 30 Nov 2026);
+// 202610011010004 "suspended acc" is (Suspended since 01 Oct 2026, no parent, authoriser active) - to be confirmed by Kai Wen.
+export interface SuspendedCompany { mid: string; businessName: string; parent: boolean; authoriserSuspended: boolean; note: string }
+
+export const suspendedCompanies: Record<string, SuspendedCompany> = {
+  'UAT-APH': { mid: '202610011010004', businessName: 'suspended acc', parent: false, authoriserSuspended: false, note: 'Seen 30 Nov 2026 (scan); not the test data in the sheet' },
+  'UAT-FASSBAYAR': { mid: '112233445566778', businessName: 'TEST_DUP_CHILD', parent: true, authoriserSuspended: true, note: 'Sheet test data (CMP-098)' }
+};
+
+export const suspendedCompanyFor = (env: string): SuspendedCompany | undefined =>
+  Object.entries(suspendedCompanies).find(([name]) => name.toUpperCase() === env.toUpperCase())?.[1];

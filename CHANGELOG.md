@@ -33,6 +33,7 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-11-30 16:16: TC-COMP-029..041: Status & authoriser (CMP-066..071, 092..098), Suspend forms on ReinstateFormPage](#2026-11-30-1616-tc-comp-029041-status--authoriser-cmp-066071-092098-suspend-forms-on-reinstateformpage)
 - [2026-11-30 16:02: Dry run of APH area 3.8 Status & authoriser (CMP-066..071, 092..098): read-only scan](#2026-11-30-1602-dry-run-of-aph-area-38-status--authoriser-cmp-066071-092098-read-only-scan)
 - [2026-11-30 15:50: Workbook sync always through Excel (closed workbook opened hidden, saved, closed)](#2026-11-30-1550-workbook-sync-always-through-excel-closed-workbook-opened-hidden-saved-closed)
 - [2026-11-30 15:39: TC-COMP-028 (APH CMP-059): Fassbayar Sync Status and Sync History, first APH-only spec](#2026-11-30-1539-tc-comp-028-aph-cmp-059-fassbayar-sync-status-and-sync-history-first-aph-only-spec)
@@ -275,6 +276,50 @@ for attempt in range(1, 7):
 ```powershell
 npm run workbook:check -- UAT-APH   # dry run: Python, workbook, lock, rows that would be written
 npm run workbook:sync -- UAT-APH    # write the last results (close the workbook in Excel desktop first)
+```
+
+### 2026-11-30 16:16: TC-COMP-029..041: Status & authoriser (CMP-066..071, 092..098), Suspend forms on ReinstateFormPage
+
+**Why:** after the 16:02 dry run Kai Wen asked to code area 3.8 Status & authoriser in the agreed structure, with test data for CMP-067 on APH: **test_create_aph, MID 202611391010001** (checked read-only: ACTIVE, no parent, created 30 Nov). Kai Wen also asked to show each case's category (sheet Tier): Tier S cases get `suite: ['smoke']` (@smoke), every case's comment names its Tier.
+
+| TC | Baseline | Tier | What / how |
+|---|---|---|---|
+| TC-COMP-029 | CMP-066 | S (Smoke) | Suspend Company Access form on TD-07, read only |
+| TC-COMP-030 | CMP-067 | S (Smoke) | Suspend (High Risk, then Others) + reinstate test_create_aph; checks details, Status History, list; **ADM_ALLOW_UAT_CHANGES only**; reinstates in `finally` |
+| TC-COMP-031 | CMP-068 | F (Full) | Counter on TD-07 (read only); blank Submit on the test company only with UAT changes |
+| TC-COMP-032 | CMP-069 | R (Regression) | Human action: Merchant Portal (not in this framework) |
+| TC-COMP-033 | CMP-070 | R (Regression) | Human action: Reset Password email (sheet HAR) |
+| TC-COMP-034 | CMP-071 | R (Regression) | Human action: device (sheet HAR) |
+| TC-COMP-035 | CMP-092 | F (Full) | As 031 for Suspend Authoriser |
+| TC-COMP-036 | CMP-093 | R (Regression) | Human action: Merchant Portal |
+| TC-COMP-037 | CMP-094 | S (Smoke) | Suspend Authoriser form on TD-07, read only; Reason "Others" only (OQ-APH-23) |
+| TC-COMP-038 | CMP-095 | S (Smoke) | Suspend + reinstate the authoriser of test_create_aph; **ADM_ALLOW_UAT_CHANGES only** |
+| TC-COMP-039 | CMP-096 | R (Regression) | Human action: device (sheet HAR) |
+| TC-COMP-040 | CMP-097 | F (Full) | First Suspended company on the list, still searchable, read only |
+| TC-COMP-041 | CMP-098 | R (Regression) | Already Suspended company (`suspendedCompanies`: APH 202610011010004, Fassbayar 112233445566778), read only |
+
+| File / folder | Change |
+|---|---|
+| `common/pages/ReinstateFormPage.ts` | Changed (added): Suspend Company Access / Suspend Authoriser (`SuspendForm`, `StatusForm`, `SUSPEND_REASONS`), `verifyFields(form)`, `openForm(form)`, `submitWith(form, reason, remarks)` (stops before Submit in preview) |
+| `common/tests/allCompanies/companyStatusForms.spec.ts` | Changed (added): describe `@company-status-authoriser`, TC-COMP-029..041; Tier noted on CMP-104..106 too |
+| `common/testdata/knownCompanies.ts` | Changed (added): `suspendTestCompanies` (APH test_create_aph; Fassbayar to be provided), `suspendedCompanies` |
+| `report-notes/uat-aph/sheet_links.json`, `report-notes/uat-fassbayar/sheet_links.json` | Changed: TC-COMP-029..041 (APH rows 73-78, 94-100; Fassbayar 83-88, 108-114) |
+| `README.md` | Changed: module row |
+
+**Key code**
+```ts
+await rf.openForm('Suspend Company Access');          // details button (form POST) -> /company/suspend
+await rf.verifyFields('Suspend Authoriser');          // Reason options = SUSPEND_REASONS[form]
+requireUatChanges('suspends and reinstates the suspend test company');   // 030 / 038
+await rf.submitWith('Suspend Company Access', reason, remarks);          // stopBeforeSaving in preview
+```
+
+**Run (APH 30 Nov 16:1x):** 5 pass (029, 031, 035, 040, 041), **1 fail: TC-COMP-037** (Reason offers "Resigned" / "Others", default Resigned; OQ-APH-23), 7 skipped (030 / 038 need ADM_ALLOW_UAT_CHANGES; 032 / 033 / 034 / 036 / 039 human action). Workbook: 13 Automation IDs + 8 results. Counts: APH 148 tests (Smoke 25), Fassbayar 148 (Smoke 26).
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-APH'; npx playwright test --grep "@company-status-authoriser"
+# with real suspend / reinstate (only when the team allows it): ADM_ALLOW_UAT_CHANGES=true in .env
 ```
 
 ### 2026-11-30 16:02: Dry run of APH area 3.8 Status & authoriser (CMP-066..071, 092..098): read-only scan
