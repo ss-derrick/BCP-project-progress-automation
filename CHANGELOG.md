@@ -33,6 +33,9 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-11-30 15:39: TC-COMP-028 (APH CMP-059): Fassbayar Sync Status and Sync History, first APH-only spec](#2026-11-30-1539-tc-comp-028-aph-cmp-059-fassbayar-sync-status-and-sync-history-first-aph-only-spec)
+- [2026-11-30 15:20: Workbook open in Excel (AutoSave): results written through Excel, not over the file](#2026-11-30-1520-workbook-open-in-excel-autosave-results-written-through-excel-not-over-the-file)
+- [2026-11-30 15:13: Workbook sync waits for / explains a workbook open in Excel (no Python traceback)](#2026-11-30-1513-workbook-sync-waits-for--explains-a-workbook-open-in-excel-no-python-traceback)
 - [2026-11-30 14:54: Merged Derrick's 7c4d232 (Add a Company validation TC-COMP-020..024, list tests TC-COMP-016..019, workbook sync on every PC); Kai Wen's CMP-104/105/106 renumbered TC-COMP-025/026/027](#2026-11-30-1454-merged-derricks-7c4d232-add-a-company-validation-tc-comp-020024-list-tests-tc-comp-016019-workbook-sync-on-every-pc-kai-wens-cmp-104105106-renumbered-tc-comp-025026027)
 - [2026-11-30 14:48: Workbook sync works on every PC (finds the synced workbook itself; workbook:check / workbook:sync)](#2026-11-30-1448-workbook-sync-works-on-every-pc-finds-the-synced-workbook-itself-workbookcheck--workbooksync)
 - [2026-11-30 14:33: Add a Company field validation: TC-COMP-020..024 (CMP-032..035, 040)](#2026-11-30-1433-add-a-company-field-validation-tc-comp-020024-cmp-032035-040)
@@ -151,6 +154,115 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-11-18: Structure built: one codebase, two portals](#2026-11-18-structure-built-one-codebase-two-portals)
 
 ---
+
+### 2026-11-30 15:20: Workbook open in Excel (AutoSave): results written through Excel, not over the file
+
+**Why:** after the 15:13 fix the results still did not reach the APH workbook: the sync wrote the local
+OneDrive file while Excel desktop had it open with AutoSave on. Excel keeps its own copy, saved it over the
+file at 15:15 (Status back to "Not Run") and OneDrive was left on "Sync pending" between the two versions.
+Writing the file while Excel has it open can never work, so then the values now go in through Excel itself
+and AutoSave uploads them to SharePoint. Re-synced with `npm run workbook:sync -- UAT-APH` (Excel closed):
+CMP-104 Pass, CMP-105 Blocked, CMP-106 Pass, Automation IDs TC-COMP-025/026/027.
+
+```mermaid
+flowchart LR
+  R[last_execution_results.json] --> P[update_workbook.py --values-out]
+  P --> Q{workbook open in Excel desktop?}
+  Q -- yes --> X[write_open_workbook.ps1: cells set through Excel COM] --> A[AutoSave uploads to SharePoint]
+  Q -- no --> F[update_workbook.py writes the .xlsx, backup first] --> O[OneDrive uploads the file]
+```
+
+| File / folder | Change |
+|---|---|
+| `tools/workbook-results/write_open_workbook.ps1` | New: finds the workbook in the running Excel, finds the header / TC ID rows and writes Status, Actual Result, Tester, Execution Date, Build, Automation ID; exit 3 = not open in Excel; waits while Excel is busy; says "save it" when AutoSave is off. A range's 2-D `Value2` is returned with `,` + `Write-Output -NoEnumerate` (PowerShell would flatten it and the header row was "not found"). Tested 15:27 with the workbook open: rows 106-108 written, AutoSave saved (`Saved=True`) |
+| `tools/workbook-results/update_workbook.py` | Changed: values worked out first (`values_by_case`); `--values-out <json>` saves them without opening the workbook |
+| `tools/workbook-results/workbook.js` | Changed: new `syncWorkbook()`: through Excel when the workbook is open there, else the file write |
+| `scripts/workbook-sync.js` | Changed: uses `syncWorkbook()` (npm run workbook:sync / workbook:check) |
+| `common/reporters/executionReport.ts` | Changed: the sync after every run uses `syncWorkbook()` |
+| `CHANGELOG.md` | Changed: this entry |
+
+**Key code**
+```js
+// workbook.js syncWorkbook()
+const calc = spawnSync(python.cmd, [...base, '--values-out', values], { encoding: 'utf8' });
+const xl = spawnSync('powershell', [..., '-File', 'write_open_workbook.ps1', '-Workbook', workbook, '-Values', values]);
+if (xl.status !== 3) return { ..., via: 'excel' };   // 3 = not open in Excel -> write the file
+```
+```powershell
+# write_open_workbook.ps1
+$xl = [Runtime.InteropServices.Marshal]::GetActiveObject('Excel.Application')
+foreach ($w in $xl.Workbooks) { if ($w.Name -ieq $name) { $wb = $w } }
+$ws.Cells.Item($row, $col).Value2 = $text
+```
+
+**How to run / check**
+```powershell
+npm run workbook:sync -- UAT-APH --dry-run   # workbook open in Excel: "! open in Excel desktop: written through Excel"
+npm run workbook:sync -- UAT-APH
+```
+
+### 2026-11-30 15:13: Workbook sync waits for / explains a workbook open in Excel (no Python traceback)
+
+**Why:** the 15:07 UAT-APH run (TC-COMP-025/026/027) never reached the APH workbook: the workbook was open in
+Excel desktop (AutoSave on the OneDrive copy, so no `~$` lock file), even *reading* it was denied, and
+`update_workbook.py` crashed in `load_workbook` with a raw `PermissionError` traceback instead of the
+"close it in Excel" message. Results were then synced with `npm run workbook:sync -- UAT-APH`
+(CMP-104 Pass, CMP-105 Blocked, CMP-106 Pass, Automation IDs filled).
+
+| File / folder | Change |
+|---|---|
+| `tools/workbook-results/update_workbook.py` | Changed: opening the workbook retries up to ~1 minute on `PermissionError`, then prints a clear "open / locked, close it in Excel, then npm run workbook:sync -- <ENV>" line (exit 2) |
+| `CHANGELOG.md` | Changed: this entry |
+
+**Key code**
+```python
+for attempt in range(1, 7):
+    try:
+        wb = load_workbook(a.workbook)
+        break
+    except PermissionError:
+        if attempt == 6:
+            print(f"[workbook] {a.workbook} is open / locked (close it in Excel desktop, then: "
+                  f"npm run workbook:sync -- {a.env}), results NOT written", file=sys.stderr)
+            return 2
+        time.sleep(10)
+```
+
+**How to run / check**
+```powershell
+npm run workbook:check -- UAT-APH   # dry run: Python, workbook, lock, rows that would be written
+npm run workbook:sync -- UAT-APH    # write the last results (close the workbook in Excel desktop first)
+```
+
+### 2026-11-30 15:39: TC-COMP-028 (APH CMP-059): Fassbayar Sync Status and Sync History, first APH-only spec
+
+**Why:** Kai Wen asked to dry run baseline TC-APH-BP-CMP-059 once and build it in the agreed structure. CMP-059 (Tier R, AEON BCP SSR-496, test data TD-07): Company Details shows Last Sync Date / Status, and "View Sync History >>" shows the columns Date / Time, Action, Direction, Status, Triggered By, Reason, Request ID. The Fassbayar sheet has no such case (Fassbayar's own portal has no "Fassbayar Sync" section), so by the structure rule the screen goes in `aph/` (first spec in `aph/tests`, like Bill Payment Report in `fassbayar/`).
+
+**Dry run (read-only scan, APH 30 Nov 15:1x):** "View Sync History >>" is `a#syncHistory.fancybox.iframe`: a **fancybox pop-up** over Company Details with the page `/company/syncHistory?itemid=<id>` in an iframe (not a new page). Title "Fassbayar Sync History"; the 7 column titles are laid out as text (no `<table>`); **no rows** on TD-07 (testcreate888) or TD-06; Last Sync Date / Status "-" on both (not synced; Fassbayar UAT 503 since 26 Nov). The pop-up also has a per-row `.retryMirrorDeleteBtn` (POST .../fassbayar-sync/retry-mirror-delete): never clicked.
+
+| File / folder | Change |
+|---|---|
+| `explore/scan/companySyncHistory.scan.ts` | New: read-only scan (details sync section, pop-up element, iframe content) |
+| `aph/pages/FassbayarSyncHistoryPage.ts` | New: the pop-up (`open`, `text`, `columnsInOrder`, `rowsText`, `close`); values on Company Details use the shared `CompanyDetailsPage.valueOf` |
+| `aph/fixtures/pages.ts` | Changed (added): fixture `fassbayarSyncHistoryPage` |
+| `aph/tests/allCompanies/companySyncHistory.spec.ts` | New: **TC-COMP-028**, tags `@aph @company-sync-history`; TD-07 from `knownCompanies.ts` `editViewCompanyFor` |
+| `report-notes/uat-aph/sheet_links.json` | Changed: TC-COMP-028 -> TC-APH-BP-CMP-059 (row 67) |
+| `README.md`, `.gitignore` | Changed: aph tree + module row; scan output ignored |
+
+**Key code**
+```ts
+await sh.open();                                         // a#syncHistory -> .fancybox-wrap iframe
+expect.soft(await sh.columnsInOrder()).toEqual(SYNC_HISTORY_COLUMNS);
+if (!(await sh.rowsText())) annotations.push({ type: 'finding', ... 'no rows (company not synced yet)' });
+```
+
+**Run (APH 30 Nov 15:3x):** TC-COMP-028 **pass**, findings: Last Sync Date / Status "-", no history rows. APH 135 tests (Fassbayar unchanged 135).
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-APH'; npx playwright test --grep "@company-sync-history"
+$env:ENV_NAME='UAT-APH'; npx playwright test --config explore/scan/scan.config.ts companySyncHistory   # read-only scan
+```
 
 ### 2026-11-30 14:54: Merged Derrick's 7c4d232 (Add a Company validation TC-COMP-020..024, list tests TC-COMP-016..019, workbook sync on every PC); Kai Wen's CMP-104/105/106 renumbered TC-COMP-025/026/027
 

@@ -38,8 +38,9 @@ system-portal-automation/
 │   └── reporters/            # execution report + summary page
 │
 ├── aph/                      # only what differs on Aeon Payment Hub
-│   ├── pages/                # AphAddCompanyFormPage (+ Host Swing Priority)
-│   ├── fixtures/  tests/     # tests/<module>/ once an APH-only scenario is added
+│   ├── pages/                # AphAddCompanyFormPage (+ Host Swing Priority), FassbayarSyncHistoryPage
+│   ├── fixtures/             # pages.ts: Fassbayar Sync History pop-up
+│   ├── tests/allCompanies/   # companySyncHistory.spec.ts
 ├── fassbayar/                # only what differs on Fassbayar
 │   ├── pages/                # FassbayarAddCompanyFormPage (+ DBA, SST, TIN...), Bill Payment pages
 │   ├── fixtures/             # pages.ts: Bill Payment Report + Details
@@ -133,6 +134,7 @@ suite were removed the same day; only code written for this structure is left. T
 | Reinstate Company Access / Reinstate Authoriser / Edit Mobile App Settings | shared, negative field validation (Kai Wen, 30 Nov 2026): TC-COMP-025 = CMP-104, TC-COMP-026 = CMP-105, TC-COMP-027 = CMP-106 (`companyStatusForms.spec.ts`, pages `ReinstateFormPage`, `MobileAppSettingsPage`). Real Submit with invalid values only; nothing is saved |
 | Transaction Summary | shared (TC-TRX-001) |
 | Bill Payment Report | Fassbayar only (TC-BILL-001) |
+| Company Details > Fassbayar Sync Status / Sync History | APH only, AEON BCP SSR-496 (Kai Wen, 30 Nov 2026): TC-COMP-028 = CMP-059, presence only, read-only (`aph/tests/allCompanies/companySyncHistory.spec.ts`, `aph/pages/FassbayarSyncHistoryPage.ts`) |
 | Manage Credit Settlements | shared, written by Derrick, merged 18 Nov 2026 (TC-CS-001 … 009, `@credit-settlement`) |
 | Manage Mobile Users | shared, written by Derrick, merged 26 Nov 2026 (TC-MU-001..029 = sheet MU-001..029; APH has no MU-009, Fassbayar no 011/020/022). Page `MobileUsersPage`; portal differences: `portals.config.ts` `mobileUsers`. Details: `common/tests/manageMobileUsers/README.md` |
 | Company list, company details, Parent Company, bulk upload, logo | not rebuilt yet |
