@@ -33,6 +33,7 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-11-30 11:56: TC-COMP-016 / 017 / 018: Reinstate Company Access, Reinstate Authoriser, Edit Mobile App Settings (CMP-104 / 105 / 106)](#2026-11-30-1156-tc-comp-016--017--018-reinstate-company-access-reinstate-authoriser-edit-mobile-app-settings-cmp-104--105--106)
 - [2026-11-30 11:26: Read-only scan for CMP-104 / 105 / 106 (Reinstate Company / Authoriser, Edit Mobile App Settings)](#2026-11-30-1126-read-only-scan-for-cmp-104--105--106-reinstate-company--authoriser-edit-mobile-app-settings)
 - [2026-11-30 11:00: TC-COMP-012 (APH CMP-079): Merchant Type checked on the parent's View Details, not in the list](#2026-11-30-1100-tc-comp-012-aph-cmp-079-merchant-type-checked-on-the-parents-view-details-not-in-the-list)
 - [2026-11-30 10:50: TC-COMP-010: missing "Retrigger FassBayar Sync" stays a failure, with a remark](#2026-11-30-1050-tc-comp-010-missing-retrigger-fassbayar-sync-stays-a-failure-with-a-remark)
@@ -139,6 +140,40 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-11-18: Structure built: one codebase, two portals](#2026-11-18-structure-built-one-codebase-two-portals)
 
 ---
+
+### 2026-11-30 11:56: TC-COMP-016 / 017 / 018: Reinstate Company Access, Reinstate Authoriser, Edit Mobile App Settings (CMP-104 / 105 / 106)
+
+**Why:** Kai Wen asked to automate baseline CMP-104, 105 and 106 (field validation, Tier R, Negative) after the dry run (11:26 scan), keeping the agreed structure. Decisions (Kai Wen, 30 Nov):
+- Real Submit, with negative values only, so nothing changes on UAT.
+- CMP-105 test data on APH is `testingparentcompany` (a parent company). Kai Wen suspends its authoriser first; until then the test skips with a note. Fassbayar: Kai Wen will provide a company if Fassbayar has the function (remark in `knownCompanies.ts`).
+
+| File / folder | Change |
+|---|---|
+| `common/pages/ReinstateFormPage.ts` | New: shared Reinstate Company Access / Reinstate Authoriser form (Effective Date, Reason "Reinstate" only, Remarks maxlength 250 + counter, real Submit with blank remarks, spaces-only checked with the page's own `validateInput1()`), `openCompanyDetails()` for a company or parent by name. Extends AdministratorPage (reuses its form helpers) |
+| `common/pages/MobileAppSettingsPage.ts` | New: Edit Mobile App Settings (radios, content validation, file box, Review & Confirm via `#submitThis`, Back; Confirm never clicked) |
+| `common/tests/allCompanies/companyStatusForms.spec.ts` | New: **TC-COMP-016** (CMP-104), **TC-COMP-017** (CMP-105), **TC-COMP-018** (CMP-106), tag `@company-status-forms` |
+| `common/testdata/knownCompanies.ts` | Changed (added): `reinstateAuthoriserCompanies` (APH testingparentcompany, parent; Fassbayar to be provided), `reinstateAuthoriserCompanyFor()` |
+| `common/fixtures/base.ts` | Changed (added): fixtures `reinstateFormPage`, `mobileAppSettingsPage` |
+| `report-notes/uat-aph/sheet_links.json` | Changed: TC-COMP-016/017/018 -> TC-APH-BP-CMP-104/105/106 (rows 106-108) |
+| `report-notes/uat-fassbayar/sheet_links.json` | Changed: TC-COMP-016/017/018 -> TC-FB-BP-CMP-104/105/106 (rows 120-122) |
+| `README.md` | Changed: allCompanies list + module table row |
+
+**Key code**
+```ts
+const r = await rf.submitBlank(form);              // real Submit, blank remarks: rejected by the page
+expect.soft(r.error).toBe('Please enter a short description');
+expect.soft(await ma.chooseFile('not-a-validator.txt', ...)).toBe('');      // dropped: "Please upload a valid JavaScript file"
+expect.soft(await ma.jsError()).toBe('Required method not found in Javascript file');   // .js without the method
+```
+
+**Found while coding (APH):** a .txt is refused as soon as it is chosen (box emptied, "Please upload a valid JavaScript file"). A .js is kept, but Submit checks its content: "Required method not found in Javascript file". The valid file is TD-15 JS_01 (`APH_System_Portal_Test_Assets_v0.2.zip`, not on this PC); it belongs to CMP-054, not here. Remarks of only spaces pass the Reinstate page check (finding, not submitted).
+
+**Run (APH, 30 Nov 11:4x-11:55):** TC-COMP-016 **pass** (finding: spaces-only remarks pass the page check), TC-COMP-017 **skipped** (authoriser of testingparentcompany not suspended yet), TC-COMP-018 **pass**. Counts: APH 125 tests, Fassbayar 126 (Smoke unchanged 21 / 22). Fassbayar not run (UAT 503).
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-APH'; npx playwright test common/tests/allCompanies/companyStatusForms.spec.ts
+```
 
 ### 2026-11-30 11:26: Read-only scan for CMP-104 / 105 / 106 (Reinstate Company / Authoriser, Edit Mobile App Settings)
 

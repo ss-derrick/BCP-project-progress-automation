@@ -29,7 +29,7 @@ system-portal-automation/
 │   ├── tests/                # scenarios that run on BOTH portals, one folder per menu module:
 │   │   ├── login/                    auth.spec.ts
 │   │   ├── home/                     (empty)
-│   │   ├── allCompanies/             addCompany, addCompanyValidation, addCompanyCardScheme, companySummary, companyDetails, editCompany, parentCompany
+│   │   ├── allCompanies/             addCompany, addCompanyValidation, addCompanyCardScheme, companySummary, companyDetails, editCompany, parentCompany, companyStatusForms
 │   │   ├── manageMobileUsers/        mobileUsers.spec.ts
 │   │   ├── manageReaders/            (empty)
 │   │   ├── manageTransactions/       transactionSummary.spec.ts
@@ -104,6 +104,7 @@ suite were removed the same day; only code written for this structure is left. T
 | Add a Company: GP card schemes | shared, Derrick's (TC-COMP-005, TC-COMP-006-01…04; HSBC schemes Fassbayar only) |
 | Company Summary | shared (TC-COMP-004 sync company; TC-COMP-007 page check = CMP-001; TC-COMP-008 search by MID / name / authoriser = CMP-002) |
 | Company Details / Edit Company / Parent Company Summary | shared, read-only (Kai Wen, 25 Nov 2026): TC-COMP-010 Company Details labels = CMP-045; TC-COMP-011 Edit form pre-filled, never submitted = CMP-060; TC-COMP-012 Parent Company Summary = CMP-079; TC-COMP-013 empty Add a Company = CMP-031 (in addCompanyValidation). Portal differences: `portals.config.ts` `companyScreens` |
+| Reinstate Company Access / Reinstate Authoriser / Edit Mobile App Settings | shared, negative field validation (Kai Wen, 30 Nov 2026): TC-COMP-016 = CMP-104, TC-COMP-017 = CMP-105, TC-COMP-018 = CMP-106 (`companyStatusForms.spec.ts`, pages `ReinstateFormPage`, `MobileAppSettingsPage`). Real Submit with invalid values only; nothing is saved |
 | Transaction Summary | shared (TC-TRX-001) |
 | Bill Payment Report | Fassbayar only (TC-BILL-001) |
 | Manage Credit Settlements | shared, written by Derrick, merged 18 Nov 2026 (TC-CS-001 … 009, `@credit-settlement`) |
