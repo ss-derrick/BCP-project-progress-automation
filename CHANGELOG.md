@@ -33,6 +33,7 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-11-30 11:26: Read-only scan for CMP-104 / 105 / 106 (Reinstate Company / Authoriser, Edit Mobile App Settings)](#2026-11-30-1126-read-only-scan-for-cmp-104--105--106-reinstate-company--authoriser-edit-mobile-app-settings)
 - [2026-11-30 11:00: TC-COMP-012 (APH CMP-079): Merchant Type checked on the parent's View Details, not in the list](#2026-11-30-1100-tc-comp-012-aph-cmp-079-merchant-type-checked-on-the-parents-view-details-not-in-the-list)
 - [2026-11-30 10:50: TC-COMP-010: missing "Retrigger FassBayar Sync" stays a failure, with a remark](#2026-11-30-1050-tc-comp-010-missing-retrigger-fassbayar-sync-stays-a-failure-with-a-remark)
 - [2026-11-30 09:56: TC-COMP-010 (APH CMP-045): Card Scheme / Host Swing Priority not expected on Company Details](#2026-11-30-0956-tc-comp-010-aph-cmp-045-card-scheme--host-swing-priority-not-expected-on-company-details)
@@ -138,6 +139,24 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-11-18: Structure built: one codebase, two portals](#2026-11-18-structure-built-one-codebase-two-portals)
 
 ---
+
+### 2026-11-30 11:26: Read-only scan for CMP-104 / 105 / 106 (Reinstate Company / Authoriser, Edit Mobile App Settings)
+
+**Why:** Kai Wen asked for a dry run of APH baseline TC-APH-BP-CMP-104, 105 and 106 before automating them, to find what makes them hard. No test is written yet; the scan only reads the live forms.
+
+| File / folder | Change |
+|---|---|
+| `explore/scan/reinstateMobileApp.scan.ts` | New, read only: finds a Suspended company (Reinstate Company Access), a company with a suspended authoriser (Reinstate Authoriser) and opens TD-06 Edit Mobile App Settings. Reinstate forms are never submitted (blank remarks checked with the page's own `validateInput1()`, as in TC-MU-017 / 029); Edit Mobile App Settings goes to Review & Confirm at most, then Back. Confirm is never clicked |
+| `.gitignore` | Changed: `/explore/scan/results/reinstate-mobileapp-*.json` |
+
+**Found on APH (30 Nov 11:24):**
+- Reinstate Company Access (`/company/activate`) on `202610011010004-ACS (suspended acc)`, and Reinstate Authoriser (`/company/activateAuthorizer`) on `800019000000501-TPA (Eighty8 Print Co)`. The two forms are the same: Reason = Reinstate only (default), Remarks maxlength 250 with counter 250 -> 240 -> 0, 251 cut to 250. Blank remarks: "Please enter a short description" (`remarksError`). Spaces only and special characters pass the page check. All match the Field Registry (FR-CMP-S09 / S11-006..008).
+- Edit Mobile App Settings: "This Is Optional" checked, "This Is Mandatory" unchecked, content validation unchecked (as the Registry). As is -> Review & Confirm ("No Content Validator"). Content validation ticked without a file -> stays on the form, "Please upload a JavaScript file". The .txt upload did not register in this run (file box stayed empty), to try again.
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-APH'; npx playwright test --config explore/scan/scan.config.ts reinstateMobileApp
+```
 
 ### 2026-11-30 11:00: TC-COMP-012 (APH CMP-079): Merchant Type checked on the parent's View Details, not in the list
 
