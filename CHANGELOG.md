@@ -33,6 +33,8 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-11-30 16:02: Dry run of APH area 3.8 Status & authoriser (CMP-066..071, 092..098): read-only scan](#2026-11-30-1602-dry-run-of-aph-area-38-status--authoriser-cmp-066071-092098-read-only-scan)
+- [2026-11-30 15:50: Workbook sync always through Excel (closed workbook opened hidden, saved, closed)](#2026-11-30-1550-workbook-sync-always-through-excel-closed-workbook-opened-hidden-saved-closed)
 - [2026-11-30 15:39: TC-COMP-028 (APH CMP-059): Fassbayar Sync Status and Sync History, first APH-only spec](#2026-11-30-1539-tc-comp-028-aph-cmp-059-fassbayar-sync-status-and-sync-history-first-aph-only-spec)
 - [2026-11-30 15:20: Workbook open in Excel (AutoSave): results written through Excel, not over the file](#2026-11-30-1520-workbook-open-in-excel-autosave-results-written-through-excel-not-over-the-file)
 - [2026-11-30 15:13: Workbook sync waits for / explains a workbook open in Excel (no Python traceback)](#2026-11-30-1513-workbook-sync-waits-for--explains-a-workbook-open-in-excel-no-python-traceback)
@@ -155,6 +157,47 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ---
 
+### 2026-11-30 15:50: Workbook sync always through Excel (closed workbook opened hidden, saved, closed)
+
+**Why:** CMP-059 (TC-COMP-028, run 15:42) did not show in the workbook. The runs at 15:39 / 15:40 / 15:42 were
+made with the workbook closed, so the sync wrote the .xlsx on disk (backups in workbook-backups/ prove it);
+OneDrive left that file on "Sync pending" (Office keeps its own cached copy of Office files and uploads them
+itself) and Excel, reopened, showed the SharePoint copy without the results. Writing the file on disk is not
+reliable for a OneDrive / SharePoint workbook, open or closed.
+
+```mermaid
+flowchart LR
+  P[update_workbook.py --values-out] --> Q{workbook open in Excel?}
+  Q -- yes --> X[write into the open workbook, AutoSave uploads]
+  Q -- no --> H[hidden Excel: open, write, save, close, Office uploads]
+  Q -. Excel not installed .-> F[update_workbook.py writes the file]
+```
+
+| File / folder | Change |
+|---|---|
+| `tools/workbook-results/write_open_workbook.ps1` | Changed: workbook not open -> opened in a hidden Excel (`New-Object -ComObject Excel.Application`), written, saved, closed, Excel quit (also on any error / dry run); read-only open = not written (exit 2); exit 3 now only = Excel not available |
+| `scripts/workbook-sync.js` | Changed: message only when the file fallback is used (Excel not available) |
+| `CHANGELOG.md` | Changed: this entry |
+
+**Key code**
+```powershell
+if (-not $wb) {
+  $hidden = New-Object -ComObject Excel.Application
+  $hidden.Visible = $false; $hidden.DisplayAlerts = $false
+  $wb = $hidden.Workbooks.Open($Workbook, 0, $false)
+}
+...
+if ($hidden) { Close-Hidden $true }   # $wb.Save(); $wb.Close(); $hidden.Quit()
+```
+
+**How to run / check**
+```powershell
+npm run workbook:sync -- UAT-APH   # "(opened in a hidden Excel, saved, closed: Office uploads it)" or "(open in Excel: ...)"
+```
+Checked 30 Nov: CMP-059 synced after a re-run of `aph/tests/allCompanies/companySyncHistory.spec.ts` (workbook
+open) and with the workbook closed (hidden Excel); the SharePoint copy's README Execution Summary (CMP 17 Pass /
+3 Fail / 1 Blocked / 76 Not Run) matches the local copy, including CMP-059 and CMP-104/105/106.
+
 ### 2026-11-30 15:20: Workbook open in Excel (AutoSave): results written through Excel, not over the file
 
 **Why:** after the 15:13 fix the results still did not reach the APH workbook: the sync wrote the local
@@ -232,6 +275,26 @@ for attempt in range(1, 7):
 ```powershell
 npm run workbook:check -- UAT-APH   # dry run: Python, workbook, lock, rows that would be written
 npm run workbook:sync -- UAT-APH    # write the last results (close the workbook in Excel desktop first)
+```
+
+### 2026-11-30 16:02: Dry run of APH area 3.8 Status & authoriser (CMP-066..071, 092..098): read-only scan
+
+**Why:** Kai Wen asked to dry run baseline CMP-066, 067, 068, 069, 070, 071, 092, 093, 094, 095, 096, 097, 098 (area 3.8 Status & authoriser) and review whether they can be coded in the agreed structure. Nothing coded yet; review given to Kai Wen.
+
+| File / folder | Change |
+|---|---|
+| `explore/scan/companyStatusAuthoriser.scan.ts` | New: read-only scan. TD-07 details buttons; Suspend Company Access and Suspend Authoriser forms opened and read (fields, reasons, counter 10 / 250 / 251, page check); a Suspended company on All Companies (Status filter, Quicklink, Created Date), its details. Never clicks Submit, Reset Password, Suspend, Reinstate or Confirm |
+| `.gitignore` | Changed: scan output ignored |
+
+**Found (APH, 30 Nov 15:5x):**
+- Suspend Company Access: `/company/suspend` (opened by a form POST from details), steps Details / Complete, Effective Date today, Reason **High Risk / Others** (default High Risk), remarks maxlength 250, counter 10 -> 240, 251 cut to 250. **No `validateInput1()` page check** on either Suspend form (the Reinstate forms have one): a blank-remarks Submit would reach the server, so CMP-068 / 092 can only submit blank with `ADM_ALLOW_UAT_CHANGES=true`.
+- Suspend Authoriser: `/company/suspendAuthorizer`, Reason **Resigned / Others** (default Resigned). OQ-APH-23 (QA Lead 22 Nov) says Resigned is not valid: CMP-094 would fail on it.
+- Reset Password is a link `resetPassword?itemid=<id>` (not clicked).
+- Status filter Suspended: 8 companies; `112233445566778` (CMP-098 test data) is **not on APH** (Fassbayar data). A suspended company's Quicklink = View Details, View Mobile Users, View Readers, View Transactions, View Credit Settlements, Reinstate Company Access. Created Date column shows one date ("01 Oct 2026"), not "created / suspended". Details: "Suspended" in the header, "Suspended Date: ...", Reinstate Company Access, Suspend Authoriser (authoriser still active), no View Parent (no parent).
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-APH'; npx playwright test --config explore/scan/scan.config.ts companyStatusAuthoriser
 ```
 
 ### 2026-11-30 15:39: TC-COMP-028 (APH CMP-059): Fassbayar Sync Status and Sync History, first APH-only spec

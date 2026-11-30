@@ -46,6 +46,7 @@ __pycache__/
 /explore/scan/results/mobileUsers-*.json
 /explore/scan/results/reinstate-mobileapp-*.json
 /explore/scan/results/companySyncHistory-*.json
+/explore/scan/results/companyStatusAuthoriser-*.json
 /explore/scan/results/companyList-*.json
 /explore/scan/results/companyValidation-*
 /explore/scan/results/contentValidator-*.json
