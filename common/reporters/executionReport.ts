@@ -5,7 +5,7 @@ import { buildNotes, type Declared, type Gap, type HumanAction, type LibraryEntr
 import { explainError } from '../utils/explainFailure';
 import { spawnSync } from 'node:child_process';
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const { resolveWorkbook, findPython, lockOwner } = require('../../tools/workbook-results/workbook.js');
+const { resolveWorkbook, findPython, lockOwner, workbookLedger } = require('../../tools/workbook-results/workbook.js');
 import type {
   FullConfig,
   Reporter,
@@ -828,6 +828,8 @@ export default class ExecutionReportReporter implements Reporter {
       '--results', path.join(outputDir, 'data', 'last_execution_results.json'),
       '--env', this.options.envName ?? '',
       '--backup-dir', path.join(outputDir, 'workbook-backups'),
+      // this run's results + rows this PC wrote before that another upload wiped (written again)
+      '--fresh', '--ledger', workbookLedger(this.rootDir, env),
       ...(this.options.buildLabel ? ['--build', this.options.buildLabel] : [])
     ];
     const run = spawnSync(python.cmd, args, { encoding: 'utf8' });

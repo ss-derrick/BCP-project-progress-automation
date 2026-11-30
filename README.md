@@ -105,9 +105,19 @@ npm run workbook:sync -- UAT-APH  # one portal;  add --dry-run to only show what
 $env:WORKBOOK_SYNC='false'        # a trial run that must not touch the workbook
 ```
 
-Two people syncing: one after the other is fine (only the linked rows are written, into the latest synced copy).
-Close Excel desktop first (an open file is retried for a minute, then reported). Syncing at the same second can
-make OneDrive keep a `...-<PC name>.xlsx` conflict copy: tell each other before a sync.
+**Two people syncing (self-healing).** OneDrive uploads whole files, not cells: a colleague's upload made from
+an older copy can wipe the rows you wrote, even when you test different cases. So every PC keeps a ledger of the
+rows it wrote (`.workbook-ledger/<env>.json`, git-ignored) and every sync (end of each run, `npm run workbook:sync`):
+- writes again any of your rows that were wiped ("written again (another upload had wiped it)");
+- never overwrites a **newer** result (a colleague's later run, or a tester's entry on a later day / the same day):
+  "kept as it is (newer result in the workbook)";
+- `npm run workbook:sync` uses the same rule, so old results never replace a colleague's newer ones.
+
+If rows look wiped on SharePoint: wait for OneDrive "Up to date", then `npm run workbook:sync` (or just your next run).
+**Keep the workbook closed in the browser (Excel Online) while a sync uploads**: an open Excel Online session keeps
+saving its own version, and OneDrive then discards the uploaded file (seen 30 Nov: rows written at 15:46 and 15:52
+were replaced by the SharePoint version). Open it again once the file shows OneDrive's green tick.
+Close Excel desktop first (an open file is retried for a minute, then reported).
 
 ## Hosts
 

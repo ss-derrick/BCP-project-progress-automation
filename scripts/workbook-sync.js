@@ -13,7 +13,7 @@ const { spawnSync } = require('node:child_process');
 
 const root = path.resolve(__dirname, '..');
 try { process.loadEnvFile(path.join(root, '.env')); } catch { /* no .env: values from the terminal */ }
-const { resolveWorkbook, findPython, lockOwner } = require('../tools/workbook-results/workbook.js');
+const { resolveWorkbook, findPython, lockOwner, workbookLedger } = require('../tools/workbook-results/workbook.js');
 
 const args = process.argv.slice(2);
 const check = args.includes('--check');
@@ -52,11 +52,17 @@ for (const env of all) {
   const run = spawnSync(python.cmd, [...python.pre, path.join(root, 'tools', 'workbook-results', 'update_workbook.py'),
     '--workbook', wb.path, '--mapping', mapping, '--results', results, '--env', env,
     '--backup-dir', path.join(root, `execution-report-${folderOf(env)}`, 'workbook-backups'),
+    // not --fresh: these results are old, so a newer result in the workbook (a colleague's) is kept;
+    // rows this PC wrote before and someone's upload wiped are written again
+    '--ledger', workbookLedger(root, env),
     ...(process.env.BUILD_LABEL ? ['--build', process.env.BUILD_LABEL] : []), ...(dryRun ? ['--dry-run'] : [])], { encoding: 'utf8' });
   const lines = (run.stdout ?? '').trim().split(/\r?\n/).filter(Boolean);
   // a check only shows the totals; a sync shows every row it wrote
   for (const l of check ? lines.filter((x) => !/\(row \d+\)/.test(x)) : lines) console.log(`  ${l}`);
-  if (check) console.log(`  ${lines.filter((x) => /\(row \d+\): (Pass|Fail|Blocked)$/.test(x)).length} result row(s) would be written`);
+  if (check) {
+    const n = (re) => lines.filter((x) => re.test(x)).length;
+    console.log(`  ${n(/\(row \d+\): (Pass|Fail|Blocked)$/)} result row(s) would be written, ${n(/written again/)} wiped row(s) written again, ${n(/kept as it is/)} kept (newer result there)`);
+  }
   if (run.status !== 0) { bad(`NOT synced: ${(run.stderr || run.error?.message || '').trim()}`); failed++; }
   else if (!dryRun) ok(`synced${/updated/.test(run.stdout) ? '' : ' (nothing new to write)'}`);
 }

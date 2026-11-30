@@ -108,6 +108,35 @@ async function inViewport(loc: Locator): Promise<boolean> {
   return loc.evaluate((el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.left >= 0 && r.right <= window.innerWidth + 1; }).catch(() => false);
 }
 
+// Click Submit and wait until the form has answered. A value the page refuses shows its error at once (no
+// server call). Otherwise the page asks the server (POST /company/checkItemsAvailability; slow on UAT at times,
+// seen 30 Nov) and only then slides to Review & Confirm. Returns true when the review opened.
+async function submitAndSettle(form: AddCompanyFormPage): Promise<boolean> {
+  const page = form.page;
+  // APH quirk (page object: "a Submit click that never reached the server is clicked again"; seen again 30 Nov):
+  // a click that changes nothing at all (no message, no server call, no review) is repeated, up to 3 clicks
+  let asked = false;
+  const onRequest = (r: { url(): string }) => { if (r.url().includes('/company/checkItemsAvailability')) asked = true; };
+  page.on('request', onRequest);
+  try {
+    for (let click = 1; click <= 3; click++) {
+      await form.submitButton.click();
+      // settled = the review slid in, or a message is on step 1 (refused on the page or by the server)
+      const start = Date.now();
+      while (Date.now() - start < (asked ? 60_000 : 15_000)) {
+        if (await inViewport(form.confirmButton)) return true;
+        if (Date.now() - start > 1_500 && (await form.visibleMessages()).length) return false;
+        await page.waitForTimeout(500);
+      }
+      if (asked) break;   // the server was asked and never slid to the review: a real refusal, no more clicks
+      test.info().annotations.push({ type: 'info', description: `Submit click ${click} did nothing (no message, no server call): clicked again` });
+    }
+    return inViewport(form.confirmButton);
+  } finally {
+    page.off('request', onRequest);
+  }
+}
+
 async function backToForm(form: AddCompanyFormPage): Promise<void> {
   await form.backButton.click();
   // the review slides away (the page may stay scrolled down, so "in view" is not checked for step 1)
@@ -347,9 +376,7 @@ test.describe('Add a Company - MID Settings validation (shared)', () => {
       }
 
       await test.step('Submit with every field at its maximum: the review opens', async () => {
-        await form.submitButton.click();
-        await form.page.waitForTimeout(2_000);
-        const review = await inViewport(form.confirmButton);
+        const review = await submitAndSettle(form);
         const messages = await form.visibleMessages();
         await shot(form, review ? 'Submit with every field at its maximum: Review & Confirm opened' : `Submit with every field at its maximum: refused - ${messages.join(' / ')}`,
           review ? [] : [`Every field at its Field Registry maximum should be accepted; the portal refused: ${messages.join(' / ')}`]);
@@ -429,10 +456,8 @@ test.describe('Add a Company - MID Settings validation (shared)', () => {
         for (const bad of ['9', '12.50', '10.5', '-1', 'abc']) {
           await test.step(`${f.label} = ${bad}: rejected with "Please enter valid Amount"`, async () => {
             await typeField(form, f.id, bad);
-            await form.submitButton.click();
-            await form.page.waitForTimeout(1_500);
+            const review = await submitAndSettle(form);
             const error = await fieldError(form, `${f.id}Error`);
-            const review = await inViewport(form.confirmButton);
             const ok = error === 'Please enter valid Amount' && !review;
             await shot(form, `${f.label} = ${bad} > Submit: ${error ? `"${error}"` : 'no error'}${review ? ', review opened' : ', stays on step 1'}`,
               ok ? [] : [`${f.label} ${bad} should be rejected with "Please enter valid Amount"; the portal ${review ? 'opened the review' : `showed ${error ? `"${error}"` : 'no error'}`}`],
@@ -456,9 +481,7 @@ test.describe('Add a Company - MID Settings validation (shared)', () => {
       for (const good of ['10', '999999999']) {
         await test.step(`All three limits = ${good} > Submit: accepted, the review shows ${good}`, async () => {
           for (const f of AMOUNT_FIELDS) await typeField(form, f.id, good);
-          await form.submitButton.click();
-          await form.page.waitForTimeout(2_000);
-          const review = await inViewport(form.confirmButton);
+          const review = await submitAndSettle(form);
           const messages = await form.visibleMessages();
           const shown = review ? await Promise.all(AMOUNT_FIELDS.map((f) => form.page.locator(`#${f.id}Pass`).innerText().then((t) => t.trim()))) : [];
           await shot(form, review ? `Limits = ${good}: Review & Confirm shows ${shown.join(' / ')}` : `Limits = ${good}: refused - ${messages.join(' / ')}`,
@@ -474,10 +497,8 @@ test.describe('Add a Company - MID Settings validation (shared)', () => {
       // sheet remark: blank value behaviour not confirmed - recorded, not judged
       await test.step('Blank Maximum Charged Amount per Transaction > Submit: behaviour recorded', async () => {
         await typeField(form, 'maxAmountPerTransac', '');
-        await form.submitButton.click();
-        await form.page.waitForTimeout(1_500);
+        const review = await submitAndSettle(form);
         const error = await fieldError(form, 'maxAmountPerTransacError');
-        const review = await inViewport(form.confirmButton);
         test.info().annotations.push({ type: 'info', description: `Blank Maximum Charged Amount per Transaction: ${error ? `"${error}"` : 'no error'}, ${review ? 'review opened' : 'stays on step 1'} (sheet: record on first run)` });
         await form.captureScreen(`Blank Maximum Charged Amount per Transaction > Submit: ${error ? `"${error}"` : 'no error'}, ${review ? 'review opened' : 'stays on step 1'}`);
         if (review) await backToForm(form);

@@ -127,4 +127,8 @@ function lockOwner(workbook) {
   return '';
 }
 
-module.exports = { WORKBOOK_FILES, resolveWorkbook, findWorkbooks, findPython, lockOwner, envKey };
+// Rows THIS PC wrote into the workbook (per environment, git-ignored): written again when a colleague's
+// upload from an older copy wipes them (OneDrive uploads whole files). See update_workbook.py.
+const workbookLedger = (root, env) => path.join(root, '.workbook-ledger', `${String(env).toLowerCase().replace(/[^a-z0-9]+/g, '-')}.json`);
+
+module.exports = { WORKBOOK_FILES, resolveWorkbook, findWorkbooks, findPython, lockOwner, envKey, workbookLedger };

@@ -33,6 +33,9 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-11-30 16:42: CMP-032..035 / 040 dry run; a Submit click that does nothing is clicked again](#2026-11-30-1642-cmp-032035--040-dry-run-a-submit-click-that-does-nothing-is-clicked-again)
+- [2026-11-30 15:52: Self-healing workbook sync: wiped rows written again, newer results never overwritten](#2026-11-30-1552-self-healing-workbook-sync-wiped-rows-written-again-newer-results-never-overwritten)
+- [2026-11-30 15:13: Field validation run; Submit waits for the server's answer](#2026-11-30-1513-field-validation-run-submit-waits-for-the-servers-answer)
 - [2026-11-30 14:48: Workbook sync works on every PC (finds the synced workbook itself; workbook:check / workbook:sync)](#2026-11-30-1448-workbook-sync-works-on-every-pc-finds-the-synced-workbook-itself-workbookcheck--workbooksync)
 - [2026-11-30 14:33: Add a Company field validation: TC-COMP-020..024 (CMP-032..035, 040)](#2026-11-30-1433-add-a-company-field-validation-tc-comp-020024-cmp-032035-040)
 - [2026-11-30 14:00: TC-COMP-019: the hidden-company screenshot says what the portal shows](#2026-11-30-1400-tc-comp-019-the-hidden-company-screenshot-says-what-the-portal-shows)
@@ -145,6 +148,94 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-11-18: Structure built: one codebase, two portals](#2026-11-18-structure-built-one-codebase-two-portals)
 
 ---
+
+### 2026-11-30 16:42: CMP-032..035 / 040 dry run; a Submit click that does nothing is clicked again
+**Why**: re-run of APH rows 45-49 with report + workbook sync. TC-COMP-023 failed "review opens" for valid limits
+(10, 999999999): every field valid, no message, no server call - the APH Submit click that never reaches the server
+(known quirk, already handled by `submitExpectingRejection`). Re-run with the retry: Pass.
+
+| File | Change |
+|---|---|
+| `common/tests/allCompanies/addCompanyValidation.spec.ts` | Changed: `submitAndSettle()` clicks Submit again (up to 3) when a click changed nothing (no message, no POST /company/checkItemsAvailability, no review); once the server was asked, waits up to 60 s and does not click again |
+
+**Key code**:
+```ts
+if (asked) break;   // the server was asked and never slid to the review: a real refusal, no more clicks
+test.info().annotations.push({ type: 'info', description: `Submit click ${click} did nothing ...: clicked again` });
+```
+
+**Result (UAT-APH, synced by the runs)**: row 45 CMP-032 Pass, 46 CMP-033 Fail (max lengths refused), 47 CMP-034 Fail
+(7-digit contact accepted), 48 CMP-035 Pass, 49 CMP-040 Not Run (human action). The sync also wrote back rows 27 and 44
+("written again": wiped by another upload) and kept 3 rows a colleague had updated later (ADM-006, MU-016, RDR-012).
+
+**How to run / check**: `$env:ENV_NAME='UAT-APH'; npx playwright test addCompanyValidation -g "unique|length limits|Format rules|Charged Amount|Content Validator"`
+
+### 2026-11-30 15:52: Self-healing workbook sync: wiped rows written again, newer results never overwritten
+**Why**: Derrick's rows 44-48 (synced 15:12) showed Not Run on SharePoint: a colleague's sync at 15:27 uploaded
+his copy, made before Derrick's version reached his PC. OneDrive uploads whole files, not cells, so syncing
+DIFFERENT test cases still wipes the other person's rows. No Azure / Excel API available, so the sync heals itself.
+
+```mermaid
+sequenceDiagram
+  participant D as Derrick's PC
+  participant S as SharePoint
+  participant K as Colleague's PC
+  D->>S: 15:12 rows 44-48 (upload slow)
+  K->>S: 15:27 his copy (rows 44-48 still Not Run)
+  S->>D: 15:46 newer file -> Derrick's rows gone
+  Note over D: next sync: ledger says rows 44-48 are mine and the workbook holds older values -> written again
+```
+
+| File | Change |
+|---|---|
+| `tools/workbook-results/update_workbook.py` | Changed: `--ledger` (rows this PC wrote: values + run time) re-applied when wiped; `--fresh` (the run that just finished); a row with a NEWER result (later automation stamp, or a tester's entry dated later / same day) is kept and leaves the ledger; one save for both |
+| `tools/workbook-results/workbook.js` | Changed: `workbookLedger(root, env)` = `.workbook-ledger/<env>.json` |
+| `common/reporters/executionReport.ts` | Changed: run sync passes `--fresh --ledger` |
+| `scripts/workbook-sync.js` | Changed: passes `--ledger` (not fresh: old results never beat newer ones); check shows "written again" / "kept" counts |
+| `.gitignore` | Changed: `/.workbook-ledger/` |
+| `README.md` | Changed: "Two people syncing (self-healing)" |
+
+**Key code**:
+```python
+def may_write(ours, theirs, fresh):
+    t_time, t_auto = theirs
+    if t_time is None: return True                      # Not Run / empty
+    if fresh and not t_auto: return True                # a run that just finished replaces a tester's older entry
+    return ours[0] > t_time if not t_auto else ours[0] >= t_time   # never over a newer result
+```
+
+**Checked** on a copy of the APH workbook: a colleague's upload wiping rows 44-48 -> next sync "written again" x5
+(his row untouched); his later run on row 46 and a tester's manual row 47 -> "kept as it is". Real workbooks:
+`npm run workbook:check` -> FassBayar 80 rows kept (newer results than this PC's 26 Nov run: the old sync would
+have overwritten them); APH row 27 (CMP-006) written back; APH ledger seeded (103 rows).
+
+**How to run / check**: `npm run workbook:check`; `npm run workbook:sync -- UAT-APH`.
+
+### 2026-11-30 15:13: Field validation run; Submit waits for the server's answer
+**Why**: run of the whole "3.4 Add a Company - field validation" area (TC-COMP-013, 020..024, APH rows 44-49) with
+report + workbook sync. TC-COMP-023 failed "review opens" for valid limits: the UAT server answered Submit
+(POST /company/checkItemsAvailability) later than the fixed 2 s wait. TC-COMP-024 met the login page once
+(session ended: one session per user); re-run.
+
+| File | Change |
+|---|---|
+| `common/tests/allCompanies/addCompanyValidation.spec.ts` | Changed: `submitAndSettle()` waits up to 60 s until the review slides in or a message shows, used by TC-COMP-021 / 023 instead of fixed waits |
+| APH workbook row 49 | Reset to Not Run: the logged-out run had written Fail; the real result (human action) leaves it Not Run |
+
+**Key code**:
+```ts
+while (Date.now() - start < 60_000) {
+  if (await inViewport(form.confirmButton)) return true;                               // accepted
+  if (Date.now() - start > 1_500 && (await form.visibleMessages()).length) return false; // refused
+  await page.waitForTimeout(500);
+}
+```
+
+**Result (UAT-APH, synced by the run itself)**: row 44 CMP-031 Pass, 45 CMP-032 Pass (finding: "Duplicated. Not Available"),
+46 CMP-033 Fail (max lengths refused), 47 CMP-034 Fail (7-digit contact accepted), 48 CMP-035 Pass, 49 CMP-040 Not Run
+(human action: TD-15 valid .js).
+
+**How to run / check**: `$env:ENV_NAME='UAT-APH'; npx playwright test addCompanyValidation -g "empty form|unique|length limits|Format rules|Charged Amount|Content Validator"`
 
 ### 2026-11-30 14:48: Workbook sync works on every PC (finds the synced workbook itself; workbook:check / workbook:sync)
 **Why**: a colleague (Kai Wen) who pulls the code could not sync results into the APH / FassBayar workbook: the

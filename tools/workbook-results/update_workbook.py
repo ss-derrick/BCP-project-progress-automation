@@ -13,13 +13,25 @@ gets its yellow execution columns filled in the workbook's "Test Case Library" s
     Automation ID   (if the sheet has this column) every automated test linked to the case,
                     e.g. "TC-CS-002, TC-CS-003", written for every linked case, even if not run
 
-Defect ID is never touched. Rows are found by the TC ID in the "TC ID" column (not by the row
-numbers in sheet_links.json), so inserted / moved rows do not matter. Cases whose tests did not
-run at all are left as they are; skips that only mean "not this portal" are ignored. A backup copy is saved before the file is changed.
+Defect ID and Remarks are never touched. Rows are found by the TC ID in the "TC ID" column (not by the
+row numbers in sheet_links.json), so inserted / moved rows do not matter. Cases whose tests did not
+run at all are left as they are; skips that only mean "not this portal" are ignored. A backup copy is
+saved before the file is changed.
 
-    python update_workbook.py --workbook <file.xlsx> --mapping <sheet_links.json>
-        --results <last_execution_results.json> --env UAT-APH [--build "UAT 20 Nov 2026"]
-        [--tester "Automation (Playwright)"] [--backup-dir <folder>] [--dry-run]
+Several people syncing the same OneDrive workbook (30 Nov 2026): OneDrive uploads WHOLE files, so a
+colleague's upload made from an older copy can wipe rows another person wrote. Therefore:
+  * --ledger <file.json>  remembers every row this PC wrote (values + when the result was run). Each sync
+    first RE-APPLIES ledger rows that were wiped (the cell holds an older automation result, Not Run or
+    nothing), then writes the new results, in ONE save.
+  * A row that holds a NEWER result (an automation stamp after ours, or a tester's entry on a later day)
+    is never overwritten; its ledger entry is dropped.
+  * --fresh = results of the run that just finished (always written, as before). Without --fresh
+    (npm run workbook:sync) results are old: the same "never overwrite newer" rule applies to them, and a
+    tester's entry made the same day is kept too.
+
+    python update_workbook.py --workbook <file.xlsx> --mapping <sheet_links.json> --env UAT-APH
+        [--results <last_execution_results.json>] [--fresh] [--ledger <file.json>]
+        [--build "UAT 20 Nov 2026"] [--tester "Automation (Playwright)"] [--backup-dir <folder>] [--dry-run]
 """
 import argparse
 import json
@@ -35,11 +47,13 @@ from openpyxl import load_workbook
 
 MYT = timezone(timedelta(hours=8))
 COLUMNS = ["TC ID", "Status", "Actual Result", "Tester", "Execution Date", "Build"]
+VALUE_COLUMNS = ["Status", "Actual Result", "Tester", "Execution Date", "Build"]
 RESULT_TEXT = {"pass": "pass", "fail": "FAIL", "blocked-env": "blocked (environment)",
                "skipped": "blocked (not executed)"}
 # Skips that only mean "not this portal's scenario" are not results: left out
 # ... and HAR cases ("Human action required: ..."): the sheet keeps them Not Run for a tester
 NOT_APPLICABLE = re.compile(r"^(Not verified on |Applicable for .+ only|Human action required)|is not a host of")
+STAMP = re.compile(r"^\s*Automation (\d{4}-\d{2}-\d{2} \d{2}:\d{2}) MYT")
 
 
 def case_status(statuses):
@@ -50,23 +64,58 @@ def case_status(statuses):
     return "Pass"
 
 
+def cell_time(actual, exec_date):
+    """When the result now in the row was run: (datetime, is_automation). None = no result."""
+    m = STAMP.match(str(actual or ""))
+    if m:
+        return datetime.strptime(m.group(1), "%Y-%m-%d %H:%M").replace(tzinfo=MYT), True
+    if exec_date in (None, ""):
+        return None, False
+    if isinstance(exec_date, datetime):
+        day = exec_date
+    else:
+        try:
+            day = datetime.strptime(str(exec_date).strip()[:10], "%Y-%m-%d")
+        except ValueError:
+            return None, False
+    # a tester's entry: only its day is known -> counts as the END of that day
+    return day.replace(hour=23, minute=59, tzinfo=MYT), False
+
+
+def may_write(ours, theirs, fresh):
+    """ours / theirs = (datetime | None, is_automation)."""
+    t_time, t_auto = theirs
+    if t_time is None:
+        return True                        # nothing / Not Run: write
+    if fresh and not t_auto:
+        return True                        # a run that just finished replaces a tester's older entry (as before)
+    return ours[0] is not None and ours[0] > t_time if not t_auto else ours[0] is not None and ours[0] >= t_time
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--workbook", required=True)
     ap.add_argument("--mapping", required=True)
-    ap.add_argument("--results", required=True)
+    ap.add_argument("--results")
     ap.add_argument("--env", required=True)
     ap.add_argument("--build")
     ap.add_argument("--tester", default="Automation (Playwright)")
     ap.add_argument("--backup-dir")
+    ap.add_argument("--ledger")
+    ap.add_argument("--fresh", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
 
     mapping = json.load(open(a.mapping, encoding="utf-8"))
-    results = json.load(open(a.results, encoding="utf-8"))
+    results = json.load(open(a.results, encoding="utf-8")) if a.results and os.path.exists(a.results) else []
+    ledger = {}
+    if a.ledger and os.path.exists(a.ledger):
+        try:
+            ledger = json.load(open(a.ledger, encoding="utf-8")).get("rows", {})
+        except (ValueError, OSError):
+            ledger = {}
     sheet_name = mapping.get("sheet", "Test Case Library")
     now = datetime.now(MYT)
-    build = a.build or f"UAT {now:%d %b %Y}"
 
     # sheet case -> [(automation id, status, notes)] for tests that ran
     by_case = {}
@@ -109,7 +158,13 @@ def main():
         if v:
             rows[str(v).strip()] = r
 
-    written, not_found = [], []
+    def current(r):
+        return cell_time(ws.cell(r, cols["Actual Result"]).value, ws.cell(r, cols["Execution Date"]).value)
+
+    def same(r, values):
+        return all(str(ws.cell(r, cols[c]).value or "") == str(values[c] or "") for c in VALUE_COLUMNS)
+
+    written, not_found, reapplied, kept = [], [], [], []
     ids_changed = 0
     if "Automation ID" in cols:
         for case_id, ids in ids_by_case.items():
@@ -121,6 +176,27 @@ def main():
                 ws.cell(r, cols["Automation ID"]).value = val
                 ids_changed += 1
                 print(f"[workbook] {case_id} (row {r}): Automation ID = {val}")
+
+    # 1. ledger: rows this PC wrote before that someone's upload wiped -> write them again
+    for case_id, entry in sorted(ledger.items()):
+        if case_id in by_case:
+            continue                       # this run has a newer result for it
+        r = rows.get(case_id)
+        if r is None:
+            continue
+        values = entry["values"]
+        if same(r, values):
+            continue
+        ours = (datetime.fromisoformat(entry["ran"]), True)
+        if may_write(ours, current(r), fresh=False):
+            for col, val in values.items():
+                ws.cell(r, cols[col]).value = val
+            reapplied.append((case_id, r, values["Status"]))
+        else:
+            kept.append((case_id, r, "newer result in the workbook"))
+            ledger.pop(case_id, None)
+
+    # 2. this run's results
     for case_id, tests in sorted(by_case.items()):
         r = rows.get(case_id)
         if r is None:
@@ -135,32 +211,52 @@ def main():
                 part += f" ({t['notes'][:150]})"
             parts.append(part)
         # when the result was really run (results merged from an earlier run keep their own time), else now
-        ran = now
+        ran_at = now
         stamps = [t.get("last_executed") for t in tests if t.get("last_executed")]
         if stamps:
             try:
-                ran = max(datetime.fromisoformat(s) for s in stamps).astimezone(MYT)
+                ran_at = max(datetime.fromisoformat(s) for s in stamps).astimezone(MYT)
             except ValueError:
-                ran = now
-        actual = f"Automation {ran:%Y-%m-%d %H:%M} MYT ({a.env}): " + ", ".join(parts)
+                ran_at = now
+        actual = f"Automation {ran_at:%Y-%m-%d %H:%M} MYT ({a.env}): " + ", ".join(parts)
         values = {"Status": status, "Actual Result": actual, "Tester": a.tester,
-                  "Execution Date": f"{ran:%Y-%m-%d}", "Build": f"UAT {ran:%d %b %Y}" if not a.build else build}
-        for col, val in values.items():
-            ws.cell(r, cols[col]).value = val
-        written.append((case_id, r, status))
+                  "Execution Date": f"{ran_at:%Y-%m-%d}", "Build": a.build or f"UAT {ran_at:%d %b %Y}"}
+        # stamp precision is the minute: compare on whole minutes
+        ours = (ran_at.replace(second=0, microsecond=0), True)
+        if not same(r, values) and not may_write(ours, current(r), fresh=a.fresh):
+            kept.append((case_id, r, "newer result in the workbook"))
+            ledger.pop(case_id, None)
+            continue
+        if not same(r, values):
+            for col, val in values.items():
+                ws.cell(r, cols[col]).value = val
+            written.append((case_id, r, status))
+        ledger[case_id] = {"ran": ours[0].isoformat(), "values": values}
 
     for case_id, r, status in written:
         print(f"[workbook] {case_id} (row {r}): {status}")
+    for case_id, r, status in reapplied:
+        print(f"[workbook] {case_id} (row {r}): {status} - written again (another upload had wiped it)")
+    for case_id, r, why in kept:
+        print(f"[workbook] {case_id} (row {r}): kept as it is ({why})")
     for case_id in not_found:
         print(f"[workbook] {case_id}: not in the workbook (check sheet_links.json)")
     for case_id in sorted(set(ids_by_case) - set(rows)):
         if case_id not in not_found:
             print(f"[workbook] {case_id}: not in the workbook (check sheet_links.json)")
-    if not written and not ids_changed:
+
+    def save_ledger():
+        if a.ledger and not a.dry_run:
+            os.makedirs(os.path.dirname(os.path.abspath(a.ledger)), exist_ok=True)
+            json.dump({"env": a.env, "workbook": os.path.basename(a.workbook), "rows": ledger},
+                      open(a.ledger, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
+
+    if not written and not reapplied and not ids_changed:
         print("[workbook] nothing to write")
+        save_ledger()
         return 0
     if a.dry_run:
-        print("[workbook] dry run: file not changed")
+        print(f"[workbook] dry run: file not changed ({len(written)} to write, {len(reapplied)} to write again)")
         return 0
 
     if a.backup_dir:
@@ -187,7 +283,8 @@ def main():
     finally:
         if os.path.exists(tmp):
             os.remove(tmp)
-    print(f"[workbook] updated {len(written)} result(s), {ids_changed} Automation ID(s) in {a.workbook}")
+    save_ledger()
+    print(f"[workbook] updated {len(written)} result(s), {len(reapplied)} written again, {ids_changed} Automation ID(s) in {a.workbook}")
     return 0
 
 

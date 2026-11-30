@@ -48,3 +48,4 @@ __pycache__/
 /explore/scan/results/companyValidation-*
 /explore/scan/results/contentValidator-*.json
 /explore/scan/results/contentValidatorFile-*.json
+/.workbook-ledger/
