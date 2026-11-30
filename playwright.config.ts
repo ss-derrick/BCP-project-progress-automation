@@ -145,9 +145,9 @@ export default defineConfig({
       // Builds test_execution_report.html (needs Python 3 + jinja2: pip install jinja2).
       // Kept in the project so it works on every PC. REPORT_GENERATOR overrides it.
       generatorPath: process.env.REPORT_GENERATOR ?? `${__dirname}/tools/report-generator/generate_report.py`,
-      // Results also written into the test case workbook when <ENV>_WORKBOOK is set in .env
-      // (path of the OneDrive-synced .xlsx), e.g. UAT_APH_WORKBOOK=C:\...\APH_..._v1.0.xlsx
-      workbookPath: process.env[`${ENV_NAME.toUpperCase().replace(/[^A-Z0-9]/g, '_')}_WORKBOOK`],
+      // Results also written into the test case workbook after every real run. Which file: the reporter asks
+      // tools/workbook-results/workbook.js (<ENV>_WORKBOOK in .env when it exists on this PC, else the synced
+      // workbook found in this user's OneDrive folders). Off: WORKBOOK_SYNC=false or <ENV>_WORKBOOK=off.
       envName: ENV_NAME,
       buildLabel: process.env.BUILD_LABEL
     }],

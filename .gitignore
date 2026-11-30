@@ -44,3 +44,7 @@ __pycache__/
 /explore/scan/results/add-company-hosts-*.json
 /explore/scan/results/edit-qr-mid-*.json
 /explore/scan/results/mobileUsers-*.json
+/explore/scan/results/companyList-*.json
+/explore/scan/results/companyValidation-*
+/explore/scan/results/contentValidator-*.json
+/explore/scan/results/contentValidatorFile-*.json

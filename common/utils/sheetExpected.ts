@@ -2,6 +2,8 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { ENV_NAME } from '../../portals.config';
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const { resolveWorkbook, findPython } = require('../../tools/workbook-results/workbook.js');
 
 // What the Excel sheet expects for an automated test (TC ID, row, title, steps, Expected Result), read from
 // report-notes/<env>/sheet_expected.json. That file is made from the workbook by
@@ -16,13 +18,16 @@ const cacheFile = path.join(root, 'report-notes', envDir, 'sheet_expected.json')
 let cache: Record<string, SheetCase[]> | null = null;
 
 function refresh(): void {
-  // the workbook path of this environment, e.g. UAT_APH_WORKBOOK (a run may point it elsewhere: keep the cache then)
-  const workbook = process.env[`${ENV_NAME.toUpperCase().replace(/[^A-Z0-9]/g, '_')}_WORKBOOK`] ?? '';
+  // this PC's workbook of the environment (.env <ENV>_WORKBOOK, else found in the synced OneDrive folders;
+  // sync off: keep the cache)
+  const workbook: string = resolveWorkbook(ENV_NAME).path;
   const mapping = path.join(root, 'report-notes', envDir, 'sheet_links.json');
   if (!workbook || !fs.existsSync(workbook) || !fs.existsSync(mapping)) return;
   const stale = !fs.existsSync(cacheFile) || fs.statSync(cacheFile).mtimeMs < Math.max(fs.statSync(workbook).mtimeMs, fs.statSync(mapping).mtimeMs);
   if (!stale) return;
-  spawnSync(process.env.PYTHON ?? 'python', [path.join(root, 'tools', 'workbook-results', 'export_expected.py'),
+  const python = findPython();
+  if (!python.cmd) return;
+  spawnSync(python.cmd, [...python.pre, path.join(root, 'tools', 'workbook-results', 'export_expected.py'),
     '--workbook', workbook, '--mapping', mapping, '--out', cacheFile], { encoding: 'utf8' });
 }
 

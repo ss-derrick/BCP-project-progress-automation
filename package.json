@@ -16,6 +16,8 @@
     "report:rebuild": "playwright test --list",
     "report:summary": "playwright test --list --reporter=./common/reporters/summaryReport.ts",
     "report:package": "node scripts/package-reports.js",
+    "workbook:sync": "node scripts/workbook-sync.js",
+    "workbook:check": "node scripts/workbook-sync.js --check",
     "scan": "playwright test --config explore/scan/scan.config.ts",
     "typecheck": "tsc --noEmit",
     "md": "node scripts/md-to-html.js"

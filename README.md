@@ -50,7 +50,7 @@ system-portal-automation/
 ├── scripts/md-to-html.js     # npm run md -- <file.md>: open a Markdown file in the browser
 ├── docs/                     # portal-module-map.md: every module, flow, APH vs Fassbayar difference
 ├── tools/report-generator/   # builds test_execution_report.html (Python 3 + jinja2: pip install jinja2)
-├── tools/workbook-results/   # writes run results into the test case workbook (pip install openpyxl; <ENV>_WORKBOOK in .env)
+├── tools/workbook-results/   # writes run results into the test case workbook (pip install openpyxl; finds the synced copy itself)
 └── explore/scan/             # read-only scans comparing a screen on both portals (npm run scan), not part of the suite
 ```
 
@@ -84,6 +84,31 @@ npm run typecheck
 - TC-COMP-001 and TC-COMP-009 (Add a Company) **create real data** on every run, also in a Smoke run (both `@smoke`
   since 24 Nov 2026: baseline CMP-008 / CMP-009 are Tier S). TC-COMP-002/003 stop before Confirm.
 
+## Workbook sync (every PC)
+
+After every real run the results go into the test case workbook (the OneDrive-synced copy of the SharePoint
+**Mobile POS - Baseline** library): Automation ID, Status, Actual Result (with the reason of a fail / skip),
+Tester, Execution Date, Build. Defect ID and Remarks are never touched.
+
+On a new PC (after `git pull`):
+1. OneDrive: open the Baseline library on SharePoint > **Sync** (or **Add shortcut to My files**); wait for the green tick.
+2. `python -m pip install openpyxl jinja2`
+3. `.env`: copy `.env.example` and fill the logins. **No workbook path needed**: the newest
+   `APH_ / FassBayar_System_Portal_Baseline_Test_Cases_v*.xlsx` is found in your own user folder
+   (Archive folders are never opened). A path from someone else's PC is ignored with a note.
+4. `npm run workbook:check`: shows Python, the workbook this PC uses, an Excel lock, and a dry run.
+
+```powershell
+npm run workbook:check            # is this PC ready? (writes nothing)
+npm run workbook:sync             # write the LAST results again (both portals), e.g. after closing Excel
+npm run workbook:sync -- UAT-APH  # one portal;  add --dry-run to only show what would be written
+$env:WORKBOOK_SYNC='false'        # a trial run that must not touch the workbook
+```
+
+Two people syncing: one after the other is fine (only the linked rows are written, into the latest synced copy).
+Close Excel desktop first (an open file is retried for a minute, then reported). Syncing at the same second can
+make OneDrive keep a `...-<PC name>.xlsx` conflict copy: tell each other before a sync.
+
 ## Hosts
 
 `common/hosts/*.ts` = one profile per Service Provider. `portals.config.ts` lists which hosts each
@@ -102,8 +127,9 @@ suite were removed the same day; only code written for this structure is left. T
 | Login (AUTH) | shared, TC-AUTH-001..017 = sheet AUTH-001..017 on both portals (AUTH-008 = TC-ADM-018); 4 mailbox cases are Human Action |
 | Add a Company | shared page + APH / Fassbayar overrides (TC-COMP-001, 002, 003); random realistic data, Fassbayar SST/TIN/bank/MCC/references filled and checked on Review (Derrick, merged 19 Nov 2026). TC-COMP-009: Aeon Credit with 2 MIDs ("Add another MID": Retail + QR / Member Info), checked on Company Details (shared `CompanyDetailsPage`) |
 | Add a Company: GP card schemes | shared, Derrick's (TC-COMP-005, TC-COMP-006-01…04; HSBC schemes Fassbayar only) |
-| Company Summary | shared (TC-COMP-004 sync company; TC-COMP-007 page check = CMP-001; TC-COMP-008 search by MID / name / authoriser = CMP-002) |
+| Company Summary | shared (TC-COMP-004 sync company; TC-COMP-007 page check = CMP-001; TC-COMP-008 search by MID / name / authoriser = CMP-002; TC-COMP-016 Status + Created Date filters = CMP-003; TC-COMP-017 no-match search = CMP-004; TC-COMP-018 each Quicklink opens the company's page = CMP-005; TC-COMP-019 Export to CSV (+ Export SSO List on Fassbayar) = CMP-006) |
 | Company Details / Edit Company / Parent Company Summary | shared, read-only (Kai Wen, 25 Nov 2026): TC-COMP-010 Company Details labels = CMP-045; TC-COMP-011 Edit form pre-filled, never submitted = CMP-060; TC-COMP-012 Parent Company Summary = CMP-079; TC-COMP-013 empty Add a Company = CMP-031 (in addCompanyValidation). Portal differences: `portals.config.ts` `companyScreens` |
+| Add a Company field validation | shared, Submit only (never Confirm, nothing created): TC-COMP-013 empty form = CMP-031; TC-COMP-020 duplicate Business Name (TD-06) = CMP-032; TC-COMP-021 length limits max / max+1 = CMP-033; TC-COMP-022 format rules (postcode, city, BRN, contact, email) = CMP-034; TC-COMP-023 Maximum Charged Amount 10..999999999 = CMP-035; TC-COMP-024 content validator (.js) upload = CMP-040 (step 5 needs the TD-15 valid .js in `common/testdata/contentValidator/valid.js`) |
 | Transaction Summary | shared (TC-TRX-001) |
 | Bill Payment Report | Fassbayar only (TC-BILL-001) |
 | Manage Credit Settlements | shared, written by Derrick, merged 18 Nov 2026 (TC-CS-001 … 009, `@credit-settlement`) |

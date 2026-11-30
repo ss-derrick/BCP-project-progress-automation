@@ -28,6 +28,7 @@ import os
 import shutil
 import sys
 import tempfile
+import time
 from datetime import datetime, timedelta, timezone
 
 from openpyxl import load_workbook
@@ -133,9 +134,17 @@ def main():
             if t.get("notes") and (t["status"] != "pass" or t["notes"].startswith("Finding:")):
                 part += f" ({t['notes'][:150]})"
             parts.append(part)
-        actual = f"Automation {now:%Y-%m-%d %H:%M} MYT ({a.env}): " + ", ".join(parts)
+        # when the result was really run (results merged from an earlier run keep their own time), else now
+        ran = now
+        stamps = [t.get("last_executed") for t in tests if t.get("last_executed")]
+        if stamps:
+            try:
+                ran = max(datetime.fromisoformat(s) for s in stamps).astimezone(MYT)
+            except ValueError:
+                ran = now
+        actual = f"Automation {ran:%Y-%m-%d %H:%M} MYT ({a.env}): " + ", ".join(parts)
         values = {"Status": status, "Actual Result": actual, "Tester": a.tester,
-                  "Execution Date": f"{now:%Y-%m-%d}", "Build": build}
+                  "Execution Date": f"{ran:%Y-%m-%d}", "Build": f"UAT {ran:%d %b %Y}" if not a.build else build}
         for col, val in values.items():
             ws.cell(r, cols[col]).value = val
         written.append((case_id, r, status))
@@ -160,14 +169,21 @@ def main():
 
     # Save to the SYSTEM temp folder first (never inside the synced folder: OneDrive would upload
     # the temp file), then copy over the workbook in one write. A locked / open file stays intact.
+    # Locked (open in Excel desktop, or OneDrive busy uploading): wait and try again, up to ~1 minute
     fd, tmp = tempfile.mkstemp(suffix=".xlsx")
     os.close(fd)
     try:
         wb.save(tmp)
-        shutil.copyfile(tmp, a.workbook)
-    except PermissionError:
-        print(f"[workbook] {a.workbook} is open / locked (close it in Excel desktop), results NOT written", file=sys.stderr)
-        return 2
+        for attempt in range(1, 7):
+            try:
+                shutil.copyfile(tmp, a.workbook)
+                break
+            except PermissionError:
+                if attempt == 6:
+                    print(f"[workbook] {a.workbook} is open / locked (close it in Excel desktop), results NOT written", file=sys.stderr)
+                    return 2
+                print(f"[workbook] workbook locked (open in Excel? OneDrive syncing?), retry {attempt}/5 in 10 s ...")
+                time.sleep(10)
     finally:
         if os.path.exists(tmp):
             os.remove(tmp)
