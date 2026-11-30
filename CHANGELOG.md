@@ -33,6 +33,7 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-11-30 09:56: TC-COMP-010 (APH CMP-045): Card Scheme / Host Swing Priority not expected on Company Details](#2026-11-30-0956-tc-comp-010-aph-cmp-045-card-scheme--host-swing-priority-not-expected-on-company-details)
 - [2026-11-26 10:56: Merged Derrick's e0e5d77 (Manage Mobile Users TC-MU-001..029)](#2026-11-26-1056-merged-derricks-e0e5d77-manage-mobile-users-tc-mu-001029)
 - [2026-11-26 01:21: Manage Mobile Users tests TC-MU-001..029 for both portals](#2026-11-26-0121-manage-mobile-users-tests-tc-mu-001029-for-both-portals)
 - [2026-11-25 17:41: TC-COMP-014 Maybank (CMP-013) and TC-COMP-015 Fasspay QR Host (CMP-019), APH](#2026-11-25-1741-tc-comp-014-maybank-cmp-013-and-tc-comp-015-fasspay-qr-host-cmp-019-aph)
@@ -135,6 +136,28 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-11-18: Structure built: one codebase, two portals](#2026-11-18-structure-built-one-codebase-two-portals)
 
 ---
+
+### 2026-11-30 09:56: TC-COMP-010 (APH CMP-045): Card Scheme / Host Swing Priority not expected on Company Details
+
+**Why:** Kai Wen decided (30 Nov) that the APH portal is correct: each MID block on Company Details shows only MID, Status, Service Provider and Payment Type. Card Scheme and Host Swing Priority appear only on Edit Company Details, which TC-COMP-009 and TC-COMP-011 already check. The expected result now follows the portal.
+
+| File / folder | Change |
+|---|---|
+| `portals.config.ts` | Changed: APH `companyScreens.detailsMidLabels` `['Card Scheme :', 'Host Swing Priority :']` -> `[]`, with the reason in a comment. Fassbayar unchanged (`['DBA :', 'Card Scheme :']`, no decision yet) |
+
+**Key code**
+```ts
+// Card Scheme / Host Swing Priority (FR-CMP-S04-033 / 034) are shown on Edit Company Details only, not on
+// Company Details: Kai Wen confirmed the portal is correct (30 Nov 2026, CMP-045). Checked in TC-COMP-009 / 011.
+detailsMidLabels: [],
+```
+
+**Run (APH, 30 Nov 9:5x):** the MID-label check now passes. TC-COMP-010 still **fails** on the second point: the "Retrigger FassBayar Sync" button is not on the TD-06 company (Last Sync Date / Status "-"). On 25 Nov it showed as "Retrigger Fassbayar Sync" (existing issue OQ-APH-05). Fassbayar UAT returns 503 since 26 Nov, which may hide the button. To re-check once Fassbayar is back; no change made for it yet.
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-APH'; npx playwright test common/tests/allCompanies/companyDetails.spec.ts
+```
 
 ### 2026-11-26 10:56: Merged Derrick's e0e5d77 (Manage Mobile Users TC-MU-001..029)
 

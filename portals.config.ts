@@ -220,7 +220,9 @@ export const portals: Record<Portal, PortalProfile> = {
       // SCR-CMP-S04
       detailsLabels: ['Fassbayar Sync Status', 'Last Sync Date', 'Last Sync Status', 'Allow Terminal to Show QR Response String',
         'Enable Terminal QR Response', 'Enable Auto Print Receipt', 'Enable 1U Membership (OneCard/1PAY)', 'Enable FacePay'],
-      detailsMidLabels: ['Card Scheme :', 'Host Swing Priority :'],   // FR-CMP-S04-033 / 034
+      // Card Scheme / Host Swing Priority (FR-CMP-S04-033 / 034) are shown on Edit Company Details only, not on
+      // Company Details: Kai Wen confirmed the portal is correct (30 Nov 2026, CMP-045). Checked in TC-COMP-009 / 011.
+      detailsMidLabels: [],
       detailsToggles: ['canSupportContactlessPayment', 'canOptInMccs', 'canSSOLoginCheckbox', 'canEnableTerminalQRResponse',
         'canEnablePrintReceipt', 'onecardMembershipCheckbox', 'facepayCheckbox', 'apiAuthenticationSettingCheckbox'],
       detailsSelects: { changeApplicationIdentifier: ['AEON Bayar', 'Fasspay Bayar'], changeQRScanType: ['Merchant Scan', 'Customer Scan'] },
