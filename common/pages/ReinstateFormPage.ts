@@ -46,7 +46,10 @@ export class ReinstateFormPage extends AdministratorPage {
   protected override get menuPath(): string { return '/company'; }
 
   readonly remarks = this.main.locator('#remarks');
-  readonly submitButton = this.page.locator('#submit').first();
+  // The form's own Submit (inside #rightMainContent, visible): the page header also has a hidden "Submit" button,
+  // which page-wide '#submit' could pick (30 Nov 2026, Suspend forms: click timed out on it)
+  readonly submitButton = this.main.locator('#submit:visible, a:visible, button:visible, input[type=submit]:visible')
+    .filter({ hasText: /^\s*Submit\s*$/ }).or(this.main.locator('#submit:visible')).first();
 
   // The form is open: its address, section title and the steps
   async expectOpened(form: StatusForm): Promise<void> {
@@ -86,7 +89,7 @@ export class ReinstateFormPage extends AdministratorPage {
   // REAL Submit with blank remarks: the page must stop it with the remarks error and stay on the form
   async submitBlank(form: StatusForm): Promise<{ error: string; stayed: boolean }> {
     await this.fillCounted('remarks', '');
-    await this.submitButton.click();
+    await this.submitButton.click({ timeout: Timeouts.pageLoad });   // the form post can take > 15 s (30 Nov)
     await this.page.waitForLoadState('load').catch(() => {});
     await this.page.waitForTimeout(800);
     const err = this.error('remarksError');
@@ -132,7 +135,7 @@ export class ReinstateFormPage extends AdministratorPage {
     await this.input('reason').selectOption({ label: reason });
     await this.fillCounted('remarks', remarks);
     await stopBeforeSaving(this, `${form} Submit (${reason})`);
-    await this.submitButton.click();
+    await this.submitButton.click({ timeout: Timeouts.pageLoad });   // the form post can take > 15 s (30 Nov)
     await this.page.waitForLoadState('load');
     await this.page.waitForTimeout(800);
     const text = (await this.main.innerText()).replace(/\s+/g, ' ').trim();

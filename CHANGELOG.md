@@ -33,6 +33,7 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-11-30 16:34: TC-COMP-030 / 038 run with UAT changes (Kai Wen OK); Submit button fix on the Suspend forms](#2026-11-30-1634-tc-comp-030--038-run-with-uat-changes-kai-wen-ok-submit-button-fix-on-the-suspend-forms)
 - [2026-11-30 16:16: TC-COMP-029..041: Status & authoriser (CMP-066..071, 092..098), Suspend forms on ReinstateFormPage](#2026-11-30-1616-tc-comp-029041-status--authoriser-cmp-066071-092098-suspend-forms-on-reinstateformpage)
 - [2026-11-30 16:02: Dry run of APH area 3.8 Status & authoriser (CMP-066..071, 092..098): read-only scan](#2026-11-30-1602-dry-run-of-aph-area-38-status--authoriser-cmp-066071-092098-read-only-scan)
 - [2026-11-30 15:50: Workbook sync always through Excel (closed workbook opened hidden, saved, closed)](#2026-11-30-1550-workbook-sync-always-through-excel-closed-workbook-opened-hidden-saved-closed)
@@ -276,6 +277,26 @@ for attempt in range(1, 7):
 ```powershell
 npm run workbook:check -- UAT-APH   # dry run: Python, workbook, lock, rows that would be written
 npm run workbook:sync -- UAT-APH    # write the last results (close the workbook in Excel desktop first)
+```
+
+### 2026-11-30 16:34: TC-COMP-030 / 038 run with UAT changes (Kai Wen OK); Submit button fix on the Suspend forms
+
+**Why:** Kai Wen said "030 and 038 go ahead": run the two data-changing cases once on APH with `ADM_ALLOW_UAT_CHANGES=true` (set for that command only, `.env` unchanged).
+
+| File / folder | Change |
+|---|---|
+| `common/pages/ReinstateFormPage.ts` | Fixed: `submitButton` is the visible Submit inside `#rightMainContent` (page-wide `#submit` could pick a hidden "Submit" button in the page header: the Suspend Submit timed out without clicking); Submit clicks wait `Timeouts.pageLoad` (the form post took > 15 s) |
+
+**Run log (APH, 30 Nov):**
+- 16:19-16:22, by mistake: the filter "with reason and remarks, then reinstate" also matched TC-ADM-006 (bank user), TC-MU-016 (QA test mobile user) and TC-RDR-012 (QA test readers), which ran with real suspend / reinstate. Checked afterwards (read only): all reinstated (reader QARDR5186839397 Active). Their workbook rows got the same results as before (ADM-006 Pass, MU-016 Fail, RDR-012 Fail), with today's date. 030 / 038 failed on the header Submit (nothing saved).
+- 16:24-16:28: 030 suspended test_create_aph and did its checks; the Reinstate Submit waited > 15 s and timed out; the `finally` cleanup reinstated the company ("Your request is successful", QA baseline cleanup). 038 as below.
+- 16:29-16:33, filter checked first with `--list` (2 tests): **TC-COMP-030 pass** (High Risk and Others: Suspended, Suspended Date today, Reinstate button, Status History, list Status + Quicklink, reinstated). **TC-COMP-038 fail on one check**: the authoriser's suspend is not in the company's Status History (last row = the company's own Reinstate); suspend, Reinstate Authoriser button, company still Active, reinstate all fine. Waiting for Kai Wen: defect or wrong place. End state: test_create_aph Active, authoriser active.
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-APH'; $g='Suspend (Company Access|Authoriser) with reason and remarks, then reinstate'
+npx playwright test --list -g $g                     # must say 2 tests
+$env:ADM_ALLOW_UAT_CHANGES='true'; npx playwright test -g $g --workers=1; Remove-Item Env:ADM_ALLOW_UAT_CHANGES
 ```
 
 ### 2026-11-30 16:16: TC-COMP-029..041: Status & authoriser (CMP-066..071, 092..098), Suspend forms on ReinstateFormPage
