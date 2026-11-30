@@ -48,6 +48,11 @@ export const DETAILS_HOURS = Array.from({ length: 24 }, (_, h) => `${String(h).p
 // APH OQ-APH-05 (QA Lead 22 Nov): sheet "Retrigger FassBayar Sync"; portal "_Retrigger Fassbayar Sync",
 // seen 25 Nov as "Retrigger Fassbayar Sync".
 export const DETAILS_EXISTING_ISSUES: Record<string, string> = { 'Retrigger FassBayar Sync': 'OQ-APH-05' };
+// Remark added to the failure when a button is MISSING (still a failure: the button is expected).
+// Kai Wen 30 Nov 2026: Retrigger must be shown; it was missing on 30 Nov while Fassbayar UAT returned 503.
+export const DETAILS_MISSING_BUTTON_REMARKS: Record<string, string> = {
+  'Retrigger FassBayar Sync': 'Remark: expected on Company Details (Kai Wen 30 Nov); missing while Fassbayar UAT was down / company not synced'
+};
 
 // Text of a screen as one line: spaces, no-break spaces and line breaks become one space (\s covers all)
 export const squash = (t: string) => t.replace(/\s+/g, ' ').trim();
@@ -152,7 +157,8 @@ export class CompanyDetailsPage extends BasePage {
         `Existing issue ${issue}: button shows "${like.text}" (expected "${expected}"); not failed until the portal is fixed` });
       return;
     }
-    expect.soft(like?.text ?? '(no such button)', `button "${expected}"`).toBe(expected);
+    const remark = !like && DETAILS_MISSING_BUTTON_REMARKS[expected];
+    expect.soft(like?.text ?? '(no such button)', `button "${expected}"${remark ? ` (${remark})` : ''}`).toBe(expected);
   }
 
   readonly editButton = this.main.locator('a').filter({ hasText: /^\s*Edit Company Details\s*$/ }).first();

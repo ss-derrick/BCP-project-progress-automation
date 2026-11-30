@@ -33,6 +33,7 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-11-30 10:50: TC-COMP-010: missing "Retrigger FassBayar Sync" stays a failure, with a remark](#2026-11-30-1050-tc-comp-010-missing-retrigger-fassbayar-sync-stays-a-failure-with-a-remark)
 - [2026-11-30 09:56: TC-COMP-010 (APH CMP-045): Card Scheme / Host Swing Priority not expected on Company Details](#2026-11-30-0956-tc-comp-010-aph-cmp-045-card-scheme--host-swing-priority-not-expected-on-company-details)
 - [2026-11-26 10:56: Merged Derrick's e0e5d77 (Manage Mobile Users TC-MU-001..029)](#2026-11-26-1056-merged-derricks-e0e5d77-manage-mobile-users-tc-mu-001029)
 - [2026-11-26 01:21: Manage Mobile Users tests TC-MU-001..029 for both portals](#2026-11-26-0121-manage-mobile-users-tests-tc-mu-001029-for-both-portals)
@@ -136,6 +137,27 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-11-18: Structure built: one codebase, two portals](#2026-11-18-structure-built-one-codebase-two-portals)
 
 ---
+
+### 2026-11-30 10:50: TC-COMP-010: missing "Retrigger FassBayar Sync" stays a failure, with a remark
+
+**Why:** Kai Wen decided (30 Nov) that the "Retrigger FassBayar Sync" button must be on Company Details, so the expected result stays. The failure now carries a remark so the report and the workbook say why: on 30 Nov the button was missing while Fassbayar UAT returned 503 (Last Sync Date / Status "-").
+
+| File / folder | Change |
+|---|---|
+| `common/pages/CompanyDetailsPage.ts` | Changed (added): `DETAILS_MISSING_BUTTON_REMARKS`; `expectButton()` adds the remark to the failure message only when the button is missing. A button with different text is still handled by `DETAILS_EXISTING_ISSUES` (OQ-APH-05) as before |
+
+**Key code**
+```ts
+const remark = !like && DETAILS_MISSING_BUTTON_REMARKS[expected];
+expect.soft(like?.text ?? '(no such button)', `button "${expected}"${remark ? ` (${remark})` : ''}`).toBe(expected);
+```
+
+**Run (APH, 30 Nov 10:4x):** TC-COMP-010 **fails** on that button only, note: `Failed: button "Retrigger FassBayar Sync" (Remark: expected on Company Details (Kai Wen 30 Nov); missing while Fassbayar UAT was down / company not synced) - expected ..., portal showed "(no such button)"`. Written as Fail to the APH workbook (CMP-045, row 54).
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-APH'; npx playwright test common/tests/allCompanies/companyDetails.spec.ts
+```
 
 ### 2026-11-30 09:56: TC-COMP-010 (APH CMP-045): Card Scheme / Host Swing Priority not expected on Company Details
 
