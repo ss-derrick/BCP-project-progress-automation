@@ -35,6 +35,14 @@ export class ParentCompanySummaryPage extends CompanySummaryPage {
     return { businessName: c[0] ?? '', authoriser: c[1] ?? '', status: c[2] ?? '', merchantType: c[3] ?? '', date: c[4] ?? '' };
   }
 
+  // Parent Company Details (/company/viewParentCompanyDetails), opened by Quicklink View Details:
+  // "Business Configurations > Merchant Type" value (scan 25 Nov 2026: label line, value on the next line)
+  async detailsMerchantType(): Promise<string> {
+    await expect(this.page).toHaveURL(/\/company\/viewParentCompanyDetails/, { timeout: Timeouts.pageLoad });
+    const text = await this.main.innerText();
+    return text.match(/Merchant Type\s*\n\s*([^\n]+)/)?.[1].trim() ?? '';
+  }
+
   // Every row on the page shown (first page of the list)
   async readParentRows(): Promise<ParentRow[]> {
     const out: ParentRow[] = [];

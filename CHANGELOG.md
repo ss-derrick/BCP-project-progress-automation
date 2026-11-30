@@ -33,18 +33,32 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-11-30 17:07: Merged Kai Wen's main (efb829f): TC-COMP-025..041, Fassbayar Sync History; his Excel sync code not in his push](#2026-11-30-1707-merged-kai-wens-main-efb829f-tc-comp-025041-fassbayar-sync-history-his-excel-sync-code-not-in-his-push)
 - [2026-11-30 16:42: CMP-032..035 / 040 dry run; a Submit click that does nothing is clicked again](#2026-11-30-1642-cmp-032035--040-dry-run-a-submit-click-that-does-nothing-is-clicked-again)
+- [2026-11-30 16:34: TC-COMP-030 / 038 run with UAT changes (Kai Wen OK); Submit button fix on the Suspend forms](#2026-11-30-1634-tc-comp-030--038-run-with-uat-changes-kai-wen-ok-submit-button-fix-on-the-suspend-forms)
+- [2026-11-30 16:16: TC-COMP-029..041: Status & authoriser (CMP-066..071, 092..098), Suspend forms on ReinstateFormPage](#2026-11-30-1616-tc-comp-029041-status--authoriser-cmp-066071-092098-suspend-forms-on-reinstateformpage)
+- [2026-11-30 16:02: Dry run of APH area 3.8 Status & authoriser (CMP-066..071, 092..098): read-only scan](#2026-11-30-1602-dry-run-of-aph-area-38-status--authoriser-cmp-066071-092098-read-only-scan)
 - [2026-11-30 15:52: Self-healing workbook sync: wiped rows written again, newer results never overwritten](#2026-11-30-1552-self-healing-workbook-sync-wiped-rows-written-again-newer-results-never-overwritten)
+- [2026-11-30 15:50: Workbook sync always through Excel (closed workbook opened hidden, saved, closed)](#2026-11-30-1550-workbook-sync-always-through-excel-closed-workbook-opened-hidden-saved-closed)
+- [2026-11-30 15:39: TC-COMP-028 (APH CMP-059): Fassbayar Sync Status and Sync History, first APH-only spec](#2026-11-30-1539-tc-comp-028-aph-cmp-059-fassbayar-sync-status-and-sync-history-first-aph-only-spec)
+- [2026-11-30 15:20: Workbook open in Excel (AutoSave): results written through Excel, not over the file](#2026-11-30-1520-workbook-open-in-excel-autosave-results-written-through-excel-not-over-the-file)
 - [2026-11-30 15:13: Field validation run; Submit waits for the server's answer](#2026-11-30-1513-field-validation-run-submit-waits-for-the-servers-answer)
+- [2026-11-30 15:13: Workbook sync waits for / explains a workbook open in Excel (no Python traceback)](#2026-11-30-1513-workbook-sync-waits-for--explains-a-workbook-open-in-excel-no-python-traceback)
+- [2026-11-30 14:54: Merged Derrick's 7c4d232 (Add a Company validation TC-COMP-020..024, list tests TC-COMP-016..019, workbook sync on every PC); Kai Wen's CMP-104/105/106 renumbered TC-COMP-025/026/027](#2026-11-30-1454-merged-derricks-7c4d232-add-a-company-validation-tc-comp-020024-list-tests-tc-comp-016019-workbook-sync-on-every-pc-kai-wens-cmp-104105106-renumbered-tc-comp-025026027)
 - [2026-11-30 14:48: Workbook sync works on every PC (finds the synced workbook itself; workbook:check / workbook:sync)](#2026-11-30-1448-workbook-sync-works-on-every-pc-finds-the-synced-workbook-itself-workbookcheck--workbooksync)
 - [2026-11-30 14:33: Add a Company field validation: TC-COMP-020..024 (CMP-032..035, 040)](#2026-11-30-1433-add-a-company-field-validation-tc-comp-020024-cmp-032035-040)
 - [2026-11-30 14:00: TC-COMP-019: the hidden-company screenshot says what the portal shows](#2026-11-30-1400-tc-comp-019-the-hidden-company-screenshot-says-what-the-portal-shows)
+- [2026-11-30 11:56: TC-COMP-016 / 017 / 018: Reinstate Company Access, Reinstate Authoriser, Edit Mobile App Settings (CMP-104 / 105 / 106)](#2026-11-30-1156-tc-comp-016--017--018-reinstate-company-access-reinstate-authoriser-edit-mobile-app-settings-cmp-104--105--106)
 - [2026-11-30 11:52: Report viewer: jump between failed screens (Prev / Next failure)](#2026-11-30-1152-report-viewer-jump-between-failed-screens-prev--next-failure)
 - [2026-11-30 11:44: TC-COMP-019 screenshots show exactly where CMP-006 fails](#2026-11-30-1144-tc-comp-019-screenshots-show-exactly-where-cmp-006-fails)
 - [2026-11-30 11:35: TC-COMP-019 compares every row of the screen with the CSV](#2026-11-30-1135-tc-comp-019-compares-every-row-of-the-screen-with-the-csv)
+- [2026-11-30 11:26: Read-only scan for CMP-104 / 105 / 106 (Reinstate Company / Authoriser, Edit Mobile App Settings)](#2026-11-30-1126-read-only-scan-for-cmp-104--105--106-reinstate-company--authoriser-edit-mobile-app-settings)
 - [2026-11-30 11:18: TC-COMP-017 accepts the portal's no-match message](#2026-11-30-1118-tc-comp-017-accepts-the-portals-no-match-message)
 - [2026-11-30 11:11: Company Summary list & search: TC-COMP-016..019 (CMP-003..006)](#2026-11-30-1111-company-summary-list--search-tc-comp-016019-cmp-003006)
 - [2026-11-30 11:01: APH full run (dry run) after the Kai Wen merge; workbook keeps each result's real run date](#2026-11-30-1101-aph-full-run-dry-run-after-the-kai-wen-merge-workbook-keeps-each-results-real-run-date)
+- [2026-11-30 11:00: TC-COMP-012 (APH CMP-079): Merchant Type checked on the parent's View Details, not in the list](#2026-11-30-1100-tc-comp-012-aph-cmp-079-merchant-type-checked-on-the-parents-view-details-not-in-the-list)
+- [2026-11-30 10:50: TC-COMP-010: missing "Retrigger FassBayar Sync" stays a failure, with a remark](#2026-11-30-1050-tc-comp-010-missing-retrigger-fassbayar-sync-stays-a-failure-with-a-remark)
+- [2026-11-30 09:56: TC-COMP-010 (APH CMP-045): Card Scheme / Host Swing Priority not expected on Company Details](#2026-11-30-0956-tc-comp-010-aph-cmp-045-card-scheme--host-swing-priority-not-expected-on-company-details)
 - [2026-11-30 09:52: Merged Kai Wen's main (69bc1d8): All Companies TC-COMP-007..015; FB sheet links fixed](#2026-11-30-0952-merged-kai-wens-main-69bc1d8-all-companies-tc-comp-007015-fb-sheet-links-fixed)
 - [2026-11-26 10:56: Merged Derrick's e0e5d77 (Manage Mobile Users TC-MU-001..029)](#2026-11-26-1056-merged-derricks-e0e5d77-manage-mobile-users-tc-mu-001029)
 - [2026-11-26 01:21: Manage Mobile Users tests TC-MU-001..029 for both portals](#2026-11-26-0121-manage-mobile-users-tests-tc-mu-001029-for-both-portals)
@@ -149,6 +163,29 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ---
 
+### 2026-11-30 17:07: Merged Kai Wen's main (efb829f): TC-COMP-025..041, Fassbayar Sync History; his Excel sync code not in his push
+**Why**: request to pull Kai Wen's latest `main` (github.com/ss-kaiwen/system-portal-automation) and merge it.
+Only his `main` branch. Nothing deleted.
+
+| From Kai Wen (10 commits, 20 files) | |
+|---|---|
+| `common/tests/allCompanies/companyStatusForms.spec.ts`, `common/pages/ReinstateFormPage.ts`, `MobileAppSettingsPage.ts` | TC-COMP-025..027 (CMP-104/105/106), TC-COMP-029..041 (CMP-066..071, 092..098), Suspend form Submit fix |
+| `aph/tests/allCompanies/companySyncHistory.spec.ts`, `aph/pages/FassbayarSyncHistoryPage.ts` | TC-COMP-028 (APH CMP-059), first APH-only spec |
+| `common/pages/CompanyDetailsPage.ts`, `ParentCompanySummaryPage.ts`, `parentCompany.spec.ts`, `knownCompanies.ts`, `portals.config.ts`, fixtures | TC-COMP-010 / 012 updates, test data |
+| `report-notes/*/sheet_links.json`, scans, README, CHANGELOG | links for the new cases |
+
+Checks: Automation IDs do not clash (Kai Wen renumbered his Reinstate tests 016-018 -> 025-027 when he merged
+7c4d232); `tsc` clean; `--list` 148 tests on both portals. Only CHANGELOG conflicted (both added entries): combined,
+newest first.
+
+**Open point**: Kai Wen's entries 15:13 / 15:20 / 15:50 describe an Excel-based workbook sync
+(`tools/workbook-results/write_open_workbook.ps1`, `update_workbook.py --values-out`), but those files are NOT in his
+`main` (not committed). When he pushes them they need to be merged with this PC's self-healing ledger
+(`update_workbook.py --ledger`): his Excel route fixes the co-editing upload problem, the ledger keeps rows that
+other uploads wiped.
+
+**How to run / check**: `npx tsc --noEmit`; `$env:ENV_NAME='UAT-APH'; npx playwright test --list`.
+
 ### 2026-11-30 16:42: CMP-032..035 / 040 dry run; a Submit click that does nothing is clicked again
 **Why**: re-run of APH rows 45-49 with report + workbook sync. TC-COMP-023 failed "review opens" for valid limits
 (10, 999999999): every field valid, no message, no server call - the APH Submit click that never reaches the server
@@ -169,6 +206,90 @@ test.info().annotations.push({ type: 'info', description: `Submit click ${click}
 ("written again": wiped by another upload) and kept 3 rows a colleague had updated later (ADM-006, MU-016, RDR-012).
 
 **How to run / check**: `$env:ENV_NAME='UAT-APH'; npx playwright test addCompanyValidation -g "unique|length limits|Format rules|Charged Amount|Content Validator"`
+
+### 2026-11-30 16:34: TC-COMP-030 / 038 run with UAT changes (Kai Wen OK); Submit button fix on the Suspend forms
+
+**Why:** Kai Wen said "030 and 038 go ahead": run the two data-changing cases once on APH with `ADM_ALLOW_UAT_CHANGES=true` (set for that command only, `.env` unchanged).
+
+| File / folder | Change |
+|---|---|
+| `common/pages/ReinstateFormPage.ts` | Fixed: `submitButton` is the visible Submit inside `#rightMainContent` (page-wide `#submit` could pick a hidden "Submit" button in the page header: the Suspend Submit timed out without clicking); Submit clicks wait `Timeouts.pageLoad` (the form post took > 15 s) |
+
+**Run log (APH, 30 Nov):**
+- 16:19-16:22, by mistake: the filter "with reason and remarks, then reinstate" also matched TC-ADM-006 (bank user), TC-MU-016 (QA test mobile user) and TC-RDR-012 (QA test readers), which ran with real suspend / reinstate. Checked afterwards (read only): all reinstated (reader QARDR5186839397 Active). Their workbook rows got the same results as before (ADM-006 Pass, MU-016 Fail, RDR-012 Fail), with today's date. 030 / 038 failed on the header Submit (nothing saved).
+- 16:24-16:28: 030 suspended test_create_aph and did its checks; the Reinstate Submit waited > 15 s and timed out; the `finally` cleanup reinstated the company ("Your request is successful", QA baseline cleanup). 038 as below.
+- 16:29-16:33, filter checked first with `--list` (2 tests): **TC-COMP-030 pass** (High Risk and Others: Suspended, Suspended Date today, Reinstate button, Status History, list Status + Quicklink, reinstated). **TC-COMP-038 fail on one check**: the authoriser's suspend is not in the company's Status History (last row = the company's own Reinstate); suspend, Reinstate Authoriser button, company still Active, reinstate all fine. Waiting for Kai Wen: defect or wrong place. End state: test_create_aph Active, authoriser active.
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-APH'; $g='Suspend (Company Access|Authoriser) with reason and remarks, then reinstate'
+npx playwright test --list -g $g                     # must say 2 tests
+$env:ADM_ALLOW_UAT_CHANGES='true'; npx playwright test -g $g --workers=1; Remove-Item Env:ADM_ALLOW_UAT_CHANGES
+```
+
+### 2026-11-30 16:16: TC-COMP-029..041: Status & authoriser (CMP-066..071, 092..098), Suspend forms on ReinstateFormPage
+
+**Why:** after the 16:02 dry run Kai Wen asked to code area 3.8 Status & authoriser in the agreed structure, with test data for CMP-067 on APH: **test_create_aph, MID 202611391010001** (checked read-only: ACTIVE, no parent, created 30 Nov). Kai Wen also asked to show each case's category (sheet Tier): Tier S cases get `suite: ['smoke']` (@smoke), every case's comment names its Tier.
+
+| TC | Baseline | Tier | What / how |
+|---|---|---|---|
+| TC-COMP-029 | CMP-066 | S (Smoke) | Suspend Company Access form on TD-07, read only |
+| TC-COMP-030 | CMP-067 | S (Smoke) | Suspend (High Risk, then Others) + reinstate test_create_aph; checks details, Status History, list; **ADM_ALLOW_UAT_CHANGES only**; reinstates in `finally` |
+| TC-COMP-031 | CMP-068 | F (Full) | Counter on TD-07 (read only); blank Submit on the test company only with UAT changes |
+| TC-COMP-032 | CMP-069 | R (Regression) | Human action: Merchant Portal (not in this framework) |
+| TC-COMP-033 | CMP-070 | R (Regression) | Human action: Reset Password email (sheet HAR) |
+| TC-COMP-034 | CMP-071 | R (Regression) | Human action: device (sheet HAR) |
+| TC-COMP-035 | CMP-092 | F (Full) | As 031 for Suspend Authoriser |
+| TC-COMP-036 | CMP-093 | R (Regression) | Human action: Merchant Portal |
+| TC-COMP-037 | CMP-094 | S (Smoke) | Suspend Authoriser form on TD-07, read only; Reason "Others" only (OQ-APH-23) |
+| TC-COMP-038 | CMP-095 | S (Smoke) | Suspend + reinstate the authoriser of test_create_aph; **ADM_ALLOW_UAT_CHANGES only** |
+| TC-COMP-039 | CMP-096 | R (Regression) | Human action: device (sheet HAR) |
+| TC-COMP-040 | CMP-097 | F (Full) | First Suspended company on the list, still searchable, read only |
+| TC-COMP-041 | CMP-098 | R (Regression) | Already Suspended company (`suspendedCompanies`: APH 202610011010004, Fassbayar 112233445566778), read only |
+
+| File / folder | Change |
+|---|---|
+| `common/pages/ReinstateFormPage.ts` | Changed (added): Suspend Company Access / Suspend Authoriser (`SuspendForm`, `StatusForm`, `SUSPEND_REASONS`), `verifyFields(form)`, `openForm(form)`, `submitWith(form, reason, remarks)` (stops before Submit in preview) |
+| `common/tests/allCompanies/companyStatusForms.spec.ts` | Changed (added): describe `@company-status-authoriser`, TC-COMP-029..041; Tier noted on CMP-104..106 too |
+| `common/testdata/knownCompanies.ts` | Changed (added): `suspendTestCompanies` (APH test_create_aph; Fassbayar to be provided), `suspendedCompanies` |
+| `report-notes/uat-aph/sheet_links.json`, `report-notes/uat-fassbayar/sheet_links.json` | Changed: TC-COMP-029..041 (APH rows 73-78, 94-100; Fassbayar 83-88, 108-114) |
+| `README.md` | Changed: module row |
+
+**Key code**
+```ts
+await rf.openForm('Suspend Company Access');          // details button (form POST) -> /company/suspend
+await rf.verifyFields('Suspend Authoriser');          // Reason options = SUSPEND_REASONS[form]
+requireUatChanges('suspends and reinstates the suspend test company');   // 030 / 038
+await rf.submitWith('Suspend Company Access', reason, remarks);          // stopBeforeSaving in preview
+```
+
+**Run (APH 30 Nov 16:1x):** 5 pass (029, 031, 035, 040, 041), **1 fail: TC-COMP-037** (Reason offers "Resigned" / "Others", default Resigned; OQ-APH-23), 7 skipped (030 / 038 need ADM_ALLOW_UAT_CHANGES; 032 / 033 / 034 / 036 / 039 human action). Workbook: 13 Automation IDs + 8 results. Counts: APH 148 tests (Smoke 25), Fassbayar 148 (Smoke 26).
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-APH'; npx playwright test --grep "@company-status-authoriser"
+# with real suspend / reinstate (only when the team allows it): ADM_ALLOW_UAT_CHANGES=true in .env
+```
+
+### 2026-11-30 16:02: Dry run of APH area 3.8 Status & authoriser (CMP-066..071, 092..098): read-only scan
+
+**Why:** Kai Wen asked to dry run baseline CMP-066, 067, 068, 069, 070, 071, 092, 093, 094, 095, 096, 097, 098 (area 3.8 Status & authoriser) and review whether they can be coded in the agreed structure. Nothing coded yet; review given to Kai Wen.
+
+| File / folder | Change |
+|---|---|
+| `explore/scan/companyStatusAuthoriser.scan.ts` | New: read-only scan. TD-07 details buttons; Suspend Company Access and Suspend Authoriser forms opened and read (fields, reasons, counter 10 / 250 / 251, page check); a Suspended company on All Companies (Status filter, Quicklink, Created Date), its details. Never clicks Submit, Reset Password, Suspend, Reinstate or Confirm |
+| `.gitignore` | Changed: scan output ignored |
+
+**Found (APH, 30 Nov 15:5x):**
+- Suspend Company Access: `/company/suspend` (opened by a form POST from details), steps Details / Complete, Effective Date today, Reason **High Risk / Others** (default High Risk), remarks maxlength 250, counter 10 -> 240, 251 cut to 250. **No `validateInput1()` page check** on either Suspend form (the Reinstate forms have one): a blank-remarks Submit would reach the server, so CMP-068 / 092 can only submit blank with `ADM_ALLOW_UAT_CHANGES=true`.
+- Suspend Authoriser: `/company/suspendAuthorizer`, Reason **Resigned / Others** (default Resigned). OQ-APH-23 (QA Lead 22 Nov) says Resigned is not valid: CMP-094 would fail on it.
+- Reset Password is a link `resetPassword?itemid=<id>` (not clicked).
+- Status filter Suspended: 8 companies; `112233445566778` (CMP-098 test data) is **not on APH** (Fassbayar data). A suspended company's Quicklink = View Details, View Mobile Users, View Readers, View Transactions, View Credit Settlements, Reinstate Company Access. Created Date column shows one date ("01 Oct 2026"), not "created / suspended". Details: "Suspended" in the header, "Suspended Date: ...", Reinstate Company Access, Suspend Authoriser (authoriser still active), no View Parent (no parent).
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-APH'; npx playwright test --config explore/scan/scan.config.ts companyStatusAuthoriser
+```
 
 ### 2026-11-30 15:52: Self-healing workbook sync: wiped rows written again, newer results never overwritten
 **Why**: Derrick's rows 44-48 (synced 15:12) showed Not Run on SharePoint: a colleague's sync at 15:27 uploaded
@@ -211,6 +332,123 @@ have overwritten them); APH row 27 (CMP-006) written back; APH ledger seeded (10
 
 **How to run / check**: `npm run workbook:check`; `npm run workbook:sync -- UAT-APH`.
 
+### 2026-11-30 15:50: Workbook sync always through Excel (closed workbook opened hidden, saved, closed)
+
+**Why:** CMP-059 (TC-COMP-028, run 15:42) did not show in the workbook. The runs at 15:39 / 15:40 / 15:42 were
+made with the workbook closed, so the sync wrote the .xlsx on disk (backups in workbook-backups/ prove it);
+OneDrive left that file on "Sync pending" (Office keeps its own cached copy of Office files and uploads them
+itself) and Excel, reopened, showed the SharePoint copy without the results. Writing the file on disk is not
+reliable for a OneDrive / SharePoint workbook, open or closed.
+
+```mermaid
+flowchart LR
+  P[update_workbook.py --values-out] --> Q{workbook open in Excel?}
+  Q -- yes --> X[write into the open workbook, AutoSave uploads]
+  Q -- no --> H[hidden Excel: open, write, save, close, Office uploads]
+  Q -. Excel not installed .-> F[update_workbook.py writes the file]
+```
+
+| File / folder | Change |
+|---|---|
+| `tools/workbook-results/write_open_workbook.ps1` | Changed: workbook not open -> opened in a hidden Excel (`New-Object -ComObject Excel.Application`), written, saved, closed, Excel quit (also on any error / dry run); read-only open = not written (exit 2); exit 3 now only = Excel not available |
+| `scripts/workbook-sync.js` | Changed: message only when the file fallback is used (Excel not available) |
+| `CHANGELOG.md` | Changed: this entry |
+
+**Key code**
+```powershell
+if (-not $wb) {
+  $hidden = New-Object -ComObject Excel.Application
+  $hidden.Visible = $false; $hidden.DisplayAlerts = $false
+  $wb = $hidden.Workbooks.Open($Workbook, 0, $false)
+}
+...
+if ($hidden) { Close-Hidden $true }   # $wb.Save(); $wb.Close(); $hidden.Quit()
+```
+
+**How to run / check**
+```powershell
+npm run workbook:sync -- UAT-APH   # "(opened in a hidden Excel, saved, closed: Office uploads it)" or "(open in Excel: ...)"
+```
+Checked 30 Nov: CMP-059 synced after a re-run of `aph/tests/allCompanies/companySyncHistory.spec.ts` (workbook
+open) and with the workbook closed (hidden Excel); the SharePoint copy's README Execution Summary (CMP 17 Pass /
+3 Fail / 1 Blocked / 76 Not Run) matches the local copy, including CMP-059 and CMP-104/105/106.
+
+### 2026-11-30 15:39: TC-COMP-028 (APH CMP-059): Fassbayar Sync Status and Sync History, first APH-only spec
+
+**Why:** Kai Wen asked to dry run baseline TC-APH-BP-CMP-059 once and build it in the agreed structure. CMP-059 (Tier R, AEON BCP SSR-496, test data TD-07): Company Details shows Last Sync Date / Status, and "View Sync History >>" shows the columns Date / Time, Action, Direction, Status, Triggered By, Reason, Request ID. The Fassbayar sheet has no such case (Fassbayar's own portal has no "Fassbayar Sync" section), so by the structure rule the screen goes in `aph/` (first spec in `aph/tests`, like Bill Payment Report in `fassbayar/`).
+
+**Dry run (read-only scan, APH 30 Nov 15:1x):** "View Sync History >>" is `a#syncHistory.fancybox.iframe`: a **fancybox pop-up** over Company Details with the page `/company/syncHistory?itemid=<id>` in an iframe (not a new page). Title "Fassbayar Sync History"; the 7 column titles are laid out as text (no `<table>`); **no rows** on TD-07 (testcreate888) or TD-06; Last Sync Date / Status "-" on both (not synced; Fassbayar UAT 503 since 26 Nov). The pop-up also has a per-row `.retryMirrorDeleteBtn` (POST .../fassbayar-sync/retry-mirror-delete): never clicked.
+
+| File / folder | Change |
+|---|---|
+| `explore/scan/companySyncHistory.scan.ts` | New: read-only scan (details sync section, pop-up element, iframe content) |
+| `aph/pages/FassbayarSyncHistoryPage.ts` | New: the pop-up (`open`, `text`, `columnsInOrder`, `rowsText`, `close`); values on Company Details use the shared `CompanyDetailsPage.valueOf` |
+| `aph/fixtures/pages.ts` | Changed (added): fixture `fassbayarSyncHistoryPage` |
+| `aph/tests/allCompanies/companySyncHistory.spec.ts` | New: **TC-COMP-028**, tags `@aph @company-sync-history`; TD-07 from `knownCompanies.ts` `editViewCompanyFor` |
+| `report-notes/uat-aph/sheet_links.json` | Changed: TC-COMP-028 -> TC-APH-BP-CMP-059 (row 67) |
+| `README.md`, `.gitignore` | Changed: aph tree + module row; scan output ignored |
+
+**Key code**
+```ts
+await sh.open();                                         // a#syncHistory -> .fancybox-wrap iframe
+expect.soft(await sh.columnsInOrder()).toEqual(SYNC_HISTORY_COLUMNS);
+if (!(await sh.rowsText())) annotations.push({ type: 'finding', ... 'no rows (company not synced yet)' });
+```
+
+**Run (APH 30 Nov 15:3x):** TC-COMP-028 **pass**, findings: Last Sync Date / Status "-", no history rows. APH 135 tests (Fassbayar unchanged 135).
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-APH'; npx playwright test --grep "@company-sync-history"
+$env:ENV_NAME='UAT-APH'; npx playwright test --config explore/scan/scan.config.ts companySyncHistory   # read-only scan
+```
+
+### 2026-11-30 15:20: Workbook open in Excel (AutoSave): results written through Excel, not over the file
+
+**Why:** after the 15:13 fix the results still did not reach the APH workbook: the sync wrote the local
+OneDrive file while Excel desktop had it open with AutoSave on. Excel keeps its own copy, saved it over the
+file at 15:15 (Status back to "Not Run") and OneDrive was left on "Sync pending" between the two versions.
+Writing the file while Excel has it open can never work, so then the values now go in through Excel itself
+and AutoSave uploads them to SharePoint. Re-synced with `npm run workbook:sync -- UAT-APH` (Excel closed):
+CMP-104 Pass, CMP-105 Blocked, CMP-106 Pass, Automation IDs TC-COMP-025/026/027.
+
+```mermaid
+flowchart LR
+  R[last_execution_results.json] --> P[update_workbook.py --values-out]
+  P --> Q{workbook open in Excel desktop?}
+  Q -- yes --> X[write_open_workbook.ps1: cells set through Excel COM] --> A[AutoSave uploads to SharePoint]
+  Q -- no --> F[update_workbook.py writes the .xlsx, backup first] --> O[OneDrive uploads the file]
+```
+
+| File / folder | Change |
+|---|---|
+| `tools/workbook-results/write_open_workbook.ps1` | New: finds the workbook in the running Excel, finds the header / TC ID rows and writes Status, Actual Result, Tester, Execution Date, Build, Automation ID; exit 3 = not open in Excel; waits while Excel is busy; says "save it" when AutoSave is off. A range's 2-D `Value2` is returned with `,` + `Write-Output -NoEnumerate` (PowerShell would flatten it and the header row was "not found"). Tested 15:27 with the workbook open: rows 106-108 written, AutoSave saved (`Saved=True`) |
+| `tools/workbook-results/update_workbook.py` | Changed: values worked out first (`values_by_case`); `--values-out <json>` saves them without opening the workbook |
+| `tools/workbook-results/workbook.js` | Changed: new `syncWorkbook()`: through Excel when the workbook is open there, else the file write |
+| `scripts/workbook-sync.js` | Changed: uses `syncWorkbook()` (npm run workbook:sync / workbook:check) |
+| `common/reporters/executionReport.ts` | Changed: the sync after every run uses `syncWorkbook()` |
+| `CHANGELOG.md` | Changed: this entry |
+
+**Key code**
+```js
+// workbook.js syncWorkbook()
+const calc = spawnSync(python.cmd, [...base, '--values-out', values], { encoding: 'utf8' });
+const xl = spawnSync('powershell', [..., '-File', 'write_open_workbook.ps1', '-Workbook', workbook, '-Values', values]);
+if (xl.status !== 3) return { ..., via: 'excel' };   // 3 = not open in Excel -> write the file
+```
+```powershell
+# write_open_workbook.ps1
+$xl = [Runtime.InteropServices.Marshal]::GetActiveObject('Excel.Application')
+foreach ($w in $xl.Workbooks) { if ($w.Name -ieq $name) { $wb = $w } }
+$ws.Cells.Item($row, $col).Value2 = $text
+```
+
+**How to run / check**
+```powershell
+npm run workbook:sync -- UAT-APH --dry-run   # workbook open in Excel: "! open in Excel desktop: written through Excel"
+npm run workbook:sync -- UAT-APH
+```
+
 ### 2026-11-30 15:13: Field validation run; Submit waits for the server's answer
 **Why**: run of the whole "3.4 Add a Company - field validation" area (TC-COMP-013, 020..024, APH rows 44-49) with
 report + workbook sync. TC-COMP-023 failed "review opens" for valid limits: the UAT server answered Submit
@@ -236,6 +474,60 @@ while (Date.now() - start < 60_000) {
 (human action: TD-15 valid .js).
 
 **How to run / check**: `$env:ENV_NAME='UAT-APH'; npx playwright test addCompanyValidation -g "empty form|unique|length limits|Format rules|Charged Amount|Content Validator"`
+
+### 2026-11-30 15:13: Workbook sync waits for / explains a workbook open in Excel (no Python traceback)
+
+**Why:** the 15:07 UAT-APH run (TC-COMP-025/026/027) never reached the APH workbook: the workbook was open in
+Excel desktop (AutoSave on the OneDrive copy, so no `~$` lock file), even *reading* it was denied, and
+`update_workbook.py` crashed in `load_workbook` with a raw `PermissionError` traceback instead of the
+"close it in Excel" message. Results were then synced with `npm run workbook:sync -- UAT-APH`
+(CMP-104 Pass, CMP-105 Blocked, CMP-106 Pass, Automation IDs filled).
+
+| File / folder | Change |
+|---|---|
+| `tools/workbook-results/update_workbook.py` | Changed: opening the workbook retries up to ~1 minute on `PermissionError`, then prints a clear "open / locked, close it in Excel, then npm run workbook:sync -- <ENV>" line (exit 2) |
+| `CHANGELOG.md` | Changed: this entry |
+
+**Key code**
+```python
+for attempt in range(1, 7):
+    try:
+        wb = load_workbook(a.workbook)
+        break
+    except PermissionError:
+        if attempt == 6:
+            print(f"[workbook] {a.workbook} is open / locked (close it in Excel desktop, then: "
+                  f"npm run workbook:sync -- {a.env}), results NOT written", file=sys.stderr)
+            return 2
+        time.sleep(10)
+```
+
+**How to run / check**
+```powershell
+npm run workbook:check -- UAT-APH   # dry run: Python, workbook, lock, rows that would be written
+npm run workbook:sync -- UAT-APH    # write the last results (close the workbook in Excel desktop first)
+```
+
+### 2026-11-30 14:54: Merged Derrick's 7c4d232 (Add a Company validation TC-COMP-020..024, list tests TC-COMP-016..019, workbook sync on every PC); Kai Wen's CMP-104/105/106 renumbered TC-COMP-025/026/027
+
+**Why:** Kai Wen asked to pull Derrick's latest code into TRYOUTII, keeping the agreed structure. Derrick's commit 7c4d232 (30 Nov 14:49, already contains Kai Wen's 69bc1d8) and Kai Wen's 5 local commits (86f9e12..369b826) both used **TC-COMP-016 / 017 / 018**: Derrick for the Company Summary list tests (CMP-003..005, published), Kai Wen for the Reinstate / Mobile App Settings forms (CMP-104..106, local only). Derrick's numbers stay; Kai Wen's move to the next free numbers.
+
+| File / folder | Change |
+|---|---|
+| Derrick's files (studied before merging) | Taken as they are: `addCompanyValidation.spec.ts` TC-COMP-020..024 (CMP-032..035, 040), `companySummary.spec.ts` TC-COMP-016..019 (CMP-003..006), report viewer Prev / Next failure, `tools/workbook-results/workbook.js` + `scripts/workbook-sync.js` (`npm run workbook:check` / `workbook:sync`), `update_workbook.py` (keeps each result's real run time, retries a locked file), `sheetExpected.ts`, `playwright.config.ts`, `.env.example`, `package.json`, 5 read-only scans, `common/testdata/contentValidator/` |
+| `common/tests/allCompanies/companyStatusForms.spec.ts` | Renumbered: TC-COMP-016 -> **025** (CMP-104), 017 -> **026** (CMP-105), 018 -> **027** (CMP-106). Nothing else changed |
+| `report-notes/uat-aph/sheet_links.json`, `report-notes/uat-fassbayar/sheet_links.json` | Both sides kept; Kai Wen's three links renamed to TC-COMP-025/026/027 (no duplicate keys) |
+| `common/testdata/knownCompanies.ts` | Comment: CMP-105 = TC-COMP-026 |
+| `README.md`, `.gitignore`, `CHANGELOG.md` | Conflicts: both sides kept (changes ordered newest first) |
+
+**Workbook sync after the merge:** `.env` `UAT_APH_WORKBOOK` exists on this PC, so results keep going to `Soft Space Sdn Bhd\Mobile POS - Baseline\APH_...v1.1.xlsx`. Without it the automatic search could also find the renamed backup folders `Mobile POS - Baseline OLD-2026xxxx` (same file name, not an Archive folder), so keep the `.env` line.
+
+**How to run / check**
+```powershell
+npx tsc --noEmit -p .
+$env:ENV_NAME='UAT-APH'; npx playwright test common/tests/allCompanies --list
+npm run workbook:check
+```
 
 ### 2026-11-30 14:48: Workbook sync works on every PC (finds the synced workbook itself; workbook:check / workbook:sync)
 **Why**: a colleague (Kai Wen) who pulls the code could not sync results into the APH / FassBayar workbook: the
@@ -315,6 +607,40 @@ counted > drawn ? [[Total Records, `PORTAL COUNTS ${counted}`], [#dataRow, `BUT 
 **How to run / check**: `$env:ENV_NAME='UAT-APH'; npx playwright test companySummary -g "Export to CSV"`
 (re-run 30 Nov, merged into the APH report; APH sheet row 27 updated: still Fail for the same reasons).
 
+### 2026-11-30 11:56: TC-COMP-016 / 017 / 018 (now TC-COMP-025 / 026 / 027, see the 30 Nov merge): Reinstate Company Access, Reinstate Authoriser, Edit Mobile App Settings (CMP-104 / 105 / 106)
+
+**Why:** Kai Wen asked to automate baseline CMP-104, 105 and 106 (field validation, Tier R, Negative) after the dry run (11:26 scan), keeping the agreed structure. Decisions (Kai Wen, 30 Nov):
+- Real Submit, with negative values only, so nothing changes on UAT.
+- CMP-105 test data on APH is `testingparentcompany` (a parent company). Kai Wen suspends its authoriser first; until then the test skips with a note. Fassbayar: Kai Wen will provide a company if Fassbayar has the function (remark in `knownCompanies.ts`).
+
+| File / folder | Change |
+|---|---|
+| `common/pages/ReinstateFormPage.ts` | New: shared Reinstate Company Access / Reinstate Authoriser form (Effective Date, Reason "Reinstate" only, Remarks maxlength 250 + counter, real Submit with blank remarks, spaces-only checked with the page's own `validateInput1()`), `openCompanyDetails()` for a company or parent by name. Extends AdministratorPage (reuses its form helpers) |
+| `common/pages/MobileAppSettingsPage.ts` | New: Edit Mobile App Settings (radios, content validation, file box, Review & Confirm via `#submitThis`, Back; Confirm never clicked) |
+| `common/tests/allCompanies/companyStatusForms.spec.ts` | New: **TC-COMP-016** (CMP-104), **TC-COMP-017** (CMP-105), **TC-COMP-018** (CMP-106), tag `@company-status-forms` |
+| `common/testdata/knownCompanies.ts` | Changed (added): `reinstateAuthoriserCompanies` (APH testingparentcompany, parent; Fassbayar to be provided), `reinstateAuthoriserCompanyFor()` |
+| `common/fixtures/base.ts` | Changed (added): fixtures `reinstateFormPage`, `mobileAppSettingsPage` |
+| `report-notes/uat-aph/sheet_links.json` | Changed: TC-COMP-016/017/018 -> TC-APH-BP-CMP-104/105/106 (rows 106-108) |
+| `report-notes/uat-fassbayar/sheet_links.json` | Changed: TC-COMP-016/017/018 -> TC-FB-BP-CMP-104/105/106 (rows 120-122) |
+| `README.md` | Changed: allCompanies list + module table row |
+
+**Key code**
+```ts
+const r = await rf.submitBlank(form);              // real Submit, blank remarks: rejected by the page
+expect.soft(r.error).toBe('Please enter a short description');
+expect.soft(await ma.chooseFile('not-a-validator.txt', ...)).toBe('');      // dropped: "Please upload a valid JavaScript file"
+expect.soft(await ma.jsError()).toBe('Required method not found in Javascript file');   // .js without the method
+```
+
+**Found while coding (APH):** a .txt is refused as soon as it is chosen (box emptied, "Please upload a valid JavaScript file"). A .js is kept, but Submit checks its content: "Required method not found in Javascript file". The valid file is TD-15 JS_01 (`APH_System_Portal_Test_Assets_v0.2.zip`, not on this PC); it belongs to CMP-054, not here. Remarks of only spaces pass the Reinstate page check (finding, not submitted).
+
+**Run (APH, 30 Nov 11:4x-11:55):** TC-COMP-016 **pass** (finding: spaces-only remarks pass the page check), TC-COMP-017 **skipped** (authoriser of testingparentcompany not suspended yet), TC-COMP-018 **pass**. Counts: APH 125 tests, Fassbayar 126 (Smoke unchanged 21 / 22). Fassbayar not run (UAT 503).
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-APH'; npx playwright test common/tests/allCompanies/companyStatusForms.spec.ts
+```
+
 ### 2026-11-30 11:52: Report viewer: jump between failed screens (Prev / Next failure)
 **Why**: a test with several failures (TC-COMP-019: pages 50, 53, 57, 60, the missing company, the CSV table)
 needed clicking through every screen to find failure 2, 3, … The viewer now jumps straight between failed screens.
@@ -383,6 +709,24 @@ Test Data: CMP-006 needs only TD-06 (Test Data tab: "view, search, export…"); 
 
 **How to run / check:** `$env:ENV_NAME='UAT-APH'; npx playwright test common/tests/allCompanies/companySummary.spec.ts --grep "Export to CSV"`
 and `npx playwright test --config explore/scan/scan.config.ts companyExportRows`
+
+### 2026-11-30 11:26: Read-only scan for CMP-104 / 105 / 106 (Reinstate Company / Authoriser, Edit Mobile App Settings)
+
+**Why:** Kai Wen asked for a dry run of APH baseline TC-APH-BP-CMP-104, 105 and 106 before automating them, to find what makes them hard. No test is written yet; the scan only reads the live forms.
+
+| File / folder | Change |
+|---|---|
+| `explore/scan/reinstateMobileApp.scan.ts` | New, read only: finds a Suspended company (Reinstate Company Access), a company with a suspended authoriser (Reinstate Authoriser) and opens TD-06 Edit Mobile App Settings. Reinstate forms are never submitted (blank remarks checked with the page's own `validateInput1()`, as in TC-MU-017 / 029); Edit Mobile App Settings goes to Review & Confirm at most, then Back. Confirm is never clicked |
+| `.gitignore` | Changed: `/explore/scan/results/reinstate-mobileapp-*.json` |
+
+**Found on APH (30 Nov 11:24):**
+- Reinstate Company Access (`/company/activate`) on `202610011010004-ACS (suspended acc)`, and Reinstate Authoriser (`/company/activateAuthorizer`) on `800019000000501-TPA (Eighty8 Print Co)`. The two forms are the same: Reason = Reinstate only (default), Remarks maxlength 250 with counter 250 -> 240 -> 0, 251 cut to 250. Blank remarks: "Please enter a short description" (`remarksError`). Spaces only and special characters pass the page check. All match the Field Registry (FR-CMP-S09 / S11-006..008).
+- Edit Mobile App Settings: "This Is Optional" checked, "This Is Mandatory" unchecked, content validation unchecked (as the Registry). As is -> Review & Confirm ("No Content Validator"). Content validation ticked without a file -> stays on the form, "Please upload a JavaScript file". The .txt upload did not register in this run (file box stayed empty), to try again.
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-APH'; npx playwright test --config explore/scan/scan.config.ts reinstateMobileApp
+```
 
 ### 2026-11-30 11:18: TC-COMP-017 accepts the portal's no-match message
 
@@ -468,6 +812,73 @@ ran = max(datetime.fromisoformat(s) for s in stamps).astimezone(MYT) if stamps e
   - TC-COMP-012 (Kai Wen): 17 Parent Company rows have an empty Merchant Type.
 
 **How to run / check:** `$env:ENV_NAME='UAT-APH'; $env:DEMO='false'; npx playwright test` (about 1 hour, with the real-wait AUTH-010 / 011)
+
+### 2026-11-30 11:00: TC-COMP-012 (APH CMP-079): Merchant Type checked on the parent's View Details, not in the list
+
+**Why:** Kai Wen decided (30 Nov) that the APH portal is correct: the Parent Company Summary list leaves the Merchant Type column blank, and each parent's View Details shows it. The expected result now follows the portal. Fassbayar's list does show Master / HQ Merchant, so it keeps the list check. The difference sits in `portals.config.ts`, so the test has no portal check of its own.
+
+| File / folder | Change |
+|---|---|
+| `portals.config.ts` | Changed: `CompanyScreenRules.parentListMerchantType`; APH `false` (blank in the list, reason in a comment), Fassbayar `true` |
+| `common/pages/ParentCompanySummaryPage.ts` | Changed (added): `detailsMerchantType()` reads "Business Configurations > Merchant Type" on Parent Company Details (`/company/viewParentCompanyDetails`) |
+| `common/tests/allCompanies/parentCompany.spec.ts` | Changed: list Merchant Type check only when `parentListMerchantType`; last step opens the Active parent's Quicklink **View Details** (read only) and checks Merchant Type = Master / HQ Merchant on both portals |
+
+**Key code**
+```ts
+if (listShowsType) { /* every listed row is Master / HQ Merchant */ }
+await pc.quicklinkGo(row, 'View Details');
+expect.soft(await pc.detailsMerchantType(), 'View Details: Merchant Type ...').toMatch(/^(Master Merchant|HQ Merchant)$/);
+```
+
+**Run (APH, 30 Nov 10:5x):** first try stopped with `auth/login?error=concurrent` (someone else logged in with the same UAT user during the run; the second "no Active company" failure came from that too). After the fix: TC-COMP-012 **pass** (17 s), written as Pass to the APH workbook (CMP-079, row 84). Fassbayar not run (UAT 503).
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-APH'; npx playwright test common/tests/allCompanies/parentCompany.spec.ts
+```
+
+### 2026-11-30 10:50: TC-COMP-010: missing "Retrigger FassBayar Sync" stays a failure, with a remark
+
+**Why:** Kai Wen decided (30 Nov) that the "Retrigger FassBayar Sync" button must be on Company Details, so the expected result stays. The failure now carries a remark so the report and the workbook say why: on 30 Nov the button was missing while Fassbayar UAT returned 503 (Last Sync Date / Status "-").
+
+| File / folder | Change |
+|---|---|
+| `common/pages/CompanyDetailsPage.ts` | Changed (added): `DETAILS_MISSING_BUTTON_REMARKS`; `expectButton()` adds the remark to the failure message only when the button is missing. A button with different text is still handled by `DETAILS_EXISTING_ISSUES` (OQ-APH-05) as before |
+
+**Key code**
+```ts
+const remark = !like && DETAILS_MISSING_BUTTON_REMARKS[expected];
+expect.soft(like?.text ?? '(no such button)', `button "${expected}"${remark ? ` (${remark})` : ''}`).toBe(expected);
+```
+
+**Run (APH, 30 Nov 10:4x):** TC-COMP-010 **fails** on that button only, note: `Failed: button "Retrigger FassBayar Sync" (Remark: expected on Company Details (Kai Wen 30 Nov); missing while Fassbayar UAT was down / company not synced) - expected ..., portal showed "(no such button)"`. Written as Fail to the APH workbook (CMP-045, row 54).
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-APH'; npx playwright test common/tests/allCompanies/companyDetails.spec.ts
+```
+
+### 2026-11-30 09:56: TC-COMP-010 (APH CMP-045): Card Scheme / Host Swing Priority not expected on Company Details
+
+**Why:** Kai Wen decided (30 Nov) that the APH portal is correct: each MID block on Company Details shows only MID, Status, Service Provider and Payment Type. Card Scheme and Host Swing Priority appear only on Edit Company Details, which TC-COMP-009 and TC-COMP-011 already check. The expected result now follows the portal.
+
+| File / folder | Change |
+|---|---|
+| `portals.config.ts` | Changed: APH `companyScreens.detailsMidLabels` `['Card Scheme :', 'Host Swing Priority :']` -> `[]`, with the reason in a comment. Fassbayar unchanged (`['DBA :', 'Card Scheme :']`, no decision yet) |
+
+**Key code**
+```ts
+// Card Scheme / Host Swing Priority (FR-CMP-S04-033 / 034) are shown on Edit Company Details only, not on
+// Company Details: Kai Wen confirmed the portal is correct (30 Nov 2026, CMP-045). Checked in TC-COMP-009 / 011.
+detailsMidLabels: [],
+```
+
+**Run (APH, 30 Nov 9:5x):** the MID-label check now passes. TC-COMP-010 still **fails** on the second point: the "Retrigger FassBayar Sync" button is not on the TD-06 company (Last Sync Date / Status "-"). On 25 Nov it showed as "Retrigger Fassbayar Sync" (existing issue OQ-APH-05). Fassbayar UAT returns 503 since 26 Nov, which may hide the button. To re-check once Fassbayar is back; no change made for it yet.
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-APH'; npx playwright test common/tests/allCompanies/companyDetails.spec.ts
+```
 
 ### 2026-11-30 09:52: Merged Kai Wen's main (69bc1d8): All Companies TC-COMP-007..015; FB sheet links fixed
 

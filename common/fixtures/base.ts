@@ -15,6 +15,8 @@ import { CompanyDetailsPage } from '../pages/CompanyDetailsPage';
 import { EditCompanyPage } from '../pages/EditCompanyPage';
 import { ParentCompanySummaryPage } from '../pages/ParentCompanySummaryPage';
 import { MobileUsersPage } from '../pages/MobileUsersPage';
+import { ReinstateFormPage } from '../pages/ReinstateFormPage';
+import { MobileAppSettingsPage } from '../pages/MobileAppSettingsPage';
 import { cssMarks, failureCardShot } from '../utils/screenMarks';
 import { sheetCases } from '../utils/sheetExpected';
 import { explainMessages, failureParts } from '../utils/explainFailure';
@@ -43,6 +45,8 @@ type SharedPages = {
   editCompanyPage: EditCompanyPage;
   parentCompanySummaryPage: ParentCompanySummaryPage;
   mobileUsersPage: MobileUsersPage;
+  reinstateFormPage: ReinstateFormPage;
+  mobileAppSettingsPage: MobileAppSettingsPage;
 };
 
 type AutoFixtures = {
@@ -67,6 +71,8 @@ export const test = base.extend<SharedPages & AutoFixtures>({
   editCompanyPage: async ({ page }, use) => { await use(new EditCompanyPage(page)); },
   parentCompanySummaryPage: async ({ page }, use) => { await use(new ParentCompanySummaryPage(page)); },
   mobileUsersPage: async ({ page }, use) => { await use(new MobileUsersPage(page)); },
+  reinstateFormPage: async ({ page }, use) => { await use(new ReinstateFormPage(page)); },
+  mobileAppSettingsPage: async ({ page }, use) => { await use(new MobileAppSettingsPage(page)); },
 
   // A step screenshot of EVERY page the test lands on (report: one per screen, in order), so a failure
   // can be traced screen by screen. Pages whose page objects already shoot every screen are left out:

@@ -8,10 +8,14 @@ import { test as base, expect } from '../../common/fixtures/base';
 //   import { SomeAphPage } from '../pages/SomeAphPage';
 //   type AphPages = { someAphPage: SomeAphPage };
 //   someAphPage: async ({ page }, use) => { await use(new SomeAphPage(page)); },
+import { FassbayarSyncHistoryPage } from '../pages/FassbayarSyncHistoryPage';
 
-// eslint-disable-next-line @typescript-eslint/no-empty-object-type
-type AphPages = {};
+type AphPages = {
+  fassbayarSyncHistoryPage: FassbayarSyncHistoryPage;   // Company Details > Fassbayar Sync Status / Sync History (AEON BCP)
+};
 
-export const test = base.extend<AphPages>({});
+export const test = base.extend<AphPages>({
+  fassbayarSyncHistoryPage: async ({ page }, use) => { await use(new FassbayarSyncHistoryPage(page)); }
+});
 
 export { expect };

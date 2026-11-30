@@ -118,6 +118,7 @@ export interface CompanyScreenRules {
   requiredErrors: string[];
   // Parent Company Summary (APH SCR-CMP-S19, Fassbayar SCR-CMP-S05)
   parentStatuses: string[];
+  parentListMerchantType: boolean;  // true = the list's Merchant Type column is filled; false = blank (shown on View Details only)
 }
 
 // Home (/console): Quicklinks panel boxes and their links (explore/scan/home.scan.ts 24 Nov 2026 + the APH
@@ -220,7 +221,9 @@ export const portals: Record<Portal, PortalProfile> = {
       // SCR-CMP-S04
       detailsLabels: ['Fassbayar Sync Status', 'Last Sync Date', 'Last Sync Status', 'Allow Terminal to Show QR Response String',
         'Enable Terminal QR Response', 'Enable Auto Print Receipt', 'Enable 1U Membership (OneCard/1PAY)', 'Enable FacePay'],
-      detailsMidLabels: ['Card Scheme :', 'Host Swing Priority :'],   // FR-CMP-S04-033 / 034
+      // Card Scheme / Host Swing Priority (FR-CMP-S04-033 / 034) are shown on Edit Company Details only, not on
+      // Company Details: Kai Wen confirmed the portal is correct (30 Nov 2026, CMP-045). Checked in TC-COMP-009 / 011.
+      detailsMidLabels: [],
       detailsToggles: ['canSupportContactlessPayment', 'canOptInMccs', 'canSSOLoginCheckbox', 'canEnableTerminalQRResponse',
         'canEnablePrintReceipt', 'onecardMembershipCheckbox', 'facepayCheckbox', 'apiAuthenticationSettingCheckbox'],
       detailsSelects: { changeApplicationIdentifier: ['AEON Bayar', 'Fasspay Bayar'], changeQRScanType: ['Merchant Scan', 'Customer Scan'] },
@@ -231,7 +234,9 @@ export const portals: Record<Portal, PortalProfile> = {
       requiredErrors: ['Please enter valid Business Name', 'Please enter valid Business Short Name', 'Please enter valid Address',
         'Please enter valid Postcode', 'Please enter valid City', 'Please enter valid Name', 'Please enter valid Contact',
         'Please enter valid Email', 'Please enter valid User ID Prefix', 'Please enter valid MID', 'Invalid payment type'],
-      parentStatuses: ['Select One', 'Active', 'Suspended']   // FR-CMP-S19-004
+      parentStatuses: ['Select One', 'Active', 'Suspended'],   // FR-CMP-S19-004
+      // APH list leaves Merchant Type blank; each parent's View Details shows it. Kai Wen 30 Nov 2026: portal correct (CMP-079)
+      parentListMerchantType: false
     },
     auth: { lockoutUser: 'test180', viewerUser: 'qaautotest01', wrongPasswordUser: 'TD-03' },   // APH Test Data TD-03 / TD-02
     mobileUsers: {
@@ -326,7 +331,8 @@ export const portals: Record<Portal, PortalProfile> = {
       requiredErrors: ['Please enter valid Business Name', 'Please enter valid Business Short Name', 'Please enter valid Address',
         'Please enter valid Postcode', 'Please enter valid City', 'Please enter valid Name', 'Please enter valid Contact',
         'Please enter valid Email', 'Please enter valid User ID Prefix', 'Please enter valid MID', 'Please enter valid DBA', 'Invalid payment type'],
-      parentStatuses: ['Select One', 'Active', 'Suspended', 'Disabled']   // FR-CMP-S05-002
+      parentStatuses: ['Select One', 'Active', 'Suspended', 'Disabled'],   // FR-CMP-S05-002
+      parentListMerchantType: true    // Fassbayar list shows Master / HQ Merchant (25 Nov run)
     },
     auth: { lockoutUser: 'ZifvhxMD', viewerUser: 'ICynadCm', wrongPasswordUser: 'TD-01' },      // Fassbayar Test Data TD-03 / TD-02
     mobileUsers: {

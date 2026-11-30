@@ -22,6 +22,7 @@ test.describe('All Companies > Parent Company Summary', { tag: '@parent-company'
     testCase({ id: 'TC-COMP-012', module: MODULE, priority: 'High', suite: ['smoke'] }),
     async ({ loginPage, consolePage, homePage, parentCompanySummaryPage: pc }) => {
       const statuses = PORTAL_PROFILE.companyScreens.parentStatuses;
+      const listShowsType = PORTAL_PROFILE.companyScreens.parentListMerchantType;   // APH: blank in the list
 
       await loginAs({ loginPage, consolePage });
       await test.step('Open All Companies > Quicklinks > Parent Company Summary', async () => {
@@ -50,20 +51,31 @@ test.describe('All Companies > Parent Company Summary', { tag: '@parent-company'
         await pc.expectColumns(PARENT_COLUMNS);
       });
 
-      await test.step(`Only ${PARENT_MERCHANT_TYPES.join(' / ')} listed (first page)`, async () => {
+      // Merchant Type: in the list where the portal fills the column (Fassbayar); on APH the column is blank by
+      // design (Kai Wen 30 Nov 2026), so it is checked on the parent's View Details (last step) instead.
+      await test.step(listShowsType
+        ? `Only ${PARENT_MERCHANT_TYPES.join(' / ')} listed (first page)`
+        : 'Parent companies listed (Merchant Type column blank on this portal: checked on View Details)', async () => {
         const rows = await pc.readParentRows();
         expect.soft(rows.length, 'parent companies listed').toBeGreaterThan(0);
-        const other = rows.filter((r) => !PARENT_MERCHANT_TYPES.includes(r.merchantType));
-        expect.soft(other.map((r) => `${r.businessName}: "${r.merchantType}"`), 'rows whose Merchant Type is not Master / HQ Merchant').toEqual([]);
+        if (listShowsType) {
+          const other = rows.filter((r) => !PARENT_MERCHANT_TYPES.includes(r.merchantType));
+          expect.soft(other.map((r) => `${r.businessName}: "${r.merchantType}"`), 'rows whose Merchant Type is not Master / HQ Merchant').toEqual([]);
+        }
         await pc.captureScreen('Parent Company Summary - list');
       });
 
-      await test.step(`Quicklink of an Active parent: ${PARENT_QUICKLINKS.join(', ')}; Go; Export to CSV`, async () => {
+      await test.step(`Quicklink of an Active parent: ${PARENT_QUICKLINKS.join(', ')}; Go; Export to CSV; View Details Merchant Type`, async () => {
         const row = await pc.firstRowWithStatus('Active');
         expect.soft(await pc.quicklinkOptions(row), 'Quicklink options (Active parent)').toEqual(PARENT_QUICKLINKS);
         await expect.soft(row.locator('#buttonGo, a').filter({ hasText: /^\s*Go\s*$/ }).first(), 'Go button').toBeVisible();
         await expect.soft(pc.button('Export to CSV'), 'Export to CSV').toBeVisible();
         await pc.captureScreen('Parent Company Summary - Quicklink and export');
+
+        // View Details (read only): Merchant Type is Master / HQ Merchant
+        await pc.quicklinkGo(row, 'View Details');
+        expect.soft(await pc.detailsMerchantType(), `View Details: Merchant Type is ${PARENT_MERCHANT_TYPES.join(' / ')}`)
+          .toMatch(new RegExp(`^(${PARENT_MERCHANT_TYPES.join('|')})$`));
       });
     }
   );

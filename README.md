@@ -29,7 +29,7 @@ system-portal-automation/
 │   ├── tests/                # scenarios that run on BOTH portals, one folder per menu module:
 │   │   ├── login/                    auth.spec.ts
 │   │   ├── home/                     (empty)
-│   │   ├── allCompanies/             addCompany, addCompanyValidation, addCompanyCardScheme, companySummary, companyDetails, editCompany, parentCompany
+│   │   ├── allCompanies/             addCompany, addCompanyValidation, addCompanyCardScheme, companySummary, companyDetails, editCompany, parentCompany, companyStatusForms
 │   │   ├── manageMobileUsers/        mobileUsers.spec.ts
 │   │   ├── manageReaders/            (empty)
 │   │   ├── manageTransactions/       transactionSummary.spec.ts
@@ -38,8 +38,9 @@ system-portal-automation/
 │   └── reporters/            # execution report + summary page
 │
 ├── aph/                      # only what differs on Aeon Payment Hub
-│   ├── pages/                # AphAddCompanyFormPage (+ Host Swing Priority)
-│   ├── fixtures/  tests/     # tests/<module>/ once an APH-only scenario is added
+│   ├── pages/                # AphAddCompanyFormPage (+ Host Swing Priority), FassbayarSyncHistoryPage
+│   ├── fixtures/             # pages.ts: Fassbayar Sync History pop-up
+│   ├── tests/allCompanies/   # companySyncHistory.spec.ts
 ├── fassbayar/                # only what differs on Fassbayar
 │   ├── pages/                # FassbayarAddCompanyFormPage (+ DBA, SST, TIN...), Bill Payment pages
 │   ├── fixtures/             # pages.ts: Bill Payment Report + Details
@@ -140,8 +141,11 @@ suite were removed the same day; only code written for this structure is left. T
 | Company Summary | shared (TC-COMP-004 sync company; TC-COMP-007 page check = CMP-001; TC-COMP-008 search by MID / name / authoriser = CMP-002; TC-COMP-016 Status + Created Date filters = CMP-003; TC-COMP-017 no-match search = CMP-004; TC-COMP-018 each Quicklink opens the company's page = CMP-005; TC-COMP-019 Export to CSV (+ Export SSO List on Fassbayar) = CMP-006) |
 | Company Details / Edit Company / Parent Company Summary | shared, read-only (Kai Wen, 25 Nov 2026): TC-COMP-010 Company Details labels = CMP-045; TC-COMP-011 Edit form pre-filled, never submitted = CMP-060; TC-COMP-012 Parent Company Summary = CMP-079; TC-COMP-013 empty Add a Company = CMP-031 (in addCompanyValidation). Portal differences: `portals.config.ts` `companyScreens` |
 | Add a Company field validation | shared, Submit only (never Confirm, nothing created): TC-COMP-013 empty form = CMP-031; TC-COMP-020 duplicate Business Name (TD-06) = CMP-032; TC-COMP-021 length limits max / max+1 = CMP-033; TC-COMP-022 format rules (postcode, city, BRN, contact, email) = CMP-034; TC-COMP-023 Maximum Charged Amount 10..999999999 = CMP-035; TC-COMP-024 content validator (.js) upload = CMP-040 (step 5 needs the TD-15 valid .js in `common/testdata/contentValidator/valid.js`) |
+| Reinstate Company Access / Reinstate Authoriser / Edit Mobile App Settings | shared, negative field validation (Kai Wen, 30 Nov 2026): TC-COMP-025 = CMP-104, TC-COMP-026 = CMP-105, TC-COMP-027 = CMP-106 (`companyStatusForms.spec.ts`, pages `ReinstateFormPage`, `MobileAppSettingsPage`). Real Submit with invalid values only; nothing is saved |
+| Status & authoriser (Suspend / Reinstate Company Access and Authoriser) | shared (Kai Wen, 30 Nov 2026), `companyStatusForms.spec.ts` tag `@company-status-authoriser`: TC-COMP-029..041 = CMP-066..071, 092..098. Read only: 029, 031, 035, 037, 040, 041 (031 / 035 blank Submit only with ADM_ALLOW_UAT_CHANGES). Changes UAT data (ADM_ALLOW_UAT_CHANGES=true): 030 suspend + reinstate the test company, 038 its authoriser (`knownCompanies.ts` `suspendTestCompanies`, APH test_create_aph). Human action: 032, 033, 034, 036, 039. Smoke (sheet Tier S): 029, 030, 037, 038 |
 | Transaction Summary | shared (TC-TRX-001) |
 | Bill Payment Report | Fassbayar only (TC-BILL-001) |
+| Company Details > Fassbayar Sync Status / Sync History | APH only, AEON BCP SSR-496 (Kai Wen, 30 Nov 2026): TC-COMP-028 = CMP-059, presence only, read-only (`aph/tests/allCompanies/companySyncHistory.spec.ts`, `aph/pages/FassbayarSyncHistoryPage.ts`) |
 | Manage Credit Settlements | shared, written by Derrick, merged 18 Nov 2026 (TC-CS-001 … 009, `@credit-settlement`) |
 | Manage Mobile Users | shared, written by Derrick, merged 26 Nov 2026 (TC-MU-001..029 = sheet MU-001..029; APH has no MU-009, Fassbayar no 011/020/022). Page `MobileUsersPage`; portal differences: `portals.config.ts` `mobileUsers`. Details: `common/tests/manageMobileUsers/README.md` |
 | Company list, company details, Parent Company, bulk upload, logo | not rebuilt yet |
