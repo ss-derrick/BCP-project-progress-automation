@@ -33,11 +33,22 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-11-30 14:54: Merged Derrick's 7c4d232 (Add a Company validation TC-COMP-020..024, list tests TC-COMP-016..019, workbook sync on every PC); Kai Wen's CMP-104/105/106 renumbered TC-COMP-025/026/027](#2026-11-30-1454-merged-derricks-7c4d232-add-a-company-validation-tc-comp-020024-list-tests-tc-comp-016019-workbook-sync-on-every-pc-kai-wens-cmp-104105106-renumbered-tc-comp-025026027)
+- [2026-11-30 14:48: Workbook sync works on every PC (finds the synced workbook itself; workbook:check / workbook:sync)](#2026-11-30-1448-workbook-sync-works-on-every-pc-finds-the-synced-workbook-itself-workbookcheck--workbooksync)
+- [2026-11-30 14:33: Add a Company field validation: TC-COMP-020..024 (CMP-032..035, 040)](#2026-11-30-1433-add-a-company-field-validation-tc-comp-020024-cmp-032035-040)
+- [2026-11-30 14:00: TC-COMP-019: the hidden-company screenshot says what the portal shows](#2026-11-30-1400-tc-comp-019-the-hidden-company-screenshot-says-what-the-portal-shows)
 - [2026-11-30 11:56: TC-COMP-016 / 017 / 018: Reinstate Company Access, Reinstate Authoriser, Edit Mobile App Settings (CMP-104 / 105 / 106)](#2026-11-30-1156-tc-comp-016--017--018-reinstate-company-access-reinstate-authoriser-edit-mobile-app-settings-cmp-104--105--106)
+- [2026-11-30 11:52: Report viewer: jump between failed screens (Prev / Next failure)](#2026-11-30-1152-report-viewer-jump-between-failed-screens-prev--next-failure)
+- [2026-11-30 11:44: TC-COMP-019 screenshots show exactly where CMP-006 fails](#2026-11-30-1144-tc-comp-019-screenshots-show-exactly-where-cmp-006-fails)
+- [2026-11-30 11:35: TC-COMP-019 compares every row of the screen with the CSV](#2026-11-30-1135-tc-comp-019-compares-every-row-of-the-screen-with-the-csv)
 - [2026-11-30 11:26: Read-only scan for CMP-104 / 105 / 106 (Reinstate Company / Authoriser, Edit Mobile App Settings)](#2026-11-30-1126-read-only-scan-for-cmp-104--105--106-reinstate-company--authoriser-edit-mobile-app-settings)
+- [2026-11-30 11:18: TC-COMP-017 accepts the portal's no-match message](#2026-11-30-1118-tc-comp-017-accepts-the-portals-no-match-message)
+- [2026-11-30 11:11: Company Summary list & search: TC-COMP-016..019 (CMP-003..006)](#2026-11-30-1111-company-summary-list--search-tc-comp-016019-cmp-003006)
+- [2026-11-30 11:01: APH full run (dry run) after the Kai Wen merge; workbook keeps each result's real run date](#2026-11-30-1101-aph-full-run-dry-run-after-the-kai-wen-merge-workbook-keeps-each-results-real-run-date)
 - [2026-11-30 11:00: TC-COMP-012 (APH CMP-079): Merchant Type checked on the parent's View Details, not in the list](#2026-11-30-1100-tc-comp-012-aph-cmp-079-merchant-type-checked-on-the-parents-view-details-not-in-the-list)
 - [2026-11-30 10:50: TC-COMP-010: missing "Retrigger FassBayar Sync" stays a failure, with a remark](#2026-11-30-1050-tc-comp-010-missing-retrigger-fassbayar-sync-stays-a-failure-with-a-remark)
 - [2026-11-30 09:56: TC-COMP-010 (APH CMP-045): Card Scheme / Host Swing Priority not expected on Company Details](#2026-11-30-0956-tc-comp-010-aph-cmp-045-card-scheme--host-swing-priority-not-expected-on-company-details)
+- [2026-11-30 09:52: Merged Kai Wen's main (69bc1d8): All Companies TC-COMP-007..015; FB sheet links fixed](#2026-11-30-0952-merged-kai-wens-main-69bc1d8-all-companies-tc-comp-007015-fb-sheet-links-fixed)
 - [2026-11-26 10:56: Merged Derrick's e0e5d77 (Manage Mobile Users TC-MU-001..029)](#2026-11-26-1056-merged-derricks-e0e5d77-manage-mobile-users-tc-mu-001029)
 - [2026-11-26 01:21: Manage Mobile Users tests TC-MU-001..029 for both portals](#2026-11-26-0121-manage-mobile-users-tests-tc-mu-001029-for-both-portals)
 - [2026-11-25 17:41: TC-COMP-014 Maybank (CMP-013) and TC-COMP-015 Fasspay QR Host (CMP-019), APH](#2026-11-25-1741-tc-comp-014-maybank-cmp-013-and-tc-comp-015-fasspay-qr-host-cmp-019-aph)
@@ -141,7 +152,106 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ---
 
-### 2026-11-30 11:56: TC-COMP-016 / 017 / 018: Reinstate Company Access, Reinstate Authoriser, Edit Mobile App Settings (CMP-104 / 105 / 106)
+### 2026-11-30 14:54: Merged Derrick's 7c4d232 (Add a Company validation TC-COMP-020..024, list tests TC-COMP-016..019, workbook sync on every PC); Kai Wen's CMP-104/105/106 renumbered TC-COMP-025/026/027
+
+**Why:** Kai Wen asked to pull Derrick's latest code into TRYOUTII, keeping the agreed structure. Derrick's commit 7c4d232 (30 Nov 14:49, already contains Kai Wen's 69bc1d8) and Kai Wen's 5 local commits (86f9e12..369b826) both used **TC-COMP-016 / 017 / 018**: Derrick for the Company Summary list tests (CMP-003..005, published), Kai Wen for the Reinstate / Mobile App Settings forms (CMP-104..106, local only). Derrick's numbers stay; Kai Wen's move to the next free numbers.
+
+| File / folder | Change |
+|---|---|
+| Derrick's files (studied before merging) | Taken as they are: `addCompanyValidation.spec.ts` TC-COMP-020..024 (CMP-032..035, 040), `companySummary.spec.ts` TC-COMP-016..019 (CMP-003..006), report viewer Prev / Next failure, `tools/workbook-results/workbook.js` + `scripts/workbook-sync.js` (`npm run workbook:check` / `workbook:sync`), `update_workbook.py` (keeps each result's real run time, retries a locked file), `sheetExpected.ts`, `playwright.config.ts`, `.env.example`, `package.json`, 5 read-only scans, `common/testdata/contentValidator/` |
+| `common/tests/allCompanies/companyStatusForms.spec.ts` | Renumbered: TC-COMP-016 -> **025** (CMP-104), 017 -> **026** (CMP-105), 018 -> **027** (CMP-106). Nothing else changed |
+| `report-notes/uat-aph/sheet_links.json`, `report-notes/uat-fassbayar/sheet_links.json` | Both sides kept; Kai Wen's three links renamed to TC-COMP-025/026/027 (no duplicate keys) |
+| `common/testdata/knownCompanies.ts` | Comment: CMP-105 = TC-COMP-026 |
+| `README.md`, `.gitignore`, `CHANGELOG.md` | Conflicts: both sides kept (changes ordered newest first) |
+
+**Workbook sync after the merge:** `.env` `UAT_APH_WORKBOOK` exists on this PC, so results keep going to `Soft Space Sdn Bhd\Mobile POS - Baseline\APH_...v1.1.xlsx`. Without it the automatic search could also find the renamed backup folders `Mobile POS - Baseline OLD-2026xxxx` (same file name, not an Archive folder), so keep the `.env` line.
+
+**How to run / check**
+```powershell
+npx tsc --noEmit -p .
+$env:ENV_NAME='UAT-APH'; npx playwright test common/tests/allCompanies --list
+npm run workbook:check
+```
+
+### 2026-11-30 14:48: Workbook sync works on every PC (finds the synced workbook itself; workbook:check / workbook:sync)
+**Why**: a colleague (Kai Wen) who pulls the code could not sync results into the APH / FassBayar workbook: the
+workbook path in `.env` holds one person's Windows user name (`C:\Users\<me>\Soft Space Sdn Bhd\...`), so on any
+other PC the file "does not exist" and the sync was skipped with one easy-to-miss warning. Also: Python could be
+`py` instead of `python`, openpyxl missing, or the workbook open in Excel.
+
+| File | Change |
+|---|---|
+| `tools/workbook-results/workbook.js` | New: `resolveWorkbook(env)` (.env path if it exists here, `%USERPROFILE%` allowed; else the newest `<portal>_System_Portal_Baseline_Test_Cases_v*.xlsx` in the user's OneDrive / SharePoint folders, Archive folders never opened; OneDrive folders are reparse points, read via stat), `findPython()` (PYTHON, python, py -3, python3 with openpyxl), `lockOwner()` (Excel `~$` lock file) |
+| `common/reporters/executionReport.ts` | Changed: `updateWorkbook` uses them; ends with "✔ synced to ..." or "✘ NOT synced: <reason> ... then: npm run workbook:sync -- <env>" |
+| `playwright.config.ts` | Changed: no longer passes the raw .env path (the reporter resolves it) |
+| `common/utils/sheetExpected.ts` | Changed: same workbook / Python lookup |
+| `tools/workbook-results/update_workbook.py` | Changed: a locked workbook is retried 5 x 10 s before giving up |
+| `scripts/workbook-sync.js` + `package.json` | New: `npm run workbook:sync [-- UAT-APH] [--dry-run]` (last results, no re-run), `npm run workbook:check` (Python, workbook, lock, last results, dry run) |
+| `.env.example`, `README.md` | Changed: "Workbook sync (every PC)": no path needed; steps for a new PC |
+
+**Key code**:
+```js
+if (set && fs.existsSync(set)) return { path: set, source: 'env' };          // .env path valid on THIS PC
+const auto = findWorkbooks(env)[0];                                           // newest synced copy, Archive skipped
+if (auto) return { path: auto, source: 'auto', note: `${name} in .env not found on this PC (...): found the synced workbook automatically` };
+```
+
+**Checked**: `npm run workbook:check` on this PC (both workbooks found, dry run 103 / 80 rows); a real run with
+`UAT_APH_WORKBOOK=C:\Users\kaiwen\...` (another user's path) found and synced this PC's copy (TC-COMP-013 -> row 44 Pass).
+
+**How to run / check**: `npm run workbook:check`; `npm run workbook:sync -- UAT-APH`; off: `$env:WORKBOOK_SYNC='false'`.
+
+### 2026-11-30 14:33: Add a Company field validation: TC-COMP-020..024 (CMP-032..035, 040)
+**Why**: request to automate APH sheet rows 45-49 (TC-APH-BP-CMP-032, 033, 034, 035, 040) under TC-APH-BP-CMP-031
+(already automated as TC-COMP-013, row 44), following each row's Test Data, the Field Registry, Validation Rules and
+Open Questions (OQ-APH-02/03/04: QA Lead "follow FassBayar limits", contact 8 digits), after a read-only scan of the form.
+Submit only validates (POST /company/checkItemsAvailability); Confirm is never clicked, nothing is created.
+
+| File / folder | Change |
+|---|---|
+| `common/tests/allCompanies/addCompanyValidation.spec.ts` | Changed: TC-COMP-020 duplicate Business Name (TD-06), 021 length limits max / max+1 + Submit, 022 format rules + 7-digit contact, 023 amounts 9 / 12.50 / 10.5 / -1 / abc / 10 digits / 10 / 999999999 / blank, 024 content validator (.js) steps 1-5; helpers `startValidCompany`, `typeField`, `fieldError`, `backToForm`, `shot` (red boxes + "FAILED - " screens) |
+| `common/testdata/contentValidator/` | New: `not-javascript.txt`, `no-required-method.js` (TD-15 zip not available); `valid.js` = the TD-15 valid file, to be added |
+| `report-notes/uat-aph/sheet_links.json` | Changed: TC-COMP-020..024 -> rows 45..49 |
+| `explore/scan/companyValidation.scan.ts` | New: read-only probe (maxlength, ValidatorJS rules, each Test Data value after Tab) |
+| `explore/scan/contentValidator.scan.ts` | New: Submit answers for duplicate name / .js files (no Confirm) |
+| `explore/scan/contentValidatorFile.scan.ts` | New: looks for a company that already has a validator file (none in the latest 120) |
+| `README.md` | Changed: "Add a Company field validation" row |
+
+**Key code**:
+```ts
+const DUPLICATE_NAME_MESSAGES = ['Business name is already in use', 'Duplicated. Not Available'];   // sheet, portal (finding)
+const LENGTH_FIELDS = [{ id: 'businessName', max: 50, error: 'businessNameError' }, ... { id: 'partnerPrefix', max: 50 }];
+// CMP-040 step 5: without the TD-15 valid .js -> Human action (steps 1-4 still checked; a failure in them stays a Fail)
+if (test.info().errors.length) return;
+test.skip(true, `Human action required: steps 1-4 checked; step 5 needs the TD-15 valid .js ...`);
+```
+
+**Result (UAT-APH, 30 Nov)**: 020 Pass (finding: message "Duplicated. Not Available"), 021 Fail (Business Name > 25, Address > 50,
+Name / User ID Prefix > 20 refused: OQ-APH-02/03), 022 Fail (7-digit contact accepted), 023 Pass (blank recorded), 024 Skipped:
+human action (steps 1-4 match the sheet; workbook row 49 stays Not Run). Workbook rows 45-48 written.
+
+**How to run / check**: `$env:ENV_NAME='UAT-APH'; npx playwright test addCompanyValidation -g "unique|length limits|Format rules|Charged Amount|Content Validator"`
+(probes: `npx playwright test --config explore/scan/scan.config.ts companyValidation`).
+
+### 2026-11-30 14:00: TC-COMP-019: the hidden-company screenshot says what the portal shows
+**Why**: the screenshot of searching company 202304080000002 (TEST_A_B) said "finds nothing", but the portal
+shows "Total Records: 1" with an empty table: it counts the company but does not draw its row.
+
+| File | Change |
+|---|---|
+| `common/tests/allCompanies/companySummary.spec.ts` | Changed: TC-COMP-019 reads the search's "Total Records" and the rows drawn; when the count is higher it boxes "PORTAL COUNTS n" and "BUT SHOWS m ROWS" |
+
+**Key code**:
+```ts
+const counted = Number(... /Total Records:\s*([\d,]+)/ ...);
+const drawn = await cs.rows.count();
+counted > drawn ? [[Total Records, `PORTAL COUNTS ${counted}`], [#dataRow, `BUT SHOWS ${drawn} ROWS`]] : [[No record found, 'PORTAL CANNOT FIND IT']]
+```
+
+**How to run / check**: `$env:ENV_NAME='UAT-APH'; npx playwright test companySummary -g "Export to CSV"`
+(re-run 30 Nov, merged into the APH report; APH sheet row 27 updated: still Fail for the same reasons).
+
+### 2026-11-30 11:56: TC-COMP-016 / 017 / 018 (now TC-COMP-025 / 026 / 027, see the 30 Nov merge): Reinstate Company Access, Reinstate Authoriser, Edit Mobile App Settings (CMP-104 / 105 / 106)
 
 **Why:** Kai Wen asked to automate baseline CMP-104, 105 and 106 (field validation, Tier R, Negative) after the dry run (11:26 scan), keeping the agreed structure. Decisions (Kai Wen, 30 Nov):
 - Real Submit, with negative values only, so nothing changes on UAT.
@@ -175,6 +285,75 @@ expect.soft(await ma.jsError()).toBe('Required method not found in Javascript fi
 $env:ENV_NAME='UAT-APH'; npx playwright test common/tests/allCompanies/companyStatusForms.spec.ts
 ```
 
+### 2026-11-30 11:52: Report viewer: jump between failed screens (Prev / Next failure)
+**Why**: a test with several failures (TC-COMP-019: pages 50, 53, 57, 60, the missing company, the CSV table)
+needed clicking through every screen to find failure 2, 3, … The viewer now jumps straight between failed screens.
+
+| File | Change |
+|---|---|
+| `common/reporters/executionReport.ts` | Changed: screenshot viewer gets "◀ Prev failure", "Failure k of n", "Next failure ▶" (shown when a test has 2+ failed screens); keys `[` and `]` do the same |
+
+**Key code**:
+```js
+function failures() { /* indexes of every screen with failed = true */ }
+function jumpFailure(step) { /* nearest failed screen before (-1) / after (+1) the current one */ }
+failCount.textContent = 'Failure ' + (at + 1) + ' of ' + list.length;
+if (event.key === '[') jumpFailure(-1);
+if (event.key === ']') jumpFailure(1);
+```
+
+**How to run / check**: `npm run report:rebuild` (no tests run), open the report, TC-COMP-019 > screenshots >
+"Go to first failure", then "Next failure ▶" or `]`.
+
+### 2026-11-30 11:44: TC-COMP-019 screenshots show exactly where CMP-006 fails
+
+**Why:** the user could not see from the screenshots where or why CMP-006 (APH row 27) fails. They also asked whether every
+step had a screenshot: the Export to CSV click had none.
+
+| File / folder | Change |
+|---|---|
+| `common/tests/allCompanies/companySummary.spec.ts` | Changed: TC-COMP-019 evidence (`evidence()`, `csvPicture()`); stops with a clear message if the login page appears (session ended) |
+
+**Screenshots now:**
+1. Step 1: "Total Records: 937" and "Page 1 of 63", boxed.
+2. Step 2: the Export to CSV button boxed, with the file's row count.
+3. Every short page, boxed "ONLY n ROWS HERE (should be 15)".
+4. Each company in the CSV but not on the screen, searched and boxed "PORTAL CANNOT FIND IT".
+5. A picture of the CSV as a table: counts, listing columns vs CSV columns (Status: NO COLUMN), and the rows not on the screen.
+
+Problem screens are named "FAILED - …", so the viewer's "Go to first failure" jumps to them.
+
+**Also fixed:** a run where another login ended the session at page 32 had counted the login page as "0 companies". The test now
+checks it is still logged in on every page.
+
+**Result (APH):** Fail, as before.
+- Pages 50, 53, 57 and 60 are short: 931 listed vs 937 counted.
+- Company 202304080000002 (TEST_A_B) is in the CSV but on no page and not findable.
+- The CSV has no Status column.
+
+**How to run / check:** `$env:ENV_NAME='UAT-APH'; npx playwright test common/tests/allCompanies/companySummary.spec.ts --grep "Export to CSV"`
+
+### 2026-11-30 11:35: TC-COMP-019 compares every row of the screen with the CSV
+
+**Why:** the user asked whether TC-COMP-019 really followed CMP-006 (APH row 27). It compared only the row count and page 1;
+the Expected Result is "the same rows as the screen". It now reads every page of the filtered list (each page opened by its
+address, `&page=N`) and compares the companies both ways. It also checks that no Suspended company is in the Active export.
+
+| File / folder | Change |
+|---|---|
+| `common/tests/allCompanies/companySummary.spec.ts` | Changed: TC-COMP-019 compares all screen rows with the CSV, both ways, and checks for Suspended companies |
+| `explore/scan/companyExportRows.scan.ts` | New: read-only probe (rows per page vs Total Records, a company missing from the screen) |
+
+**Result (APH):** Fail, for two portal reasons.
+- The list says "Total Records: 937" but its 63 pages show only 931 companies (pages 50, 53, 57 and 60 are short). The CSV has all 937.
+- Company 202304080000002 is in the CSV, but not on any page, and searching for it finds nothing.
+- The CSV still has no Status column.
+
+Test Data: CMP-006 needs only TD-06 (Test Data tab: "view, search, export…"); the Coverage Map lists it as Merchant CSV export.
+
+**How to run / check:** `$env:ENV_NAME='UAT-APH'; npx playwright test common/tests/allCompanies/companySummary.spec.ts --grep "Export to CSV"`
+and `npx playwright test --config explore/scan/scan.config.ts companyExportRows`
+
 ### 2026-11-30 11:26: Read-only scan for CMP-104 / 105 / 106 (Reinstate Company / Authoriser, Edit Mobile App Settings)
 
 **Why:** Kai Wen asked for a dry run of APH baseline TC-APH-BP-CMP-104, 105 and 106 before automating them, to find what makes them hard. No test is written yet; the scan only reads the live forms.
@@ -192,6 +371,91 @@ $env:ENV_NAME='UAT-APH'; npx playwright test common/tests/allCompanies/companySt
 ```powershell
 $env:ENV_NAME='UAT-APH'; npx playwright test --config explore/scan/scan.config.ts reinstateMobileApp
 ```
+
+### 2026-11-30 11:18: TC-COMP-017 accepts the portal's no-match message
+
+**Why:** the user decided the portal's wording for a search with no match is correct. CMP-004 (APH row 25) should pass.
+The sheet's "No record found. Please try again." differs, so the report notes it as a finding instead of failing.
+
+| File / folder | Change |
+|---|---|
+| `common/tests/allCompanies/companySummary.spec.ts` | Changed: TC-COMP-017 expects "No record found. Please key in the correct MID / Name of Business / Authoriser" and "Your search entry (ZZNOMATCH999) does not exist.", plus a finding about the sheet wording |
+
+**Key code**
+
+```ts
+for (const message of NO_RECORD_MESSAGES) expect.soft(text, `message "${message}"`).toContain(message);
+```
+
+**Result:** APH TC-COMP-017 Pass; sheet row 25 Pass.
+
+**How to run / check:** `$env:ENV_NAME='UAT-APH'; npx playwright test common/tests/allCompanies/companySummary.spec.ts --grep "no match"`
+
+### 2026-11-30 11:11: Company Summary list & search: TC-COMP-016..019 (CMP-003..006)
+
+**Why:** the user asked for APH sheet rows 24-27 (TC-APH-BP-CMP-003..006, "3.1 List & search") to be automated under CMP-001 / 002,
+checked against every related tab and the portal, then run. CMP-001 (TC-COMP-007) and CMP-002 (TC-COMP-004, TC-COMP-008) were
+already in `companySummary.spec.ts` (Kai Wen); CMP-003..006 were not in the code. The four tests go right after them in the same file
+and group. The Fassbayar sheet has the same four cases at rows 24-27 (its CMP-006 adds Export SSO List), so both sheets are linked.
+IDs continue the All Companies numbering (Kai Wen's go to TC-COMP-015).
+
+| File / folder | Change |
+|---|---|
+| `common/tests/allCompanies/companySummary.spec.ts` | Changed: TC-COMP-016..019 after TC-COMP-008 |
+| `report-notes/uat-aph/sheet_links.json`, `report-notes/uat-fassbayar/sheet_links.json` | Changed: TC-COMP-016..019 -> CMP-003..006, rows 24-27 (checked against both workbooks) |
+| `explore/scan/companyList.scan.ts` | New: read-only scan (Status / date filters, no-match search, every Quicklink of TD-06, Export to CSV) |
+| `README.md`, `.gitignore` | Changed: Company Summary row; scan results ignored |
+
+| Test | Sheet case | What it checks |
+|---|---|---|
+| TC-COMP-016 | CMP-003 | Status = Suspended lists only Suspended; Active + a one-day Created Date range (a known company's date, read from the list) lists only Active companies created that day |
+| TC-COMP-017 | CMP-004 | ZZNOMATCH999: no rows, no error, message "No record found. Please try again." |
+| TC-COMP-018 | CMP-005 | TD-06: every Quicklink except Suspend opens that company's page; readers / settlements / mobile users listed belong to it |
+| TC-COMP-019 | CMP-006 | Status = Active, Export to CSV: same row count and MIDs as the screen, a CSV column per listing column; Fassbayar also Export SSO List |
+
+**Key code**
+
+```ts
+const [file] = await Promise.all([cs.page.waitForEvent('download', { timeout: 300_000 }), cs.button(button).click({ noWaitAfter: true })]);
+// screen "{MID}-{HOST}" vs CSV "{MID}({HOST})": compare the MID numbers
+```
+
+**Result (APH, 30 Nov):**
+- TC-COMP-016 and 018: Pass.
+- TC-COMP-017: Fail. The message reads "No record found. Please key in the correct MID / Name of Business / Authoriser ... does not exist".
+- TC-COMP-019: Fail. The CSV has the same 937 rows, but no Status column; the authoriser is in "Full Name".
+- APH sheet rows 24-27 written.
+
+**How to run / check:** `$env:ENV_NAME='UAT-APH'; npx playwright test common/tests/allCompanies/companySummary.spec.ts`
+
+### 2026-11-30 11:01: APH full run (dry run) after the Kai Wen merge; workbook keeps each result's real run date
+
+**Why:** the user asked for a full APH run (dry run: no ADM_ALLOW_UAT_CHANGES) after merging Kai Wen's main, an updated report,
+and the APH sheet synced with it.
+
+| File / folder | Change |
+|---|---|
+| `tools/workbook-results/update_workbook.py` | Changed: Actual Result, Execution Date and Build use each result's own run time (`last_executed`), not the time of the write. Results kept from an earlier run (data-changing tests the dry run skips) now show their real date instead of today's |
+
+**Key code**
+
+```python
+stamps = [t.get("last_executed") for t in tests if t.get("last_executed")]
+ran = max(datetime.fromisoformat(s) for s in stamps).astimezone(MYT) if stamps else now
+```
+
+**Result (APH, 30 Nov 09:56-10:58, 122 tests):**
+- This run: 70 pass, 13 fail, 36 skipped, after the TC-ADM-003 re-run (it passed; the first try hit a 60 s page load).
+- Report and sheet with the 18 earlier real results added: 83 pass, 18 fail, 18 skipped (119 cases).
+- 18 data-changing tests the dry run skipped show their last real result in the report and sheet: Admin and Readers from 25 Nov, MU-005 / 010 / 013 / 016 from 26 Nov.
+- All 97 linked sheet rows match the report.
+- TC-AUTH-011 passes with real waits ("No, sign me out" reaches the login page). The earlier Fail came from the fast-forwarded clock run, which was not valid.
+- New fails:
+  - TC-MU-012 and TC-RDR-006: APH no longer shows the "Retrigger FassBayar Sync" button on Mobile User or Reader Details (it was there on 26 Nov).
+  - TC-COMP-010 (Kai Wen): the MID block has no "Card Scheme" / "Host Swing Priority" labels, and the button casing differs.
+  - TC-COMP-012 (Kai Wen): 17 Parent Company rows have an empty Merchant Type.
+
+**How to run / check:** `$env:ENV_NAME='UAT-APH'; $env:DEMO='false'; npx playwright test` (about 1 hour, with the real-wait AUTH-010 / 011)
 
 ### 2026-11-30 11:00: TC-COMP-012 (APH CMP-079): Merchant Type checked on the parent's View Details, not in the list
 
@@ -258,6 +522,60 @@ detailsMidLabels: [],
 **How to run / check**
 ```powershell
 $env:ENV_NAME='UAT-APH'; npx playwright test common/tests/allCompanies/companyDetails.spec.ts
+```
+
+### 2026-11-30 09:52: Merged Kai Wen's main (69bc1d8): All Companies TC-COMP-007..015; FB sheet links fixed
+
+**Why:** the user asked to pull Kai Wen's latest changes from his repo (ss-kaiwen/system-portal-automation) and merge them
+with this code, without deleting anything unannounced, and to check the structure against the project structure document.
+
+**What was merged:** his `main` branch (12 commits, 24 – 26 Nov). It already contained all of this repo's commits
+(he had merged e0e5d77), so the merge was a **fast-forward** to 69bc1d8 with **no conflicts and no files deleted or renamed**.
+His other branch, `kaiwen/tryout`, is an old 20 Nov snapshot with unrelated history, so it was **not merged**.
+
+| Kai Wen commit | What it adds |
+|---|---|
+| d7e868d, ac5128e (24 Nov) | Company Summary TC-COMP-007 / 008, CMP-008 review checks, TC-COMP-009; @smoke on TC-COMP-001 / 009 |
+| 973a2e3 (25 Nov) | TC-COMP-010..013 (CMP-045 / 060 / 079 / 031): company details, edit company, parent company; TC-COMP-009 fix (Host Swing Priority on a Retail MID, card schemes on Edit); read-only scans |
+| f733a94 (25 Nov) | Area "3.3 Add a Company - MID & host": final result screenshot only (`testCase({ screenshots: 'final' })`) |
+| 5a5fb92 (25 Nov) | TC-COMP-014 Maybank (CMP-013), TC-COMP-015 Fasspay QR Host (CMP-019), APH; QR schemes and 10-digit MID support |
+| 8c62191, 89e5fb5, 3bf18d8, 924620c (25 – 26 Nov) | README module table and CHANGELOG entries |
+| de7343c, 23801c0, 69bc1d8 | His merges of Derrick's 945aafa, d809005, e0e5d77 |
+
+Files: 29 changed (+2,473 / -19). New: `common/pages/CompanyDetailsPage.ts`, `EditCompanyPage.ts`, `ParentCompanySummaryPage.ts`;
+`common/tests/allCompanies/companyDetails.spec.ts`, `editCompany.spec.ts`, `parentCompany.spec.ts`; six `explore/scan/*.scan.ts`.
+Changed: `AddCompanyFormPage.ts`, `CompanySummaryPage.ts`, `BasePage.ts`, `AphAddCompanyFormPage.ts`, `hostCompanyData.ts`,
+`knownCompanies.ts`, `base.ts`, `testCase.ts`, `portals.config.ts`, both `sheet_links.json`, README, `.gitignore`.
+
+**Structure check (project structure document):**
+
+| Rule | Result |
+|---|---|
+| Specs only in module folders | ✅ all in `common/tests/allCompanies/` |
+| No portal branching in tests | ✅ no `if (portal …)` / ENV_NAME checks in any changed spec |
+| IDs in `testCase()`, not in titles | ✅ TC-COMP-007..015 |
+| `pages/`, `testdata/` flat; portal differences in `portals.config.ts` | ✅ |
+| Scans read-only in `explore/scan/` | ✅ |
+| Cross-portal imports in `common/` | Only `common/fixtures/portal.ts` (already listed as known drift #1) |
+
+**Fixed after the merge** (this repo):
+
+| File | Change |
+|---|---|
+| `report-notes/uat-fassbayar/sheet_links.json` | TC-COMP-007 → CMP-001 row 21→22, TC-COMP-008 → CMP-002 row 22→23, TC-COMP-009 → CMP-009 row 29→30 (rows moved down when the QA Lead inserted HOME-003 at row 21 on 25 Nov). All other links checked against both workbooks: correct |
+
+**Checks:** typecheck passes; the suite lists 122 tests on APH and 123 on Fassbayar (18 spec files).
+
+**Note for Kai Wen:** `kaiwen/tryout` commit c710031 (20 Nov) contains a `.env` with the UAT URLs, usernames and passwords. 3677fc8 removes
+the file but it stays in that branch's history. His repo is private, but the passwords are readable by anyone with access to it, so
+the history should be cleaned (or the branch deleted) and the UAT passwords changed. It was not merged here.
+
+**How to run / check:**
+
+```powershell
+git log --oneline -3                      # 69bc1d8 on top
+npx tsc --noEmit -p .
+$env:ENV_NAME='UAT-APH'; npx playwright test common/tests/allCompanies --list
 ```
 
 ### 2026-11-26 10:56: Merged Derrick's e0e5d77 (Manage Mobile Users TC-MU-001..029)

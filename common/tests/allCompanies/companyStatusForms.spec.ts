@@ -51,7 +51,7 @@ test.describe('All Companies > Reinstate forms and Edit Mobile App Settings', { 
   // Baseline TC-APH-BP-CMP-104 (SCR-CMP-S09) / TC-FB-BP-CMP-104 (SCR-CMP-S22), Tier R, Negative.
   test(
     'Reinstate Company Access form: field validation (blank remarks rejected, length, counter)',
-    testCase({ id: 'TC-COMP-016', module: MODULE, priority: 'Medium', gaps: [NOT_SUBMITTED_GAP] }),
+    testCase({ id: 'TC-COMP-025', module: MODULE, priority: 'Medium', gaps: [NOT_SUBMITTED_GAP] }),
     async ({ loginPage, consolePage, homePage, companySummaryPage, reinstateFormPage: rf }) => {
       await loginAs({ loginPage, consolePage });
       await test.step('All Companies > Status Suspended > first company > Quicklink "Reinstate Company Access"', async () => {
@@ -68,7 +68,7 @@ test.describe('All Companies > Reinstate forms and Edit Mobile App Settings', { 
   // Test data: a company whose authoriser is suspended (knownCompanies.ts reinstateAuthoriserCompanies).
   test(
     'Reinstate Authoriser form: field validation (blank remarks rejected, length, counter)',
-    testCase({ id: 'TC-COMP-017', module: MODULE, priority: 'Medium', gaps: [NOT_SUBMITTED_GAP] }),
+    testCase({ id: 'TC-COMP-026', module: MODULE, priority: 'Medium', gaps: [NOT_SUBMITTED_GAP] }),
     async ({ loginPage, consolePage, reinstateFormPage: rf }) => {
       const data = reinstateAuthoriserCompanyFor(ENV_NAME);
       test.skip(!data, `Test data: no company with a suspended authoriser for ${ENV_NAME} yet (Kai Wen will provide it, 30 Nov 2026)`);
@@ -89,7 +89,7 @@ test.describe('All Companies > Reinstate forms and Edit Mobile App Settings', { 
   // Baseline TC-APH-BP-CMP-106 (SCR-CMP-S13) / TC-FB-BP-CMP-106 (SCR-CMP-S16), Tier R, Negative. TD-06 reference company.
   test(
     'Edit Mobile App Settings: defaults, content validator needs a .js file, Review & Confirm (not saved)',
-    testCase({ id: 'TC-COMP-018', module: MODULE, priority: 'Medium', gaps: [{
+    testCase({ id: 'TC-COMP-027', module: MODULE, priority: 'Medium', gaps: [{
       description: 'Confirm is never clicked (it would change the TD-06 company); a VALID .js (TD-15 JS_01, test assets zip) belongs to CMP-054, not here; no text inputs, so the sheet\'s Max Length steps do not apply.',
       impact: 'Saving a setting or a real .js content validator is not covered.'
     }] }),

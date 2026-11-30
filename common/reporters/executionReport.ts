@@ -4,6 +4,8 @@ import path from 'node:path';
 import { buildNotes, type Declared, type Gap, type HumanAction, type LibraryEntry, type RunResult } from './reportNotes';
 import { explainError } from '../utils/explainFailure';
 import { spawnSync } from 'node:child_process';
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const { resolveWorkbook, findPython, lockOwner } = require('../../tools/workbook-results/workbook.js');
 import type {
   FullConfig,
   Reporter,
@@ -573,6 +575,11 @@ export default class ExecutionReportReporter implements Reporter {
   #screenshot-viewer .sv-badge { display: inline-block; background: #fff; color: #b71c1c; font-weight: 800;
     border-radius: 4px; padding: 1px 8px; margin-right: 8px; }
   #screenshot-viewer [data-sv="fail"] { border-color: #ff8a80; background: #b71c1c; }
+  /* jump between failed screens: Prev failure | Failure k of n | Next failure */
+  #screenshot-viewer .sv-failnav { display: inline-flex; align-items: center; gap: 6px; }
+  #screenshot-viewer .sv-failnav[hidden] { display: none; }
+  #screenshot-viewer .sv-failnav button { border-color: #ff8a80; background: #7f1010; }
+  #screenshot-viewer .sv-failcount { color: #fff; font-weight: 700; white-space: nowrap; font-size: 13px; }
 </style>
 <div id="screenshot-viewer" hidden>
   <div class="sv-bar">
@@ -580,10 +587,15 @@ export default class ExecutionReportReporter implements Reporter {
     <span class="sv-caption"></span>
     <button type="button" data-sv="next">Next &#8250;</button>
     <button type="button" data-sv="fail">&#9888; Go to first failure</button>
+    <span class="sv-failnav">
+      <button type="button" data-sv="prevfail" title="Previous failed screen ( [ )">&#9664; Prev failure</button>
+      <span class="sv-failcount"></span>
+      <button type="button" data-sv="nextfail" title="Next failed screen ( ] )">Next failure &#9654;</button>
+    </span>
     <button type="button" data-sv="close">&#10005; Close</button>
   </div>
   <div class="sv-body"><img alt="Test screenshot"></div>
-  <p class="sv-hint">Use &larr; &rarr; to move between screens &middot; Esc to close</p>
+  <p class="sv-hint">Use &larr; &rarr; to move between screens &middot; [ ] to jump between failures &middot; Esc to close</p>
 </div>
 <script>
 (function () {
@@ -598,11 +610,44 @@ export default class ExecutionReportReporter implements Reporter {
   var index = 0;
 
   var failBtn = viewer.querySelector('[data-sv="fail"]');
+  var failNav = viewer.querySelector('.sv-failnav');
+  var failCount = viewer.querySelector('.sv-failcount');
+  var prevFail = viewer.querySelector('[data-sv="prevfail"]');
+  var nextFail = viewer.querySelector('[data-sv="nextfail"]');
 
   function firstFailure() {
     var images = galleries[current];
     for (var i = 0; i < images.length; i++) if (images[i].first) return i;
     return -1;
+  }
+
+  // positions of every failed screen in this test's flow
+  function failures() {
+    var images = galleries[current];
+    var list = [];
+    for (var i = 0; i < images.length; i++) if (images[i].failed) list.push(i);
+    return list;
+  }
+
+  // jump to the previous (-1) or next (+1) failed screen from the current screen
+  function jumpFailure(step) {
+    var list = failures();
+    var target = -1;
+    if (step > 0) { for (var i = 0; i < list.length; i++) if (list[i] > index) { target = list[i]; break; } }
+    else { for (var j = list.length - 1; j >= 0; j--) if (list[j] < index) { target = list[j]; break; } }
+    if (target >= 0) { index = target; show(); }
+  }
+
+  function updateFailNav() {
+    var list = failures();
+    failNav.hidden = list.length < 2;
+    if (list.length < 2) return;
+    var at = list.indexOf(index);
+    var before = 0;
+    for (var i = 0; i < list.length; i++) if (list[i] < index) before++;
+    failCount.textContent = at >= 0 ? 'Failure ' + (at + 1) + ' of ' + list.length : list.length + ' failures (' + before + ' before here)';
+    prevFail.disabled = before === 0;
+    nextFail.disabled = list[list.length - 1] <= index;
   }
 
   function show() {
@@ -619,6 +664,7 @@ export default class ExecutionReportReporter implements Reporter {
     caption.appendChild(document.createTextNode((index + 1) + ' of ' + images.length + ' \u00b7 ' + shot.caption));
     viewer.classList.toggle('sv-failed', !!shot.failed);
     failBtn.hidden = firstFailure() < 0;
+    updateFailNav();
     prev.hidden = next.hidden = images.length < 2;
     prev.disabled = index === 0;
     next.disabled = index === images.length - 1;
@@ -654,6 +700,8 @@ export default class ExecutionReportReporter implements Reporter {
       if (name === 'prev') move(-1);
       if (name === 'next') move(1);
       if (name === 'fail' && firstFailure() >= 0) { index = firstFailure(); show(); }
+      if (name === 'prevfail') jumpFailure(-1);
+      if (name === 'nextfail') jumpFailure(1);
       if (name === 'close') close();
     } else if (event.target === viewer || event.target === body) {
       close();
@@ -665,6 +713,8 @@ export default class ExecutionReportReporter implements Reporter {
     if (event.key === 'Escape') close();
     if (event.key === 'ArrowLeft') move(-1);
     if (event.key === 'ArrowRight') move(1);
+    if (event.key === '[') jumpFailure(-1);
+    if (event.key === ']') jumpFailure(1);
   });
 })();
 </script>`;
@@ -750,15 +800,28 @@ export default class ExecutionReportReporter implements Reporter {
 
   // Status / Actual Result / Tester / Execution Date / Build of every sheet case linked in
   // sheet_links.json, written into the workbook (OneDrive-synced copy of the SharePoint file).
+  // The workbook of THIS PC (tools/workbook-results/workbook.js): .env <ENV>_WORKBOOK when it exists here,
+  // else found in the user's synced OneDrive / SharePoint folders, so a colleague's pull works without editing .env.
+  // Ends with one clear line: synced, or why not + the command to sync later (npm run workbook:sync).
   private updateWorkbook(outputDir: string): void {
-    const workbook = this.options.workbookPath;
-    if (!workbook) return;
+    const env = this.options.envName ?? '';
+    const later = `npm run workbook:sync -- ${env}`;
+    const wb = this.options.workbookPath && fs.existsSync(this.options.workbookPath)
+      ? { path: this.options.workbookPath, source: 'option', note: '' }
+      : resolveWorkbook(env);
+    if (wb.source === 'off') { console.log(`[workbook] not synced: ${wb.note}`); return; }
+    if (!wb.path) { console.warn(`[workbook] ✘ ${env} results NOT synced: ${wb.note}\n[workbook]   fix it, then: ${later}   (npm run workbook:check explains)`); return; }
+    if (wb.source === 'auto') console.log(`[workbook] ${wb.note}: ${wb.path}`);
+    const workbook = wb.path;
     const mapping = path.resolve(this.rootDir, this.options.notesDir ?? 'report-notes', 'sheet_links.json');
-    if (!fs.existsSync(workbook) || !fs.existsSync(mapping)) {
-      console.warn(`[workbook] not updated: ${!fs.existsSync(workbook) ? `workbook not found (${workbook})` : 'no sheet_links.json'}`);
+    if (!fs.existsSync(mapping)) {
+      console.warn(`[workbook] ✘ ${env} results NOT synced: no ${path.relative(this.rootDir, mapping)}`);
       return;
     }
+    const python = findPython();
+    if (!python.cmd) { console.warn(`[workbook] ✘ ${env} results NOT synced: ${python.note}\n[workbook]   then: ${later}`); return; }
     const args = [
+      ...python.pre,
       path.resolve(this.rootDir, 'tools', 'workbook-results', 'update_workbook.py'),
       '--workbook', workbook,
       '--mapping', mapping,
@@ -767,10 +830,15 @@ export default class ExecutionReportReporter implements Reporter {
       '--backup-dir', path.join(outputDir, 'workbook-backups'),
       ...(this.options.buildLabel ? ['--build', this.options.buildLabel] : [])
     ];
-    const run = spawnSync(this.options.python ?? process.env.PYTHON ?? 'python', args, { encoding: 'utf8' });
+    const run = spawnSync(python.cmd, args, { encoding: 'utf8' });
     process.stdout.write(run.stdout ?? '');
-    if (run.status !== 0) console.warn(`[workbook] not updated:
-${run.stderr || run.error?.message || ''}`);
+    if (run.status !== 0) {
+      const owner = lockOwner(workbook);
+      console.warn(`[workbook] ✘ ${env} results NOT synced:\n${(run.stderr || run.error?.message || '').trim()}` +
+        `${owner ? `\n[workbook]   the workbook is open in Excel (${owner}): close it` : ''}\n[workbook]   then: ${later}`);
+    } else if (/\[workbook\] updated/.test(run.stdout ?? '')) {
+      console.log(`[workbook] ✔ ${env} results synced to ${workbook}`);
+    }
   }
 
   private toDataUri(filePath: string): string {
