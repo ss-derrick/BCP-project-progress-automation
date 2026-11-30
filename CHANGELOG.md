@@ -33,6 +33,7 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-11-30 11:00: TC-COMP-012 (APH CMP-079): Merchant Type checked on the parent's View Details, not in the list](#2026-11-30-1100-tc-comp-012-aph-cmp-079-merchant-type-checked-on-the-parents-view-details-not-in-the-list)
 - [2026-11-30 10:50: TC-COMP-010: missing "Retrigger FassBayar Sync" stays a failure, with a remark](#2026-11-30-1050-tc-comp-010-missing-retrigger-fassbayar-sync-stays-a-failure-with-a-remark)
 - [2026-11-30 09:56: TC-COMP-010 (APH CMP-045): Card Scheme / Host Swing Priority not expected on Company Details](#2026-11-30-0956-tc-comp-010-aph-cmp-045-card-scheme--host-swing-priority-not-expected-on-company-details)
 - [2026-11-26 10:56: Merged Derrick's e0e5d77 (Manage Mobile Users TC-MU-001..029)](#2026-11-26-1056-merged-derricks-e0e5d77-manage-mobile-users-tc-mu-001029)
@@ -137,6 +138,30 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-11-18: Structure built: one codebase, two portals](#2026-11-18-structure-built-one-codebase-two-portals)
 
 ---
+
+### 2026-11-30 11:00: TC-COMP-012 (APH CMP-079): Merchant Type checked on the parent's View Details, not in the list
+
+**Why:** Kai Wen decided (30 Nov) that the APH portal is correct: the Parent Company Summary list leaves the Merchant Type column blank, and each parent's View Details shows it. The expected result now follows the portal. Fassbayar's list does show Master / HQ Merchant, so it keeps the list check. The difference sits in `portals.config.ts`, so the test has no portal check of its own.
+
+| File / folder | Change |
+|---|---|
+| `portals.config.ts` | Changed: `CompanyScreenRules.parentListMerchantType`; APH `false` (blank in the list, reason in a comment), Fassbayar `true` |
+| `common/pages/ParentCompanySummaryPage.ts` | Changed (added): `detailsMerchantType()` reads "Business Configurations > Merchant Type" on Parent Company Details (`/company/viewParentCompanyDetails`) |
+| `common/tests/allCompanies/parentCompany.spec.ts` | Changed: list Merchant Type check only when `parentListMerchantType`; last step opens the Active parent's Quicklink **View Details** (read only) and checks Merchant Type = Master / HQ Merchant on both portals |
+
+**Key code**
+```ts
+if (listShowsType) { /* every listed row is Master / HQ Merchant */ }
+await pc.quicklinkGo(row, 'View Details');
+expect.soft(await pc.detailsMerchantType(), 'View Details: Merchant Type ...').toMatch(/^(Master Merchant|HQ Merchant)$/);
+```
+
+**Run (APH, 30 Nov 10:5x):** first try stopped with `auth/login?error=concurrent` (someone else logged in with the same UAT user during the run; the second "no Active company" failure came from that too). After the fix: TC-COMP-012 **pass** (17 s), written as Pass to the APH workbook (CMP-079, row 84). Fassbayar not run (UAT 503).
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-APH'; npx playwright test common/tests/allCompanies/parentCompany.spec.ts
+```
 
 ### 2026-11-30 10:50: TC-COMP-010: missing "Retrigger FassBayar Sync" stays a failure, with a remark
 
