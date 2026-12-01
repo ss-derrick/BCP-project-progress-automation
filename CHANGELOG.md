@@ -33,6 +33,7 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-12-01 14:39: Company Details writes the Pre Auth payment type as "PreAuth" (TC-COMP-044)](#2026-12-01-1439-company-details-writes-the-pre-auth-payment-type-as-preauth-tc-comp-044)
 - [2026-12-01 14:33: TC-COMP-044 (CMP-012): 2 Hong Leong MIDs, Pre Auth with HLB MyDebit; form messages fail the Submit step](#2026-12-01-1433-tc-comp-044-cmp-012-2-hong-leong-mids-pre-auth-with-hlb-mydebit-form-messages-fail-the-submit-step)
 - [2026-12-01 13:57: TC-COMP-043 (CMP-011 AmBank) and TC-COMP-044 (CMP-012 Hong Leong Bank) Add a Company](#2026-12-01-1357-tc-comp-043-cmp-011-ambank-and-tc-comp-044-cmp-012-hong-leong-bank-add-a-company)
 - [2026-12-01 13:55: Dry run of CMP-011 (AmBank) and CMP-012 (Hong Leong Bank) Add a Company, no Confirm](#2026-12-01-1355-dry-run-of-cmp-011-ambank-and-cmp-012-hong-leong-bank-add-a-company-no-confirm)
@@ -285,6 +286,21 @@ for attempt in range(1, 7):
 ```powershell
 npm run workbook:check -- UAT-APH   # dry run: Python, workbook, lock, rows that would be written
 npm run workbook:sync -- UAT-APH    # write the last results (close the workbook in Excel desktop first)
+```
+
+### 2026-12-01 14:39: Company Details writes the Pre Auth payment type as "PreAuth" (TC-COMP-044)
+
+**Why:** Kai Wen's 14:35 run of TC-COMP-044 created the Hong Leong company (MIDs 261201143537358 Retail, 261201143537868 Pre Auth) and failed only on the label: Company Details shows "Payment Type : PreAuth", the test expected "Pre Auth". Kai Wen's own company 261201150000001 shows "PreAuth" too (Review writes it the same way).
+
+| File / folder | Change |
+|---|---|
+| `common/pages/CompanyDetailsPage.ts` | Fixed: `PAYMENT_TYPE_LABELS.preAuth` = "PreAuth" (only used by `verifyMid`) |
+
+**Checked (read only, temporary script deleted):** TC-COMP-044's after-creation checks (`verifyMid` on Company Details, `verifyMidRow` on Edit Company Details, card schemes and payment types of both MIDs) all pass on Kai Wen's company 261201150000001 and on the company the 14:35 run created. To rerun TC-COMP-044 (creates a new company).
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-APH'; $env:DEMO='false'; npx playwright test -g "Add a Hong Leong Bank company" --workers=1
 ```
 
 ### 2026-12-01 14:33: TC-COMP-044 (CMP-012): 2 Hong Leong MIDs, Pre Auth with HLB MyDebit; form messages fail the Submit step

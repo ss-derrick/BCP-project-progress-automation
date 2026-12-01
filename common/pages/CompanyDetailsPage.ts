@@ -15,7 +15,7 @@ import type { HostProfile, PaymentTypeKey } from '../hosts';
 // Payment type as the page writes it (form checkbox prefix -> label)
 export const PAYMENT_TYPE_LABELS: Partial<Record<PaymentTypeKey, string>> = {
   retail: 'Retail', qr: 'QR', member: 'Member Info', ipp: 'IPP', fasspayWallet: 'Fasspay Wallet',
-  myDebit: 'MyDebit', tpa: 'TPA', cashOut: 'Cash Out', preAuth: 'Pre Auth', amex: 'AMEX'
+  myDebit: 'MyDebit', tpa: 'TPA', cashOut: 'Cash Out', preAuth: 'PreAuth', amex: 'AMEX'   // "PreAuth": as Company Details and Review write it (1 Dec 2026)
 };
 
 // ---------- Company Details screen content (CMP-045) ----------
