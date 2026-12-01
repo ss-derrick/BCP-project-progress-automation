@@ -166,6 +166,13 @@ export interface MobileUserRules {
   contactMandatoryOnEdit: boolean;   // Edit form shows a contact error when blank
 }
 
+// Cross-cutting, sheet module XCUT (both sheets, area 12.1 Listing behaviour). Listings that show rows WITHOUT a
+// search (Transactions / Credit Settlements need one), 15 rows per page; screens reachable by URL only.
+export interface CrossCuttingRules {
+  listings: { name: string; path: string; grouped?: boolean }[];   // grouped: one entry spans several records (rows not counted)
+  urlOnly: string[];
+}
+
 export interface PortalProfile {
   name: string;
   hosts: HostProfile[];
@@ -178,6 +185,7 @@ export interface PortalProfile {
   home: HomeRules;
   auth: AuthRules;
   mobileUsers: MobileUserRules;
+  crossCutting: CrossCuttingRules;
   features: {
     sstTin: boolean;          // SST / TIN / bank / MCC / references / DBA fields on Add a Company
     logoUpload: boolean;      // Upload / Remove Company Logo
@@ -217,6 +225,19 @@ export const portals: Record<Portal, PortalProfile> = {
       testPlanCode: '789', testPlanProvider: ''
     },
     companySummary: { exportButtons: ['Export to CSV'], statuses: ['Select One', 'Active', 'Suspended'] },
+    // XCUT-001 / 004 (explore/scan/crossCutting.scan.ts, 1 Dec 2026)
+    crossCutting: {
+      listings: [
+        { name: 'All Companies', path: '/company' }, { name: 'Parent Company Summary', path: '/company/parentCompanyListing' },
+        { name: 'All Mobile Users', path: '/mobileUser' }, { name: 'All Terminals', path: '/terminal' },
+        { name: 'All Readers', path: '/reader' }, { name: 'All Fasstap', path: '/fasstap/list' },
+        { name: 'All Users (bank users)', path: '/admin' }, { name: 'System Error Log', path: '/admin/errorLog' },
+        { name: 'User Activities (Audit Trail)', path: '/admin/auditTrail' }, { name: 'All Plan Code', path: '/admin/ippList' },
+        { name: 'All Card Brand Settings', path: '/admin/getCardBrandList', grouped: true }
+      ],
+      // Screen Index screens in no menu / left panel / Home Quicklink (APH sheet XCUT-004 remarks, OQ-APH-09)
+      urlOnly: ['/mobileUser/bulkupload', '/reader/replacement', '/reader/getReplacementReport', '/fasstap/list']
+    },
     companyScreens: {
       // SCR-CMP-S04
       detailsLabels: ['Fassbayar Sync Status', 'Last Sync Date', 'Last Sync Status', 'Allow Terminal to Show QR Response String',
@@ -308,6 +329,19 @@ export const portals: Record<Portal, PortalProfile> = {
     },
     // Status: "Disabled" confirmed on the Fassbayar portal (Kai Wen, sheet FR-CMP-S01-002 updated 24 Nov 14:03)
     companySummary: { exportButtons: ['Export SSO List', 'Export to CSV'], statuses: ['Select One', 'Active', 'Suspended', 'Disabled'] },
+    // XCUT-001 / 004 (explore/scan/crossCutting.scan.ts, 1 Dec 2026). Terminal Summary opened "Internal Error" that day.
+    crossCutting: {
+      listings: [
+        { name: 'All Companies', path: '/company' }, { name: 'Parent Company Summary', path: '/company/parentCompanyListing' },
+        { name: 'All Mobile Users', path: '/mobileUser' }, { name: 'All Terminals', path: '/terminal' },
+        { name: 'All Readers', path: '/reader' }, { name: 'All Fasstap (Fasstap Summary)', path: '/fasstap/list' },
+        { name: 'All Users (bank users)', path: '/admin' }, { name: 'System Error Log', path: '/admin/errorLog' },
+        { name: 'User Activities (Audit Trail)', path: '/admin/auditTrail' }, { name: 'All Plan Code', path: '/admin/ippList' },
+        { name: 'All Card Brand Settings', path: '/admin/getCardBrandList', grouped: true }
+      ],
+      // Fassbayar: Replace Readers, Replacement Report and Fasstap Summary are Home Quicklinks; Bulk Mobile User Upload not seen
+      urlOnly: ['/mobileUser/bulkupload']
+    },
     companyScreens: {
       // SCR-CMP-S12
       detailsLabels: ['Sales and Services Tax (SST)', 'Tax Identification Number (TIN)', 'Bank Details', 'Business Bank Name',

@@ -30,6 +30,7 @@ system-portal-automation/
 │   │   ├── login/                    auth.spec.ts
 │   │   ├── home/                     (empty)
 │   │   ├── allCompanies/             addCompany, addCompanyValidation, addCompanyCardScheme, companySummary, companyDetails, editCompany, parentCompany, companyStatusForms
+│   │   ├── crossCutting/             listingBehaviour (sheet module XCUT: pagination, page titles, navigation)
 │   │   ├── manageMobileUsers/        mobileUsers.spec.ts
 │   │   ├── manageReaders/            (empty)
 │   │   ├── manageTransactions/       transactionSummary.spec.ts
@@ -135,6 +136,7 @@ suite were removed the same day; only code written for this structure is left. T
 | Status & authoriser (Suspend / Reinstate Company Access and Authoriser) | shared (Kai Wen, 30 Nov 2026), `companyStatusForms.spec.ts` tag `@company-status-authoriser`: TC-COMP-029..041 = CMP-066..071, 092..098. Read only: 029, 031, 035, 037, 040, 041 (031 / 035 blank Submit only with ADM_ALLOW_UAT_CHANGES). Changes UAT data (ADM_ALLOW_UAT_CHANGES=true): 030 suspend + reinstate the test company, 038 its authoriser (`knownCompanies.ts` `suspendTestCompanies`, APH test_create_aph). Human action: 032, 033, 034, 036, 039. Smoke (sheet Tier S): 029, 030, 037, 038 |
 | Transaction Summary | shared (TC-TRX-001) |
 | Bill Payment Report | Fassbayar only (TC-BILL-001) |
+| Cross-cutting (sheet XCUT) | shared, read only (Kai Wen, 1 Dec 2026), `common/tests/crossCutting/listingBehaviour.spec.ts` tag `@cross-cutting`: TC-XCUT-001 pagination on every listing, TC-XCUT-003 browser titles, TC-XCUT-004 menu / left panel / Home reach every screen (XCUT-002 = TC-CS-006). Listings and URL-only screens per portal: `portals.config.ts` `crossCutting` |
 | Company Details > Fassbayar Sync Status / Sync History | APH only, AEON BCP SSR-496 (Kai Wen, 30 Nov 2026): TC-COMP-028 = CMP-059, presence only, read-only (`aph/tests/allCompanies/companySyncHistory.spec.ts`, `aph/pages/FassbayarSyncHistoryPage.ts`) |
 | Manage Credit Settlements | shared, written by Derrick, merged 18 Nov 2026 (TC-CS-001 … 009, `@credit-settlement`) |
 | Manage Mobile Users | shared, written by Derrick, merged 26 Nov 2026 (TC-MU-001..029 = sheet MU-001..029; APH has no MU-009, Fassbayar no 011/020/022). Page `MobileUsersPage`; portal differences: `portals.config.ts` `mobileUsers`. Details: `common/tests/manageMobileUsers/README.md` |

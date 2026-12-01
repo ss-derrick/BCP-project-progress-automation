@@ -322,6 +322,38 @@ export class AdministratorPage extends BasePage {
     await this.page.keyboard.press('Escape').catch(() => {});
   }
 
+  // ---------- listing paging (XCUT-001, 1 Dec 2026) ----------
+  // Every listing: 15 rows a page, "Total Records: n", "Page x of y", and div#pagination with numbered GET links
+  // "1 2 3 4 5 ... N" (no Next / Previous / Last buttons: the last number is the last page).
+  readonly pager = this.page.locator('#pagination');
+
+  // "Total Records: 946" -> 946 (-1 = not shown)
+  async recordCount(): Promise<number> {
+    const m = (await this.totalRecords.innerText().catch(() => '')).match(/Total Records?\s*:?\s*([\d,]+)/i);
+    return m ? Number(m[1].replace(/,/g, '')) : -1;
+  }
+
+  // #pageInfo "Page 2 of 64" -> { page: 2, pages: 64 } (0 / 0 when the page shows none; same element as allRowCells)
+  async pageOf(): Promise<{ page: number; pages: number }> {
+    const m = (await this.page.locator('#pageInfo').first().innerText().catch(() => '')).match(/Page\s*(\d+)\s*of\s*(\d+)/i);
+    return m ? { page: Number(m[1]), pages: Number(m[2]) } : { page: 0, pages: 0 };
+  }
+
+  // Click page n in the pager (GET ?page=n)
+  async goToPage(n: number): Promise<void> {
+    await this.pager.locator('a').filter({ hasText: new RegExp(`^\\s*${n}\\s*$`) }).first().click();
+    await this.page.waitForLoadState('load');
+    await this.captureStep(`Page ${n}`);
+  }
+
+  // Links of the left panel (Quicklinks) on the current module page: text + path
+  async leftPanelLinks(): Promise<{ text: string; path: string }[]> {
+    return this.quicklinks.evaluateAll((as) => as.map((a) => ({
+      text: (a.textContent ?? '').replace(/\s+/g, ' ').trim(),
+      path: new URL((a as HTMLAnchorElement).href).pathname
+    })).filter((l) => l.text && !/^javascript/i.test(l.path)));
+  }
+
   // ---------- shared by Readers and Mobile Users ----------
 
   // Status History pop-up rows (newest last, as on screen) as { column: text }

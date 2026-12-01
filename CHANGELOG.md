@@ -33,6 +33,7 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-12-01 09:53: TC-XCUT-001 / 003 / 004 (pagination, page titles, navigation) in new common/tests/crossCutting/](#2026-12-01-0953-tc-xcut-001--003--004-pagination-page-titles-navigation-in-new-commontestscrosscutting)
 - [2026-12-01 09:32: Dry run of XCUT-001 / 003 / 004 (pagination, page titles, navigation): read-only scan](#2026-12-01-0932-dry-run-of-xcut-001--003--004-pagination-page-titles-navigation-read-only-scan)
 - [2026-11-30 16:34: TC-COMP-030 / 038 run with UAT changes (Kai Wen OK); Submit button fix on the Suspend forms](#2026-11-30-1634-tc-comp-030--038-run-with-uat-changes-kai-wen-ok-submit-button-fix-on-the-suspend-forms)
 - [2026-11-30 16:16: TC-COMP-029..041: Status & authoriser (CMP-066..071, 092..098), Suspend forms on ReinstateFormPage](#2026-11-30-1616-tc-comp-029041-status--authoriser-cmp-066071-092098-suspend-forms-on-reinstateformpage)
@@ -278,6 +279,41 @@ for attempt in range(1, 7):
 ```powershell
 npm run workbook:check -- UAT-APH   # dry run: Python, workbook, lock, rows that would be written
 npm run workbook:sync -- UAT-APH    # write the last results (close the workbook in Excel desktop first)
+```
+
+### 2026-12-01 09:53: TC-XCUT-001 / 003 / 004 (pagination, page titles, navigation) in new common/tests/crossCutting/
+
+**Why:** after the 09:32 dry run Kai Wen chose a new folder `common/tests/crossCutting/` for the sheet's XCUT cases (shared by both portals, not one menu module). Fassbayar UAT is back (200), so the scan was also run on Fassbayar before coding.
+
+| TC | Baseline | Tier | What |
+|---|---|---|---|
+| TC-XCUT-001 | XCUT-001 | R (Regression) | Each listing in `crossCutting.listings`: 15 rows a page, "Page x of y" = ceil(Total Records / 15), page 2, back to 1, last number; Total Records unchanged. Grouped listings (Card Brand Settings: 1 brand = 3 records) skip the row count |
+| TC-XCUT-003 | XCUT-003 | R (Regression) | Every screen opened from the top menu, left panels, Home Quicklinks and the URL-only screens: browser title = "{screen title on the page} \| Soft Space" |
+| TC-XCUT-004 | XCUT-004 | F (Full) | Every top-menu / left-panel / Home Quicklink opens a screen (no `/issue/` page, no error message); URL-only screens listed as findings (OQ-APH-09) |
+
+| File / folder | Change |
+|---|---|
+| `common/tests/crossCutting/listingBehaviour.spec.ts` | New folder + spec, tag `@cross-cutting` |
+| `common/pages/AdministratorPage.ts` | Changed (added only): `pager`, `recordCount()`, `pageOf()` (#pageInfo, same as `allRowCells`), `goToPage(n)`, `leftPanelLinks()` |
+| `portals.config.ts` | Changed (added): `CrossCuttingRules` + `crossCutting` per portal (listings, `grouped`, `urlOnly`) |
+| `report-notes/uat-aph/sheet_links.json`, `report-notes/uat-fassbayar/sheet_links.json` | Changed: TC-XCUT-001 / 003 / 004 (APH rows 249 / 251 / 252, Fassbayar 279 / 281 / 282) |
+| `README.md` | Changed: tree + module row |
+
+**Key code**
+```ts
+expect.soft(await adm.pageOf()).toEqual({ page: 1, pages: Math.ceil(total / 15) });
+await adm.goToPage(pages);                                        // last number in div#pagination
+expect.soft(titleOf(await page.title())).toBe(`${heading} | Soft Space`);   // heading = .barPaddTitle
+```
+
+**Run (1 Dec):**
+- APH 09:4x: **001 pass**, **003 fail** (titles: Parent Company Summary + Parent Child Company Link "All Companies", Add a Parent Company "Add a Company", Add a Plan Code page titled "Add IPP Plan code & Term", All Fasstap "All Readers"), **004 pass** (findings: 4 URL-only screens).
+- Fassbayar 09:5x: **001 fail** and **004 fail** only on **Terminal Summary** (`/terminal` -> `/issue/generalError` "An error has occurred", Internal Error); **003 fail** (same parent / Fasstap titles, Remove Company Logo "N/A", +3 more in the report).
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-APH'; npx playwright test --grep "@cross-cutting"
+$env:ENV_NAME='UAT-FASSBAYAR'; npx playwright test --grep "@cross-cutting"
 ```
 
 ### 2026-12-01 09:32: Dry run of XCUT-001 / 003 / 004 (pagination, page titles, navigation): read-only scan
