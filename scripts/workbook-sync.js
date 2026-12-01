@@ -13,7 +13,14 @@ const { spawnSync } = require('node:child_process');
 
 const root = path.resolve(__dirname, '..');
 try { process.loadEnvFile(path.join(root, '.env')); } catch { /* no .env: values from the terminal */ }
-const { resolveWorkbook, findPython, lockOwner, workbookLedger } = require('../tools/workbook-results/workbook.js');
+const { resolveWorkbook, findPython, lockOwner, workbookLedger, workbookUrl, excelOnlineOn, syncThroughExcelOnline } = require('../tools/workbook-results/workbook.js');
+
+// One-time Microsoft sign-in of the Excel Online profile:  npm run workbook:excel-login -- UAT-APH
+if (process.argv.includes('--excel-login')) {
+  const env = (process.argv.slice(2).find((a) => !a.startsWith('--')) || 'UAT-APH').toUpperCase();
+  const r = spawnSync(process.execPath, [path.join(root, 'tools', 'workbook-results', 'excel-online-sync.js'), '--login', '--url', workbookUrl(env)], { stdio: 'inherit' });
+  process.exit(r.status ?? 1);
+}
 
 const args = process.argv.slice(2);
 const check = args.includes('--check');
@@ -55,6 +62,8 @@ for (const env of all) {
     // not --fresh: these results are old, so a newer result in the workbook (a colleague's) is kept;
     // rows this PC wrote before and someone's upload wiped are written again
     '--ledger', workbookLedger(root, env),
+    // the rows written, for the Excel Online step below
+    '--emit', path.join(root, `execution-report-${folderOf(env)}`, 'data', 'workbook_written.json'),
     ...(process.env.BUILD_LABEL ? ['--build', process.env.BUILD_LABEL] : []), ...(dryRun ? ['--dry-run'] : [])], { encoding: 'utf8' });
   const lines = (run.stdout ?? '').trim().split(/\r?\n/).filter(Boolean);
   // a check only shows the totals; a sync shows every row it wrote
@@ -65,6 +74,14 @@ for (const env of all) {
   }
   if (run.status !== 0) { bad(`NOT synced: ${(run.stderr || run.error?.message || '').trim()}`); failed++; }
   else if (!dryRun) ok(`synced${/updated/.test(run.stdout) ? '' : ' (nothing new to write)'}`);
+  // Excel Online: the rows just written, into the SharePoint workbook through Excel (WORKBOOK_EXCEL_ONLINE=true or --excel-online)
+  if (run.status === 0 && !dryRun && (excelOnlineOn(env) || (args.includes('--excel-online') && workbookUrl(env)))) {
+    const online = syncThroughExcelOnline(env, path.join(root, `execution-report-${folderOf(env)}`, 'data', 'workbook_written.json'));
+    for (const l of online.out.split(/\r?\n/).filter(Boolean)) console.log(`  ${l}`);
+    if (!online.ok) failed++;
+  } else if (check) {
+    console.log(`  Excel Online sync: ${excelOnlineOn(env) ? 'on' : `off (WORKBOOK_EXCEL_ONLINE=true + ${env.replace(/-/g, '_')}_WORKBOOK_URL in .env)`}`);
+  }
 }
 
 console.log(failed ? `\n${failed} problem(s): fix the ✘ lines above, then  npm run workbook:sync` : `\n${check ? 'Ready: results will sync after each run (or npm run workbook:sync).' : 'Done.'}`);

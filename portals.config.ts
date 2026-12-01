@@ -87,6 +87,7 @@ export interface AdministratorRules {
 export interface CompanySummaryRules {
   exportButtons: string[];           // buttons under the list (Fassbayar adds "Export SSO List", FR-CMP-S01-020)
   statuses: string[];                // Status filter options, in order (FR-CMP-S01-002; Fassbayar adds "Disabled")
+  csvInjectionCheck?: boolean;       // CMP-006: CSV cells starting with = + - @ must be neutralised (FB sheet remark: =HYPERLINK business name)
 }
 
 // Manage Readers (explore/scan/readers.scan.ts 23 Nov 2026 + each workbook's Test Data sheet)
@@ -104,6 +105,29 @@ export interface ReaderRules {
 // (baseline CMP-045 / 060 / 079 / 031, Field Registry v1.1 + read-only scan 25 Nov 2026,
 // explore/scan/companyScreens.scan.ts). What both portals share is in common/pages (CompanyDetailsPage,
 // EditCompanyPage, ParentCompanySummaryPage); only the differences are here.
+// Company Details setting toggles (CMP-046): checkbox id + the confirmation pop-up text of each direction, from the
+// portal's own Field Registry SCR-CMP-S18 (wording kept as the sheet has it, e.g. "will be enable").
+// inverted = the box says "Disable ...": ticking it DISABLES the feature, so an unticked box opens the "disable" pop-up.
+export interface DetailsToggleRule { id: string; label: string; enable: string; disable: string; inverted?: boolean }
+export interface CompanyDetailsCaseRules {
+  toggles: DetailsToggleRule[];
+  humanActionCases: string[];   // baseline CMP numbers the sheet marks human action (device / terminal: TD-19)
+}
+
+// Add a Company > settings (baseline CMP-041 .. 044), from each portal's sheet + explore/scan/addCompanySettings.scan.ts (1 Dec 2026).
+// tick: form checkbox id -> how Company Details shows it: a toggle id there, or 'fasstapPin' (Edit Fasstap Setting pop-up)
+export interface CompanySettingRule { form: string; label: string; details: string }
+export interface CompanySettingsRules {
+  host: string;                      // host code of the company created (Test Data / Host Matrix)
+  paymentTypes: string[];            // MID row 1 payment types (APH: QR, so FacePay can be ticked)
+  tick: CompanySettingRule[];
+  defaultOn: CompanySettingRule[];   // ticked by default and kept (contactless)
+  unattended: { default: string; pick: string };
+  applicationIdentifier: { default: string; pick: string };
+  qrType: { default: string; pick: string };
+  facepayNeedsQr: boolean;           // CMP-043 (APH only)
+}
+
 export interface CompanyScreenRules {
   // Company Details (APH SCR-CMP-S04, Fassbayar SCR-CMP-S12): labels / sections only this portal has
   detailsLabels: string[];
@@ -166,6 +190,23 @@ export interface MobileUserRules {
   contactMandatoryOnEdit: boolean;   // Edit form shows a contact error when blank
 }
 
+// Add a Company field validation (baseline CMP-033 / 034 / 035), each portal from ITS OWN sheet + Field Registry.
+// error = the field's error element id ("" when it has none); needsFasstapPin = only shown after ticking
+// "Enable PIN for Fasstap devices" (Fassbayar Remark).
+export interface LengthFieldRule { id: string; label: string; max: number; error: string; needsFasstapPin?: boolean }
+// bad -> message; good clears it. submit = used again in the Submit step; other = the contact box that shares the error
+// and must stay valid; recordOnly = the sheet asks to confirm the rule: the result is recorded, not judged.
+export interface FormatCaseRule {
+  label: string; id: string; bad: string; good: string; error: string; message: string;
+  submit?: boolean; other?: [string, string]; recordOnly?: boolean;
+}
+export interface CompanyValidationRules {
+  lengthFields: LengthFieldRule[];
+  formatCases: FormatCaseRule[];
+  contactBodyExactly8: boolean;   // APH CMP-034 (QA Lead): a 7-digit contact number is rejected
+  recordLimitOrder: boolean;      // FB CMP-035 remark: is Day >= Transaction and Month >= Day enforced? (recorded)
+}
+
 export interface PortalProfile {
   name: string;
   hosts: HostProfile[];
@@ -174,7 +215,10 @@ export interface PortalProfile {
   administrator: AdministratorRules;
   readers: ReaderRules;
   companySummary: CompanySummaryRules;
+  companyValidation: CompanyValidationRules;
   companyScreens: CompanyScreenRules;
+  companyDetailsCases: CompanyDetailsCaseRules;
+  companySettings: CompanySettingsRules;
   home: HomeRules;
   auth: AuthRules;
   mobileUsers: MobileUserRules;
@@ -186,6 +230,7 @@ export interface PortalProfile {
     bankUsers: boolean;       // Manage Bank Users, Add a Bank User, suspend / reinstate, Reset Password
     cardBrandSettings: boolean;  // Card Brand Settings (contactless CVM limit)
     hostSettings: boolean;    // Host Settings (Host Downtime Check Period)
+    fasstapSettings: boolean; // Add a Company > Fasstap Settings: Enable PIN, Rental Per MUID (RM), Remark (FB CMP-038 / 039)
   };
 }
 
@@ -208,7 +253,7 @@ export const portals: Record<Portal, PortalProfile> = {
       transactionStatuses: ['Approved', 'Reversed', 'Voided', 'Pending Signature', 'Settled', 'Refunded', 'Expired']
     },
     // TODO(confirm): logo / bulk upload not checked on APH yet
-    features: { sstTin: false, logoUpload: false, bulkUpload: false, bankUsers: true, cardBrandSettings: true, hostSettings: true },
+    features: { sstTin: false, logoUpload: false, bulkUpload: false, bankUsers: true, cardBrandSettings: true, hostSettings: true, fasstapSettings: false },
     // APH Test Data: TD-04 disposable user test_email (ADM-004, 006, 009); TD-02 for ADM-018 = qaautotest01
     // (QA Lead 23 Nov: "can use qaautotest01"; the automation's own user); TD-11 test plan code 789
     administrator: {
@@ -217,6 +262,68 @@ export const portals: Record<Portal, PortalProfile> = {
       testPlanCode: '789', testPlanProvider: ''
     },
     companySummary: { exportButtons: ['Export to CSV'], statuses: ['Select One', 'Active', 'Suspended'] },
+    // APH Field Registry SCR-CMP-S18 (KOB / Merchant Portal Void out of scope: OQ-APH-08); CMP-047..050 need TD-19 (HAR)
+    companyDetailsCases: {
+      toggles: [
+        { id: 'canSupportContactlessPayment', label: 'Enable contactless payment acceptance', enable: 'Are you sure you want to enable Contactless Payment Acceptance for this merchant? Contactless Payment Acceptance will be enable for this merchant', disable: 'Are you sure you want to disable Contactless Payment Acceptance for this merchant? Contactless Payment Acceptance will be disable for this merchant' },
+        { id: 'canOptInMccs', label: 'Opt In (MyDebit Priority Selection)', enable: 'Are you sure you want to select Opt In MCCS for this merchant? Opt In for MCCS will be enable for this merchant.', disable: 'Are you sure you want to disable Opt In MCCS for this merchant? Opt In MCCS will be disable for this merchant.' },
+        { id: 'canSSOLoginCheckbox', label: 'Enable login via Single Sign On (SSO)', enable: "Are you sure you want to enable SSO login for this merchant? SSO login will be enabled for this merchant and all of its mobile users.Mobile users of this merchant will be unable to login manually. This setting will OVERRIDE all the existing mobile users' setting.", disable: "Are you sure you want to disable SSO login for this merchant? SSO login will be disabled for this merchant and all of its mobile users.Mobile users of this merchant will be able to login manually. This setting will OVERRIDE all the existing mobile users' setting." },
+        { id: 'canEnableTerminalQRResponse', label: 'Enable Terminal QR Response', enable: 'Are you sure you want to enable Terminal QR Response for this merchant? Terminal QR Response will be enable for this merchant', disable: 'Are you sure you want to disable Terminal QR Response for this merchant? Terminal QR Response will be disable for this merchant' },
+        { id: 'canEnablePrintReceipt', label: 'Enable Auto Print Receipt', enable: 'Are you sure you want to enable Auto Print Receipt for this merchant? Auto Print Receipt will be enable for this merchant', disable: 'Are you sure you want to disable Auto Print Receipt for this merchant? Auto Print Receipt will be disable for this merchant' },
+        { id: 'onecardMembershipCheckbox', label: 'Enable 1U Membership (OneCard/1PAY)', enable: 'Are you sure you want to enable 1U Membership (OneCard/1PAY) for this merchant? 1U Membership (OneCard/1PAY) will be enabled for this merchant.', disable: 'Are you sure you want to disable 1U Membership (OneCard/1PAY) for this merchant? 1U Membership (OneCard/1PAY) will be disabled for this merchant.' },
+        { id: 'facepayCheckbox', label: 'Enable FacePay', enable: 'Are you sure you want to enable FacePay for this merchant? FacePay will be enabled for this merchant.', disable: 'Are you sure you want to disable FacePay for this merchant? FacePay will be disabled for this merchant.' },
+        { id: 'apiAuthenticationSettingCheckbox', label: 'Enable API Authentication Setting', enable: 'Are you sure you want to enable API Authentication Setting for this merchant? API Authentication Setting will be enabled for this merchant.', disable: 'Are you sure you want to disable API Authentication Setting for this merchant? API Authentication Setting will be disabled for this merchant.' }
+      ],
+      humanActionCases: ['047', '048', '049', '050']
+    },
+    // APH sheet CMP-041 Field IDs 067, 069, 078, 090, 092-094, 096 / CMP-042 (Steps: Unattended 02:00; Test Data says 22:00) / CMP-043.
+    // FacePay is greyed out until a MID has QR: host ACS (HM-ACS-01, Retail + QR), as TD-07.
+    companySettings: {
+      host: 'ACS', paymentTypes: ['retail', 'qr'],
+      tick: [
+        { form: 'optInMccsCheckbox', label: 'Opt In (MyDebit Priority Selection)', details: 'canOptInMccs' },
+        { form: 'canSSOLoginCheckbox', label: 'Enable login via Single Sign On (SSO)', details: 'canSSOLoginCheckbox' },
+        { form: 'enableTerminalQRResponse', label: 'Enable Terminal QR Response', details: 'canEnableTerminalQRResponse' },
+        { form: 'enablePrintReceipt', label: 'Enable Auto Print Receipt', details: 'canEnablePrintReceipt' },
+        { form: 'onecardMembershipCheckbox', label: 'Enable 1U Membership (OneCard/1PAY)', details: 'onecardMembershipCheckbox' },
+        { form: 'facepayCheckbox', label: 'Enable FacePay', details: 'facepayCheckbox' },
+        { form: 'apiAuthenticationSettingCheckbox', label: 'Enable API Authentication Setting', details: 'apiAuthenticationSettingCheckbox' }
+      ],
+      defaultOn: [{ form: 'enableContaclessSupport', label: 'Enable contactless payment acceptance', details: 'canSupportContactlessPayment' }],
+      unattended: { default: '03:00', pick: '02:00' },
+      applicationIdentifier: { default: 'AEON Bayar', pick: 'Fasspay Bayar' },
+      qrType: { default: 'Merchant Scan', pick: 'Customer Scan' },
+      facepayNeedsQr: true
+    },
+    // APH sheet CMP-033 (QA Lead 22 Nov: follow FassBayar limits) and CMP-034 Test Data
+    companyValidation: {
+      lengthFields: [
+        { id: 'businessName', label: 'Business Name', max: 50, error: 'businessNameError' },
+        { id: 'businessShortName', label: 'Business Short Name', max: 25, error: 'businessShortNameError' },
+        { id: 'businessRegistrationNo', label: 'Business Registration Number', max: 30, error: 'businessRegistrationNoError' },
+        { id: 'address1', label: 'Business Registration Address line 1', max: 250, error: 'addressError' },
+        { id: 'address2', label: 'Business Registration Address line 2', max: 250, error: 'addressError' },
+        { id: 'postcode', label: 'Postcode', max: 5, error: 'postcodeError' },
+        { id: 'city', label: 'City', max: 15, error: 'cityError' },
+        { id: 'businessContact', label: 'Business Contact No.', max: 20, error: 'businessContactError' },
+        { id: 'fullName', label: 'Authoriser Name', max: 50, error: 'fullNameError' },
+        { id: 'email', label: 'Email Address', max: 50, error: 'emailError' },
+        { id: 'partnerPrefix', label: 'User ID Prefix', max: 50, error: 'partnerPrefixError' }
+      ],
+      formatCases: [
+        { label: 'Postcode', id: 'postcode', bad: '4000', good: '50000', error: 'postcodeError', message: 'Please enter valid Postcode' },
+        { label: 'Postcode', id: 'postcode', bad: '4A000', good: '50000', error: 'postcodeError', message: 'Please enter valid Postcode', submit: true },
+        { label: 'City', id: 'city', bad: 'K', good: 'Kuala Lumpur', error: 'cityError', message: 'Please enter valid City' },
+        { label: 'City', id: 'city', bad: 'KL#', good: 'Kuala Lumpur', error: 'cityError', message: 'Please enter valid City', submit: true },
+        { label: 'BRN', id: 'businessRegistrationNo', bad: 'AB 12', good: 'AB-12/34', error: 'businessRegistrationNoError', message: 'Please enter valid Business Registration Number', submit: true },
+        { label: 'Contact No. prefix', id: 'contact_prefix', bad: '01', good: '012', error: 'contactError', message: 'Please enter valid Contact', submit: true, other: ['contact_body', '12345678'] },
+        { label: 'Contact No. (6 digits)', id: 'contact_body', bad: '123456', good: '12345678', error: 'contactError', message: 'Please enter valid Contact', submit: true, other: ['contact_prefix', '012'] },
+        { label: 'Contact No. (9 digits)', id: 'contact_body', bad: '123456789', good: '12345678', error: 'contactError', message: 'Please enter valid Contact', other: ['contact_prefix', '012'] },
+        { label: 'Email', id: 'email', bad: 'abc@', good: 'qa.validation@test.com', error: 'emailError', message: 'Please enter valid Email', submit: true }
+      ],
+      contactBodyExactly8: true,
+      recordLimitOrder: false
+    },
     companyScreens: {
       // SCR-CMP-S04
       detailsLabels: ['Fassbayar Sync Status', 'Last Sync Date', 'Last Sync Status', 'Allow Terminal to Show QR Response String',
@@ -298,7 +405,7 @@ export const portals: Record<Portal, PortalProfile> = {
       transactionStatuses: ['Approved', 'Reversed', 'Voided', 'Pending Signature', 'Settled', 'Expired']
     },
     // Administrator for automationfb (exploration 23 Nov 2026): bank users + card brands yes, no Host Settings (404)
-    features: { sstTin: true, logoUpload: true, bulkUpload: true, bankUsers: true, cardBrandSettings: true, hostSettings: false },
+    features: { sstTin: true, logoUpload: true, bulkUpload: true, bankUsers: true, cardBrandSettings: true, hostSettings: false, fasstapSettings: true },
     // Fassbayar Test Data: TD-01 disposable user hGtkMDzs (suspend / reinstate, ADM-018); no reset user
     // given; TD-05 test plan code 789 (Maybank)
     administrator: {
@@ -307,7 +414,89 @@ export const portals: Record<Portal, PortalProfile> = {
       testPlanCode: '789', testPlanProvider: 'MBB'   // MBB = Maybank (list shows the host code)
     },
     // Status: "Disabled" confirmed on the Fassbayar portal (Kai Wen, sheet FR-CMP-S01-002 updated 24 Nov 14:03)
-    companySummary: { exportButtons: ['Export SSO List', 'Export to CSV'], statuses: ['Select One', 'Active', 'Suspended', 'Disabled'] },
+    // Status options: "Disabled" IS expected on Fassbayar (Derrick, 30 Nov 2026: the portal is right; the FB sheet's
+    // CMP-001 remark "same as APH, no Disabled" is overruled). CSV injection: FB CMP-006 remark.
+    companySummary: { exportButtons: ['Export SSO List', 'Export to CSV'], statuses: ['Select One', 'Active', 'Suspended', 'Disabled'], csvInjectionCheck: true },
+    // Fassbayar Field Registry SCR-CMP-S18 (title + text). "Enable Bypass Confirm Void" is shown only while Bypass Void is on.
+    companyDetailsCases: {
+      toggles: [
+        { id: 'canSupportContactlessPayment', label: 'Enable contactless payment acceptance', enable: 'Are you sure you want to enable Contactless Payment Acceptance for this merchant? Contactless Payment Acceptance will be enable for this merchant', disable: 'Are you sure you want to disable Contactless Payment Acceptance for this merchant? Contactless Payment Acceptance will be disable for this merchant' },
+        { id: 'canOptInMccs', label: 'Opt In (MyDebit Priority Selection)', enable: 'Are you sure you want to select Opt In MCCS for this merchant? Opt In for MCCS will be enable for this merchant.', disable: 'Are you sure you want to disable Opt In MCCS for this merchant? Opt In MCCS will be disable for this merchant.' },
+        { id: 'canEnableBillPayment', label: 'Enable Bill Payment', enable: 'Are you sure you want to enable Bill Payment for this merchant? Bill Payment will be enable for this merchant', disable: 'Are you sure you want to disable Bill Payment for this merchant? Bill Payment will be disable for this merchant' },
+        { id: 'canDisableBypassLoginVoid', label: 'Enable Bypass Void', enable: 'Are you sure you want to enable bypass login level 2 Void Payment for this merchant? Bypass login level 2 Void Payment will be enable for this merchant', disable: 'Are you sure you want to disable bypass login level 2 Void Payment for this merchant? Bypass login level 2 Void Payment will be disable for this merchant' },
+        { id: 'canDisableBypassConfirmVoid', label: 'Enable Bypass Confirm Void', enable: 'Are you sure you want to enable bypass Confirm Void Payment for this merchant? Bypass Confirm Void Payment will be enable for this merchant', disable: 'Are you sure you want to disable bypass Confirm Void Payment for this merchant? Bypass Confirm Void Payment will be disable for this merchant' },
+        { id: 'canDisableBypassLoginSettlement', label: 'Enable Bypass Settlement', enable: 'Are you sure you want to enable bypass login level 2 Settlement for this merchant? Bypass login level 2 Settlement will be enable for this merchant', disable: 'Are you sure you want to disable bypass login level 2 Settlement for this merchant? Bypass login level 2 Settlement will be disable for this merchant' },
+        { id: 'canSSOLoginCheckbox', label: 'Enable login via Single Sign On (SSO)', enable: "Are you sure you want to enable SSO login for this merchant? SSO login will be enabled for this merchant and all of its mobile users.Mobile users of this merchant will be unable to login manually. This setting will OVERRIDE all the existing mobile users' setting.", disable: "Are you sure you want to disable SSO login for this merchant? SSO login will be disabled for this merchant and all of its mobile users.Mobile users of this merchant will be able to login manually. This setting will OVERRIDE all the existing mobile users' setting." },
+        { id: 'canEnablePrintReceipt', label: 'Enable Print Receipt', enable: 'Are you sure you want to enable Print Receipt for this merchant? Print Receipt will be enable for this merchant', disable: 'Are you sure you want to disable Print Receipt for this merchant? Print Receipt will be disable for this merchant' },
+        { id: 'canEnableSkipReceipt', label: 'Enable Skip Receipt', enable: 'Are you sure you want to enable Skip Receipt for this merchant? Skip Receipt will be enable for this merchant', disable: 'Are you sure you want to disable Skip Receipt for this merchant? Skip Receipt will be disable for this merchant' },
+        { id: 'canDisableSignature', label: 'Disable Signature', enable: 'Are you sure you want to enable Signature for this merchant? Signature will be enable for this merchant', disable: 'Are you sure you want to disable Signature for this merchant? Signature will be disable for this merchant', inverted: true },
+        { id: 'apiAuthenticationSettingCheckbox', label: 'Enable API Authentication Setting', enable: 'Are you sure you want to enable API Authentication Setting for this merchant? API Authentication Setting will be enabled for this merchant.', disable: 'Are you sure you want to disable API Authentication Setting for this merchant? API Authentication Setting will be disabled for this merchant.' }
+      ],
+      humanActionCases: ['050']   // FB CMP-050: log in on the terminal / call the API as the company (TD-19)
+    },
+    // FB sheet CMP-041 Steps (HM-UOB-01) / CMP-042 (default Fasspay Bayar). "Enable Bypass Confirm Void" is shown once
+    // "Enable Bypass Void" is ticked; "Disable Signature" ticked = signature off (Company Details canDisableSignature ticked).
+    companySettings: {
+      host: 'UOB', paymentTypes: ['retail'],
+      tick: [
+        { form: 'enableBillPayment', label: 'Enable Bill Payment', details: 'canEnableBillPayment' },
+        { form: 'byPassVoid', label: 'Enable Bypass Void', details: 'canDisableBypassLoginVoid' },
+        { form: 'byPassVoidConfirm', label: 'Enable Bypass Confirm Void', details: 'canDisableBypassConfirmVoid' },
+        { form: 'byPassSettlement', label: 'Enable Bypass Settlement', details: 'canDisableBypassLoginSettlement' },
+        { form: 'canSSOLoginCheckbox', label: 'Enable login via Single Sign On (SSO)', details: 'canSSOLoginCheckbox' },
+        { form: 'enableKernelOnBoardPin', label: 'Enable PIN for Fasstap devices', details: 'fasstapPin' },
+        { form: 'enablePrintReceipt', label: 'Enable Print Receipt', details: 'canEnablePrintReceipt' },
+        { form: 'enableSkipReceipt', label: 'Enable Skip Receipt', details: 'canEnableSkipReceipt' },
+        { form: 'disableSignature', label: 'Disable Signature', details: 'canDisableSignature' },
+        { form: 'apiAuthenticationSettingCheckbox', label: 'Enable API Authentication Setting', details: 'apiAuthenticationSettingCheckbox' }
+      ],
+      defaultOn: [{ form: 'enableContaclessSupport', label: 'Enable contactless payment acceptance', details: 'canSupportContactlessPayment' }],
+      unattended: { default: '05:00', pick: '02:00' },   // the form shows 05:00 (scan 1 Dec 2026); APH 03:00
+      applicationIdentifier: { default: 'Fasspay Bayar', pick: 'NTech' },
+      qrType: { default: 'Merchant Scan', pick: 'Customer Scan' },
+      facepayNeedsQr: false
+    },
+    // FB sheet CMP-033 Field IDs (053 .. 099) and CMP-034 runs. FB remark: the email rule rejects upper-case domains and
+    // TLDs over 4 letters - "confirm that is intended" -> recorded, not judged
+    companyValidation: {
+      lengthFields: [
+        { id: 'businessName', label: 'Business Name', max: 50, error: 'businessNameError' },
+        { id: 'businessShortName', label: 'Business Short Name', max: 25, error: 'businessShortNameError' },
+        { id: 'businessRegistrationNo', label: 'Business Registration Number', max: 30, error: 'businessRegistrationNoError' },
+        { id: 'businessSST', label: 'Sales and Services Tax (SST)', max: 50, error: '' },
+        { id: 'businessTIN', label: 'Tax Identification Number (TIN)', max: 50, error: '' },
+        { id: 'address1', label: 'Business Registration Address line 1', max: 250, error: 'addressError' },
+        { id: 'address2', label: 'Business Registration Address line 2', max: 250, error: 'addressError' },
+        { id: 'city', label: 'City', max: 15, error: 'cityError' },
+        { id: 'businessContact', label: 'Business Contact No.', max: 20, error: 'businessContactError' },
+        { id: 'fullName', label: 'Authoriser Name', max: 50, error: 'fullNameError' },
+        { id: 'email', label: 'Email Address', max: 50, error: 'emailError' },
+        { id: 'partnerPrefix', label: 'User ID Prefix', max: 50, error: 'partnerPrefixError' },
+        { id: 'businessBankAccountNo', label: 'Business Bank Account No. (digits)', max: 30, error: 'businessBankAccountNoError' },
+        { id: 'businessBankAccountHolderName', label: 'Business Bank Account Holder Name', max: 50, error: 'businessBankAccountHolderNameError' },
+        { id: 'specialField1Value', label: 'Reference 1', max: 100, error: 'specialField1Error' },
+        { id: 'specialField2Value', label: 'Reference 2', max: 100, error: 'specialField2Error' },
+        { id: 'specialField3Value', label: 'Reference 3', max: 100, error: 'specialField3Error' },
+        { id: 'specialField4Value', label: 'Reference 4', max: 100, error: 'specialField4Error' },
+        { id: 'specialField5Value', label: 'Reference 5', max: 100, error: 'specialField5Error' },
+        { id: 'remarks', label: 'Remark', max: 500, error: 'remarksError', needsFasstapPin: true }
+      ],
+      formatCases: [
+        { label: 'Postcode (4 digits)', id: 'postcode', bad: '4000', good: '50000', error: 'postcodeError', message: 'Please enter valid Postcode' },
+        { label: 'Postcode', id: 'postcode', bad: 'ABCDE', good: '50000', error: 'postcodeError', message: 'Please enter valid Postcode', submit: true },
+        { label: 'City', id: 'city', bad: 'K', good: 'Kuala Lumpur', error: 'cityError', message: 'Please enter valid City' },
+        { label: 'City', id: 'city', bad: 'Kuala_Lumpur', good: 'Kuala Lumpur', error: 'cityError', message: 'Please enter valid City', submit: true },
+        { label: 'BRN', id: 'businessRegistrationNo', bad: 'AB#12', good: 'AB-12/34', error: 'businessRegistrationNoError', message: 'Please enter valid Business Registration Number', submit: true },
+        { label: 'Contact No. prefix (2 digits)', id: 'contact_prefix', bad: '01', good: '012', error: 'contactError', message: 'Please enter valid Contact', submit: true, other: ['contact_body', '12345678'] },
+        { label: 'Contact No. with letters', id: 'contact_body', bad: '12ab5678', good: '12345678', error: 'contactError', message: 'Please enter valid Contact', submit: true, other: ['contact_prefix', '012'] },
+        { label: 'Email', id: 'email', bad: 'a@b', good: 'qa.validation@test.com', error: 'emailError', message: 'Please enter valid Email', submit: true },
+        { label: 'Email (upper-case domain)', id: 'email', bad: 'A@B.COM', good: 'qa.validation@test.com', error: 'emailError', message: 'Please enter valid Email', recordOnly: true },
+        { label: 'Email (TLD over 4 letters)', id: 'email', bad: 'x@y.museum', good: 'qa.validation@test.com', error: 'emailError', message: 'Please enter valid Email', recordOnly: true },
+        { label: 'Bank Account No.', id: 'businessBankAccountNo', bad: '1234-5678', good: '12345678', error: 'businessBankAccountNoError', message: 'Please enter a valid account number', submit: true }
+      ],
+      contactBodyExactly8: false,
+      recordLimitOrder: true
+    },
     companyScreens: {
       // SCR-CMP-S12
       detailsLabels: ['Sales and Services Tax (SST)', 'Tax Identification Number (TIN)', 'Bank Details', 'Business Bank Name',

@@ -115,6 +115,14 @@ rows it wrote (`.workbook-ledger/<env>.json`, git-ignored) and every sync (end o
 - `npm run workbook:sync` uses the same rule, so old results never replace a colleague's newer ones.
 
 If rows look wiped on SharePoint: wait for OneDrive "Up to date", then `npm run workbook:sync` (or just your next run).
+**SharePoint properties**: the workbook carries the library's properties (`customXml/`); the sync keeps them (and
+restores them from `.workbook-ledger/` if a file lost them). Without them SharePoint rejects the upload: Excel shows
+"UPLOAD FAILED: This file has missing or invalid required properties" and OneDrive stays on "sync pending".
+**Excel Online sync (optional, recommended when colleagues keep the workbook open)**: with `WORKBOOK_EXCEL_ONLINE=true` and
+`UAT_APH_WORKBOOK_URL` / `UAT_FASSBAYAR_WORKBOOK_URL` (the SharePoint links) in `.env`, every sync also writes the rows
+it changed into the SharePoint workbook through Excel Online, which merges with other people's open sessions. One row at
+a time, only after column A shows that row's TC ID; rows hidden by a filter are skipped and reported. Sign in once:
+`npm run workbook:excel-login -- UAT-APH`.
 **Keep the workbook closed in the browser (Excel Online) while a sync uploads**: an open Excel Online session keeps
 saving its own version, and OneDrive then discards the uploaded file (seen 30 Nov: rows written at 15:46 and 15:52
 were replaced by the SharePoint version). Open it again once the file shows OneDrive's green tick.
@@ -140,7 +148,7 @@ suite were removed the same day; only code written for this structure is left. T
 | Add a Company: GP card schemes | shared, Derrick's (TC-COMP-005, TC-COMP-006-01…04; HSBC schemes Fassbayar only) |
 | Company Summary | shared (TC-COMP-004 sync company; TC-COMP-007 page check = CMP-001; TC-COMP-008 search by MID / name / authoriser = CMP-002; TC-COMP-016 Status + Created Date filters = CMP-003; TC-COMP-017 no-match search = CMP-004; TC-COMP-018 each Quicklink opens the company's page = CMP-005; TC-COMP-019 Export to CSV (+ Export SSO List on Fassbayar) = CMP-006) |
 | Company Details / Edit Company / Parent Company Summary | shared, read-only (Kai Wen, 25 Nov 2026): TC-COMP-010 Company Details labels = CMP-045; TC-COMP-011 Edit form pre-filled, never submitted = CMP-060; TC-COMP-012 Parent Company Summary = CMP-079; TC-COMP-013 empty Add a Company = CMP-031 (in addCompanyValidation). Portal differences: `portals.config.ts` `companyScreens` |
-| Add a Company field validation | shared, Submit only (never Confirm, nothing created): TC-COMP-013 empty form = CMP-031; TC-COMP-020 duplicate Business Name (TD-06) = CMP-032; TC-COMP-021 length limits max / max+1 = CMP-033; TC-COMP-022 format rules (postcode, city, BRN, contact, email) = CMP-034; TC-COMP-023 Maximum Charged Amount 10..999999999 = CMP-035; TC-COMP-024 content validator (.js) upload = CMP-040 (step 5 needs the TD-15 valid .js in `common/testdata/contentValidator/valid.js`) |
+| Add a Company field validation | shared, Submit only (never Confirm, nothing created): TC-COMP-013 empty form = CMP-031; TC-COMP-020 duplicate Business Name (TD-06) = CMP-032; TC-COMP-021 length limits max / max+1 = CMP-033; TC-COMP-022 format rules (postcode, city, BRN, contact, email) = CMP-034; TC-COMP-023 Maximum Charged Amount 10..999999999 = CMP-035; TC-COMP-024 content validator (.js) upload = CMP-040 (step 5 needs the TD-15 valid .js in `common/testdata/contentValidator/valid.js`); Fassbayar only: TC-COMP-060 MCC = CMP-036 (creates companies), 043 Reference 1-5 = CMP-037, 044 Rental Per MUID = CMP-038, 045 Remark = CMP-039. Each portal's limits / Test Data: `portals.config.ts` `companyValidation` |
 | Reinstate Company Access / Reinstate Authoriser / Edit Mobile App Settings | shared, negative field validation (Kai Wen, 30 Nov 2026): TC-COMP-025 = CMP-104, TC-COMP-026 = CMP-105, TC-COMP-027 = CMP-106 (`companyStatusForms.spec.ts`, pages `ReinstateFormPage`, `MobileAppSettingsPage`). Real Submit with invalid values only; nothing is saved |
 | Status & authoriser (Suspend / Reinstate Company Access and Authoriser) | shared (Kai Wen, 30 Nov 2026), `companyStatusForms.spec.ts` tag `@company-status-authoriser`: TC-COMP-029..041 = CMP-066..071, 092..098. Read only: 029, 031, 035, 037, 040, 041 (031 / 035 blank Submit only with ADM_ALLOW_UAT_CHANGES). Changes UAT data (ADM_ALLOW_UAT_CHANGES=true): 030 suspend + reinstate the test company, 038 its authoriser (`knownCompanies.ts` `suspendTestCompanies`, APH test_create_aph). Human action: 032, 033, 034, 036, 039. Smoke (sheet Tier S): 029, 030, 037, 038 |
 | Transaction Summary | shared (TC-TRX-001) |

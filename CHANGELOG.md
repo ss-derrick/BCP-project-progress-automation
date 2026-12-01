@@ -33,6 +33,13 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-12-01 14:59: Add a Company settings CMP-041..044 (TC-COMP-061..064), FB CMP-050/052/053 linked; Excel Online paste verified](#2026-12-01-1459-add-a-company-settings-cmp-041044-tc-comp-061064-fb-cmp-050052053-linked-excel-online-paste-verified)
+- [2026-12-01 11:41: Excel Online sync (reaches SharePoint while a colleague has the workbook open); FB MCC test renumbered TC-COMP-060](#2026-12-01-1141-excel-online-sync-reaches-sharepoint-while-a-colleague-has-the-workbook-open-fb-mcc-test-renumbered-tc-comp-060)
+- [2026-12-01 10:05: Company Details CMP-046..058 (both portals) + FB CMP-117: TC-COMP-046..059](#2026-12-01-1005-company-details-cmp-046058-both-portals--fb-cmp-117-tc-comp-046059)
+- [2026-12-01 00:25: FassBayar Add a Company field validation CMP-032..040: per-portal rules, TC-COMP-042..045](#2026-12-01-0025-fassbayar-add-a-company-field-validation-cmp-032040-per-portal-rules-tc-comp-042045)
+- [2026-11-30 23:28: FassBayar CMP-001, 003..006 run; FB sheet rules (no "Disabled", CSV injection), SSO list e-mailed](#2026-11-30-2328-fassbayar-cmp-001-003006-run-fb-sheet-rules-no-disabled-csv-injection-sso-list-e-mailed)
+- [2026-11-30 22:40: Human-action skips are written to the workbook as Blocked (with the reason)](#2026-11-30-2240-human-action-skips-are-written-to-the-workbook-as-blocked-with-the-reason)
+- [2026-11-30 22:33: Root cause of "results not on SharePoint": the sync dropped the SharePoint properties; kept / restored now](#2026-11-30-2233-root-cause-of-results-not-on-sharepoint-the-sync-dropped-the-sharepoint-properties-kept--restored-now)
 - [2026-11-30 17:07: Merged Kai Wen's main (efb829f): TC-COMP-025..041, Fassbayar Sync History; his Excel sync code not in his push](#2026-11-30-1707-merged-kai-wens-main-efb829f-tc-comp-025041-fassbayar-sync-history-his-excel-sync-code-not-in-his-push)
 - [2026-11-30 16:42: CMP-032..035 / 040 dry run; a Submit click that does nothing is clicked again](#2026-11-30-1642-cmp-032035--040-dry-run-a-submit-click-that-does-nothing-is-clicked-again)
 - [2026-11-30 16:34: TC-COMP-030 / 038 run with UAT changes (Kai Wen OK); Submit button fix on the Suspend forms](#2026-11-30-1634-tc-comp-030--038-run-with-uat-changes-kai-wen-ok-submit-button-fix-on-the-suspend-forms)
@@ -162,6 +169,185 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-11-18: Structure built: one codebase, two portals](#2026-11-18-structure-built-one-codebase-two-portals)
 
 ---
+
+### 2026-12-01 14:59: Add a Company settings CMP-041..044 (TC-COMP-061..064), FB CMP-050/052/053 linked; Excel Online paste verified
+
+**Why:** APH TC-APH-BP-CMP-041..044 and FB TC-FB-BP-CMP-041, 042, 044, 050, 052, 053 asked for: scan the Add a Company
+settings area on both portals, automate, run, report and sync both workbooks. During the sync a clipboard write that
+failed silently pasted the previous row's text into FB rows 62 / 70; both rows were repaired cell by cell and verified
+on SharePoint, and the sync now checks every paste.
+
+| File / folder | Change | What |
+|---|---|---|
+| `explore/scan/addCompanySettings.scan.ts` | New | Read-only scan: setting checkboxes / selects of the form, defaults, what ticking reveals, review layout |
+| `portals.config.ts` | Changed | `companySettings` per portal (host, boxes to tick -> Company Details toggle, select defaults / picks, FacePay rule); FB `humanActionCases` gets `'050'` |
+| `common/tests/allCompanies/addCompanyValidation.spec.ts` | Changed | New describe "Add a Company - settings (shared)": TC-COMP-061 (CMP-041), 062 (CMP-042), 063 (CMP-043, APH only), 064 (CMP-044) |
+| `report-notes/uat-aph/sheet_links.json` | Changed | TC-COMP-061..064 -> rows 50-53 |
+| `report-notes/uat-fassbayar/sheet_links.json` | Changed | TC-COMP-061/062/064 -> rows 62-64; TC-COMP-050/052/053 -> rows 68/70/71 |
+| `tools/workbook-results/excel-online-sync.js` | Changed | Clipboard read back before Ctrl+V, pasted cell read back after; any mismatch stops the sync |
+| `common/reporters/executionReport.ts` | Changed | Shareable single-file copy skipped (with a message) when the screenshots exceed Node's string limit, instead of crashing (FB evidence ~474 MB) |
+
+**Key code**
+
+```ts
+// portals.config.ts (APH): FacePay is greyed out until a MID has QR -> host ACS, Retail + QR
+companySettings: { host: 'ACS', paymentTypes: ['retail', 'qr'], tick: [{ form: 'facepayCheckbox', label: 'Enable FacePay', details: 'facepayCheckbox' }, ...],
+  applicationIdentifier: { default: 'AEON Bayar', pick: 'Fasspay Bayar' }, facepayNeedsQr: true }
+// CMP-043: the form unticks + greys out FacePay when QR is taken off; that guard or the server message both pass
+const ok = (!review && messages.some((m) => m.includes(FACEPAY_MESSAGE))) || (blockedOnForm && (!review || reviewFacepay === 'Disable FacePay'));
+```
+
+```js
+// excel-online-sync.js: never paste a stale clipboard
+if (clip !== text) return false;
+...
+return shown === want || /* date */ ...;
+```
+
+**Results (1 Dec 2026)**
+- APH: TC-COMP-061, 062, 063, 064 pass (063: FacePay cannot be ticked without a QR MID; the form greys it out, so the
+  sheet's message is not reachable from the screen). APH sheet rows 50-53 NOT yet in SharePoint: a shared "Area" filter
+  hides rows 2-72, so the sync skipped them (never writes hidden rows).
+- FB: 061 FAIL (portal defect: "Enable Bypass Confirm Void" ticked at creation and on Review & Confirm, but unticked on
+  Company Details), 062 / 064 / 052 / 053 pass, 050 Blocked (human action). Synced and verified on SharePoint.
+
+**How to run / check**
+
+```powershell
+$env:ENV_NAME='UAT-APH'; $env:ADM_ALLOW_UAT_CHANGES='true'; npx playwright test common/tests/allCompanies/addCompanyValidation.spec.ts --grep "Add a Company - settings"
+npx playwright test --config explore/scan/scan.config.ts addCompanySettings
+npm run workbook:sync -- UAT-APH
+```
+
+### 2026-12-01 11:41: Excel Online sync (reaches SharePoint while a colleague has the workbook open); FB MCC test renumbered TC-COMP-060
+**Why**: the APH results of 1 Dec sat on this PC for over an hour: Kai Wen had the APH workbook open in Excel and kept
+saving it, so OneDrive's whole-file upload stayed "Sync pending" or was overwritten by his saves (FassBayar, which nobody
+had open, uploaded at once). Writing through Excel Online is a co-authoring edit that Excel merges with other open
+sessions. Lesson of the same day: a 13-row block paste into a filtered sheet landed in the wrong rows (12 rows, incl.
+Kai Wen's CMP-060..071 - restored from the pre-sync backup and verified on SharePoint); so this step writes ONE ROW AT A
+TIME and checks each row first. Also: Kai Wen's unpushed code uses TC-COMP-042 for APH CMP-007 (seen on the sheet), so
+the FB MCC test (CMP-036) is renumbered.
+
+| File | Change |
+|---|---|
+| `tools/workbook-results/excel-online-sync.js` | New: opens the workbook in Excel Online (signed-in Edge profile under %LOCALAPPDATA%), for each emitted row reads column A and writes only if it shows that row's TC ID (hidden / moved / unloaded rows are skipped and reported), then pastes the row's adjacent-column runs (Defect ID never written); `--login` for the one-time sign-in |
+| `tools/workbook-results/update_workbook.py` | `--emit <json>`: the rows / cells it wrote (column letters), for the step above |
+| `tools/workbook-results/workbook.js` | `workbookUrl(env)` (.env `<ENV>_WORKBOOK_URL`), `excelOnlineOn(env)` (`WORKBOOK_EXCEL_ONLINE=true`), `syncThroughExcelOnline()` |
+| `common/reporters/executionReport.ts`, `scripts/workbook-sync.js` | after the file sync, the emitted rows go through Excel Online when on (`--excel-online` forces it); `npm run workbook:excel-login -- <ENV>`; `workbook:check` shows on / off |
+| `package.json`, `.env.example` | `workbook:excel-login`; settings documented (links stay in the local .env) |
+| `addCompanyValidation.spec.ts`, FB `sheet_links.json`, FB report data, README | TC-COMP-042 -> TC-COMP-060 (FB CMP-036 MCC) |
+
+**Checked**: FB `workbook:sync` wrote TC-COMP-060 into this PC's copy; the Excel Online step read row 57's column A,
+found it not visible (hidden in the shared view: formula bar empty, A1 reads "TC ID") and skipped it instead of guessing.
+Earlier the same row-by-row method wrote APH rows 54-66 while Kai Wen had the workbook open (verified on SharePoint).
+
+**How to run / check**: `npm run workbook:excel-login -- UAT-APH` (once), then runs / `npm run workbook:sync` use it;
+`npm run workbook:check` shows "Excel Online sync: on"; off: remove `WORKBOOK_EXCEL_ONLINE=true` from .env.
+
+### 2026-12-01 10:05: Company Details CMP-046..058 (both portals) + FB CMP-117: TC-COMP-046..059
+**Why**: request to automate APH rows 55-66 (TC-APH-BP-CMP-046..058, under CMP-045 = TC-COMP-010) and FB rows 66, 67, 69,
+72-76, 122, 133 (TC-FB-BP-CMP-046, 047, 051, 054..058, 106, 117) after reading every tab and scanning Company Details on
+both portals (read-only probes `explore/scan/companyDetailsActions.scan.ts`, `switchCompany.scan.ts`: every toggle's
+pop-up read and CANCELLED). Most cases are the same on both sheets, so one shared test per case in
+`companyDetails.spec.ts` next to CMP-045; a case runs only where its portal's sheet links it. FB CMP-106 = Kai Wen's
+TC-COMP-027 (run).
+
+| File | Change |
+|---|---|
+| `portals.config.ts` | `companyDetailsCases` per portal: toggles with the exact S18 pop-up texts (APH 8, FB 11; FB "Disable Signature" inverted), human-action cases (APH 047-050) |
+| `common/testdata/knownCompanies.ts` | `workingCompanyFor`: TD-07 APH testcreate888 (202610011060002), FB TEST COMPANY AUTOMATION 1 (098821328347823) |
+| `common/tests/allCompanies/companyDetails.spec.ts` | TC-COMP-046 toggles (pop-up text + Cancel; Confirm/restore with ADM_ALLOW_UAT_CHANGES), 047 SSO, 048-050 HAR, 051 audit, 052 schedule/identifier/QR (APH), 053 Client ID/Secret (APH), 054 Edit Mobile App Settings, 055 Edit Fasstap (FB), 056 quick actions, 057 Switch Company (pop-up search; results open in the main page), 058 Status History, 059 Switch Company search field (FB CMP-117) |
+| `report-notes/*/sheet_links.json` | APH TC-COMP-046..054, 056..058 -> rows 55..66; FB TC-COMP-046, 047, 051, 054..059 -> rows 66..76, 133 |
+
+**Result (synced)**: both portals - 046 Blocked (pop-ups match the sheet, Cancel keeps the setting; Confirm needs
+ADM_ALLOW_UAT_CHANGES), 047 Blocked (APH human action / FB changes data), 051 Blocked (changes data), 054 Blocked (form +
+Cancel OK; save needs the valid .js), 056 Pass, 057 Pass, 058 Blocked (TD-07 never suspended/reinstated: columns, order,
+user format, Registration row OK). APH: 048-050 Blocked (HAR), 052 / 053 Blocked (change data). FB: 055 Blocked (pop-up +
+Cancel OK; save changes data), 106 (TC-COMP-027) Pass, 117 (TC-COMP-059) Pass (blank search: "No record found. Please try again").
+CMP-045 (TC-COMP-010) re-run: still Fail (APH Retrigger button missing; FB MID-block labels).
+
+**How to run / check**: `$env:ENV_NAME='UAT-APH'; $env:DEMO='false'; npx playwright test companyDetails` (and UAT-FASSBAYAR);
+save steps: `ADM_ALLOW_UAT_CHANGES=true` in .env (TD-07 only, restored).
+
+### 2026-12-01 00:25: FassBayar Add a Company field validation CMP-032..040: per-portal rules, TC-COMP-042..045
+**Why**: request to analyse FB sheet rows 53-61 (TC-FB-BP-CMP-032..040) with every tab, scan the FB form and automate them in
+the same spec as CMP-031 (TC-COMP-013). FB differs from APH: more fields in CMP-033 (SST, TIN, bank account 30 digits,
+holder, Reference 1-5 = 100, Remark = 500), other CMP-034 Test Data, and 4 FB-only cases (036 MCC, 037 References,
+038 Rental Per MUID, 039 Remark). Read-only scans: `explore/scan/companyValidation.scan.ts` (FB probes added) and the new
+`companyValidationFb.scan.ts` (Fasstap section only appears after ticking "Enable PIN for Fasstap devices").
+
+| File | Change |
+|---|---|
+| `portals.config.ts` | New `companyValidation` per portal (`lengthFields`, `formatCases` with `recordOnly`, `contactBodyExactly8` APH, `recordLimitOrder` FB) from each sheet; feature `fasstapSettings` (FB) |
+| `common/tests/allCompanies/addCompanyValidation.spec.ts` | TC-COMP-021 / 022 / 023 read the portal's rules (APH behaviour unchanged); Fasstap PIN ticked when a field needs it; recorded-only cases (FB email A@B.COM / x@y.museum, limit order); new FB-only TC-COMP-042 (MCC, creates 2 companies: needs `ADM_ALLOW_UAT_CHANGES=true`), 043 (Reference 1-5), 044 (Rental Per MUID), 045 (Remark); they skip elsewhere as "Applicable for Fassbayar only"; `fieldError('')` = no error element |
+| `report-notes/uat-fassbayar/sheet_links.json` | TC-COMP-020..024 -> rows 53..56, 61; TC-COMP-042..045 -> rows 57..60 |
+
+**Result (UAT-FASSBAYAR, synced to the FB workbook)**: 53 CMP-032 Pass (portal message "Duplicated. Not Available"),
+54 CMP-033 **Fail** (Address lines refuse > 50: OQ-FB-02, as the sheet predicts), 55 CMP-034 Pass (recorded: A@B.COM and
+x@y.museum rejected), 56 CMP-035 Pass (recorded: Day / Month order not enforced), 57 CMP-036 Blocked (creates companies),
+58 CMP-037 Pass (portal message also lists ' and $), 59 CMP-038 Pass, 60 CMP-039 **Fail** (counter stays "500 remaining";
+'#' accepted), 61 CMP-040 Blocked (TD-15 valid .js).
+
+**How to run / check**: `$env:ENV_NAME='UAT-FASSBAYAR'; $env:DEMO='false'; npx playwright test addCompanyValidation -g "unique|length limits|Format rules|Charged Amount|Content Validator|MCC: optional|Special fields Reference|Rental Per MUID|Remark: 500"`
+
+### 2026-11-30 23:28: FassBayar CMP-001, 003..006 run; FB sheet rules (no "Disabled", CSV injection), SSO list e-mailed
+**Why**: request to analyse FB sheet rows 22, 24-27 (TC-FB-BP-CMP-001, 003..006) with their tabs, scan the FB
+Company list and run them. The tests already exist (shared, `companySummary.spec.ts`, same section as CMP-002):
+TC-COMP-007, 016..019, linked to FB rows 22, 24..27. FB-specific points from the FB sheet:
+
+| File | Change |
+|---|---|
+| `portals.config.ts` | FB `companySummary.statuses` keeps "Disabled" (Derrick 30 Nov: expected on FB, the sheet remark "no Disabled" is overruled); new `csvInjectionCheck` (FB only: CMP-006 remark "=HYPERLINK business name") |
+| `common/tests/allCompanies/companySummary.spec.ts` | TC-COMP-019: CSV-injection check (cells starting `= + - @`, negative numbers excluded) in the CSV picture and a soft check; a page that shows the portal error page is boxed "PORTAL ERROR PAGE"; Export SSO List recognises the e-mail pop-up (drawn in an iframe) and fails with its text instead of a download time-out; "N pages" caption no longer hard-coded 63 |
+
+**Result (UAT-FASSBAYAR, synced to the FB workbook)**: row 22 CMP-001 **Pass** (re-run 23:3x after Derrick's decision: "Disabled" IS expected on FB; FB `statuses` back to include it),
+24 CMP-003 Pass, 25 CMP-004 Pass (portal wording), 26 CMP-005 Pass, 27 CMP-006 **Fail**: 1304 Active counted, 1217 listed
+(many short pages, one page shows "An error has occurred."), CSV line 1047 `=HYPERLINK(` not neutralised (CSV
+injection), no Status column, Export SSO List e-mails the list to the portal's mailbox instead of downloading a CSV
+(each run sends one e-mail).
+
+**How to run / check**: `$env:ENV_NAME='UAT-FASSBAYAR'; $env:DEMO='false'; npx playwright test companySummary -g "shows search, filters|Filter companies by Status|Search with no match|Quicklink actions open|Export to CSV downloads"`
+
+### 2026-11-30 22:40: Human-action skips are written to the workbook as Blocked (with the reason)
+**Why**: Derrick: a skipped case should show **Blocked** in the sheet, not stay Not Run (TC-COMP-024 / CMP-040:
+steps 1-4 checked, step 5 needs the TD-15 valid .js).
+
+| File | Change |
+|---|---|
+| `tools/workbook-results/update_workbook.py` | Changed: `NOT_APPLICABLE` no longer contains "Human action required": such skips are written as Status **Blocked**, Actual Result "... blocked (not executed) (Human action required: ...)". Skips that only mean "another portal" are still left out |
+| APH workbook row 49 | CMP-040 -> Blocked (17:14 run) |
+
+**Key code**:
+```python
+NOT_APPLICABLE = re.compile(r"^(Not verified on |Applicable for .+ only)|is not a host of")
+```
+Note: every other human-action case becomes Blocked the next time its test runs and syncs (until now they stayed Not Run).
+
+**How to run / check**: `npm run workbook:sync -- UAT-APH --dry-run`.
+
+### 2026-11-30 22:33: Root cause of "results not on SharePoint": the sync dropped the SharePoint properties; kept / restored now
+**Why**: rows 45-48 (CMP-032..035) were written into the local workbook at 17:14 but SharePoint still showed the
+16:47 version at 22:28. Opening the file in Excel showed **"UPLOAD FAILED: This file has missing or invalid required
+properties"**. A workbook in a SharePoint library carries the library's content type and column values in
+`customXml/` parts (item1..3, itemProps1..3 + rels); openpyxl drops them on save, so SharePoint rejected every
+upload of the synced file and OneDrive left it on "sync pending" (also the cause Kai Wen saw at 15:50).
+
+| File | Change |
+|---|---|
+| `tools/workbook-results/update_workbook.py` | Changed: `read_custom_xml()` before writing; `put_custom_xml()` after `wb.save()` puts the parts back with their `[Content_Types].xml` overrides and `xl/_rels/workbook.xml.rels` relationships; a file already stripped gets them from the last copy seen (`.workbook-ledger/<workbook>.customXml.json`, git-ignored) and is saved even with nothing else to write |
+| `.workbook-ledger/*.customXml.json` (local) | Seeded: APH from the 17:02 Excel-saved copy, FassBayar from the current file |
+
+**Key code**:
+```python
+custom_xml = read_custom_xml(a.workbook)            # else the cached copy -> restore = True
+wb.save(tmp)
+put_custom_xml(tmp, custom_xml)                      # keep the SharePoint properties, or SharePoint rejects the upload
+```
+
+**Checked**: Excel-saved copy synced -> 9 customXml parts, 3 content-type overrides, 3 workbook relationships,
+opens in openpyxl; an already-stripped copy -> "restored from the last copy seen", 9 parts back.
+
+**How to run / check**: `npm run workbook:sync -- UAT-APH` (workbook closed in Excel).
 
 ### 2026-11-30 17:07: Merged Kai Wen's main (efb829f): TC-COMP-025..041, Fassbayar Sync History; his Excel sync code not in his push
 **Why**: request to pull Kai Wen's latest `main` (github.com/ss-kaiwen/system-portal-automation) and merge it.
