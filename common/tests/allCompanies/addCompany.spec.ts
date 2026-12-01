@@ -1,4 +1,4 @@
-import { test } from '../../fixtures/portal';
+import { test, expect } from '../../fixtures/portal';
 import { testCase } from '../../utils/testCase';
 import { loginAs } from '../../flows/loginFlow';
 import { hostsFor, ENV_NAME, PORTAL_PROFILE } from '../../../portals.config';
@@ -52,6 +52,8 @@ async function createAndCheckMids(
   }
   await test.step('Submit -> Review & Confirm shows every MID', async () => {
     await p.addCompanyFormPage.submit();
+    // a form message after Submit (e.g. "Duplicate card scheme in form", 1 Dec 2026) means Review is not filled
+    expect(await p.addCompanyFormPage.visibleMessages(), 'form messages after Submit (step 1)').toEqual([]);
     await p.addCompanyFormPage.verifyReview(data);
     await p.addCompanyFormPage.verifyReviewExtraMids(data);
   });
@@ -290,25 +292,23 @@ test.describe('Add a Company (shared)', () => {
     }
   );
 
-  // Baseline TC-APH-BP-CMP-012 / TC-FB-BP-CMP-012 (Tier R (Regression), area 3.3). Kai Wen 1 Dec 2026: FOLLOW THE PORTAL.
-  // On a Hong Leong MID, Retail, MyDebit and Pre Auth exclude each other (dry run 1 Dec, both portals), so the APH
-  // sheet's "second HLB MID with MyDebit + Pre Auth" is entered as two MIDs, as the Fassbayar Host Matrix has it:
-  // HM-HLB-01 Retail (HLB VISA / HLB MASTERCARD), MyDebit on its own MID (HLB MyDebit), Pre Auth on its own MID
-  // (HLB VISA / HLB MASTERCARD, Fassbayar HM-HLB-04). !! CREATES a company.
+  // Baseline TC-APH-BP-CMP-012 / TC-FB-BP-CMP-012 (Tier R (Regression), area 3.3): 2 Hong Leong MIDs. Kai Wen 1 Dec 2026
+  // (company 261201150000001 made by hand): the sheet's "second HLB MID with MyDebit + Pre Auth" = payment type Pre Auth
+  // with card scheme HLB MyDebit (Host Matrix HM-HLB-02 card scheme "MyDebit"); Pre-auth Type stays the default (CNP).
+  // MID 1 = HM-HLB-01 Retail, HLB VISA / HLB MASTERCARD. A card scheme may not repeat across MIDs ("Duplicate card
+  // scheme in form"); Retail, MyDebit and Pre Auth exclude each other on one HLB MID. !! CREATES a company.
   test(
-    'Add a Hong Leong Bank company: Retail, MyDebit and Pre Auth MIDs',
+    'Add a Hong Leong Bank company: Retail MID and a Pre Auth MID with HLB MyDebit',
     testCase({ id: 'TC-COMP-044', module: 'Add a Company', priority: 'Medium', screenshots: 'final', gaps: [{
-      description: 'The APH sheet asks for MyDebit + Pre Auth on one MID; the form allows only one of Retail / MyDebit / Pre Auth per Hong Leong MID, so they are two MIDs (Kai Wen 1 Dec 2026: follow the portal). Fassbayar HM-HLB-02 (IPP + plan code) is not added.',
-      impact: 'MyDebit + Pre Auth on the same MID cannot be tested (the form does not allow it).'
+      description: 'Pre-auth Type is left at its default (CNP, Card Not Present Completion); CP is not tried. Fassbayar HM-HLB-02 (IPP + plan code) is not added.',
+      impact: 'A defect with Pre-auth Type CP would not be caught here.'
     }] }),
     async ({ loginPage, consolePage, homePage, addCompanyFormPage, companyDetailsPage, editCompanyPage }) => {
       const host = hostsFor().find((h) => h.code === HLB_CODE);
       test.skip(!host, `${HLB_CODE} is not a host of ${ENV_NAME} (portals.config.ts)`);
-      test.info().annotations.push({ type: 'finding', description: 'Sheet: "a second HLB MID with MyDebit + Pre Auth"; the form allows one of Retail / MyDebit / Pre Auth per Hong Leong MID, so MyDebit and Pre Auth are separate MIDs (Kai Wen 1 Dec 2026: portal correct)' });
-      const retail: NewHostCompany = { ...createCompanyForHost(host!), cardSchemes: ['HLB VISA', 'HLB MASTERCARD'], paymentTypes: ['retail'] };   // HM-HLB-01
       const data = withExtraMid(
-        withExtraMid(retail, { cardSchemes: ['HLB MyDebit'], paymentTypes: ['myDebit'] }),               // MyDebit on its own MID
-        { cardSchemes: ['HLB VISA', 'HLB MASTERCARD'], paymentTypes: ['preAuth'] }                      // Pre Auth on its own MID
+        { ...createCompanyForHost(host!), cardSchemes: ['HLB VISA', 'HLB MASTERCARD'], paymentTypes: ['retail'] },   // HM-HLB-01
+        { cardSchemes: ['HLB MyDebit'], paymentTypes: ['preAuth'] }                                                 // HM-HLB-02
       );
 
       await loginAs({ loginPage, consolePage });

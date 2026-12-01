@@ -68,9 +68,10 @@ test(`dry run Add a Company AmBank (CMP-011) + Hong Leong Bank (CMP-012) on ${EN
 
   const hlb = hostsFor().find((h) => h.code === 'HLB');
   if (hlb) {
+    // Kai Wen 1 Dec 2026 (company 261201150000001): MID 2 = Pre Auth with card scheme HLB MyDebit (as TC-COMP-044)
     const data = withExtraMid(
       { ...createCompanyForHost(hlb), cardSchemes: ['HLB VISA', 'HLB MASTERCARD'], paymentTypes: ['retail'] },   // HM-HLB-01
-      { cardSchemes: ['HLB MyDebit'], paymentTypes: ['myDebit', 'preAuth'] }                                     // HM-HLB-02
+      { cardSchemes: ['HLB MyDebit'], paymentTypes: ['preAuth'] }                                                // HM-HLB-02
     );
     out.cmp012 = await dryRun(page, 'HLB', data);
   } else out.cmp012 = 'HLB not a host of this portal';

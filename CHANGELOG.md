@@ -33,6 +33,7 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-12-01 14:33: TC-COMP-044 (CMP-012): 2 Hong Leong MIDs, Pre Auth with HLB MyDebit; form messages fail the Submit step](#2026-12-01-1433-tc-comp-044-cmp-012-2-hong-leong-mids-pre-auth-with-hlb-mydebit-form-messages-fail-the-submit-step)
 - [2026-12-01 13:57: TC-COMP-043 (CMP-011 AmBank) and TC-COMP-044 (CMP-012 Hong Leong Bank) Add a Company](#2026-12-01-1357-tc-comp-043-cmp-011-ambank-and-tc-comp-044-cmp-012-hong-leong-bank-add-a-company)
 - [2026-12-01 13:55: Dry run of CMP-011 (AmBank) and CMP-012 (Hong Leong Bank) Add a Company, no Confirm](#2026-12-01-1355-dry-run-of-cmp-011-ambank-and-cmp-012-hong-leong-bank-add-a-company-no-confirm)
 - [2026-12-01 11:45: TC-COMP-042 (CMP-007): Card Scheme default follows the portal (Kai Wen's decision)](#2026-12-01-1145-tc-comp-042-cmp-007-card-scheme-default-follows-the-portal-kai-wens-decision)
@@ -284,6 +285,23 @@ for attempt in range(1, 7):
 ```powershell
 npm run workbook:check -- UAT-APH   # dry run: Python, workbook, lock, rows that would be written
 npm run workbook:sync -- UAT-APH    # write the last results (close the workbook in Excel desktop first)
+```
+
+### 2026-12-01 14:33: TC-COMP-044 (CMP-012): 2 Hong Leong MIDs, Pre Auth with HLB MyDebit; form messages fail the Submit step
+
+**Why:** Kai Wen's run of TC-COMP-044 (14:00) failed with an empty Review & Confirm. A read-only probe and Kai Wen's own try showed why: the 3-MID data repeated HLB VISA / HLB MASTERCARD on the Pre Auth MID and the form refused it with **"Duplicate card scheme in form"** (a card scheme may not repeat across MIDs). Kai Wen: CMP-012 is **2 MIDs**; the company Kai Wen made by hand (MID 261201150000001) shows the meaning: MID 1 Retail (HLB VISA, HLB MASTERCARD), MID 2 **Pre Auth with card scheme HLB MyDebit** (the sheet's "MyDebit + Pre Auth"), Pre-auth Type CNP. This replaces the 13:57 3-MID version.
+
+| File / folder | Change |
+|---|---|
+| `common/tests/allCompanies/addCompany.spec.ts` | Changed: TC-COMP-044 = 2 MIDs (Retail; Pre Auth + HLB MyDebit), title "Add a Hong Leong Bank company: Retail MID and a Pre Auth MID with HLB MyDebit"; `createAndCheckMids()` now fails right after Submit when the form shows a message ("Duplicate card scheme in form", "Please choose one ...", ...) instead of on an empty Review (helps TC-COMP-009 / 014 / 015 / 043 too); `expect` imported |
+| `explore/scan/addCompanyAmbHlb.scan.ts` | Changed: the HLB dry run uses the same 2 MIDs |
+| `README.md` | Changed: module row |
+
+**Dry run (APH 1 Dec, no Confirm):** Review shows MID 1 "HLB VISA, HLB MASTERCARD, Retail" and MID 2 "HLB MyDebit, PreAuth, Pre-auth Type : Card Not Present Completion"; no form messages. Not run with Confirm yet (creates a company; Kai Wen runs).
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-APH'; $env:DEMO='false'; npx playwright test -g "Add a Hong Leong Bank company" --workers=1
 ```
 
 ### 2026-12-01 13:57: TC-COMP-043 (CMP-011 AmBank) and TC-COMP-044 (CMP-012 Hong Leong Bank) Add a Company
