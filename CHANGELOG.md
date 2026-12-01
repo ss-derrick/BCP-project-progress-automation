@@ -33,6 +33,7 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-12-01 15:07: TC-COMP-045 / 046 / 047: Add a Company with UOB, TPA, CIMB (CMP-015 / 016 / 018)](#2026-12-01-1507-tc-comp-045--046--047-add-a-company-with-uob-tpa-cimb-cmp-015--016--018)
 - [2026-12-01 14:39: Company Details writes the Pre Auth payment type as "PreAuth" (TC-COMP-044)](#2026-12-01-1439-company-details-writes-the-pre-auth-payment-type-as-preauth-tc-comp-044)
 - [2026-12-01 14:33: TC-COMP-044 (CMP-012): 2 Hong Leong MIDs, Pre Auth with HLB MyDebit; form messages fail the Submit step](#2026-12-01-1433-tc-comp-044-cmp-012-2-hong-leong-mids-pre-auth-with-hlb-mydebit-form-messages-fail-the-submit-step)
 - [2026-12-01 13:57: TC-COMP-043 (CMP-011 AmBank) and TC-COMP-044 (CMP-012 Hong Leong Bank) Add a Company](#2026-12-01-1357-tc-comp-043-cmp-011-ambank-and-tc-comp-044-cmp-012-hong-leong-bank-add-a-company)
@@ -286,6 +287,27 @@ for attempt in range(1, 7):
 ```powershell
 npm run workbook:check -- UAT-APH   # dry run: Python, workbook, lock, rows that would be written
 npm run workbook:sync -- UAT-APH    # write the last results (close the workbook in Excel desktop first)
+```
+
+### 2026-12-01 15:07: TC-COMP-045 / 046 / 047: Add a Company with UOB, TPA, CIMB (CMP-015 / 016 / 018)
+
+**Why:** Kai Wen asked to dry run APH CMP-015, 016, 018 (Tier R, area 3.3), ask what is unclear, then code them in the agreed structure. Decisions (Kai Wen, 1 Dec): TPA card scheme **TPA MyDebit** (the Host Matrix / an older TPA company use "MyDebit, JCB"); TPA, Pre Auth and Cash Out on **one MID**; CIMB card schemes **CIMB VISA + CIMB Mastercard**.
+
+**Dry run (APH, no Confirm, `explore/scan/addCompanyUobTpaCimb.scan.ts`):** UOB and CIMB allow Retail only (everything else disabled); TPA allows TPA, Cash Out and Pre Auth together (others disabled). All three reached Review & Confirm with no form messages. Review / Company Details write "CashOut" and "PreAuth" without a space; a TPA MID has no Host Swing Priority (checked read only on the existing TPA company 800019000000004).
+
+| File / folder | Change |
+|---|---|
+| `explore/scan/addCompanyUobTpaCimb.scan.ts` | New: dry run (payment-type probe per host + fill, Submit, Review, Back) |
+| `common/tests/allCompanies/addCompany.spec.ts` | Changed (added): **TC-COMP-045** UOB Retail (UOB VISA / UOB Mastercard), **TC-COMP-046** TPA + Pre Auth + Cash Out on one MID (TPA MyDebit), **TC-COMP-047** CIMB Retail (CIMB VISA / CIMB Mastercard); all via `createAndCheckMids()` |
+| `common/pages/CompanyDetailsPage.ts` | Changed: the payment-type label check ignores spaces ("Cash Out" = "CashOut") |
+| `report-notes/uat-aph/sheet_links.json`, `report-notes/uat-fassbayar/sheet_links.json` | Changed: APH rows 35 / 36 / 37, Fassbayar rows 36 / 37 / 39 |
+| `README.md`, `.gitignore` | Changed: module row; scan output ignored |
+
+**Not run with Confirm yet** (each creates a company; Kai Wen runs). Typecheck clean.
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-APH'; $env:DEMO='false'; npx playwright test -g "Add a UOB company|Add a TPA company|Add a CIMB company" --workers=1
 ```
 
 ### 2026-12-01 14:39: Company Details writes the Pre Auth payment type as "PreAuth" (TC-COMP-044)

@@ -100,7 +100,9 @@ export class CompanyDetailsPage extends BasePage {
     expect.soft(block, `MID ${m.mid}: Service Provider`).toMatch(new RegExp(`Service Provider\\s*:\\s*${esc(host.name)}\\b`));
     const paymentType = block.match(/Payment Type\s*:\s*(.*?)(?=\s+(?:Card Scheme|Host Swing Priority|DBA|Status)\s*:|$)/)?.[1] ?? '';
     for (const type of m.paymentTypes) {
-      expect.soft(paymentType, `MID ${m.mid}: Payment Type shows "${PAYMENT_TYPE_LABELS[type] ?? type}"`).toContain(PAYMENT_TYPE_LABELS[type] ?? type);
+      // spaces ignored: the portal writes "CashOut" / "PreAuth" (Review, Company Details; 1 Dec 2026)
+      const label = PAYMENT_TYPE_LABELS[type] ?? type;
+      expect.soft(paymentType.replace(/\s+/g, ''), `MID ${m.mid}: Payment Type shows "${label}"`).toContain(label.replace(/\s+/g, ''));
     }
     if (PORTAL_PROFILE.form.midRowExtraFields.includes('dba')) {
       expect.soft(block, `MID ${m.mid}: DBA`).toMatch(new RegExp(`DBA\\s*:\\s*${esc(m.dba)}`));

@@ -21,6 +21,9 @@ const MBB_CODE = 'MBB';   // Maybank (TC-COMP-014)
 const FP_CODE = 'FP';     // Fasspay QR Host (TC-COMP-015)
 const AMB_CODE = 'AMB';   // AmBank (TC-COMP-043)
 const HLB_CODE = 'HLB';   // Hong Leong Bank (TC-COMP-044)
+const UOB_CODE = 'UOB';   // UOB (TC-COMP-045)
+const TPA_CODE = 'TPA';   // TPA (TC-COMP-046)
+const CIMB_CODE = 'CIMB'; // CIMB (TC-COMP-047)
 
 // Baseline CMP-013 step 1: Maybank Retail MID card schemes, as the case lists them (the form offers all four)
 const MBB_RETAIL_SCHEMES = ['MBB VISA', 'MBB Mastercard', 'JCB', 'UPI'];
@@ -310,6 +313,69 @@ test.describe('Add a Company (shared)', () => {
         { ...createCompanyForHost(host!), cardSchemes: ['HLB VISA', 'HLB MASTERCARD'], paymentTypes: ['retail'] },   // HM-HLB-01
         { cardSchemes: ['HLB MyDebit'], paymentTypes: ['preAuth'] }                                                 // HM-HLB-02
       );
+
+      await loginAs({ loginPage, consolePage });
+      await test.step('Open All Companies > Add a Company', async () => {
+        await homePage.openAllCompanies();
+        await addCompanyFormPage.open();
+      });
+      await createAndCheckMids(data, host!, { addCompanyFormPage, companyDetailsPage, editCompanyPage });
+    }
+  );
+
+  // Baseline TC-APH-BP-CMP-015 / TC-FB-BP-CMP-015 (Tier R (Regression), area 3.3). Host Matrix HM-UOB-01: Retail, UOB VISA / UOB Mastercard; every other payment type disabled for UOB.
+  // Dry run 1 Dec 2026 (explore/scan/addCompanyUobTpaCimb.scan.ts): reached Review with this data. !! CREATES a company.
+  test(
+    'Add a UOB company: Retail only',
+    testCase({ id: 'TC-COMP-045', module: 'Add a Company', priority: 'Medium', screenshots: 'final' }),
+    async ({ loginPage, consolePage, homePage, addCompanyFormPage, companyDetailsPage, editCompanyPage }) => {
+      const host = hostsFor().find((h) => h.code === UOB_CODE);
+      test.skip(!host, `${UOB_CODE} is not a host of ${ENV_NAME} (portals.config.ts)`);
+      const data: NewHostCompany = { ...createCompanyForHost(host!), cardSchemes: ['UOB VISA', 'UOB Mastercard'], paymentTypes: ['retail'] };
+
+      await loginAs({ loginPage, consolePage });
+      await test.step('Open All Companies > Add a Company', async () => {
+        await homePage.openAllCompanies();
+        await addCompanyFormPage.open();
+      });
+      await createAndCheckMids(data, host!, { addCompanyFormPage, companyDetailsPage, editCompanyPage });
+    }
+  );
+
+  // Baseline TC-APH-BP-CMP-016 / TC-FB-BP-CMP-016 (Tier R (Regression), area 3.3). Host Matrix HM-TPA-01: TPA, Pre Auth, Cash Out on ONE MID (the form allows the three together;
+  // the rest disabled). Card scheme TPA MyDebit (Kai Wen 1 Dec 2026; the Host Matrix / an older TPA company use "MyDebit, JCB").
+  // A TPA MID has no Host Swing Priority (no Retail): Edit checks it is hidden.
+  // Dry run 1 Dec 2026 (explore/scan/addCompanyUobTpaCimb.scan.ts): reached Review with this data. !! CREATES a company.
+  test(
+    'Add a TPA company: TPA, Pre Auth and Cash Out on one MID',
+    testCase({ id: 'TC-COMP-046', module: 'Add a Company', priority: 'Medium', screenshots: 'final', gaps: [{
+      description: 'Card scheme TPA MyDebit (Kai Wen 1 Dec 2026); the Host Matrix HM-TPA-01 lists "MyDebit, JCB", which is not tried. Pre-auth Type stays the default (CNP).',
+      impact: 'A TPA MID with MyDebit / JCB card schemes, or Pre-auth Type CP, is not covered.'
+    }] }),
+    async ({ loginPage, consolePage, homePage, addCompanyFormPage, companyDetailsPage, editCompanyPage }) => {
+      const host = hostsFor().find((h) => h.code === TPA_CODE);
+      test.skip(!host, `${TPA_CODE} is not a host of ${ENV_NAME} (portals.config.ts)`);
+      const data: NewHostCompany = { ...createCompanyForHost(host!), cardSchemes: ['TPA MyDebit'], paymentTypes: ['tpa', 'preAuth', 'cashOut'] };
+
+      await loginAs({ loginPage, consolePage });
+      await test.step('Open All Companies > Add a Company', async () => {
+        await homePage.openAllCompanies();
+        await addCompanyFormPage.open();
+      });
+      await createAndCheckMids(data, host!, { addCompanyFormPage, companyDetailsPage, editCompanyPage });
+    }
+  );
+
+  // Baseline TC-APH-BP-CMP-018 / TC-FB-BP-CMP-018 (Tier R (Regression), area 3.3). Host Matrix HM-CIMB-01: Retail only, other types disabled on screen; card schemes CIMB VISA /
+  // CIMB Mastercard (Kai Wen 1 Dec 2026). APH labels the provider "Cimb", Fassbayar "CIMB" (host profile).
+  // Dry run 1 Dec 2026 (explore/scan/addCompanyUobTpaCimb.scan.ts): reached Review with this data. !! CREATES a company.
+  test(
+    'Add a CIMB company: Retail only (other payment types disabled)',
+    testCase({ id: 'TC-COMP-047', module: 'Add a Company', priority: 'Medium', screenshots: 'final' }),
+    async ({ loginPage, consolePage, homePage, addCompanyFormPage, companyDetailsPage, editCompanyPage }) => {
+      const host = hostsFor().find((h) => h.code === CIMB_CODE);
+      test.skip(!host, `${CIMB_CODE} is not a host of ${ENV_NAME} (portals.config.ts)`);
+      const data: NewHostCompany = { ...createCompanyForHost(host!), cardSchemes: ['CIMB VISA', 'CIMB Mastercard'], paymentTypes: ['retail'] };
 
       await loginAs({ loginPage, consolePage });
       await test.step('Open All Companies > Add a Company', async () => {
