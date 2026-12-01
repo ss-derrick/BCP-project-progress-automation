@@ -309,7 +309,7 @@ test.describe('All Companies > Status & authoriser (suspend / reinstate)', { tag
     testCase({ id: 'TC-COMP-032', module: MODULE, priority: 'High', manual: [{
       title: 'Merchant Portal login of a suspended authoriser',
       reason: 'The Merchant Portal is not in this framework (later phase); needs the authoriser\'s password',
-      handling: 'Tester: suspend the authoriser (TC-COMP-038), log in to the Merchant Portal as the authoriser (refused); the company stays Active'
+      handling: 'Tester: APH test data test_automation_suspended (MID 202611391011231, authoriser 6243532464776001 Suspended, company Active, Kai Wen 1 Dec 2026): log in to the Merchant Portal as that authoriser (refused); the company stays Active. Dry run 1 Dec: the System Portal login answers "Invalid User Name or Password" for any user, so it cannot show this'
     }] }),
     async () => { humanAction('Merchant Portal login as the suspended authoriser (Merchant Portal not in this framework yet)'); }
   );
