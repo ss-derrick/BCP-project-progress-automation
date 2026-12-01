@@ -33,6 +33,7 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-12-01 13:55: Dry run of CMP-011 (AmBank) and CMP-012 (Hong Leong Bank) Add a Company, no Confirm](#2026-12-01-1355-dry-run-of-cmp-011-ambank-and-cmp-012-hong-leong-bank-add-a-company-no-confirm)
 - [2026-12-01 11:45: TC-COMP-042 (CMP-007): Card Scheme default follows the portal (Kai Wen's decision)](#2026-12-01-1145-tc-comp-042-cmp-007-card-scheme-default-follows-the-portal-kai-wens-decision)
 - [2026-12-01 11:28: TC-COMP-042 (CMP-007): Add a Company form vs the workbook's Field Registry (data-driven)](#2026-12-01-1128-tc-comp-042-cmp-007-add-a-company-form-vs-the-workbooks-field-registry-data-driven)
 - [2026-12-01 10:53: CMP-105 (TC-COMP-026) runs on test_automation_suspended; CMP-069 dry run of a suspended-authoriser login](#2026-12-01-1053-cmp-105-tc-comp-026-runs-on-testautomationsuspended-cmp-069-dry-run-of-a-suspended-authoriser-login)
@@ -282,6 +283,24 @@ for attempt in range(1, 7):
 ```powershell
 npm run workbook:check -- UAT-APH   # dry run: Python, workbook, lock, rows that would be written
 npm run workbook:sync -- UAT-APH    # write the last results (close the workbook in Excel desktop first)
+```
+
+### 2026-12-01 13:55: Dry run of CMP-011 (AmBank) and CMP-012 (Hong Leong Bank) Add a Company, no Confirm
+
+**Why:** Kai Wen asked to dry run baseline CMP-011 and CMP-012 (both sheets, Tier R) like CMP-009 (TC-COMP-009, Aeon Credit), keeping the structure. Nothing coded yet.
+
+| File / folder | Change |
+|---|---|
+| `explore/scan/addCompanyAmbHlb.scan.ts` | New: same page objects / data helpers as TC-COMP-009 (`createCompanyForHost`, `withExtraMid`, `fillCompany`, `fillExtraMids`); reads each MID row (ticked / disabled payment types, card schemes), Submits, reads Review & Confirm, then Back. **Confirm never clicked** |
+| `.gitignore` | Changed: scan output ignored |
+
+**Found (1 Dec, APH and Fassbayar the same):**
+- **CMP-011 AmBank (HM-AMB-01):** works to Review & Confirm. Retail ticks MyDebit too; every other payment type disabled. Review: "Card Scheme : AmBank VISA, AmBank Mastercard, Payment Type : Retail & MyDebit" (Fassbayar adds DBA).
+- **CMP-012 Hong Leong Bank:** MID 1 Retail (HLB VISA / HLB MASTERCARD) fine. MID 2 "MyDebit + Pre Auth" (APH HM-HLB-02) **cannot be entered**: on an HLB MID, Retail, MyDebit and Pre Auth exclude each other (ticking one disables the other two; probe with a temporary script, deleted). The Fassbayar Host Matrix already splits them ("One MID per payment type": HM-HLB-03 MyDebit, HM-HLB-04 PreAuth). Waiting for Kai Wen: follow the portal (separate MyDebit and Pre Auth MIDs) or keep the sheet.
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-APH'; npx playwright test --config explore/scan/scan.config.ts addCompanyAmbHlb
 ```
 
 ### 2026-12-01 11:45: TC-COMP-042 (CMP-007): Card Scheme default follows the portal (Kai Wen's decision)
