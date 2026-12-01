@@ -33,6 +33,7 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-12-01 11:28: TC-COMP-042 (CMP-007): Add a Company form vs the workbook's Field Registry (data-driven)](#2026-12-01-1128-tc-comp-042-cmp-007-add-a-company-form-vs-the-workbooks-field-registry-data-driven)
 - [2026-12-01 10:53: CMP-105 (TC-COMP-026) runs on test_automation_suspended; CMP-069 dry run of a suspended-authoriser login](#2026-12-01-1053-cmp-105-tc-comp-026-runs-on-testautomationsuspended-cmp-069-dry-run-of-a-suspended-authoriser-login)
 - [2026-12-01 09:53: TC-XCUT-001 / 003 / 004 (pagination, page titles, navigation) in new common/tests/crossCutting/](#2026-12-01-0953-tc-xcut-001--003--004-pagination-page-titles-navigation-in-new-commontestscrosscutting)
 - [2026-12-01 09:32: Dry run of XCUT-001 / 003 / 004 (pagination, page titles, navigation): read-only scan](#2026-12-01-0932-dry-run-of-xcut-001--003--004-pagination-page-titles-navigation-read-only-scan)
@@ -280,6 +281,30 @@ for attempt in range(1, 7):
 ```powershell
 npm run workbook:check -- UAT-APH   # dry run: Python, workbook, lock, rows that would be written
 npm run workbook:sync -- UAT-APH    # write the last results (close the workbook in Excel desktop first)
+```
+
+### 2026-12-01 11:28: TC-COMP-042 (CMP-007): Add a Company form vs the workbook's Field Registry (data-driven)
+
+**Why:** Kai Wen asked to dry run baseline CMP-007 (both sheets, row 28, Tier S Smoke: "Add a Company form shows every section, field label, hint and default as in the Field Registry", Automation note "Data-driven from Field Registry") and automate it. The two sheets have different registries (APH 141 rows, Fassbayar 148), so the test reads each portal's own registry instead of a hand-typed list.
+
+| File / folder | Change |
+|---|---|
+| `tools/workbook-results/export_field_registry.py` | New: exports Field Registry rows of given screens + the Option Lists from the workbook to `report-notes/<env>/field_registry.json` (read-only; reads a temporary copy when the workbook is locked) |
+| `common/utils/fieldRegistry.ts` | New: `fieldRegistry(screen)` (re-exports when the workbook is newer, like `sheetExpected.ts`), `formRows()` (step-1 rows only), `checkFormAgainstRegistry()` (texts, elements, maxlength, defaults, options, hints, read-only) |
+| `common/tests/allCompanies/addCompanyValidation.spec.ts` | Changed (added): **TC-COMP-042**, suite smoke |
+| `explore/scan/addCompanyRegistry.scan.ts` | New: read-only dry run with the same code |
+| `report-notes/uat-aph/sheet_links.json`, `report-notes/uat-fassbayar/sheet_links.json` | Changed: TC-COMP-042 -> CMP-007 row 28 |
+| `.gitignore` | Changed: `report-notes/*/field_registry.json` stays LOCAL (sheet text, public repo), scan output |
+| `README.md` | Changed: Add a Company row |
+
+**Rules of the check** (both portals): rows of the Review & Confirm step / confirm-page value elements / validation messages are left to CMP-008 and CMP-031..034; a label of a part shown only after a tick (SSO identifier, API Client ID / Secret, CVM Limit) counts when it is in the page; a sheet list ending in "…" (MCC sample, Fassbayar hours) is compared up to the "…"; a hint with a number ("Max characters: 500 remaining") is compared without the number (counter box).
+
+**Run (1 Dec):** APH 92 form rows: **fail on 1**: FR-CMP-S02-005 Card Scheme default "VISA" (nothing selected on the portal). Fassbayar 106 form rows: **fail on 1**: FR-CMP-S02-073 MCC options: the portal shows a garbled dash "ÔÇô" where the sheet has "–" (e.g. "1520 - General Contractors ÔÇô Residential..."). Workbook rows written (Automation ID + Fail). APH / Fassbayar 152 tests (Smoke 26 / 27).
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-APH'; npx playwright test -g "Add a Company form shows every section" --workers=1
+$env:ENV_NAME='UAT-APH'; npx playwright test --config explore/scan/scan.config.ts addCompanyRegistry   # dry run, prints every mismatch
 ```
 
 ### 2026-12-01 10:53: CMP-105 (TC-COMP-026) runs on test_automation_suspended; CMP-069 dry run of a suspended-authoriser login

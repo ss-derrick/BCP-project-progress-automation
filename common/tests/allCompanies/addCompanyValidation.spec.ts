@@ -10,6 +10,7 @@ import * as path from 'node:path';
 import type { Locator } from '@playwright/test';
 import { referenceCompanyFor } from '../../testdata/knownCompanies';
 import { markedScreenshot } from '../../utils/screenMarks';
+import { checkFormAgainstRegistry, fieldRegistry, formRows } from '../../utils/fieldRegistry';
 import type { AddCompanyFormPage } from '../../pages/AddCompanyFormPage';
 import type { LoginPage } from '../../pages/LoginPage';
 import type { ConsolePage } from '../../pages/ConsolePage';
@@ -237,6 +238,35 @@ test.describe('Add a Company - MID Settings validation (shared)', () => {
         await form.captureScreen('Duplicate MID refused');
       });
       // Confirm is never reachable here: nothing is created
+    }
+  );
+
+  // Baseline TC-APH-BP-CMP-007 / TC-FB-BP-CMP-007 (Tier S (Smoke), UI), Kai Wen 1 Dec 2026. Data-driven: each portal's
+  // own Field Registry (SCR-CMP-S02) read from this PC's workbook (common/utils/fieldRegistry.ts); the form rows only
+  // (Review & Confirm rows are CMP-008). Read only: the form is opened and read, nothing typed or submitted.
+  // Dry run 1 Dec (explore/scan/addCompanyRegistry.scan.ts): APH 92 rows, Fassbayar 106 rows checked.
+  test(
+    'Add a Company form shows every section, field label, hint and default as in the Field Registry',
+    testCase({ id: 'TC-COMP-042', module: 'Add a Company', priority: 'High', suite: ['smoke'], gaps: [{
+      description: 'Only the form itself (step 1) is compared; the Review & Confirm labels (registry rows marked Confirm page) are CMP-008. Labels of parts shown after a tick (SSO identifier, API client ID / secret, CVM limit) count when they are in the page. Option lists the sheet only samples ("…") are compared up to the "…".',
+      impact: 'Review-step labels and the full MCC list are not checked here.'
+    }] }),
+    async ({ loginPage, consolePage, homePage, addCompanyFormPage: form }) => {
+      const reg = fieldRegistry('SCR-CMP-S02');
+      test.skip(!reg, `No Field Registry for SCR-CMP-S02: the ${ENV_NAME} workbook is not on this PC (npm run workbook:check)`);
+      const rows = formRows(reg!.rows);
+      await loginAs({ loginPage, consolePage });
+      await test.step('Open All Companies > Add a Company', async () => {
+        await homePage.openAllCompanies();
+        await form.open();
+      });
+      await test.step(`${rows.length} Field Registry rows of the form: labels, sections, steps, elements, maxlength, defaults, options, hints`, async () => {
+        const bad = await checkFormAgainstRegistry(form.page.locator('#rightMainContent'), reg!, rows);
+        for (const b of bad) {
+          expect.soft(b.actual, `${b.fieldId} ${b.label}: ${b.what}`).toBe(b.expected);
+        }
+        await form.captureScreen(`Add a Company form: ${rows.length - new Set(bad.map((b) => b.fieldId)).size} of ${rows.length} registry rows match`);
+      });
     }
   );
 

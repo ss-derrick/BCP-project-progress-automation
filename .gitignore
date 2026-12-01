@@ -37,6 +37,8 @@ Test_Execution_Report_*.html
 __pycache__/
 /explore/scan/results/home-*.json
 /report-notes/*/sheet_expected.json
+/report-notes/*/field_registry.json
+/explore/scan/results/addCompanyRegistry-*.json
 /explore/scan/results/company-screens-*.json
 /explore/scan/results/parent-details-*.json
 /explore/scan/results/find-company-*.json
