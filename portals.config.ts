@@ -119,6 +119,9 @@ export interface CompanyScreenRules {
   // Parent Company Summary (APH SCR-CMP-S19, Fassbayar SCR-CMP-S05)
   parentStatuses: string[];
   parentListMerchantType: boolean;  // true = the list's Merchant Type column is filled; false = blank (shown on View Details only)
+  // Add a Company (CMP-007, TC-COMP-042): Field Registry rows where Kai Wen decided the PORTAL is right. Per Field ID,
+  // the registry values that are replaced (e.g. default: '' = no default expected) and why (shown as a finding).
+  registryDecisions: Record<string, { default?: string; options?: string; maxlength?: string; hint?: string; why: string }>;
 }
 
 // Home (/console): Quicklinks panel boxes and their links (explore/scan/home.scan.ts 24 Nov 2026 + the APH
@@ -257,7 +260,11 @@ export const portals: Record<Portal, PortalProfile> = {
         'Please enter valid Email', 'Please enter valid User ID Prefix', 'Please enter valid MID', 'Invalid payment type'],
       parentStatuses: ['Select One', 'Active', 'Suspended'],   // FR-CMP-S19-004
       // APH list leaves Merchant Type blank; each parent's View Details shows it. Kai Wen 30 Nov 2026: portal correct (CMP-079)
-      parentListMerchantType: false
+      parentListMerchantType: false,
+      registryDecisions: {
+        // Kai Wen 1 Dec 2026: portal correct. Service Provider defaults to Aeon Credit; no card scheme is pre-selected
+        'FR-CMP-S02-005': { default: '', why: 'the sheet says default "VISA"; Kai Wen 1 Dec 2026: the portal is correct (Service Provider Aeon Credit, no card scheme pre-selected)' }
+      }
     },
     auth: { lockoutUser: 'test180', viewerUser: 'qaautotest01', wrongPasswordUser: 'TD-03' },   // APH Test Data TD-03 / TD-02
     mobileUsers: {
@@ -366,7 +373,8 @@ export const portals: Record<Portal, PortalProfile> = {
         'Please enter valid Postcode', 'Please enter valid City', 'Please enter valid Name', 'Please enter valid Contact',
         'Please enter valid Email', 'Please enter valid User ID Prefix', 'Please enter valid MID', 'Please enter valid DBA', 'Invalid payment type'],
       parentStatuses: ['Select One', 'Active', 'Suspended', 'Disabled'],   // FR-CMP-S05-002
-      parentListMerchantType: true    // Fassbayar list shows Master / HQ Merchant (25 Nov run)
+      parentListMerchantType: true,   // Fassbayar list shows Master / HQ Merchant (25 Nov run)
+      registryDecisions: {}
     },
     auth: { lockoutUser: 'ZifvhxMD', viewerUser: 'ICynadCm', wrongPasswordUser: 'TD-01' },      // Fassbayar Test Data TD-03 / TD-02
     mobileUsers: {

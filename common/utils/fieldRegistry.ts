@@ -45,6 +45,20 @@ export function fieldRegistry(screen: string): Registry | null {
   } catch { return null; }
 }
 
+// The registry with the portal's decided rows replaced (portals.config companyScreens.registryDecisions): the
+// replaced values, plus the reasons to show as findings
+export function withDecisions(rows: RegistryRow[], decisions: Record<string, Partial<RegistryRow> & { why: string }>): { rows: RegistryRow[]; notes: string[] } {
+  const notes: string[] = [];
+  const out = rows.map((r) => {
+    const d = decisions[r.fieldId];
+    if (!d) return r;
+    const { why, ...values } = d;
+    notes.push(`${r.fieldId} ${r.label}: ${why}`);
+    return { ...r, ...values };
+  });
+  return { rows: out, notes };
+}
+
 // Rows of the form ITSELF (step 1): not the Review / Confirm step, not validation messages, not result flags
 export const formRows = (rows: RegistryRow[]): RegistryRow[] => rows.filter((r) =>
   !/^(Review & Confirm|Confirm page|Validation messages)/i.test(r.section) && !/Confirm-page/i.test(r.notes) && !/flag/i.test(r.type));

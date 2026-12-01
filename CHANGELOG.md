@@ -33,6 +33,7 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-12-01 11:45: TC-COMP-042 (CMP-007): Card Scheme default follows the portal (Kai Wen's decision)](#2026-12-01-1145-tc-comp-042-cmp-007-card-scheme-default-follows-the-portal-kai-wens-decision)
 - [2026-12-01 11:28: TC-COMP-042 (CMP-007): Add a Company form vs the workbook's Field Registry (data-driven)](#2026-12-01-1128-tc-comp-042-cmp-007-add-a-company-form-vs-the-workbooks-field-registry-data-driven)
 - [2026-12-01 10:53: CMP-105 (TC-COMP-026) runs on test_automation_suspended; CMP-069 dry run of a suspended-authoriser login](#2026-12-01-1053-cmp-105-tc-comp-026-runs-on-testautomationsuspended-cmp-069-dry-run-of-a-suspended-authoriser-login)
 - [2026-12-01 09:53: TC-XCUT-001 / 003 / 004 (pagination, page titles, navigation) in new common/tests/crossCutting/](#2026-12-01-0953-tc-xcut-001--003--004-pagination-page-titles-navigation-in-new-commontestscrosscutting)
@@ -281,6 +282,29 @@ for attempt in range(1, 7):
 ```powershell
 npm run workbook:check -- UAT-APH   # dry run: Python, workbook, lock, rows that would be written
 npm run workbook:sync -- UAT-APH    # write the last results (close the workbook in Excel desktop first)
+```
+
+### 2026-12-01 11:45: TC-COMP-042 (CMP-007): Card Scheme default follows the portal (Kai Wen's decision)
+
+**Why:** Kai Wen, 1 Dec: on the APH Add a Company form the portal is right: Service Provider defaults to Aeon Credit and no Card Scheme is pre-selected. The Field Registry row FR-CMP-S02-005 says default "VISA", which made TC-COMP-042 fail.
+
+| File / folder | Change |
+|---|---|
+| `portals.config.ts` | Changed (added): `CompanyScreenRules.registryDecisions` (per Field ID: replaced registry values + reason). APH: FR-CMP-S02-005 `default: ''`; Fassbayar: none |
+| `common/utils/fieldRegistry.ts` | Changed (added): `withDecisions(rows, decisions)` |
+| `common/tests/allCompanies/addCompanyValidation.spec.ts` | Changed: TC-COMP-042 applies the portal's decisions and notes each one as a finding ("Portal correct (decision): ...") |
+
+**Key code**
+```ts
+registryDecisions: { 'FR-CMP-S02-005': { default: '', why: 'the sheet says default "VISA"; Kai Wen 1 Dec 2026: the portal is correct ...' } }
+const decided = withDecisions(formRows(reg!.rows), PORTAL_PROFILE.companyScreens.registryDecisions);
+```
+
+**Run (APH 1 Dec):** TC-COMP-042 **pass** (92 rows; finding: the Card Scheme decision). Workbook CMP-007 Pass. Fassbayar unchanged (fails on the MCC garbled dash).
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-APH'; npx playwright test -g "Add a Company form shows every section" --workers=1
 ```
 
 ### 2026-12-01 11:28: TC-COMP-042 (CMP-007): Add a Company form vs the workbook's Field Registry (data-driven)

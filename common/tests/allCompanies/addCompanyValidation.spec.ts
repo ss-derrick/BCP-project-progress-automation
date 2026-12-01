@@ -10,7 +10,7 @@ import * as path from 'node:path';
 import type { Locator } from '@playwright/test';
 import { referenceCompanyFor } from '../../testdata/knownCompanies';
 import { markedScreenshot } from '../../utils/screenMarks';
-import { checkFormAgainstRegistry, fieldRegistry, formRows } from '../../utils/fieldRegistry';
+import { checkFormAgainstRegistry, fieldRegistry, formRows, withDecisions } from '../../utils/fieldRegistry';
 import type { AddCompanyFormPage } from '../../pages/AddCompanyFormPage';
 import type { LoginPage } from '../../pages/LoginPage';
 import type { ConsolePage } from '../../pages/ConsolePage';
@@ -254,7 +254,10 @@ test.describe('Add a Company - MID Settings validation (shared)', () => {
     async ({ loginPage, consolePage, homePage, addCompanyFormPage: form }) => {
       const reg = fieldRegistry('SCR-CMP-S02');
       test.skip(!reg, `No Field Registry for SCR-CMP-S02: the ${ENV_NAME} workbook is not on this PC (npm run workbook:check)`);
-      const rows = formRows(reg!.rows);
+      // rows Kai Wen decided the portal is right for (portals.config companyScreens.registryDecisions): noted, not failed
+      const decided = withDecisions(formRows(reg!.rows), PORTAL_PROFILE.companyScreens.registryDecisions);
+      const rows = decided.rows;
+      for (const note of decided.notes) test.info().annotations.push({ type: 'finding', description: `Portal correct (decision): ${note}` });
       await loginAs({ loginPage, consolePage });
       await test.step('Open All Companies > Add a Company', async () => {
         await homePage.openAllCompanies();
