@@ -33,6 +33,7 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-12-01 15:59: TC-COMP-048 (CMP-023 MID length) and TC-COMP-049 (CMP-025 MID row required fields)](#2026-12-01-1559-tc-comp-048-cmp-023-mid-length-and-tc-comp-049-cmp-025-mid-row-required-fields)
 - [2026-12-01 15:07: TC-COMP-045 / 046 / 047: Add a Company with UOB, TPA, CIMB (CMP-015 / 016 / 018)](#2026-12-01-1507-tc-comp-045--046--047-add-a-company-with-uob-tpa-cimb-cmp-015--016--018)
 - [2026-12-01 14:39: Company Details writes the Pre Auth payment type as "PreAuth" (TC-COMP-044)](#2026-12-01-1439-company-details-writes-the-pre-auth-payment-type-as-preauth-tc-comp-044)
 - [2026-12-01 14:33: TC-COMP-044 (CMP-012): 2 Hong Leong MIDs, Pre Auth with HLB MyDebit; form messages fail the Submit step](#2026-12-01-1433-tc-comp-044-cmp-012-2-hong-leong-mids-pre-auth-with-hlb-mydebit-form-messages-fail-the-submit-step)
@@ -287,6 +288,26 @@ for attempt in range(1, 7):
 ```powershell
 npm run workbook:check -- UAT-APH   # dry run: Python, workbook, lock, rows that would be written
 npm run workbook:sync -- UAT-APH    # write the last results (close the workbook in Excel desktop first)
+```
+
+### 2026-12-01 15:59: TC-COMP-048 (CMP-023 MID length) and TC-COMP-049 (CMP-025 MID row required fields)
+
+**Why:** Kai Wen asked to dry run APH CMP-023 and CMP-025 (both sheets, Tier R) and code them in the agreed structure, asking what is unclear. Decision (Kai Wen, 1 Dec, checked with the manager; Fassbayar the same): CMP-025 Run 1 shows **"Invalid payment type"**, the sheet says "Please choose one payment type": the **portal is correct**, with a remark.
+
+**Dry run (APH, `explore/scan/addCompanyMidRules.scan.ts`, no Confirm):** Maybank AMEX 9 / 11 / 15 digits, Maybank Retail 10 digits, UOB Retail 14 digits, 15 characters with a letter: all "Please enter valid MID" (AMEX 15 digits only at Submit), Review not opened. 16 digits: the box keeps 15 (maxlength). AMEX 10 digits (valid control) reaches Review. No payment type: "Invalid payment type"; Retail without card scheme: "Please choose one card scheme"; Host Swing Priority blank (APH): "Please enter valid priority".
+
+| File / folder | Change |
+|---|---|
+| `explore/scan/addCompanyMidRules.scan.ts` | New: dry run (SCAN_ONLY='...' repeats chosen runs) |
+| `common/tests/allCompanies/addCompanyValidation.spec.ts` | Changed (added): describe "Add a Company - MID row rules (shared)": **TC-COMP-048** (6 rejected MIDs + 16 digits kept to 15; 10-minute timeout), **TC-COMP-049** (3 runs; Run 3 only where `form.hostSwingPriorityRequired`, i.e. APH; finding remarks the sheet wording); helpers `freshCompany()` (fresh /company/register each run), `expectRefused()` |
+| `report-notes/uat-aph/sheet_links.json`, `report-notes/uat-fassbayar/sheet_links.json` | Changed: APH rows 39 / 40, Fassbayar rows 44 / 46 |
+| `README.md`, `.gitignore` | Changed: module row; scan output ignored |
+
+**Run (APH 1 Dec):** TC-COMP-049 **pass** (finding: the "Invalid payment type" remark). TC-COMP-048 first hit the 4-minute default, then a 60 s page load; with a 10-minute limit and a lighter page load it **passes** (6.7 min). Gap: "the server also rejects them" cannot be reached from the screen (the form refuses first).
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-APH'; npx playwright test -g "MID length: 15 digits|MID row requires a payment type" --workers=1
 ```
 
 ### 2026-12-01 15:07: TC-COMP-045 / 046 / 047: Add a Company with UOB, TPA, CIMB (CMP-015 / 016 / 018)

@@ -66,6 +66,8 @@
     "TC-COMP-045": [{"sheetId": "TC-APH-BP-CMP-015", "row": 35}],
     "TC-COMP-046": [{"sheetId": "TC-APH-BP-CMP-016", "row": 36}],
     "TC-COMP-047": [{"sheetId": "TC-APH-BP-CMP-018", "row": 37}],
+    "TC-COMP-048": [{"sheetId": "TC-APH-BP-CMP-023", "row": 39}],
+    "TC-COMP-049": [{"sheetId": "TC-APH-BP-CMP-025", "row": 40}],
     "TC-TRX-001": [{"sheetId": "TC-APH-BP-TXN-006", "row": 196}],
     "TC-CS-001": [{"sheetId": "TC-APH-BP-STL-001", "row": 207}],
     "TC-CS-002": [{"sheetId": "TC-APH-BP-STL-002", "row": 208}],
