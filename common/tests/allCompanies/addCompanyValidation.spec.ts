@@ -623,7 +623,7 @@ test.describe('Add a Company - MID row rules (shared)', () => {
   // 10 digits. The sheet's 5 runs + its other test data (16 digits: the box stops at 15; 15 characters with a letter).
   test(
     'MID length: 15 digits; Maybank AMEX MID exactly 10 digits',
-    testCase({ id: 'TC-COMP-048', module: 'Add a Company', priority: 'Medium', gaps: [{
+    testCase({ id: 'TC-COMP-070', module: 'Add a Company', priority: 'Medium', gaps: [{
       description: 'The sheet also says "the server also rejects them": the form refuses these MIDs before anything is sent, so the server is not reached from the screen.',
       impact: 'A server that accepted a wrong-length MID sent another way would not be caught here.'
     }] }),
@@ -656,7 +656,7 @@ test.describe('Add a Company - MID row rules (shared)', () => {
   // Baseline TC-APH-BP-CMP-025 / TC-FB-BP-CMP-025 (Tier R (Regression), Negative). The sheet names no host: UOB (Retail only).
   test(
     'MID row requires a payment type, a card scheme and the host-specific mandatory fields',
-    testCase({ id: 'TC-COMP-049', module: 'Add a Company', priority: 'Medium' }),
+    testCase({ id: 'TC-COMP-071', module: 'Add a Company', priority: 'Medium' }),
     async ({ loginPage, consolePage, addCompanyFormPage: form }) => {
       test.skip(!hostsFor().some((h) => h.code === 'UOB'), 'UOB not a host of this portal');
       test.info().annotations.push({ type: 'finding', description: `Run 1: the sheet expects "Please choose one payment type"; the portal shows "${NO_PAYMENT_TYPE}". Kai Wen 1 Dec 2026 (checked with the manager): portal correct, both portals` });
