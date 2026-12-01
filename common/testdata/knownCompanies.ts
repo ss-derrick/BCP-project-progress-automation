@@ -104,3 +104,13 @@ export const suspendedCompanies: Record<string, SuspendedCompany> = {
 
 export const suspendedCompanyFor = (env: string): SuspendedCompany | undefined =>
   Object.entries(suspendedCompanies).find(([name]) => name.toUpperCase() === env.toUpperCase())?.[1];
+
+// Working company TD-07 of each sheet: "Edited, toggled, suspended and reinstated by the tests" (Company Details
+// CMP-046 .. 058). APH: testcreate888; Fassbayar: TEST COMPANY AUTOMATION 1 (both Test Data sheets, scan 1 Dec 2026).
+export interface WorkingCompany { businessName: string; mid: string }
+export const workingCompanies: Record<string, WorkingCompany> = {
+  'UAT-APH': { businessName: 'testcreate888', mid: '202610011060002' },
+  'UAT-FASSBAYAR': { businessName: 'TEST COMPANY AUTOMATION 1', mid: '098821328347823' }
+};
+export const workingCompanyFor = (env: string): WorkingCompany | undefined =>
+  Object.entries(workingCompanies).find(([name]) => name.toUpperCase() === env.toUpperCase())?.[1];

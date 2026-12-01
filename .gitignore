@@ -57,3 +57,8 @@ __pycache__/
 /explore/scan/results/companyValidation-*
 /explore/scan/results/contentValidator-*.json
 /explore/scan/results/contentValidatorFile-*.json
+/.workbook-ledger/
+/explore/scan/results/addCompanySettings-*
+/explore/scan/results/companyDetailsActions-*.json
+/explore/scan/results/companyValidationFb-*.json
+/explore/scan/results/switchCompany-*.json

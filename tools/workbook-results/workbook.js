@@ -127,4 +127,21 @@ function lockOwner(workbook) {
   return '';
 }
 
-module.exports = { WORKBOOK_FILES, resolveWorkbook, findWorkbooks, findPython, lockOwner, envKey };
+// Rows THIS PC wrote into the workbook (per environment, git-ignored): written again when a colleague's
+// upload from an older copy wipes them (OneDrive uploads whole files). See update_workbook.py.
+const workbookLedger = (root, env) => path.join(root, '.workbook-ledger', `${String(env).toLowerCase().replace(/[^a-z0-9]+/g, '-')}.json`);
+
+// SharePoint link of the environment's workbook (Doc.aspx ... from the browser), for the Excel Online sync:
+// .env UAT_APH_WORKBOOK_URL / UAT_FASSBAYAR_WORKBOOK_URL. Internal link: kept in .env, never in the repo.
+const workbookUrl = (env) => (process.env[`${envKey(env)}_WORKBOOK_URL`] ?? '').trim().replace(/^"|"$/g, '');
+// Excel Online sync on: .env WORKBOOK_EXCEL_ONLINE=true (and the link above)
+const excelOnlineOn = (env) => process.env.WORKBOOK_EXCEL_ONLINE === 'true' && /^https:\/\//.test(workbookUrl(env));
+
+// Run tools/workbook-results/excel-online-sync.js for the rows update_workbook.py --emit wrote; returns its output lines
+function syncThroughExcelOnline(env, emitFile) {
+  const run = spawnSync(process.execPath, [path.join(__dirname, 'excel-online-sync.js'), '--url', workbookUrl(env), '--emit', emitFile],
+    { encoding: 'utf8', timeout: 15 * 60_000 });
+  return { ok: run.status === 0, out: `${run.stdout ?? ''}${run.stderr ?? ''}`.trim() };
+}
+
+module.exports = { WORKBOOK_FILES, resolveWorkbook, findWorkbooks, findPython, lockOwner, envKey, workbookLedger, workbookUrl, excelOnlineOn, syncThroughExcelOnline };

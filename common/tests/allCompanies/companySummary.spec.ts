@@ -397,7 +397,13 @@ test.describe('All Companies > Company Summary', { tag: '@company-summary' }, ()
             '(the portal showed the login page: the session ended, e.g. another login as the same user)').toBe(0);
           const mids = await pageMids();
           screen.push(...mids);
-          if (p < pageCount && mids.length < pageSize) {
+          if (p < pageCount && mids.length === 0 && await cs.errorPage.count()) {
+            // the portal's error page instead of the list (seen on Fassbayar page 78, 30 Nov 2026)
+            shortPages.push(`page ${p}: error page`);
+            await evidence(cs, `FAILED - Page ${p} of ${pageCount} shows "An error has occurred." instead of its ${pageSize} companies`,
+              [`Opening page ${p} of the Active list gives the portal's error page: its companies cannot be seen on the screen`],
+              [[cs.errorPage.first(), 'PORTAL ERROR PAGE']]);
+          } else if (p < pageCount && mids.length < pageSize) {
             shortPages.push(`page ${p}: ${mids.length}`);
             await evidence(cs, `Page ${p} of ${pageCount} lists ${mids.length} companies, every other full page lists ${pageSize}`,
               [`${pageSize - mids.length} Active compan${pageSize - mids.length === 1 ? 'y is' : 'ies are'} counted in "Total Records" but not listed on this page`],
@@ -424,15 +430,25 @@ test.describe('All Companies > Company Summary', { tag: '@company-summary' }, ()
         }
 
         // the CSV as a readable table: counts, listing columns vs CSV columns, the rows not on the screen
+        // CSV injection (FB CMP-006 remark): a cell that starts with = + - @ is run as a formula by Excel; a safe export
+        // neutralises it (e.g. a leading apostrophe). Negative numbers are not formulas.
+        const FORMULA = /^\s*([=+@]|-(?![\d.\s]))/;
+        const injection = PORTAL_PROFILE.companySummary.csvInjectionCheck ? csvRows.filter((r) => r.cells.some((c) => FORMULA.test(c))) : [];
+        const formulaNames = csvRows.map((r) => r.cells.find((c) => /HYPERLINK|^'\s*[=+@]/i.test(c))).filter(Boolean).map((c) => String(c).slice(0, 40));
         const wanted: [string, string[]][] = [['MID(Business Name)', ['MID', 'Business Name']], ['Authoriser', ['Authoriser', 'Full Name']],
           ['Status', ['Status']], ['Created Date', ['Created Date']]];
         await csvPicture(cs, {
           title: `Export to CSV (${csvRows.length} rows) compared with the screen (Status = Active)`,
-          counts: [[`"Total Records" on the screen`, String(total), ''], ['Companies actually listed on the 63 pages', String(screen.length), screen.length === total ? '' : 'bad'],
-            ['Rows in the CSV', String(csvRows.length), csvRows.length === screen.length ? '' : 'bad'], ['Short pages', shortPages.join(', ') || 'none', shortPages.length ? 'bad' : '']],
+          counts: [[`"Total Records" on the screen`, String(total), ''], [`Companies actually listed on the ${pageCount} pages`, String(screen.length), screen.length === total ? '' : 'bad'],
+            ['Rows in the CSV', String(csvRows.length), csvRows.length === screen.length ? '' : 'bad'], ['Short pages', shortPages.join(', ') || 'none', shortPages.length ? 'bad' : ''], ...(PORTAL_PROFILE.companySummary.csvInjectionCheck
+            ? [['Cells starting with = + - @ (CSV injection)', injection.length ? injection.map((r) => `line ${r.line}`).join(', ') : 'none', injection.length ? 'bad' : '']] : [])],
           columns: wanted.map(([col, names]) => { const hit = names.find((n) => header.includes(n)); return [col, hit ?? 'NO COLUMN', hit ? (hit === names[0] ? '' : 'warn') : 'bad']; }),
-          header, extra: notOnScreen.slice(0, 5).map((r) => r.cells)
+          header, extra: [...notOnScreen.slice(0, 5), ...injection.slice(0, 5)].map((r) => r.cells)
         });
+        if (PORTAL_PROFILE.companySummary.csvInjectionCheck) {
+          test.info().annotations.push({ type: 'info', description: `CSV injection check: ${injection.length ? injection.map((r) => `line ${r.line}: ${r.cells.find((c) => FORMULA.test(c))?.slice(0, 40)}`).join('; ') : `no cell starts with = + - @ (formula-like business names in the export: ${formulaNames.join(', ') || 'none'})`}` });
+          expect.soft(injection.map((r) => `line ${r.line}: ${r.cells.find((c) => FORMULA.test(c))?.slice(0, 60)}`), 'CSV cells that Excel would run as a formula (CSV injection)').toEqual([]);
+        }
 
         expect.soft(csvRows.length, `CSV data rows = ${total} on the screen`).toBe(total);
         expect.soft(screen.length, `companies listed on the screen = "Total Records" ${total}`).toBe(total);
@@ -452,8 +468,31 @@ test.describe('All Companies > Company Summary', { tag: '@company-summary' }, ()
       if (PORTAL_PROFILE.companySummary.exportButtons.includes('Export SSO List')) {
         await test.step('3. Export SSO List: a CSV of SSO-enabled companies (Fassbayar)', async () => {
           await cs.firstRowWithStatus('Active');
-          const sso = await download('Export SSO List');
-          expect.soft(sso.split(/\r?\n/).filter((l) => l.trim()).length, 'Export SSO List has a header and rows').toBeGreaterThan(1);
+          // Seen 30 Nov 2026: Fassbayar does not download a file, it E-MAILS the list and shows a pop-up
+          // "Successfully Send SSO List - Merchant SSO Identifier has been successfully sent to <mailbox>".
+          // the pop-up is a dialog box drawn in an IFRAME (paragraphs + an "Ok" link that reloads the page)
+          const dialog = cs.page.frameLocator('iframe').last();
+          const popup = dialog.getByText(/Successfully Send SSO List/i).first();
+          const file = cs.page.waitForEvent('download', { timeout: 60_000 }).catch(() => null);
+          await cs.button('Export SSO List').click({ noWaitAfter: true });
+          const outcome = await Promise.race([file.then((d) => (d ? 'download' : 'none')), popup.waitFor({ timeout: 60_000 }).then(() => 'popup').catch(() => 'none')]);
+          if (outcome === 'popup') {
+            const text = (await dialog.getByText(/has been successfully sent to/i).first().innerText().catch(() => '')).replace(/\s+/g, ' ').trim()
+              || (await popup.innerText());
+            await evidence(cs, 'FAILED - Export SSO List: no CSV is downloaded; the portal e-mails the list instead',
+              [`The sheet expects "CSV of SSO-enabled companies downloads"; the portal shows: "${text.slice(0, 160)}"`], [[cs.page.locator('iframe').last(), 'E-MAILED, NOT DOWNLOADED']]);
+            test.info().annotations.push({ type: 'finding', description: `Export SSO List e-mails the list (pop-up: "${text.slice(0, 160)}") instead of downloading a CSV` });
+            expect.soft(outcome, 'Export SSO List downloads a CSV (sheet step 3)').toBe('download');
+            await dialog.getByRole('link', { name: /^Ok$/i }).first().click().catch(() => {});
+            return;
+          }
+          const dl = await file;
+          expect.soft(dl, 'Export SSO List downloads a CSV').not.toBeNull();
+          if (dl) {
+            const path = test.info().outputPath(`Export-SSO-List-${dl.suggestedFilename()}`);
+            await dl.saveAs(path);
+            expect.soft(fs.readFileSync(path, 'utf8').split(/\r?\n/).filter((l) => l.trim()).length, 'Export SSO List has a header and rows').toBeGreaterThan(1);
+          }
         });
       }
     }

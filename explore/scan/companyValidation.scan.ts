@@ -76,14 +76,29 @@ test(`Add a Company validation probe on ${ENV_NAME}`, async ({ page }) => {
     ['maxAmountPerTransac', '12.50'], ['maxAmountPerTransac', '-1'], ['maxAmountPerTransac', 'abc'], ['maxAmountPerTransac', ''],
     ['maxAmountPerDay', '9'], ['maxAmountPerMonth', '9'],
   ];
+  // Fassbayar sheet CMP-033 / 034 / 037 / 038 / 039 test data (fields that exist only on Fassbayar are skipped elsewhere)
+  if (/FASSBAYAR/i.test(ENV_NAME)) probes.push(
+    ['postcode', 'ABCDE'], ['city', 'Kuala_Lumpur'], ['businessRegistrationNo', 'AB#12'], ['contact_body', '12ab5678'],
+    ['email', 'a@b'], ['email', 'A@B.COM'], ['email', 'x@y.museum'],
+    ['businessSST', 'S'.repeat(51)], ['businessTIN', 'T'.repeat(51)],
+    ['businessBankAccountNo', '1234-5678'], ['businessBankAccountNo', '1'.repeat(30)], ['businessBankAccountNo', '1'.repeat(31)],
+    ['businessBankAccountHolderName', 'H'.repeat(51)], ['businessBankAccountHolderName', 'Ahmad 2'],
+    ['specialField1Value', 'R'.repeat(100)], ['specialField1Value', 'R'.repeat(101)], ['specialField1Value', 'a<b'],
+    ['specialField1Value', ".,:;?!-_/()&@#%+*'$"],
+    ['rentalPerMonth', '0'], ['rentalPerMonth', '9999.99'], ['rentalPerMonth', '10000'], ['rentalPerMonth', '12.345'], ['rentalPerMonth', 'abc'],
+    ['remarks', 'abcdefghij'], ['remarks', 'M'.repeat(501)], ['remarks', 'note #1'],
+  );
   const results: unknown[] = [];
   for (const [id, v] of probes) {
     const box = page.locator(`#${id}`);
+    if (!(await box.count())) { results.push({ id, typed: v, missing: true }); continue; }
     await box.fill('');
     await box.pressSequentially(v, { delay: 0 }).catch(() => {});
     await box.press('Tab');
     await page.waitForTimeout(250);
-    results.push({ id, typed: v.length > 12 ? `${v[0]}x${v.length}` : v, ...(await errorsNear(page, id)) });
+    const errIds = await page.locator('[id$="Error"], [id$="error"]').evaluateAll((els) => els.filter((e) => (e as HTMLElement).offsetWidth > 0).map((e) => `${e.id}=${(e.textContent ?? '').replace(/\s+/g, ' ').trim().slice(0, 140)}`));
+    const counter = id === 'remarks' ? await page.locator('#rightMainContent').innerText().then((t) => (t.match(/Max characters:[^\n]*/) ?? [''])[0]).catch(() => '') : '';
+    results.push({ id, typed: v.length > 12 ? `${v[0]}x${v.length}` : v, ...(await errorsNear(page, id)), errIds, counter });
   }
   out.probes = results;
   await page.screenshot({ path: `test-results/companyValidation-${env}.png`, fullPage: true });

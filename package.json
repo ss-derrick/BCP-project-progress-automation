@@ -18,6 +18,7 @@
     "report:package": "node scripts/package-reports.js",
     "workbook:sync": "node scripts/workbook-sync.js",
     "workbook:check": "node scripts/workbook-sync.js --check",
+    "workbook:excel-login": "node scripts/workbook-sync.js --excel-login",
     "scan": "playwright test --config explore/scan/scan.config.ts",
     "typecheck": "tsc --noEmit",
     "md": "node scripts/md-to-html.js"

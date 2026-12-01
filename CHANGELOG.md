@@ -33,24 +33,36 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-12-01 16:14: Merged Derrick's 42b1f3e (Add a Company settings, Company Details actions, Excel Online sync); report kept as Kai Wen's; Kai Wen's TC-COMP-043..049 -> 065..071](#2026-12-01-1614-merged-derricks-42b1f3e-add-a-company-settings-company-details-actions-excel-online-sync-report-kept-as-kai-wens-kai-wens-tc-comp-043049---065071)
 - [2026-12-01 15:59: TC-COMP-048 (CMP-023 MID length) and TC-COMP-049 (CMP-025 MID row required fields)](#2026-12-01-1559-tc-comp-048-cmp-023-mid-length-and-tc-comp-049-cmp-025-mid-row-required-fields)
 - [2026-12-01 15:07: TC-COMP-045 / 046 / 047: Add a Company with UOB, TPA, CIMB (CMP-015 / 016 / 018)](#2026-12-01-1507-tc-comp-045--046--047-add-a-company-with-uob-tpa-cimb-cmp-015--016--018)
+- [2026-12-01 14:59: Add a Company settings CMP-041..044 (TC-COMP-061..064), FB CMP-050/052/053 linked; Excel Online paste verified](#2026-12-01-1459-add-a-company-settings-cmp-041044-tc-comp-061064-fb-cmp-050052053-linked-excel-online-paste-verified)
 - [2026-12-01 14:39: Company Details writes the Pre Auth payment type as "PreAuth" (TC-COMP-044)](#2026-12-01-1439-company-details-writes-the-pre-auth-payment-type-as-preauth-tc-comp-044)
 - [2026-12-01 14:33: TC-COMP-044 (CMP-012): 2 Hong Leong MIDs, Pre Auth with HLB MyDebit; form messages fail the Submit step](#2026-12-01-1433-tc-comp-044-cmp-012-2-hong-leong-mids-pre-auth-with-hlb-mydebit-form-messages-fail-the-submit-step)
 - [2026-12-01 13:57: TC-COMP-043 (CMP-011 AmBank) and TC-COMP-044 (CMP-012 Hong Leong Bank) Add a Company](#2026-12-01-1357-tc-comp-043-cmp-011-ambank-and-tc-comp-044-cmp-012-hong-leong-bank-add-a-company)
 - [2026-12-01 13:55: Dry run of CMP-011 (AmBank) and CMP-012 (Hong Leong Bank) Add a Company, no Confirm](#2026-12-01-1355-dry-run-of-cmp-011-ambank-and-cmp-012-hong-leong-bank-add-a-company-no-confirm)
 - [2026-12-01 11:45: TC-COMP-042 (CMP-007): Card Scheme default follows the portal (Kai Wen's decision)](#2026-12-01-1145-tc-comp-042-cmp-007-card-scheme-default-follows-the-portal-kai-wens-decision)
+- [2026-12-01 11:41: Excel Online sync (reaches SharePoint while a colleague has the workbook open); FB MCC test renumbered TC-COMP-060](#2026-12-01-1141-excel-online-sync-reaches-sharepoint-while-a-colleague-has-the-workbook-open-fb-mcc-test-renumbered-tc-comp-060)
 - [2026-12-01 11:28: TC-COMP-042 (CMP-007): Add a Company form vs the workbook's Field Registry (data-driven)](#2026-12-01-1128-tc-comp-042-cmp-007-add-a-company-form-vs-the-workbooks-field-registry-data-driven)
 - [2026-12-01 10:53: CMP-105 (TC-COMP-026) runs on test_automation_suspended; CMP-069 dry run of a suspended-authoriser login](#2026-12-01-1053-cmp-105-tc-comp-026-runs-on-testautomationsuspended-cmp-069-dry-run-of-a-suspended-authoriser-login)
+- [2026-12-01 10:05: Company Details CMP-046..058 (both portals) + FB CMP-117: TC-COMP-046..059](#2026-12-01-1005-company-details-cmp-046058-both-portals--fb-cmp-117-tc-comp-046059)
 - [2026-12-01 09:53: TC-XCUT-001 / 003 / 004 (pagination, page titles, navigation) in new common/tests/crossCutting/](#2026-12-01-0953-tc-xcut-001--003--004-pagination-page-titles-navigation-in-new-commontestscrosscutting)
 - [2026-12-01 09:32: Dry run of XCUT-001 / 003 / 004 (pagination, page titles, navigation): read-only scan](#2026-12-01-0932-dry-run-of-xcut-001--003--004-pagination-page-titles-navigation-read-only-scan)
+- [2026-12-01 00:25: FassBayar Add a Company field validation CMP-032..040: per-portal rules, TC-COMP-042..045](#2026-12-01-0025-fassbayar-add-a-company-field-validation-cmp-032040-per-portal-rules-tc-comp-042045)
+- [2026-11-30 23:28: FassBayar CMP-001, 003..006 run; FB sheet rules (no "Disabled", CSV injection), SSO list e-mailed](#2026-11-30-2328-fassbayar-cmp-001-003006-run-fb-sheet-rules-no-disabled-csv-injection-sso-list-e-mailed)
+- [2026-11-30 22:40: Human-action skips are written to the workbook as Blocked (with the reason)](#2026-11-30-2240-human-action-skips-are-written-to-the-workbook-as-blocked-with-the-reason)
+- [2026-11-30 22:33: Root cause of "results not on SharePoint": the sync dropped the SharePoint properties; kept / restored now](#2026-11-30-2233-root-cause-of-results-not-on-sharepoint-the-sync-dropped-the-sharepoint-properties-kept--restored-now)
+- [2026-11-30 17:07: Merged Kai Wen's main (efb829f): TC-COMP-025..041, Fassbayar Sync History; his Excel sync code not in his push](#2026-11-30-1707-merged-kai-wens-main-efb829f-tc-comp-025041-fassbayar-sync-history-his-excel-sync-code-not-in-his-push)
+- [2026-11-30 16:42: CMP-032..035 / 040 dry run; a Submit click that does nothing is clicked again](#2026-11-30-1642-cmp-032035--040-dry-run-a-submit-click-that-does-nothing-is-clicked-again)
 - [2026-11-30 16:34: TC-COMP-030 / 038 run with UAT changes (Kai Wen OK); Submit button fix on the Suspend forms](#2026-11-30-1634-tc-comp-030--038-run-with-uat-changes-kai-wen-ok-submit-button-fix-on-the-suspend-forms)
 - [2026-11-30 16:16: TC-COMP-029..041: Status & authoriser (CMP-066..071, 092..098), Suspend forms on ReinstateFormPage](#2026-11-30-1616-tc-comp-029041-status--authoriser-cmp-066071-092098-suspend-forms-on-reinstateformpage)
 - [2026-11-30 16:02: Dry run of APH area 3.8 Status & authoriser (CMP-066..071, 092..098): read-only scan](#2026-11-30-1602-dry-run-of-aph-area-38-status--authoriser-cmp-066071-092098-read-only-scan)
+- [2026-11-30 15:52: Self-healing workbook sync: wiped rows written again, newer results never overwritten](#2026-11-30-1552-self-healing-workbook-sync-wiped-rows-written-again-newer-results-never-overwritten)
 - [2026-11-30 15:50: Workbook sync always through Excel (closed workbook opened hidden, saved, closed)](#2026-11-30-1550-workbook-sync-always-through-excel-closed-workbook-opened-hidden-saved-closed)
 - [2026-11-30 15:39: TC-COMP-028 (APH CMP-059): Fassbayar Sync Status and Sync History, first APH-only spec](#2026-11-30-1539-tc-comp-028-aph-cmp-059-fassbayar-sync-status-and-sync-history-first-aph-only-spec)
 - [2026-11-30 15:20: Workbook open in Excel (AutoSave): results written through Excel, not over the file](#2026-11-30-1520-workbook-open-in-excel-autosave-results-written-through-excel-not-over-the-file)
 - [2026-11-30 15:13: Workbook sync waits for / explains a workbook open in Excel (no Python traceback)](#2026-11-30-1513-workbook-sync-waits-for--explains-a-workbook-open-in-excel-no-python-traceback)
+- [2026-11-30 15:13: Field validation run; Submit waits for the server's answer](#2026-11-30-1513-field-validation-run-submit-waits-for-the-servers-answer)
 - [2026-11-30 14:54: Merged Derrick's 7c4d232 (Add a Company validation TC-COMP-020..024, list tests TC-COMP-016..019, workbook sync on every PC); Kai Wen's CMP-104/105/106 renumbered TC-COMP-025/026/027](#2026-11-30-1454-merged-derricks-7c4d232-add-a-company-validation-tc-comp-020024-list-tests-tc-comp-016019-workbook-sync-on-every-pc-kai-wens-cmp-104105106-renumbered-tc-comp-025026027)
 - [2026-11-30 14:48: Workbook sync works on every PC (finds the synced workbook itself; workbook:check / workbook:sync)](#2026-11-30-1448-workbook-sync-works-on-every-pc-finds-the-synced-workbook-itself-workbookcheck--workbooksync)
 - [2026-11-30 14:33: Add a Company field validation: TC-COMP-020..024 (CMP-032..035, 040)](#2026-11-30-1433-add-a-company-field-validation-tc-comp-020024-cmp-032035-040)
@@ -105,8 +117,8 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-11-24 12:30: Summary warns when opened inside the zip or as a single file](#2026-11-24-1230-summary-warns-when-opened-inside-the-zip-or-as-a-single-file)
 - [2026-11-24 12:18: Company Summary fixes after the first Fassbayar run (labels, results on every page)](#2026-11-24-1218-company-summary-fixes-after-the-first-fassbayar-run-labels-results-on-every-page)
 - [2026-11-24 12:12: TC-COMP-007 / 008 check every expected result of CMP-001 / CMP-002](#2026-11-24-1212-tc-comp-007--008-check-every-expected-result-of-cmp-001--cmp-002)
-- [2026-11-24 11:48: Company Summary: page check (TC-COMP-007) and search by MID / name / authoriser (TC-COMP-008)](#2026-11-24-1148-company-summary-page-check-tc-comp-007-and-search-by-mid--name--authoriser-tc-comp-008)
 - [2026-11-24 12:00: Pushed to GitHub on branch readers-admin-report-highlights; local scan results ignored](#2026-11-24-1200-pushed-to-github-on-branch-readers-admin-report-highlights-local-scan-results-ignored)
+- [2026-11-24 11:48: Company Summary: page check (TC-COMP-007) and search by MID / name / authoriser (TC-COMP-008)](#2026-11-24-1148-company-summary-page-check-tc-comp-007-and-search-by-mid--name--authoriser-tc-comp-008)
 - [2026-11-24 11:25: Report: failed screens highlighted red in the screenshot flow; "starts failing here"](#2026-11-24-1125-report-failed-screens-highlighted-red-in-the-screenshot-flow-starts-failing-here)
 - [2026-11-24 11:10: TC-RDR-016: each kind of blank remarks tried separately](#2026-11-24-1110-tc-rdr-016-each-kind-of-blank-remarks-tried-separately)
 - [2026-11-24 10:55: TC-ADM-019: Fassbayar also has no Audit Trail date limit by design](#2026-11-24-1055-tc-adm-019-fassbayar-also-has-no-audit-trail-date-limit-by-design)
@@ -157,9 +169,9 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-11-19 14:41: Fassbayar pending batch shows "Settle Credit", same as APH (TC-CS-007)](#2026-11-19-1441-fassbayar-pending-batch-shows-settle-credit-same-as-aph-tc-cs-007)
 - [2026-11-19 14:25: Fassbayar test transaction is now Settled (TC-TRX-001)](#2026-11-19-1425-fassbayar-test-transaction-is-now-settled-tc-trx-001)
 - [2026-11-19 11:50: Full Test Execution Report is built again (tools/report-generator)](#2026-11-19-1150-full-test-execution-report-is-built-again-toolsreport-generator)
-- [2026-11-19: APH test transaction is now Settled (TC-TRX-001)](#2026-11-19-aph-test-transaction-is-now-settled-tc-trx-001)
 - [2026-11-19 10:52: Reporting and skipping from Derrick (auto Human Action / Gaps, per-portal summary, portal-only tests)](#2026-11-19-1052-reporting-and-skipping-from-derrick)
 - [2026-11-19 09:47: Add a Company validations from Derrick (card schemes, Fassbayar extras, random data)](#2026-11-19-0947-add-a-company-validations-from-derrick)
+- [2026-11-19: APH test transaction is now Settled (TC-TRX-001)](#2026-11-19-aph-test-transaction-is-now-settled-tc-trx-001)
 - [2026-11-18 17:09: New module: Manage Credit Settlements (from Derrick)](#2026-11-18-1709-new-module-manage-credit-settlements-from-derrick)
 - [2026-11-18 15:19: New Fassbayar-only module: Bill Payment Report](#2026-11-18-1519-new-fassbayar-only-module-bill-payment-report)
 - [2026-11-18 15:07: Automation accounts in .env](#2026-11-18-1507-automation-accounts-in-env)
@@ -170,124 +182,27 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ---
 
-### 2026-11-30 15:50: Workbook sync always through Excel (closed workbook opened hidden, saved, closed)
+### 2026-12-01 16:14: Merged Derrick's 42b1f3e (Add a Company settings, Company Details actions, Excel Online sync); report kept as Kai Wen's; Kai Wen's TC-COMP-043..049 -> 065..071
 
-**Why:** CMP-059 (TC-COMP-028, run 15:42) did not show in the workbook. The runs at 15:39 / 15:40 / 15:42 were
-made with the workbook closed, so the sync wrote the .xlsx on disk (backups in workbook-backups/ prove it);
-OneDrive left that file on "Sync pending" (Office keeps its own cached copy of Office files and uploads them
-itself) and Excel, reopened, showed the SharePoint copy without the results. Writing the file on disk is not
-reliable for a OneDrive / SharePoint workbook, open or closed.
-
-```mermaid
-flowchart LR
-  P[update_workbook.py --values-out] --> Q{workbook open in Excel?}
-  Q -- yes --> X[write into the open workbook, AutoSave uploads]
-  Q -- no --> H[hidden Excel: open, write, save, close, Office uploads]
-  Q -. Excel not installed .-> F[update_workbook.py writes the file]
-```
+**Why:** Kai Wen asked to merge Derrick's latest main (867527f self-healing workbook sync, b940713 merge of Kai Wen's efb829f, 42b1f3e Add a Company settings / Company Details actions / Excel Online sync) into TRYOUTII, **except the report format**: Kai Wen's report files stay as they are, and the agreed structure is kept.
 
 | File / folder | Change |
 |---|---|
-| `tools/workbook-results/write_open_workbook.ps1` | Changed: workbook not open -> opened in a hidden Excel (`New-Object -ComObject Excel.Application`), written, saved, closed, Excel quit (also on any error / dry run); read-only open = not written (exit 2); exit 3 now only = Excel not available |
-| `scripts/workbook-sync.js` | Changed: message only when the file fallback is used (Excel not available) |
-| `CHANGELOG.md` | Changed: this entry |
+| Derrick's files | Taken: `companyDetails.spec.ts` (TC-COMP-046..059: toggles, SSO, audit, API auth, Mobile App / Fasstap settings, quick actions, Switch Company, Status History), `addCompanyValidation.spec.ts` (TC-COMP-043..045, 060..064: Fassbayar MCC / references / rental / remark, settings at creation, FacePay rule, audit), `companySummary.spec.ts`, `knownCompanies.ts`, `portals.config.ts` (`companyValidation`, `companyDetailsCases`, `companySettings`, FB `csvInjectionCheck`), `excel-online-sync.js`, `update_workbook.py`, `workbook.js`, `workbook-sync.js`, `package.json`, `.env.example`, 4 new read-only scans |
+| `common/reporters/executionReport.ts` | **Kai Wen's version kept** (Kai Wen 1 Dec: keep the report as mine). Derrick's 3 hooks there are NOT taken: `--fresh --ledger --emit` workbook options, the optional Excel Online step, and the guard that skips the single-file report when the screenshots are too big. His sync files still work with this report (the new options are optional; the functions it uses are still exported) |
+| Kai Wen's tests | **Renumbered before the merge** (Derrick's 043..064 are published): TC-COMP-043 -> 065 (CMP-011 AmBank), 044 -> 066 (CMP-012 Hong Leong), 045 -> 067 (CMP-015 UOB), 046 -> 068 (CMP-016 TPA), 047 -> 069 (CMP-018 CIMB), 048 -> 070 (CMP-023), 049 -> 071 (CMP-025). TC-COMP-042 (CMP-007) unchanged. The older entries below keep the old numbers |
+| `portals.config.ts` | Conflicts: both sides kept (Kai Wen's `crossCutting` + Derrick's `companyValidation` / `companyDetailsCases` / `companySettings`; Derrick's Fassbayar `companySummary` line) |
+| `addCompanyValidation.spec.ts` | Conflict: both imports; one duplicate `NewHostCompany` import removed |
+| `report-notes/*/sheet_links.json` | Merged as data: all of Derrick's links + Kai Wen's TC-COMP-042, 065..071, TC-XCUT-001 / 003 / 004; no key mapped differently |
+| `README.md`, `CHANGELOG.md` | Both sides kept (changes newest first) |
+| Stash | Kai Wen's folder had uncommitted changes to `executionReport.ts`, `workbook-sync.js`, `update_workbook.py`, `workbook.js` and a new `write_open_workbook.ps1` (not Kai Wen's / Derrick's committed versions): saved as `stash@{0}`, not merged. Bring back: `git stash show -p stash@{0}` / `git stash pop` |
 
-**Key code**
-```powershell
-if (-not $wb) {
-  $hidden = New-Object -ComObject Excel.Application
-  $hidden.Visible = $false; $hidden.DisplayAlerts = $false
-  $wb = $hidden.Workbooks.Open($Workbook, 0, $false)
-}
-...
-if ($hidden) { Close-Hidden $true }   # $wb.Save(); $wb.Close(); $hidden.Quit()
-```
+**Checked:** typecheck clean; specs only in module folders (+ `common/tests/crossCutting/`, `aph/tests/`, `fassbayar/tests/`); no portal branching in shared tests; `common/` imports `aph/` / `fassbayar/` only in `fixtures/portal.ts`; no duplicate test IDs; `.env` not tracked. APH 181 tests, Fassbayar 181.
 
 **How to run / check**
 ```powershell
-npm run workbook:sync -- UAT-APH   # "(opened in a hidden Excel, saved, closed: Office uploads it)" or "(open in Excel: ...)"
-```
-Checked 30 Nov: CMP-059 synced after a re-run of `aph/tests/allCompanies/companySyncHistory.spec.ts` (workbook
-open) and with the workbook closed (hidden Excel); the SharePoint copy's README Execution Summary (CMP 17 Pass /
-3 Fail / 1 Blocked / 76 Not Run) matches the local copy, including CMP-059 and CMP-104/105/106.
-
-### 2026-11-30 15:20: Workbook open in Excel (AutoSave): results written through Excel, not over the file
-
-**Why:** after the 15:13 fix the results still did not reach the APH workbook: the sync wrote the local
-OneDrive file while Excel desktop had it open with AutoSave on. Excel keeps its own copy, saved it over the
-file at 15:15 (Status back to "Not Run") and OneDrive was left on "Sync pending" between the two versions.
-Writing the file while Excel has it open can never work, so then the values now go in through Excel itself
-and AutoSave uploads them to SharePoint. Re-synced with `npm run workbook:sync -- UAT-APH` (Excel closed):
-CMP-104 Pass, CMP-105 Blocked, CMP-106 Pass, Automation IDs TC-COMP-025/026/027.
-
-```mermaid
-flowchart LR
-  R[last_execution_results.json] --> P[update_workbook.py --values-out]
-  P --> Q{workbook open in Excel desktop?}
-  Q -- yes --> X[write_open_workbook.ps1: cells set through Excel COM] --> A[AutoSave uploads to SharePoint]
-  Q -- no --> F[update_workbook.py writes the .xlsx, backup first] --> O[OneDrive uploads the file]
-```
-
-| File / folder | Change |
-|---|---|
-| `tools/workbook-results/write_open_workbook.ps1` | New: finds the workbook in the running Excel, finds the header / TC ID rows and writes Status, Actual Result, Tester, Execution Date, Build, Automation ID; exit 3 = not open in Excel; waits while Excel is busy; says "save it" when AutoSave is off. A range's 2-D `Value2` is returned with `,` + `Write-Output -NoEnumerate` (PowerShell would flatten it and the header row was "not found"). Tested 15:27 with the workbook open: rows 106-108 written, AutoSave saved (`Saved=True`) |
-| `tools/workbook-results/update_workbook.py` | Changed: values worked out first (`values_by_case`); `--values-out <json>` saves them without opening the workbook |
-| `tools/workbook-results/workbook.js` | Changed: new `syncWorkbook()`: through Excel when the workbook is open there, else the file write |
-| `scripts/workbook-sync.js` | Changed: uses `syncWorkbook()` (npm run workbook:sync / workbook:check) |
-| `common/reporters/executionReport.ts` | Changed: the sync after every run uses `syncWorkbook()` |
-| `CHANGELOG.md` | Changed: this entry |
-
-**Key code**
-```js
-// workbook.js syncWorkbook()
-const calc = spawnSync(python.cmd, [...base, '--values-out', values], { encoding: 'utf8' });
-const xl = spawnSync('powershell', [..., '-File', 'write_open_workbook.ps1', '-Workbook', workbook, '-Values', values]);
-if (xl.status !== 3) return { ..., via: 'excel' };   // 3 = not open in Excel -> write the file
-```
-```powershell
-# write_open_workbook.ps1
-$xl = [Runtime.InteropServices.Marshal]::GetActiveObject('Excel.Application')
-foreach ($w in $xl.Workbooks) { if ($w.Name -ieq $name) { $wb = $w } }
-$ws.Cells.Item($row, $col).Value2 = $text
-```
-
-**How to run / check**
-```powershell
-npm run workbook:sync -- UAT-APH --dry-run   # workbook open in Excel: "! open in Excel desktop: written through Excel"
-npm run workbook:sync -- UAT-APH
-```
-
-### 2026-11-30 15:13: Workbook sync waits for / explains a workbook open in Excel (no Python traceback)
-
-**Why:** the 15:07 UAT-APH run (TC-COMP-025/026/027) never reached the APH workbook: the workbook was open in
-Excel desktop (AutoSave on the OneDrive copy, so no `~$` lock file), even *reading* it was denied, and
-`update_workbook.py` crashed in `load_workbook` with a raw `PermissionError` traceback instead of the
-"close it in Excel" message. Results were then synced with `npm run workbook:sync -- UAT-APH`
-(CMP-104 Pass, CMP-105 Blocked, CMP-106 Pass, Automation IDs filled).
-
-| File / folder | Change |
-|---|---|
-| `tools/workbook-results/update_workbook.py` | Changed: opening the workbook retries up to ~1 minute on `PermissionError`, then prints a clear "open / locked, close it in Excel, then npm run workbook:sync -- <ENV>" line (exit 2) |
-| `CHANGELOG.md` | Changed: this entry |
-
-**Key code**
-```python
-for attempt in range(1, 7):
-    try:
-        wb = load_workbook(a.workbook)
-        break
-    except PermissionError:
-        if attempt == 6:
-            print(f"[workbook] {a.workbook} is open / locked (close it in Excel desktop, then: "
-                  f"npm run workbook:sync -- {a.env}), results NOT written", file=sys.stderr)
-            return 2
-        time.sleep(10)
-```
-
-**How to run / check**
-```powershell
-npm run workbook:check -- UAT-APH   # dry run: Python, workbook, lock, rows that would be written
-npm run workbook:sync -- UAT-APH    # write the last results (close the workbook in Excel desktop first)
+npx tsc --noEmit -p .
+$env:ENV_NAME='UAT-APH'; npx playwright test --list
 ```
 
 ### 2026-12-01 15:59: TC-COMP-048 (CMP-023 MID length) and TC-COMP-049 (CMP-025 MID row required fields)
@@ -329,6 +244,55 @@ $env:ENV_NAME='UAT-APH'; npx playwright test -g "MID length: 15 digits|MID row r
 **How to run / check**
 ```powershell
 $env:ENV_NAME='UAT-APH'; $env:DEMO='false'; npx playwright test -g "Add a UOB company|Add a TPA company|Add a CIMB company" --workers=1
+```
+
+### 2026-12-01 14:59: Add a Company settings CMP-041..044 (TC-COMP-061..064), FB CMP-050/052/053 linked; Excel Online paste verified
+
+**Why:** APH TC-APH-BP-CMP-041..044 and FB TC-FB-BP-CMP-041, 042, 044, 050, 052, 053 asked for: scan the Add a Company
+settings area on both portals, automate, run, report and sync both workbooks. During the sync a clipboard write that
+failed silently pasted the previous row's text into FB rows 62 / 70; both rows were repaired cell by cell and verified
+on SharePoint, and the sync now checks every paste.
+
+| File / folder | Change | What |
+|---|---|---|
+| `explore/scan/addCompanySettings.scan.ts` | New | Read-only scan: setting checkboxes / selects of the form, defaults, what ticking reveals, review layout |
+| `portals.config.ts` | Changed | `companySettings` per portal (host, boxes to tick -> Company Details toggle, select defaults / picks, FacePay rule); FB `humanActionCases` gets `'050'` |
+| `common/tests/allCompanies/addCompanyValidation.spec.ts` | Changed | New describe "Add a Company - settings (shared)": TC-COMP-061 (CMP-041), 062 (CMP-042), 063 (CMP-043, APH only), 064 (CMP-044) |
+| `report-notes/uat-aph/sheet_links.json` | Changed | TC-COMP-061..064 -> rows 50-53 |
+| `report-notes/uat-fassbayar/sheet_links.json` | Changed | TC-COMP-061/062/064 -> rows 62-64; TC-COMP-050/052/053 -> rows 68/70/71 |
+| `tools/workbook-results/excel-online-sync.js` | Changed | Clipboard read back before Ctrl+V, pasted cell read back after; any mismatch stops the sync |
+| `common/reporters/executionReport.ts` | Changed | Shareable single-file copy skipped (with a message) when the screenshots exceed Node's string limit, instead of crashing (FB evidence ~474 MB) |
+
+**Key code**
+
+```ts
+// portals.config.ts (APH): FacePay is greyed out until a MID has QR -> host ACS, Retail + QR
+companySettings: { host: 'ACS', paymentTypes: ['retail', 'qr'], tick: [{ form: 'facepayCheckbox', label: 'Enable FacePay', details: 'facepayCheckbox' }, ...],
+  applicationIdentifier: { default: 'AEON Bayar', pick: 'Fasspay Bayar' }, facepayNeedsQr: true }
+// CMP-043: the form unticks + greys out FacePay when QR is taken off; that guard or the server message both pass
+const ok = (!review && messages.some((m) => m.includes(FACEPAY_MESSAGE))) || (blockedOnForm && (!review || reviewFacepay === 'Disable FacePay'));
+```
+
+```js
+// excel-online-sync.js: never paste a stale clipboard
+if (clip !== text) return false;
+...
+return shown === want || /* date */ ...;
+```
+
+**Results (1 Dec 2026)**
+- APH: TC-COMP-061, 062, 063, 064 pass (063: FacePay cannot be ticked without a QR MID; the form greys it out, so the
+  sheet's message is not reachable from the screen). APH sheet rows 50-53 NOT yet in SharePoint: a shared "Area" filter
+  hides rows 2-72, so the sync skipped them (never writes hidden rows).
+- FB: 061 FAIL (portal defect: "Enable Bypass Confirm Void" ticked at creation and on Review & Confirm, but unticked on
+  Company Details), 062 / 064 / 052 / 053 pass, 050 Blocked (human action). Synced and verified on SharePoint.
+
+**How to run / check**
+
+```powershell
+$env:ENV_NAME='UAT-APH'; $env:ADM_ALLOW_UAT_CHANGES='true'; npx playwright test common/tests/allCompanies/addCompanyValidation.spec.ts --grep "Add a Company - settings"
+npx playwright test --config explore/scan/scan.config.ts addCompanySettings
+npm run workbook:sync -- UAT-APH
 ```
 
 ### 2026-12-01 14:39: Company Details writes the Pre Auth payment type as "PreAuth" (TC-COMP-044)
@@ -428,6 +392,31 @@ const decided = withDecisions(formRows(reg!.rows), PORTAL_PROFILE.companyScreens
 $env:ENV_NAME='UAT-APH'; npx playwright test -g "Add a Company form shows every section" --workers=1
 ```
 
+### 2026-12-01 11:41: Excel Online sync (reaches SharePoint while a colleague has the workbook open); FB MCC test renumbered TC-COMP-060
+**Why**: the APH results of 1 Dec sat on this PC for over an hour: Kai Wen had the APH workbook open in Excel and kept
+saving it, so OneDrive's whole-file upload stayed "Sync pending" or was overwritten by his saves (FassBayar, which nobody
+had open, uploaded at once). Writing through Excel Online is a co-authoring edit that Excel merges with other open
+sessions. Lesson of the same day: a 13-row block paste into a filtered sheet landed in the wrong rows (12 rows, incl.
+Kai Wen's CMP-060..071 - restored from the pre-sync backup and verified on SharePoint); so this step writes ONE ROW AT A
+TIME and checks each row first. Also: Kai Wen's unpushed code uses TC-COMP-042 for APH CMP-007 (seen on the sheet), so
+the FB MCC test (CMP-036) is renumbered.
+
+| File | Change |
+|---|---|
+| `tools/workbook-results/excel-online-sync.js` | New: opens the workbook in Excel Online (signed-in Edge profile under %LOCALAPPDATA%), for each emitted row reads column A and writes only if it shows that row's TC ID (hidden / moved / unloaded rows are skipped and reported), then pastes the row's adjacent-column runs (Defect ID never written); `--login` for the one-time sign-in |
+| `tools/workbook-results/update_workbook.py` | `--emit <json>`: the rows / cells it wrote (column letters), for the step above |
+| `tools/workbook-results/workbook.js` | `workbookUrl(env)` (.env `<ENV>_WORKBOOK_URL`), `excelOnlineOn(env)` (`WORKBOOK_EXCEL_ONLINE=true`), `syncThroughExcelOnline()` |
+| `common/reporters/executionReport.ts`, `scripts/workbook-sync.js` | after the file sync, the emitted rows go through Excel Online when on (`--excel-online` forces it); `npm run workbook:excel-login -- <ENV>`; `workbook:check` shows on / off |
+| `package.json`, `.env.example` | `workbook:excel-login`; settings documented (links stay in the local .env) |
+| `addCompanyValidation.spec.ts`, FB `sheet_links.json`, FB report data, README | TC-COMP-042 -> TC-COMP-060 (FB CMP-036 MCC) |
+
+**Checked**: FB `workbook:sync` wrote TC-COMP-060 into this PC's copy; the Excel Online step read row 57's column A,
+found it not visible (hidden in the shared view: formula bar empty, A1 reads "TC ID") and skipped it instead of guessing.
+Earlier the same row-by-row method wrote APH rows 54-66 while Kai Wen had the workbook open (verified on SharePoint).
+
+**How to run / check**: `npm run workbook:excel-login -- UAT-APH` (once), then runs / `npm run workbook:sync` use it;
+`npm run workbook:check` shows "Excel Online sync: on"; off: remove `WORKBOOK_EXCEL_ONLINE=true` from .env.
+
 ### 2026-12-01 11:28: TC-COMP-042 (CMP-007): Add a Company form vs the workbook's Field Registry (data-driven)
 
 **Why:** Kai Wen asked to dry run baseline CMP-007 (both sheets, row 28, Tier S Smoke: "Add a Company form shows every section, field label, hint and default as in the Field Registry", Automation note "Data-driven from Field Registry") and automate it. The two sheets have different registries (APH 141 rows, Fassbayar 148), so the test reads each portal's own registry instead of a hand-typed list.
@@ -469,6 +458,31 @@ $env:ENV_NAME='UAT-APH'; npx playwright test --config explore/scan/scan.config.t
 ```powershell
 $env:ENV_NAME='UAT-APH'; npx playwright test -g "Reinstate Authoriser form: field validation" --workers=1
 ```
+
+### 2026-12-01 10:05: Company Details CMP-046..058 (both portals) + FB CMP-117: TC-COMP-046..059
+**Why**: request to automate APH rows 55-66 (TC-APH-BP-CMP-046..058, under CMP-045 = TC-COMP-010) and FB rows 66, 67, 69,
+72-76, 122, 133 (TC-FB-BP-CMP-046, 047, 051, 054..058, 106, 117) after reading every tab and scanning Company Details on
+both portals (read-only probes `explore/scan/companyDetailsActions.scan.ts`, `switchCompany.scan.ts`: every toggle's
+pop-up read and CANCELLED). Most cases are the same on both sheets, so one shared test per case in
+`companyDetails.spec.ts` next to CMP-045; a case runs only where its portal's sheet links it. FB CMP-106 = Kai Wen's
+TC-COMP-027 (run).
+
+| File | Change |
+|---|---|
+| `portals.config.ts` | `companyDetailsCases` per portal: toggles with the exact S18 pop-up texts (APH 8, FB 11; FB "Disable Signature" inverted), human-action cases (APH 047-050) |
+| `common/testdata/knownCompanies.ts` | `workingCompanyFor`: TD-07 APH testcreate888 (202610011060002), FB TEST COMPANY AUTOMATION 1 (098821328347823) |
+| `common/tests/allCompanies/companyDetails.spec.ts` | TC-COMP-046 toggles (pop-up text + Cancel; Confirm/restore with ADM_ALLOW_UAT_CHANGES), 047 SSO, 048-050 HAR, 051 audit, 052 schedule/identifier/QR (APH), 053 Client ID/Secret (APH), 054 Edit Mobile App Settings, 055 Edit Fasstap (FB), 056 quick actions, 057 Switch Company (pop-up search; results open in the main page), 058 Status History, 059 Switch Company search field (FB CMP-117) |
+| `report-notes/*/sheet_links.json` | APH TC-COMP-046..054, 056..058 -> rows 55..66; FB TC-COMP-046, 047, 051, 054..059 -> rows 66..76, 133 |
+
+**Result (synced)**: both portals - 046 Blocked (pop-ups match the sheet, Cancel keeps the setting; Confirm needs
+ADM_ALLOW_UAT_CHANGES), 047 Blocked (APH human action / FB changes data), 051 Blocked (changes data), 054 Blocked (form +
+Cancel OK; save needs the valid .js), 056 Pass, 057 Pass, 058 Blocked (TD-07 never suspended/reinstated: columns, order,
+user format, Registration row OK). APH: 048-050 Blocked (HAR), 052 / 053 Blocked (change data). FB: 055 Blocked (pop-up +
+Cancel OK; save changes data), 106 (TC-COMP-027) Pass, 117 (TC-COMP-059) Pass (blank search: "No record found. Please try again").
+CMP-045 (TC-COMP-010) re-run: still Fail (APH Retrigger button missing; FB MID-block labels).
+
+**How to run / check**: `$env:ENV_NAME='UAT-APH'; $env:DEMO='false'; npx playwright test companyDetails` (and UAT-FASSBAYAR);
+save steps: `ADM_ALLOW_UAT_CHANGES=true` in .env (TD-07 only, restored).
 
 ### 2026-12-01 09:53: TC-XCUT-001 / 003 / 004 (pagination, page titles, navigation) in new common/tests/crossCutting/
 
@@ -523,6 +537,130 @@ $env:ENV_NAME='UAT-FASSBAYAR'; npx playwright test --grep "@cross-cutting"
 ```powershell
 $env:ENV_NAME='UAT-APH'; npx playwright test --config explore/scan/scan.config.ts crossCutting
 ```
+
+### 2026-12-01 00:25: FassBayar Add a Company field validation CMP-032..040: per-portal rules, TC-COMP-042..045
+**Why**: request to analyse FB sheet rows 53-61 (TC-FB-BP-CMP-032..040) with every tab, scan the FB form and automate them in
+the same spec as CMP-031 (TC-COMP-013). FB differs from APH: more fields in CMP-033 (SST, TIN, bank account 30 digits,
+holder, Reference 1-5 = 100, Remark = 500), other CMP-034 Test Data, and 4 FB-only cases (036 MCC, 037 References,
+038 Rental Per MUID, 039 Remark). Read-only scans: `explore/scan/companyValidation.scan.ts` (FB probes added) and the new
+`companyValidationFb.scan.ts` (Fasstap section only appears after ticking "Enable PIN for Fasstap devices").
+
+| File | Change |
+|---|---|
+| `portals.config.ts` | New `companyValidation` per portal (`lengthFields`, `formatCases` with `recordOnly`, `contactBodyExactly8` APH, `recordLimitOrder` FB) from each sheet; feature `fasstapSettings` (FB) |
+| `common/tests/allCompanies/addCompanyValidation.spec.ts` | TC-COMP-021 / 022 / 023 read the portal's rules (APH behaviour unchanged); Fasstap PIN ticked when a field needs it; recorded-only cases (FB email A@B.COM / x@y.museum, limit order); new FB-only TC-COMP-042 (MCC, creates 2 companies: needs `ADM_ALLOW_UAT_CHANGES=true`), 043 (Reference 1-5), 044 (Rental Per MUID), 045 (Remark); they skip elsewhere as "Applicable for Fassbayar only"; `fieldError('')` = no error element |
+| `report-notes/uat-fassbayar/sheet_links.json` | TC-COMP-020..024 -> rows 53..56, 61; TC-COMP-042..045 -> rows 57..60 |
+
+**Result (UAT-FASSBAYAR, synced to the FB workbook)**: 53 CMP-032 Pass (portal message "Duplicated. Not Available"),
+54 CMP-033 **Fail** (Address lines refuse > 50: OQ-FB-02, as the sheet predicts), 55 CMP-034 Pass (recorded: A@B.COM and
+x@y.museum rejected), 56 CMP-035 Pass (recorded: Day / Month order not enforced), 57 CMP-036 Blocked (creates companies),
+58 CMP-037 Pass (portal message also lists ' and $), 59 CMP-038 Pass, 60 CMP-039 **Fail** (counter stays "500 remaining";
+'#' accepted), 61 CMP-040 Blocked (TD-15 valid .js).
+
+**How to run / check**: `$env:ENV_NAME='UAT-FASSBAYAR'; $env:DEMO='false'; npx playwright test addCompanyValidation -g "unique|length limits|Format rules|Charged Amount|Content Validator|MCC: optional|Special fields Reference|Rental Per MUID|Remark: 500"`
+
+### 2026-11-30 23:28: FassBayar CMP-001, 003..006 run; FB sheet rules (no "Disabled", CSV injection), SSO list e-mailed
+**Why**: request to analyse FB sheet rows 22, 24-27 (TC-FB-BP-CMP-001, 003..006) with their tabs, scan the FB
+Company list and run them. The tests already exist (shared, `companySummary.spec.ts`, same section as CMP-002):
+TC-COMP-007, 016..019, linked to FB rows 22, 24..27. FB-specific points from the FB sheet:
+
+| File | Change |
+|---|---|
+| `portals.config.ts` | FB `companySummary.statuses` keeps "Disabled" (Derrick 30 Nov: expected on FB, the sheet remark "no Disabled" is overruled); new `csvInjectionCheck` (FB only: CMP-006 remark "=HYPERLINK business name") |
+| `common/tests/allCompanies/companySummary.spec.ts` | TC-COMP-019: CSV-injection check (cells starting `= + - @`, negative numbers excluded) in the CSV picture and a soft check; a page that shows the portal error page is boxed "PORTAL ERROR PAGE"; Export SSO List recognises the e-mail pop-up (drawn in an iframe) and fails with its text instead of a download time-out; "N pages" caption no longer hard-coded 63 |
+
+**Result (UAT-FASSBAYAR, synced to the FB workbook)**: row 22 CMP-001 **Pass** (re-run 23:3x after Derrick's decision: "Disabled" IS expected on FB; FB `statuses` back to include it),
+24 CMP-003 Pass, 25 CMP-004 Pass (portal wording), 26 CMP-005 Pass, 27 CMP-006 **Fail**: 1304 Active counted, 1217 listed
+(many short pages, one page shows "An error has occurred."), CSV line 1047 `=HYPERLINK(` not neutralised (CSV
+injection), no Status column, Export SSO List e-mails the list to the portal's mailbox instead of downloading a CSV
+(each run sends one e-mail).
+
+**How to run / check**: `$env:ENV_NAME='UAT-FASSBAYAR'; $env:DEMO='false'; npx playwright test companySummary -g "shows search, filters|Filter companies by Status|Search with no match|Quicklink actions open|Export to CSV downloads"`
+
+### 2026-11-30 22:40: Human-action skips are written to the workbook as Blocked (with the reason)
+**Why**: Derrick: a skipped case should show **Blocked** in the sheet, not stay Not Run (TC-COMP-024 / CMP-040:
+steps 1-4 checked, step 5 needs the TD-15 valid .js).
+
+| File | Change |
+|---|---|
+| `tools/workbook-results/update_workbook.py` | Changed: `NOT_APPLICABLE` no longer contains "Human action required": such skips are written as Status **Blocked**, Actual Result "... blocked (not executed) (Human action required: ...)". Skips that only mean "another portal" are still left out |
+| APH workbook row 49 | CMP-040 -> Blocked (17:14 run) |
+
+**Key code**:
+```python
+NOT_APPLICABLE = re.compile(r"^(Not verified on |Applicable for .+ only)|is not a host of")
+```
+Note: every other human-action case becomes Blocked the next time its test runs and syncs (until now they stayed Not Run).
+
+**How to run / check**: `npm run workbook:sync -- UAT-APH --dry-run`.
+
+### 2026-11-30 22:33: Root cause of "results not on SharePoint": the sync dropped the SharePoint properties; kept / restored now
+**Why**: rows 45-48 (CMP-032..035) were written into the local workbook at 17:14 but SharePoint still showed the
+16:47 version at 22:28. Opening the file in Excel showed **"UPLOAD FAILED: This file has missing or invalid required
+properties"**. A workbook in a SharePoint library carries the library's content type and column values in
+`customXml/` parts (item1..3, itemProps1..3 + rels); openpyxl drops them on save, so SharePoint rejected every
+upload of the synced file and OneDrive left it on "sync pending" (also the cause Kai Wen saw at 15:50).
+
+| File | Change |
+|---|---|
+| `tools/workbook-results/update_workbook.py` | Changed: `read_custom_xml()` before writing; `put_custom_xml()` after `wb.save()` puts the parts back with their `[Content_Types].xml` overrides and `xl/_rels/workbook.xml.rels` relationships; a file already stripped gets them from the last copy seen (`.workbook-ledger/<workbook>.customXml.json`, git-ignored) and is saved even with nothing else to write |
+| `.workbook-ledger/*.customXml.json` (local) | Seeded: APH from the 17:02 Excel-saved copy, FassBayar from the current file |
+
+**Key code**:
+```python
+custom_xml = read_custom_xml(a.workbook)            # else the cached copy -> restore = True
+wb.save(tmp)
+put_custom_xml(tmp, custom_xml)                      # keep the SharePoint properties, or SharePoint rejects the upload
+```
+
+**Checked**: Excel-saved copy synced -> 9 customXml parts, 3 content-type overrides, 3 workbook relationships,
+opens in openpyxl; an already-stripped copy -> "restored from the last copy seen", 9 parts back.
+
+**How to run / check**: `npm run workbook:sync -- UAT-APH` (workbook closed in Excel).
+
+### 2026-11-30 17:07: Merged Kai Wen's main (efb829f): TC-COMP-025..041, Fassbayar Sync History; his Excel sync code not in his push
+**Why**: request to pull Kai Wen's latest `main` (github.com/ss-kaiwen/system-portal-automation) and merge it.
+Only his `main` branch. Nothing deleted.
+
+| From Kai Wen (10 commits, 20 files) | |
+|---|---|
+| `common/tests/allCompanies/companyStatusForms.spec.ts`, `common/pages/ReinstateFormPage.ts`, `MobileAppSettingsPage.ts` | TC-COMP-025..027 (CMP-104/105/106), TC-COMP-029..041 (CMP-066..071, 092..098), Suspend form Submit fix |
+| `aph/tests/allCompanies/companySyncHistory.spec.ts`, `aph/pages/FassbayarSyncHistoryPage.ts` | TC-COMP-028 (APH CMP-059), first APH-only spec |
+| `common/pages/CompanyDetailsPage.ts`, `ParentCompanySummaryPage.ts`, `parentCompany.spec.ts`, `knownCompanies.ts`, `portals.config.ts`, fixtures | TC-COMP-010 / 012 updates, test data |
+| `report-notes/*/sheet_links.json`, scans, README, CHANGELOG | links for the new cases |
+
+Checks: Automation IDs do not clash (Kai Wen renumbered his Reinstate tests 016-018 -> 025-027 when he merged
+7c4d232); `tsc` clean; `--list` 148 tests on both portals. Only CHANGELOG conflicted (both added entries): combined,
+newest first.
+
+**Open point**: Kai Wen's entries 15:13 / 15:20 / 15:50 describe an Excel-based workbook sync
+(`tools/workbook-results/write_open_workbook.ps1`, `update_workbook.py --values-out`), but those files are NOT in his
+`main` (not committed). When he pushes them they need to be merged with this PC's self-healing ledger
+(`update_workbook.py --ledger`): his Excel route fixes the co-editing upload problem, the ledger keeps rows that
+other uploads wiped.
+
+**How to run / check**: `npx tsc --noEmit`; `$env:ENV_NAME='UAT-APH'; npx playwright test --list`.
+
+### 2026-11-30 16:42: CMP-032..035 / 040 dry run; a Submit click that does nothing is clicked again
+**Why**: re-run of APH rows 45-49 with report + workbook sync. TC-COMP-023 failed "review opens" for valid limits
+(10, 999999999): every field valid, no message, no server call - the APH Submit click that never reaches the server
+(known quirk, already handled by `submitExpectingRejection`). Re-run with the retry: Pass.
+
+| File | Change |
+|---|---|
+| `common/tests/allCompanies/addCompanyValidation.spec.ts` | Changed: `submitAndSettle()` clicks Submit again (up to 3) when a click changed nothing (no message, no POST /company/checkItemsAvailability, no review); once the server was asked, waits up to 60 s and does not click again |
+
+**Key code**:
+```ts
+if (asked) break;   // the server was asked and never slid to the review: a real refusal, no more clicks
+test.info().annotations.push({ type: 'info', description: `Submit click ${click} did nothing ...: clicked again` });
+```
+
+**Result (UAT-APH, synced by the runs)**: row 45 CMP-032 Pass, 46 CMP-033 Fail (max lengths refused), 47 CMP-034 Fail
+(7-digit contact accepted), 48 CMP-035 Pass, 49 CMP-040 Not Run (human action). The sync also wrote back rows 27 and 44
+("written again": wiped by another upload) and kept 3 rows a colleague had updated later (ADM-006, MU-016, RDR-012).
+
+**How to run / check**: `$env:ENV_NAME='UAT-APH'; npx playwright test addCompanyValidation -g "unique|length limits|Format rules|Charged Amount|Content Validator"`
 
 ### 2026-11-30 16:34: TC-COMP-030 / 038 run with UAT changes (Kai Wen OK); Submit button fix on the Suspend forms
 
@@ -608,6 +746,88 @@ $env:ENV_NAME='UAT-APH'; npx playwright test --grep "@company-status-authoriser"
 $env:ENV_NAME='UAT-APH'; npx playwright test --config explore/scan/scan.config.ts companyStatusAuthoriser
 ```
 
+### 2026-11-30 15:52: Self-healing workbook sync: wiped rows written again, newer results never overwritten
+**Why**: Derrick's rows 44-48 (synced 15:12) showed Not Run on SharePoint: a colleague's sync at 15:27 uploaded
+his copy, made before Derrick's version reached his PC. OneDrive uploads whole files, not cells, so syncing
+DIFFERENT test cases still wipes the other person's rows. No Azure / Excel API available, so the sync heals itself.
+
+```mermaid
+sequenceDiagram
+  participant D as Derrick's PC
+  participant S as SharePoint
+  participant K as Colleague's PC
+  D->>S: 15:12 rows 44-48 (upload slow)
+  K->>S: 15:27 his copy (rows 44-48 still Not Run)
+  S->>D: 15:46 newer file -> Derrick's rows gone
+  Note over D: next sync: ledger says rows 44-48 are mine and the workbook holds older values -> written again
+```
+
+| File | Change |
+|---|---|
+| `tools/workbook-results/update_workbook.py` | Changed: `--ledger` (rows this PC wrote: values + run time) re-applied when wiped; `--fresh` (the run that just finished); a row with a NEWER result (later automation stamp, or a tester's entry dated later / same day) is kept and leaves the ledger; one save for both |
+| `tools/workbook-results/workbook.js` | Changed: `workbookLedger(root, env)` = `.workbook-ledger/<env>.json` |
+| `common/reporters/executionReport.ts` | Changed: run sync passes `--fresh --ledger` |
+| `scripts/workbook-sync.js` | Changed: passes `--ledger` (not fresh: old results never beat newer ones); check shows "written again" / "kept" counts |
+| `.gitignore` | Changed: `/.workbook-ledger/` |
+| `README.md` | Changed: "Two people syncing (self-healing)" |
+
+**Key code**:
+```python
+def may_write(ours, theirs, fresh):
+    t_time, t_auto = theirs
+    if t_time is None: return True                      # Not Run / empty
+    if fresh and not t_auto: return True                # a run that just finished replaces a tester's older entry
+    return ours[0] > t_time if not t_auto else ours[0] >= t_time   # never over a newer result
+```
+
+**Checked** on a copy of the APH workbook: a colleague's upload wiping rows 44-48 -> next sync "written again" x5
+(his row untouched); his later run on row 46 and a tester's manual row 47 -> "kept as it is". Real workbooks:
+`npm run workbook:check` -> FassBayar 80 rows kept (newer results than this PC's 26 Nov run: the old sync would
+have overwritten them); APH row 27 (CMP-006) written back; APH ledger seeded (103 rows).
+
+**How to run / check**: `npm run workbook:check`; `npm run workbook:sync -- UAT-APH`.
+
+### 2026-11-30 15:50: Workbook sync always through Excel (closed workbook opened hidden, saved, closed)
+
+**Why:** CMP-059 (TC-COMP-028, run 15:42) did not show in the workbook. The runs at 15:39 / 15:40 / 15:42 were
+made with the workbook closed, so the sync wrote the .xlsx on disk (backups in workbook-backups/ prove it);
+OneDrive left that file on "Sync pending" (Office keeps its own cached copy of Office files and uploads them
+itself) and Excel, reopened, showed the SharePoint copy without the results. Writing the file on disk is not
+reliable for a OneDrive / SharePoint workbook, open or closed.
+
+```mermaid
+flowchart LR
+  P[update_workbook.py --values-out] --> Q{workbook open in Excel?}
+  Q -- yes --> X[write into the open workbook, AutoSave uploads]
+  Q -- no --> H[hidden Excel: open, write, save, close, Office uploads]
+  Q -. Excel not installed .-> F[update_workbook.py writes the file]
+```
+
+| File / folder | Change |
+|---|---|
+| `tools/workbook-results/write_open_workbook.ps1` | Changed: workbook not open -> opened in a hidden Excel (`New-Object -ComObject Excel.Application`), written, saved, closed, Excel quit (also on any error / dry run); read-only open = not written (exit 2); exit 3 now only = Excel not available |
+| `scripts/workbook-sync.js` | Changed: message only when the file fallback is used (Excel not available) |
+| `CHANGELOG.md` | Changed: this entry |
+
+**Key code**
+```powershell
+if (-not $wb) {
+  $hidden = New-Object -ComObject Excel.Application
+  $hidden.Visible = $false; $hidden.DisplayAlerts = $false
+  $wb = $hidden.Workbooks.Open($Workbook, 0, $false)
+}
+...
+if ($hidden) { Close-Hidden $true }   # $wb.Save(); $wb.Close(); $hidden.Quit()
+```
+
+**How to run / check**
+```powershell
+npm run workbook:sync -- UAT-APH   # "(opened in a hidden Excel, saved, closed: Office uploads it)" or "(open in Excel: ...)"
+```
+Checked 30 Nov: CMP-059 synced after a re-run of `aph/tests/allCompanies/companySyncHistory.spec.ts` (workbook
+open) and with the workbook closed (hidden Excel); the SharePoint copy's README Execution Summary (CMP 17 Pass /
+3 Fail / 1 Blocked / 76 Not Run) matches the local copy, including CMP-059 and CMP-104/105/106.
+
 ### 2026-11-30 15:39: TC-COMP-028 (APH CMP-059): Fassbayar Sync Status and Sync History, first APH-only spec
 
 **Why:** Kai Wen asked to dry run baseline TC-APH-BP-CMP-059 once and build it in the agreed structure. CMP-059 (Tier R, AEON BCP SSR-496, test data TD-07): Company Details shows Last Sync Date / Status, and "View Sync History >>" shows the columns Date / Time, Action, Direction, Status, Triggered By, Reason, Request ID. The Fassbayar sheet has no such case (Fassbayar's own portal has no "Fassbayar Sync" section), so by the structure rule the screen goes in `aph/` (first spec in `aph/tests`, like Bill Payment Report in `fassbayar/`).
@@ -637,6 +857,111 @@ if (!(await sh.rowsText())) annotations.push({ type: 'finding', ... 'no rows (co
 $env:ENV_NAME='UAT-APH'; npx playwright test --grep "@company-sync-history"
 $env:ENV_NAME='UAT-APH'; npx playwright test --config explore/scan/scan.config.ts companySyncHistory   # read-only scan
 ```
+
+### 2026-11-30 15:20: Workbook open in Excel (AutoSave): results written through Excel, not over the file
+
+**Why:** after the 15:13 fix the results still did not reach the APH workbook: the sync wrote the local
+OneDrive file while Excel desktop had it open with AutoSave on. Excel keeps its own copy, saved it over the
+file at 15:15 (Status back to "Not Run") and OneDrive was left on "Sync pending" between the two versions.
+Writing the file while Excel has it open can never work, so then the values now go in through Excel itself
+and AutoSave uploads them to SharePoint. Re-synced with `npm run workbook:sync -- UAT-APH` (Excel closed):
+CMP-104 Pass, CMP-105 Blocked, CMP-106 Pass, Automation IDs TC-COMP-025/026/027.
+
+```mermaid
+flowchart LR
+  R[last_execution_results.json] --> P[update_workbook.py --values-out]
+  P --> Q{workbook open in Excel desktop?}
+  Q -- yes --> X[write_open_workbook.ps1: cells set through Excel COM] --> A[AutoSave uploads to SharePoint]
+  Q -- no --> F[update_workbook.py writes the .xlsx, backup first] --> O[OneDrive uploads the file]
+```
+
+| File / folder | Change |
+|---|---|
+| `tools/workbook-results/write_open_workbook.ps1` | New: finds the workbook in the running Excel, finds the header / TC ID rows and writes Status, Actual Result, Tester, Execution Date, Build, Automation ID; exit 3 = not open in Excel; waits while Excel is busy; says "save it" when AutoSave is off. A range's 2-D `Value2` is returned with `,` + `Write-Output -NoEnumerate` (PowerShell would flatten it and the header row was "not found"). Tested 15:27 with the workbook open: rows 106-108 written, AutoSave saved (`Saved=True`) |
+| `tools/workbook-results/update_workbook.py` | Changed: values worked out first (`values_by_case`); `--values-out <json>` saves them without opening the workbook |
+| `tools/workbook-results/workbook.js` | Changed: new `syncWorkbook()`: through Excel when the workbook is open there, else the file write |
+| `scripts/workbook-sync.js` | Changed: uses `syncWorkbook()` (npm run workbook:sync / workbook:check) |
+| `common/reporters/executionReport.ts` | Changed: the sync after every run uses `syncWorkbook()` |
+| `CHANGELOG.md` | Changed: this entry |
+
+**Key code**
+```js
+// workbook.js syncWorkbook()
+const calc = spawnSync(python.cmd, [...base, '--values-out', values], { encoding: 'utf8' });
+const xl = spawnSync('powershell', [..., '-File', 'write_open_workbook.ps1', '-Workbook', workbook, '-Values', values]);
+if (xl.status !== 3) return { ..., via: 'excel' };   // 3 = not open in Excel -> write the file
+```
+```powershell
+# write_open_workbook.ps1
+$xl = [Runtime.InteropServices.Marshal]::GetActiveObject('Excel.Application')
+foreach ($w in $xl.Workbooks) { if ($w.Name -ieq $name) { $wb = $w } }
+$ws.Cells.Item($row, $col).Value2 = $text
+```
+
+**How to run / check**
+```powershell
+npm run workbook:sync -- UAT-APH --dry-run   # workbook open in Excel: "! open in Excel desktop: written through Excel"
+npm run workbook:sync -- UAT-APH
+```
+
+### 2026-11-30 15:13: Workbook sync waits for / explains a workbook open in Excel (no Python traceback)
+
+**Why:** the 15:07 UAT-APH run (TC-COMP-025/026/027) never reached the APH workbook: the workbook was open in
+Excel desktop (AutoSave on the OneDrive copy, so no `~$` lock file), even *reading* it was denied, and
+`update_workbook.py` crashed in `load_workbook` with a raw `PermissionError` traceback instead of the
+"close it in Excel" message. Results were then synced with `npm run workbook:sync -- UAT-APH`
+(CMP-104 Pass, CMP-105 Blocked, CMP-106 Pass, Automation IDs filled).
+
+| File / folder | Change |
+|---|---|
+| `tools/workbook-results/update_workbook.py` | Changed: opening the workbook retries up to ~1 minute on `PermissionError`, then prints a clear "open / locked, close it in Excel, then npm run workbook:sync -- <ENV>" line (exit 2) |
+| `CHANGELOG.md` | Changed: this entry |
+
+**Key code**
+```python
+for attempt in range(1, 7):
+    try:
+        wb = load_workbook(a.workbook)
+        break
+    except PermissionError:
+        if attempt == 6:
+            print(f"[workbook] {a.workbook} is open / locked (close it in Excel desktop, then: "
+                  f"npm run workbook:sync -- {a.env}), results NOT written", file=sys.stderr)
+            return 2
+        time.sleep(10)
+```
+
+**How to run / check**
+```powershell
+npm run workbook:check -- UAT-APH   # dry run: Python, workbook, lock, rows that would be written
+npm run workbook:sync -- UAT-APH    # write the last results (close the workbook in Excel desktop first)
+```
+
+### 2026-11-30 15:13: Field validation run; Submit waits for the server's answer
+**Why**: run of the whole "3.4 Add a Company - field validation" area (TC-COMP-013, 020..024, APH rows 44-49) with
+report + workbook sync. TC-COMP-023 failed "review opens" for valid limits: the UAT server answered Submit
+(POST /company/checkItemsAvailability) later than the fixed 2 s wait. TC-COMP-024 met the login page once
+(session ended: one session per user); re-run.
+
+| File | Change |
+|---|---|
+| `common/tests/allCompanies/addCompanyValidation.spec.ts` | Changed: `submitAndSettle()` waits up to 60 s until the review slides in or a message shows, used by TC-COMP-021 / 023 instead of fixed waits |
+| APH workbook row 49 | Reset to Not Run: the logged-out run had written Fail; the real result (human action) leaves it Not Run |
+
+**Key code**:
+```ts
+while (Date.now() - start < 60_000) {
+  if (await inViewport(form.confirmButton)) return true;                               // accepted
+  if (Date.now() - start > 1_500 && (await form.visibleMessages()).length) return false; // refused
+  await page.waitForTimeout(500);
+}
+```
+
+**Result (UAT-APH, synced by the run itself)**: row 44 CMP-031 Pass, 45 CMP-032 Pass (finding: "Duplicated. Not Available"),
+46 CMP-033 Fail (max lengths refused), 47 CMP-034 Fail (7-digit contact accepted), 48 CMP-035 Pass, 49 CMP-040 Not Run
+(human action: TD-15 valid .js).
+
+**How to run / check**: `$env:ENV_NAME='UAT-APH'; npx playwright test addCompanyValidation -g "empty form|unique|length limits|Format rules|Charged Amount|Content Validator"`
 
 ### 2026-11-30 14:54: Merged Derrick's 7c4d232 (Add a Company validation TC-COMP-020..024, list tests TC-COMP-016..019, workbook sync on every PC); Kai Wen's CMP-104/105/106 renumbered TC-COMP-025/026/027
 
@@ -1128,6 +1453,7 @@ const inSheet = (n: string) => test.skip(!MU.sheetCases.includes(n), `Applicable
 - Fassbayar register, edit and suspend cases are blocked: TD-07 TEST COMPANY AUTOMATION 1 has no Available TID.
 
 **How to run / check:** `$env:ENV_NAME='UAT-APH'; npx playwright test common/tests/manageMobileUsers` (add `$env:ADM_ALLOW_UAT_CHANGES='true'` for 005, 010, 013, 016)
+
 ### 2026-11-25 17:41: TC-COMP-014 Maybank (CMP-013) and TC-COMP-015 Fasspay QR Host (CMP-019), APH
 
 **Why:** Kai Wen asked to code APH baseline CMP-013 and CMP-019 (Smoke, area 3.3 Add a Company - MID & host), keeping the agreed structure. The open questions were answered from the live APH form first (read-only `explore/scan/addCompanyHosts.scan.ts`, `editQrMid.scan.ts`):
@@ -1516,6 +1842,7 @@ expect.soft(roles.filter((r) => r !== 'Failover Operator'), 'Role filter (OPT_RO
 ```
 
 **How to run / check**: `$env:ENV_NAME='UAT-FASSBAYAR'; npx playwright test common/tests/administrator/bankUsers.spec.ts -g "All Users \(Manage Bank Users\): search and filter"` -> Pass
+
 ### 2026-11-24 16:25: Smoke tag on every case added today (TC-COMP-001 with CMP-008, TC-COMP-009)
 **Why:** Request (Kai Wen): every case added today is a Smoke case. Baseline Tier S: CMP-001 / 002 (TC-COMP-007 / 008,
 already `@smoke`), CMP-008 (checked in TC-COMP-001) and CMP-009 (TC-COMP-009) were not tagged yet.
@@ -1995,6 +2322,7 @@ else if (/\.zip[^\/]*[\/]/i.test(p) || /[\/]Temp[\/]/i.test(p)) why = 'opened fr
 
 **How to run / check**: `npm run report:summary; npm run report:package`, then open test_summary.html once from the
 extracted zip (no warning, both buttons open the reports) and once by double-clicking it inside the zip (warning).
+
 ### 2026-11-24 12:18: Company Summary fixes after the first Fassbayar run (labels, results on every page)
 **Why:** First run of the Company Summary tests on UAT-Fassbayar (Kai Wen, 24 Nov 12:14-12:15):
 TC-COMP-004 pass, TC-COMP-007 fail, TC-COMP-008 fail. Three of the failures were the test, two are real
@@ -2054,6 +2382,25 @@ $env:ENV_NAME='UAT-Fassbayar'; npx playwright test common/tests/allCompanies/com
 ```
 Checked: `tsc --noEmit` OK; `--list` = 3 Company Summary tests on both portals.
 
+### 2026-11-24 12:00: Pushed to GitHub on branch readers-admin-report-highlights; local scan results ignored
+**Why:** Request: push the code to the repo (public). Committed on a new branch (not straight onto `main`);
+merge it on GitHub with a pull request. Before the commit every file was checked for passwords, the test
+mailbox, personal email and the Windows user name (none found). The read-only scan outputs of the portal
+(account names, MIDs) stay local.
+
+| File / folder | Change |
+|---|---|
+| `.gitignore` | Changed: `/explore/scan/results/readers-*.json`, `/explore/scan/results/readerUpload-*.json`, `__pycache__/` |
+
+**Key code**
+```
+/explore/scan/results/readers-*.json
+/explore/scan/results/readerUpload-*.json
+__pycache__/
+```
+
+**How to run / check**: `git status` (no scan results, no __pycache__); GitHub: branch `readers-admin-report-highlights` -> Compare & pull request -> Merge.
+
 ### 2026-11-24 11:48: Company Summary: page check (TC-COMP-007) and search by MID / name / authoriser (TC-COMP-008)
 **Why:** Request (Kai Wen): automate baseline cases **TC-APH-BP-CMP-001** and **TC-APH-BP-CMP-002**
 (All Companies > Company Summary, Tier **S**), the same cases as TC-FB-BP-CMP-001 / 002, following the agreed
@@ -2091,25 +2438,6 @@ $env:ENV_NAME='UAT-Fassbayar'; npx playwright test common/tests/allCompanies/com
 npm run test:aph:smoke     # Smoke now: APH 10, Fassbayar 11
 ```
 Checked: `tsc --noEmit` OK; `--list` shows the 3 Company Summary tests on both portals.
-
-### 2026-11-24 12:00: Pushed to GitHub on branch readers-admin-report-highlights; local scan results ignored
-**Why:** Request: push the code to the repo (public). Committed on a new branch (not straight onto `main`);
-merge it on GitHub with a pull request. Before the commit every file was checked for passwords, the test
-mailbox, personal email and the Windows user name (none found). The read-only scan outputs of the portal
-(account names, MIDs) stay local.
-
-| File / folder | Change |
-|---|---|
-| `.gitignore` | Changed: `/explore/scan/results/readers-*.json`, `/explore/scan/results/readerUpload-*.json`, `__pycache__/` |
-
-**Key code**
-```
-/explore/scan/results/readers-*.json
-/explore/scan/results/readerUpload-*.json
-__pycache__/
-```
-
-**How to run / check**: `git status` (no scan results, no __pycache__); GitHub: branch `readers-admin-report-highlights` -> Compare & pull request -> Merge.
 
 ### 2026-11-24 11:25: Report: failed screens highlighted red in the screenshot flow; "starts failing here"
 **Why:** Request: keep the screen-by-screen flow, but make it obvious in the report on which screen a test
@@ -3546,30 +3874,6 @@ start test_summary.html         # "Open full report" button
 
 ---
 
-### 2026-11-19: APH test transaction is now Settled (TC-TRX-001)
-
-**Why:** the APH transaction `10029595181126001164` changed from **Approved** to **Settled** on UAT
-(its batch was settled), so TC-TRX-001 would fail on APH while expecting Approved.
-
-| File / folder | Change |
-|---|---|
-| `common/testdata/knownTransactions.ts` | Changed: `UAT-APH` status `Approved` -> `Settled` (Fassbayar unchanged at the time; Settled from 14:25) |
-
-No test or page code changed: TC-TRX-001 reads the expected status from this file and checks it in the
-search result's **Status** column and as **Payment Status** on Transaction Details.
-
-**Key code**
-```ts
-'UAT-APH': { trxId: '10029595181126001164', status: 'Settled', ... }
-```
-
-**How to run / check**
-```powershell
-$env:ENV_NAME='UAT-APH'; npx playwright test --grep "@transaction-summary"
-```
-
----
-
 ### 2026-11-19 10:52: Reporting and skipping from Derrick
 
 **Why:** merge Derrick's commit `99f06a2` (19 Nov 10:23) so the reports explain skips and limits by
@@ -3652,6 +3956,30 @@ clicks, realistic data. Backup before: `system-portal-automation(TryOut)-backup-
 **How to run / check**
 ```powershell
 npx playwright test common/tests/addCompanyCardScheme.spec.ts common/tests/addCompanyValidation.spec.ts   # creates nothing
+```
+
+---
+
+### 2026-11-19: APH test transaction is now Settled (TC-TRX-001)
+
+**Why:** the APH transaction `10029595181126001164` changed from **Approved** to **Settled** on UAT
+(its batch was settled), so TC-TRX-001 would fail on APH while expecting Approved.
+
+| File / folder | Change |
+|---|---|
+| `common/testdata/knownTransactions.ts` | Changed: `UAT-APH` status `Approved` -> `Settled` (Fassbayar unchanged at the time; Settled from 14:25) |
+
+No test or page code changed: TC-TRX-001 reads the expected status from this file and checks it in the
+search result's **Status** column and as **Payment Status** on Transaction Details.
+
+**Key code**
+```ts
+'UAT-APH': { trxId: '10029595181126001164', status: 'Settled', ... }
+```
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-APH'; npx playwright test --grep "@transaction-summary"
 ```
 
 ---

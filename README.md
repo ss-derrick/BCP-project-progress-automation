@@ -107,9 +107,27 @@ npm run workbook:sync -- UAT-APH  # one portal;  add --dry-run to only show what
 $env:WORKBOOK_SYNC='false'        # a trial run that must not touch the workbook
 ```
 
-Two people syncing: one after the other is fine (only the linked rows are written, into the latest synced copy).
-Close Excel desktop first (an open file is retried for a minute, then reported). Syncing at the same second can
-make OneDrive keep a `...-<PC name>.xlsx` conflict copy: tell each other before a sync.
+**Two people syncing (self-healing).** OneDrive uploads whole files, not cells: a colleague's upload made from
+an older copy can wipe the rows you wrote, even when you test different cases. So every PC keeps a ledger of the
+rows it wrote (`.workbook-ledger/<env>.json`, git-ignored) and every sync (end of each run, `npm run workbook:sync`):
+- writes again any of your rows that were wiped ("written again (another upload had wiped it)");
+- never overwrites a **newer** result (a colleague's later run, or a tester's entry on a later day / the same day):
+  "kept as it is (newer result in the workbook)";
+- `npm run workbook:sync` uses the same rule, so old results never replace a colleague's newer ones.
+
+If rows look wiped on SharePoint: wait for OneDrive "Up to date", then `npm run workbook:sync` (or just your next run).
+**SharePoint properties**: the workbook carries the library's properties (`customXml/`); the sync keeps them (and
+restores them from `.workbook-ledger/` if a file lost them). Without them SharePoint rejects the upload: Excel shows
+"UPLOAD FAILED: This file has missing or invalid required properties" and OneDrive stays on "sync pending".
+**Excel Online sync (optional, recommended when colleagues keep the workbook open)**: with `WORKBOOK_EXCEL_ONLINE=true` and
+`UAT_APH_WORKBOOK_URL` / `UAT_FASSBAYAR_WORKBOOK_URL` (the SharePoint links) in `.env`, every sync also writes the rows
+it changed into the SharePoint workbook through Excel Online, which merges with other people's open sessions. One row at
+a time, only after column A shows that row's TC ID; rows hidden by a filter are skipped and reported. Sign in once:
+`npm run workbook:excel-login -- UAT-APH`.
+**Keep the workbook closed in the browser (Excel Online) while a sync uploads**: an open Excel Online session keeps
+saving its own version, and OneDrive then discards the uploaded file (seen 30 Nov: rows written at 15:46 and 15:52
+were replaced by the SharePoint version). Open it again once the file shows OneDrive's green tick.
+Close Excel desktop first (an open file is retried for a minute, then reported).
 
 ## Hosts
 
@@ -134,7 +152,7 @@ suite were removed the same day; only code written for this structure is left. T
 | Add a Company - MID row rules | shared, Submit only (nothing created): TC-COMP-070 MID length 15 digits / Maybank AMEX 10 = CMP-023; TC-COMP-071 payment type, card scheme, Host Swing Priority (APH) required = CMP-025 ("Invalid payment type": portal correct, Kai Wen 1 Dec 2026) |
 | Add a Company - UOB / TPA / CIMB | shared, **creates a company**: TC-COMP-067 UOB Retail = CMP-015; TC-COMP-068 TPA, Pre Auth + Cash Out on one MID, TPA MyDebit = CMP-016; TC-COMP-069 CIMB Retail = CMP-018 (Kai Wen 1 Dec 2026) |
 | Add a Company - AmBank / Hong Leong Bank | shared, **creates a company** (Confirm), like TC-COMP-009 / 014 / 015: TC-COMP-065 AmBank Retail + MyDebit = CMP-011; TC-COMP-066 Hong Leong Bank, 2 MIDs: Retail (HLB VISA / HLB MASTERCARD) + Pre Auth with card scheme HLB MyDebit = CMP-012 (Kai Wen 1 Dec 2026) |
-| Add a Company field validation | shared, Submit only (never Confirm, nothing created): TC-COMP-042 form vs the workbook's Field Registry = CMP-007 (data-driven, `common/utils/fieldRegistry.ts`, Kai Wen 1 Dec 2026); TC-COMP-013 empty form = CMP-031; TC-COMP-020 duplicate Business Name (TD-06) = CMP-032; TC-COMP-021 length limits max / max+1 = CMP-033; TC-COMP-022 format rules (postcode, city, BRN, contact, email) = CMP-034; TC-COMP-023 Maximum Charged Amount 10..999999999 = CMP-035; TC-COMP-024 content validator (.js) upload = CMP-040 (step 5 needs the TD-15 valid .js in `common/testdata/contentValidator/valid.js`) |
+| Add a Company field validation | shared, Submit only (never Confirm, nothing created): TC-COMP-042 form vs the workbook's Field Registry = CMP-007 (data-driven, `common/utils/fieldRegistry.ts`, Kai Wen 1 Dec 2026); TC-COMP-013 empty form = CMP-031; TC-COMP-020 duplicate Business Name (TD-06) = CMP-032; TC-COMP-021 length limits max / max+1 = CMP-033; TC-COMP-022 format rules (postcode, city, BRN, contact, email) = CMP-034; TC-COMP-023 Maximum Charged Amount 10..999999999 = CMP-035; TC-COMP-024 content validator (.js) upload = CMP-040 (step 5 needs the TD-15 valid .js in `common/testdata/contentValidator/valid.js`); Fassbayar only: TC-COMP-060 MCC = CMP-036 (creates companies), 043 Reference 1-5 = CMP-037, 044 Rental Per MUID = CMP-038, 045 Remark = CMP-039. Each portal's limits / Test Data: `portals.config.ts` `companyValidation` |
 | Reinstate Company Access / Reinstate Authoriser / Edit Mobile App Settings | shared, negative field validation (Kai Wen, 30 Nov 2026): TC-COMP-025 = CMP-104, TC-COMP-026 = CMP-105, TC-COMP-027 = CMP-106 (`companyStatusForms.spec.ts`, pages `ReinstateFormPage`, `MobileAppSettingsPage`). Real Submit with invalid values only; nothing is saved |
 | Status & authoriser (Suspend / Reinstate Company Access and Authoriser) | shared (Kai Wen, 30 Nov 2026), `companyStatusForms.spec.ts` tag `@company-status-authoriser`: TC-COMP-029..041 = CMP-066..071, 092..098. Read only: 029, 031, 035, 037, 040, 041 (031 / 035 blank Submit only with ADM_ALLOW_UAT_CHANGES). Changes UAT data (ADM_ALLOW_UAT_CHANGES=true): 030 suspend + reinstate the test company, 038 its authoriser (`knownCompanies.ts` `suspendTestCompanies`, APH test_create_aph). Human action: 032, 033, 034, 036, 039. Smoke (sheet Tier S): 029, 030, 037, 038 |
 | Transaction Summary | shared (TC-TRX-001) |
