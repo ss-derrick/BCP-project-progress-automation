@@ -33,6 +33,7 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-12-01 09:32: Dry run of XCUT-001 / 003 / 004 (pagination, page titles, navigation): read-only scan](#2026-12-01-0932-dry-run-of-xcut-001--003--004-pagination-page-titles-navigation-read-only-scan)
 - [2026-11-30 16:34: TC-COMP-030 / 038 run with UAT changes (Kai Wen OK); Submit button fix on the Suspend forms](#2026-11-30-1634-tc-comp-030--038-run-with-uat-changes-kai-wen-ok-submit-button-fix-on-the-suspend-forms)
 - [2026-11-30 16:16: TC-COMP-029..041: Status & authoriser (CMP-066..071, 092..098), Suspend forms on ReinstateFormPage](#2026-11-30-1616-tc-comp-029041-status--authoriser-cmp-066071-092098-suspend-forms-on-reinstateformpage)
 - [2026-11-30 16:02: Dry run of APH area 3.8 Status & authoriser (CMP-066..071, 092..098): read-only scan](#2026-11-30-1602-dry-run-of-aph-area-38-status--authoriser-cmp-066071-092098-read-only-scan)
@@ -277,6 +278,25 @@ for attempt in range(1, 7):
 ```powershell
 npm run workbook:check -- UAT-APH   # dry run: Python, workbook, lock, rows that would be written
 npm run workbook:sync -- UAT-APH    # write the last results (close the workbook in Excel desktop first)
+```
+
+### 2026-12-01 09:32: Dry run of XCUT-001 / 003 / 004 (pagination, page titles, navigation): read-only scan
+
+**Why:** Kai Wen asked to dry run TC-APH-BP-XCUT-001, 003, 004 once (XCUT-002 is already TC-CS-006) and check whether they fit the framework and the agreed structure. Nothing coded yet. Both sheets have XCUT-001..004 (APH rows 249-252; Tier R, R, F for 001 / 003 / 004).
+
+| File / folder | Change |
+|---|---|
+| `explore/scan/crossCutting.scan.ts` | New: read-only scan. Walks the top menu (`#topNavi`), Home Quicklinks (`.quicklinkBox`) and left panels (`#leftPanel`) with GET links only (never logout / suspend / void / settle / export ...), reads each page title, and pages through 13 listings (page 2 and the last page link) |
+| `.gitignore` | Changed: scan output ignored |
+
+**Found (APH, 1 Dec):**
+- **XCUT-001 pagination:** 15 rows per page; pager `div#pagination` = numbered links "1 2 3 4 5 ... N" (no Next / Previous / Last buttons; the last number is the last page); page links are GET `?page=n`; "Total Records: n" and "Page x of y" shown and consistent on 11 listings (All Companies 946 / 64 pages, Parent 67 / 5, Mobile Users 1741 / 117, Terminals 103 / 7, Readers 354 / 24, All Fasstap 20 / 2, Bank Users 96 / 7, Error Log 293100 / 19540, Audit Trail 19404 / 1294, Plan Code 19 / 2, Card Brand 27 / 2). Transactions and Credit Settlements show no rows until searched.
+- **XCUT-003 titles:** 26 pages reached from the UI, titles "{name} | Soft Space". Known mismatches confirmed (OQ-APH-06): Parent Company Summary and Parent Child Company Link read "All Companies", Add a Parent Company reads "Add a Company". List pages use the short name ("All Companies", not "All Companies (Company Summary)").
+- **XCUT-004 navigation:** menu + Home + left panels reach every top-level list / add / report screen (26). The other Screen Index screens are reached from a row Quicklink or a details button (details, edit, suspend, pop-ups), or are URL-only as the sheet says (OQ-APH-09: Bulk Mobile User Upload, Replace Readers, Readers Replacement Report, All Fasstap).
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-APH'; npx playwright test --config explore/scan/scan.config.ts crossCutting
 ```
 
 ### 2026-11-30 16:34: TC-COMP-030 / 038 run with UAT changes (Kai Wen OK); Submit button fix on the Suspend forms
