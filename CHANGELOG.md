@@ -33,6 +33,7 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-12-01 17:13: Workbook sync back to Kai Wen's pre-merge version (Derrick's Excel Online / self-healing sync taken out)](#2026-12-01-1713-workbook-sync-back-to-kai-wens-pre-merge-version-derricks-excel-online--self-healing-sync-taken-out)
 - [2026-12-01 16:14: Merged Derrick's 42b1f3e (Add a Company settings, Company Details actions, Excel Online sync); report kept as Kai Wen's; Kai Wen's TC-COMP-043..049 -> 065..071](#2026-12-01-1614-merged-derricks-42b1f3e-add-a-company-settings-company-details-actions-excel-online-sync-report-kept-as-kai-wens-kai-wens-tc-comp-043049---065071)
 - [2026-12-01 15:59: TC-COMP-048 (CMP-023 MID length) and TC-COMP-049 (CMP-025 MID row required fields)](#2026-12-01-1559-tc-comp-048-cmp-023-mid-length-and-tc-comp-049-cmp-025-mid-row-required-fields)
 - [2026-12-01 15:07: TC-COMP-045 / 046 / 047: Add a Company with UOB, TPA, CIMB (CMP-015 / 016 / 018)](#2026-12-01-1507-tc-comp-045--046--047-add-a-company-with-uob-tpa-cimb-cmp-015--016--018)
@@ -181,6 +182,26 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-11-18: Structure built: one codebase, two portals](#2026-11-18-structure-built-one-codebase-two-portals)
 
 ---
+
+### 2026-12-01 17:13: Workbook sync back to Kai Wen's pre-merge version (Derrick's Excel Online / self-healing sync taken out)
+
+**Why:** Kai Wen asked to unmerge the workbook-sync files that the 16:14 merge took from Derrick (`workbook.js`, `update_workbook.py`, `excel-online-sync.js`), matching the report file (`executionReport.ts`), which was already kept as Kai Wen's. Derrick's sync parts were only reachable from his version of the report, so they were never used here.
+
+| File / folder | Change |
+|---|---|
+| `tools/workbook-results/workbook.js` | Back to Kai Wen's pre-merge version (7c245f4) |
+| `tools/workbook-results/update_workbook.py` | Back to Kai Wen's pre-merge version |
+| `tools/workbook-results/excel-online-sync.js` | Removed (Derrick's Excel Online sync) |
+| `scripts/workbook-sync.js` | Back to Kai Wen's pre-merge version: Derrick's version needs functions only his `workbook.js` has (`workbookLedger`, `excelOnlineOn`, `syncThroughExcelOnline`), so `npm run workbook:sync` / `workbook:check` would have failed |
+| `package.json`, `.env.example` | Back to pre-merge: Derrick's `workbook:excel-login` command and Excel Online settings removed |
+| `.gitignore` | Unchanged (Derrick's ignore lines for his scans / `.workbook-ledger/` are harmless) |
+
+Everything else from Derrick's 42b1f3e stays (tests, pages, config, scans). `common/reporters/executionReport.ts`, `common/utils/sheetExpected.ts` and `common/utils/fieldRegistry.ts` only use functions the old `workbook.js` exports. Checked: typecheck clean; `npm run workbook:check` works ("Ready: results will sync after each run").
+
+**How to run / check**
+```powershell
+npm run workbook:check
+```
 
 ### 2026-12-01 16:14: Merged Derrick's 42b1f3e (Add a Company settings, Company Details actions, Excel Online sync); report kept as Kai Wen's; Kai Wen's TC-COMP-043..049 -> 065..071
 
