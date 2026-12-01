@@ -33,6 +33,7 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-12-01 13:57: TC-COMP-043 (CMP-011 AmBank) and TC-COMP-044 (CMP-012 Hong Leong Bank) Add a Company](#2026-12-01-1357-tc-comp-043-cmp-011-ambank-and-tc-comp-044-cmp-012-hong-leong-bank-add-a-company)
 - [2026-12-01 13:55: Dry run of CMP-011 (AmBank) and CMP-012 (Hong Leong Bank) Add a Company, no Confirm](#2026-12-01-1355-dry-run-of-cmp-011-ambank-and-cmp-012-hong-leong-bank-add-a-company-no-confirm)
 - [2026-12-01 11:45: TC-COMP-042 (CMP-007): Card Scheme default follows the portal (Kai Wen's decision)](#2026-12-01-1145-tc-comp-042-cmp-007-card-scheme-default-follows-the-portal-kai-wens-decision)
 - [2026-12-01 11:28: TC-COMP-042 (CMP-007): Add a Company form vs the workbook's Field Registry (data-driven)](#2026-12-01-1128-tc-comp-042-cmp-007-add-a-company-form-vs-the-workbooks-field-registry-data-driven)
@@ -283,6 +284,30 @@ for attempt in range(1, 7):
 ```powershell
 npm run workbook:check -- UAT-APH   # dry run: Python, workbook, lock, rows that would be written
 npm run workbook:sync -- UAT-APH    # write the last results (close the workbook in Excel desktop first)
+```
+
+### 2026-12-01 13:57: TC-COMP-043 (CMP-011 AmBank) and TC-COMP-044 (CMP-012 Hong Leong Bank) Add a Company
+
+**Why:** after the 13:55 dry run Kai Wen chose to **follow the portal** for CMP-012: on a Hong Leong MID, Retail, MyDebit and Pre Auth exclude each other, so the sheet's "MyDebit + Pre Auth on one MID" becomes two MIDs (as the Fassbayar Host Matrix has it). CMP-011 AmBank as the sheet says.
+
+| File / folder | Change |
+|---|---|
+| `common/tests/allCompanies/addCompany.spec.ts` | Changed (added): **TC-COMP-043** (CMP-011, Tier R): AmBank, one MID Retail + MyDebit, AmBank VISA / Mastercard. **TC-COMP-044** (CMP-012, Tier R): Hong Leong Bank, 3 MIDs: Retail (HLB VISA / HLB MASTERCARD), MyDebit (HLB MyDebit), Pre Auth (HLB VISA / HLB MASTERCARD); finding notes the decision. Both use `createAndCheckMids()` like TC-COMP-014 / 015 (fill, Review, **Confirm creates the company**, listed Active with every MID, Company Details, Edit read only) |
+| `report-notes/uat-aph/sheet_links.json`, `report-notes/uat-fassbayar/sheet_links.json` | Changed: APH rows 31 / 32, Fassbayar rows 32 / 33 |
+| `README.md` | Changed: module row |
+
+**Key code**
+```ts
+const data = withExtraMid(withExtraMid(retail, { cardSchemes: ['HLB MyDebit'], paymentTypes: ['myDebit'] }),
+  { cardSchemes: ['HLB VISA', 'HLB MASTERCARD'], paymentTypes: ['preAuth'] });
+await createAndCheckMids(data, host!, { addCompanyFormPage, companyDetailsPage, editCompanyPage });
+```
+
+**Not run yet** (they create real companies; Kai Wen runs them). Typecheck clean. Counts: APH / Fassbayar 154 tests.
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-APH'; $env:DEMO='false'; npx playwright test -g "Add an AmBank company|Add a Hong Leong Bank company" --workers=1
 ```
 
 ### 2026-12-01 13:55: Dry run of CMP-011 (AmBank) and CMP-012 (Hong Leong Bank) Add a Company, no Confirm

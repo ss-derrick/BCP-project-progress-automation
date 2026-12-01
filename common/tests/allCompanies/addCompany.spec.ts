@@ -19,6 +19,8 @@ const HOST_CODE = 'GP';   // Global Payment = the sample host
 const ACS_CODE = 'ACS';   // Aeon Credit (TC-COMP-009)
 const MBB_CODE = 'MBB';   // Maybank (TC-COMP-014)
 const FP_CODE = 'FP';     // Fasspay QR Host (TC-COMP-015)
+const AMB_CODE = 'AMB';   // AmBank (TC-COMP-043)
+const HLB_CODE = 'HLB';   // Hong Leong Bank (TC-COMP-044)
 
 // Baseline CMP-013 step 1: Maybank Retail MID card schemes, as the case lists them (the form offers all four)
 const MBB_RETAIL_SCHEMES = ['MBB VISA', 'MBB Mastercard', 'JCB', 'UPI'];
@@ -258,6 +260,56 @@ test.describe('Add a Company (shared)', () => {
       const host = hostsFor().find((h) => h.code === FP_CODE);
       test.skip(!host, `${FP_CODE} is not a host of ${ENV_NAME} (portals.config.ts)`);
       const data: NewHostCompany = { ...createCompanyForHost(host!), cardSchemes: [], paymentTypes: ['fasspayWallet'], qrSchemes: FP_QR_SCHEMES };
+
+      await loginAs({ loginPage, consolePage });
+      await test.step('Open All Companies > Add a Company', async () => {
+        await homePage.openAllCompanies();
+        await addCompanyFormPage.open();
+      });
+      await createAndCheckMids(data, host!, { addCompanyFormPage, companyDetailsPage, editCompanyPage });
+    }
+  );
+
+  // Baseline TC-APH-BP-CMP-011 / TC-FB-BP-CMP-011 (Tier R (Regression), area 3.3). Host Matrix HM-AMB-01: Retail + MyDebit
+  // together on one MID (ticking Retail also ticks MyDebit), AmBank VISA / AmBank Mastercard. Dry run 1 Dec 2026
+  // (explore/scan/addCompanyAmbHlb.scan.ts): both portals reach Review with "Retail & MyDebit". !! CREATES a company.
+  test(
+    'Add an AmBank company: Retail + MyDebit together on one MID',
+    testCase({ id: 'TC-COMP-043', module: 'Add a Company', priority: 'Medium', screenshots: 'final' }),
+    async ({ loginPage, consolePage, homePage, addCompanyFormPage, companyDetailsPage, editCompanyPage }) => {
+      const host = hostsFor().find((h) => h.code === AMB_CODE);
+      test.skip(!host, `${AMB_CODE} is not a host of ${ENV_NAME} (portals.config.ts)`);
+      const data: NewHostCompany = { ...createCompanyForHost(host!), cardSchemes: host!.cardSchemes, paymentTypes: ['retail', 'myDebit'] };
+
+      await loginAs({ loginPage, consolePage });
+      await test.step('Open All Companies > Add a Company', async () => {
+        await homePage.openAllCompanies();
+        await addCompanyFormPage.open();
+      });
+      await createAndCheckMids(data, host!, { addCompanyFormPage, companyDetailsPage, editCompanyPage });
+    }
+  );
+
+  // Baseline TC-APH-BP-CMP-012 / TC-FB-BP-CMP-012 (Tier R (Regression), area 3.3). Kai Wen 1 Dec 2026: FOLLOW THE PORTAL.
+  // On a Hong Leong MID, Retail, MyDebit and Pre Auth exclude each other (dry run 1 Dec, both portals), so the APH
+  // sheet's "second HLB MID with MyDebit + Pre Auth" is entered as two MIDs, as the Fassbayar Host Matrix has it:
+  // HM-HLB-01 Retail (HLB VISA / HLB MASTERCARD), MyDebit on its own MID (HLB MyDebit), Pre Auth on its own MID
+  // (HLB VISA / HLB MASTERCARD, Fassbayar HM-HLB-04). !! CREATES a company.
+  test(
+    'Add a Hong Leong Bank company: Retail, MyDebit and Pre Auth MIDs',
+    testCase({ id: 'TC-COMP-044', module: 'Add a Company', priority: 'Medium', screenshots: 'final', gaps: [{
+      description: 'The APH sheet asks for MyDebit + Pre Auth on one MID; the form allows only one of Retail / MyDebit / Pre Auth per Hong Leong MID, so they are two MIDs (Kai Wen 1 Dec 2026: follow the portal). Fassbayar HM-HLB-02 (IPP + plan code) is not added.',
+      impact: 'MyDebit + Pre Auth on the same MID cannot be tested (the form does not allow it).'
+    }] }),
+    async ({ loginPage, consolePage, homePage, addCompanyFormPage, companyDetailsPage, editCompanyPage }) => {
+      const host = hostsFor().find((h) => h.code === HLB_CODE);
+      test.skip(!host, `${HLB_CODE} is not a host of ${ENV_NAME} (portals.config.ts)`);
+      test.info().annotations.push({ type: 'finding', description: 'Sheet: "a second HLB MID with MyDebit + Pre Auth"; the form allows one of Retail / MyDebit / Pre Auth per Hong Leong MID, so MyDebit and Pre Auth are separate MIDs (Kai Wen 1 Dec 2026: portal correct)' });
+      const retail: NewHostCompany = { ...createCompanyForHost(host!), cardSchemes: ['HLB VISA', 'HLB MASTERCARD'], paymentTypes: ['retail'] };   // HM-HLB-01
+      const data = withExtraMid(
+        withExtraMid(retail, { cardSchemes: ['HLB MyDebit'], paymentTypes: ['myDebit'] }),               // MyDebit on its own MID
+        { cardSchemes: ['HLB VISA', 'HLB MASTERCARD'], paymentTypes: ['preAuth'] }                      // Pre Auth on its own MID
+      );
 
       await loginAs({ loginPage, consolePage });
       await test.step('Open All Companies > Add a Company', async () => {
