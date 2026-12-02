@@ -58,3 +58,6 @@ __pycache__/
 /explore/scan/results/switchCompany-*.json
 /explore/scan/results/editCompany-*
 /test-results-fb/
+/explore/scan/results/bulkUpload*
+/explore/scan/results/bulkEditProbe*
+/explore/scan/results/bulk-*
