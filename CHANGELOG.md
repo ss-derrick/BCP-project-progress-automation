@@ -33,6 +33,7 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-12-02 10:44: TC-COMP-074 (CMP-101 one company, a MID on every host); card-scheme picker retries a missed Enter](#2026-12-02-1044-tc-comp-074-cmp-101-one-company-a-mid-on-every-host-card-scheme-picker-retries-a-missed-enter)
 - [2026-12-02 10:00: TC-COMP-072 (CMP-027 same MID, other provider) and TC-COMP-073 (CMP-028 disabled MID)](#2026-12-02-1000-tc-comp-072-cmp-027-same-mid-other-provider-and-tc-comp-073-cmp-028-disabled-mid)
 - [2026-12-01 17:13: Workbook sync back to Kai Wen's pre-merge version (Derrick's Excel Online / self-healing sync taken out)](#2026-12-01-1713-workbook-sync-back-to-kai-wens-pre-merge-version-derricks-excel-online--self-healing-sync-taken-out)
 - [2026-12-01 16:14: Merged Derrick's 42b1f3e (Add a Company settings, Company Details actions, Excel Online sync); report kept as Kai Wen's; Kai Wen's TC-COMP-043..049 -> 065..071](#2026-12-01-1614-merged-derricks-42b1f3e-add-a-company-settings-company-details-actions-excel-online-sync-report-kept-as-kai-wens-kai-wens-tc-comp-043049---065071)
@@ -183,6 +184,32 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-11-18: Structure built: one codebase, two portals](#2026-11-18-structure-built-one-codebase-two-portals)
 
 ---
+
+### 2026-12-02 10:44: TC-COMP-074 (CMP-101 one company, a MID on every host); card-scheme picker retries a missed Enter
+
+**Why:** Kai Wen asked to dry run APH CMP-101 (both sheets, Tier R: one company with a MID on every host) and code it in the agreed structure. Kai Wen OK'd (2 Dec) fixing the shared card-scheme picker, which kept failing on a missed Enter.
+
+**Dry run (APH, `explore/scan/addCompanyAllHosts.scan.ts`, no Confirm), what it found:**
+- The "Add another MID" filler only knew MID 1's host: extra MID rows can now carry their own host.
+- The card-scheme picker (`chooseCardScheme`) retried typing but not the Enter: a missed Enter failed 3 dry runs in a row (MBB AMEX, TPA MyDebit, ...), as it did TC-COMP-070 / 071 on 1 Dec.
+- **Global Payment: ticking IPP clears the card scheme chosen before it** (the filler chooses schemes, then ticks types): MID 8 came to Submit with no scheme -> "Please choose one card scheme".
+- With those fixed, all 12 MIDs reach Review & Confirm with no message; GP Retail and GP IPP may both have VISA + MasterCard (as HM-GP-01). The IPP row has no plan code / tenure fields on APH.
+
+| File / folder | Change |
+|---|---|
+| `explore/scan/addCompanyAllHosts.scan.ts` | New: dry run (SCAN_VARIANT='split' = GP Retail VISA / IPP MasterCard) |
+| `common/creation/hostCompanyData.ts` | Changed (added): optional `host` on an extra MID row; `withExtraMid` checks the MID against that host |
+| `common/pages/AddCompanyFormPage.ts` | Changed: `chooseCardScheme` retries type -> highlight -> Enter -> selected together (never presses Enter again once selected); `fillMid` / `fillExtraMids` choose again a scheme cleared by ticking a payment type; `fillExtraMids`, `verifyReviewExtraMids`, `verifyListedActiveWithAllMids` use each row's own host |
+| `common/tests/allCompanies/addCompany.spec.ts` | Changed (added): **TC-COMP-074**; `createAndCheckMids` checks each MID on Company Details with its own host |
+| `report-notes/uat-aph/sheet_links.json`, `report-notes/uat-fassbayar/sheet_links.json` | Changed: APH row 103, Fassbayar row 117 |
+| `README.md`, `.gitignore` | Changed: module row; scan output ignored |
+
+Existing tests are unchanged in what they check (a row without its own host uses MID 1's; the picker change only adds retries). **Not run with Confirm yet** (creates a company; Kai Wen runs). Fassbayar not dry run (its DBA field is filled by the Fassbayar page as for the other create tests).
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-APH'; $env:DEMO='false'; npx playwright test -g "Create one company with a MID on every host" --workers=1
+```
 
 ### 2026-12-02 10:00: TC-COMP-072 (CMP-027 same MID, other provider) and TC-COMP-073 (CMP-028 disabled MID)
 

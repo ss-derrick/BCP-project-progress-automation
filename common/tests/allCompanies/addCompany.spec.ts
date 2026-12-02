@@ -71,7 +71,7 @@ async function createAndCheckMids(
   });
   await test.step('Company Details > MID Settings: service provider and payment types of every MID', async () => {
     await p.companyDetailsPage.openFor(data.mid);
-    for (const m of mids) await p.companyDetailsPage.verifyMid(host, m);
+    for (const m of mids) await p.companyDetailsPage.verifyMid(('host' in m && m.host) ? m.host : host, m);   // a row may have its own host (CMP-101)
   });
   await test.step(`Edit Company Details (read only): card schemes, ${PORTAL_PROFILE.form.midRowExtraFields.join(' / ')}, QR schemes`, async () => {
     await p.companyDetailsPage.openEdit();
@@ -470,6 +470,45 @@ test.describe('Add a Company (shared)', () => {
         test.info().annotations.push({ type: 'info', description: `Company Details shows MID ${disabledMid} "Status : ${status}"` });
         expect.soft(status, `MID ${disabledMid} shown disabled on Company Details`).toMatch(/disable|inactive/i);
       });
+    }
+  );
+
+  // Baseline TC-APH-BP-CMP-101 / TC-FB-BP-CMP-101 (Tier R (Regression), Positive): one company with a MID on every host
+  // of the Host Matrix (QA Lead 22 Nov: all-host company; can serve as the TD-06 all-host reference). 12 MIDs, each row
+  // with its own host. Dry run 2 Dec 2026 (explore/scan/addCompanyAllHosts.scan.ts): all 12 reach Review, no messages;
+  // Global Payment Retail and IPP may both have VISA + MasterCard (HM-GP-01). !! CREATES a company.
+  test(
+    'Create one company with a MID on every host',
+    testCase({ id: 'TC-COMP-074', module: 'Add a Company', priority: 'Medium', screenshots: 'final', gaps: [{
+      description: 'Global Payment IPP is added without a plan code / tenure (the APH form has no such fields on the MID row). Fasspay QR Host ticks 4 QR schemes (DuitNow, TnG, Boost, GrabPay), as TC-COMP-015.',
+      impact: 'IPP plan set-up and the other QR schemes are not covered here.'
+    }] }),
+    async ({ loginPage, consolePage, homePage, addCompanyFormPage, companyDetailsPage, editCompanyPage }) => {
+      const need = ['ACS', 'AMB', 'HLB', 'MBB', 'GP', 'UOB', 'TPA', 'CIMB', 'FP'];
+      const missing = need.filter((c) => !hostsFor().some((h) => h.code === c));
+      test.skip(missing.length > 0, `Hosts not on ${ENV_NAME}: ${missing.join(', ')} (portals.config.ts)`);
+      test.setTimeout(900_000);   // 12 MID rows
+      const h = (code: string) => hostsFor().find((x) => x.code === code)!;
+      let data: NewHostCompany = { ...createCompanyForHost(h('ACS')), cardSchemes: h('ACS').cardSchemes, paymentTypes: ['retail', 'qr'] };   // HM-ACS-01
+      const add = (row: Parameters<typeof withExtraMid>[1]) => { data = withExtraMid(data, row); };
+      add({ host: h('ACS'), cardSchemes: [], paymentTypes: ['member'] });                                                   // HM-ACS-02
+      add({ host: h('AMB'), cardSchemes: ['AmBank VISA', 'AmBank Mastercard'], paymentTypes: ['retail', 'myDebit'] });      // HM-AMB-01
+      add({ host: h('HLB'), cardSchemes: ['HLB VISA', 'HLB MASTERCARD'], paymentTypes: ['retail'] });                       // HM-HLB-01
+      add({ host: h('MBB'), cardSchemes: MBB_RETAIL_SCHEMES, paymentTypes: ['retail'] });                                   // HM-MBB-01
+      add({ host: h('MBB'), mid: tenDigitMid(data), midPattern: MAYBANK_AMEX_MID, cardSchemes: [MBB_AMEX_SCHEME], paymentTypes: ['amex'] });   // HM-MBB-02
+      add({ host: h('GP'), cardSchemes: ['VISA', 'MasterCard'], paymentTypes: ['retail'] });                                // HM-GP-01 Retail
+      add({ host: h('GP'), cardSchemes: ['VISA', 'MasterCard'], paymentTypes: ['ipp'] });                                   // HM-GP-01 IPP
+      add({ host: h('UOB'), cardSchemes: ['UOB VISA', 'UOB Mastercard'], paymentTypes: ['retail'] });                       // HM-UOB-01
+      add({ host: h('TPA'), cardSchemes: ['TPA MyDebit'], paymentTypes: ['tpa', 'preAuth', 'cashOut'] });                   // HM-TPA-01 (TC-COMP-068)
+      add({ host: h('CIMB'), cardSchemes: ['CIMB VISA', 'CIMB Mastercard'], paymentTypes: ['retail'] });                    // HM-CIMB-01
+      add({ host: h('FP'), cardSchemes: [], paymentTypes: ['fasspayWallet'], qrSchemes: FP_QR_SCHEMES });                  // HM-FP-01
+
+      await loginAs({ loginPage, consolePage });
+      await test.step('Open All Companies > Add a Company', async () => {
+        await homePage.openAllCompanies();
+        await addCompanyFormPage.open();
+      });
+      await createAndCheckMids(data, h('ACS'), { addCompanyFormPage, companyDetailsPage, editCompanyPage });
     }
   );
 });

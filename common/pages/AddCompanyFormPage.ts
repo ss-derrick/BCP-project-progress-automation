@@ -111,6 +111,8 @@ export class AddCompanyFormPage extends BasePage {
       await expect(box, `Payment type "${type}" should be enabled for ${host.name}`).toBeEnabled();
       await box.check();
     }
+    // ticking a payment type can clear the chosen card scheme (Global Payment IPP, 2 Dec 2026): choose again if so
+    for (const scheme of data.cardSchemes) await this.chooseCardScheme(row, n, scheme);
     await this.tickQrSchemes(row, n, data.qrSchemes);
 
     await this.fillPortalMidFields(row, n, data);
@@ -223,17 +225,19 @@ export class AddCompanyFormPage extends BasePage {
   private async chooseCardScheme(row: Locator, n: number, scheme: string): Promise<void> {
     const search = row.locator('.chosen-container input.chosen-search-input');
     const highlighted = row.locator('.chosen-results li.highlighted');
+    const selected = row.locator(`select[name="cardScheme${n}"] option:checked`).filter({ hasText: new RegExp(`^\\s*${scheme}\\s*$`) });
+    // Type -> highlighted -> Enter -> really selected, retried TOGETHER: on a slow portal the Enter is sometimes not
+    // taken (30 Nov / 1-2 Dec 2026: TC-COMP-070 / 071 and the CMP-101 dry runs). Never pressed again once selected.
     await expect(async () => {
+      if (await selected.count()) return;
       await search.click();
       await search.fill('');
       await search.pressSequentially(scheme, { delay: 50 });
       await expect(highlighted).toHaveText(scheme, { timeout: 2_000 });
-    }, `Find card scheme "${scheme}" in MID row ${n}`).toPass({ timeout: 20_000 });
-    await search.press('Enter');
-    await expect(
-      row.locator(`select[name="cardScheme${n}"] option:checked`).filter({ hasText: new RegExp(`^\\s*${scheme}\\s*$`) }),
-      `Card scheme "${scheme}" selected in MID row ${n}`
-    ).toHaveCount(1);
+      await search.press('Enter');
+      await expect(selected).toHaveCount(1, { timeout: 2_000 });
+    }, `Find and select card scheme "${scheme}" in MID row ${n}`).toPass({ timeout: 30_000 });
+    await expect(selected, `Card scheme "${scheme}" selected in MID row ${n}`).toHaveCount(1);
   }
 
   // Fill everything for one host company (step 1)
@@ -443,32 +447,37 @@ export class AddCompanyFormPage extends BasePage {
         await this.addAnotherMidLink.click();
         await expect(row, `"Add another MID" adds MID row ${n + 1}`).toBeAttached();
       }
+      const host = extra.host ?? data.host;   // a row may use another host than MID 1 (CMP-101)
       await this.typeInto(row.locator(`[name="mid${n}"]`), extra.mid, { pressTab: true });
-      await this.selectHost(row, n, data.host);
+      await this.selectHost(row, n, host);
 
       const enabled = Object.entries(await this.readPaymentTypes(n)).filter(([, s]) => s.enabled).map(([t]) => t).sort();
-      expect.soft(enabled, `MID row ${n + 1}: only ${data.host.name}'s payment types enabled`).toEqual([...data.host.paymentTypes].sort());
+      expect.soft(enabled, `MID row ${n + 1}: only ${host.name}'s payment types enabled`).toEqual([...host.paymentTypes].sort());
 
       for (const scheme of extra.cardSchemes) await this.chooseCardScheme(row, n, scheme);
       for (const type of extra.paymentTypes) {
         const box = row.locator(`[name="${type}Checkbox${n}"]`);
-        await expect(box, `Payment type "${type}" enabled for ${data.host.name} (MID row ${n + 1})`).toBeEnabled();
+        await expect(box, `Payment type "${type}" enabled for ${host.name} (MID row ${n + 1})`).toBeEnabled();
         await box.check();
       }
+      // Global Payment: ticking IPP clears the card scheme already chosen (CMP-101 dry run, 2 Dec 2026): choose again
+      // any scheme that is no longer selected (chooseCardScheme does nothing when it still is)
+      for (const scheme of extra.cardSchemes) await this.chooseCardScheme(row, n, scheme);
       await this.tickQrSchemes(row, n, extra.qrSchemes);
       await this.fillPortalMidFields(row, n, { ...data, ...extra });   // APH Host Swing Priority / Fassbayar DBA
       // MID Status: Enable (default) / Disable = #midStatusEnable{n} / #midStatusDisable{n} (CMP-028, 2 Dec 2026)
       if (extra.status === 'disable') await row.locator(`#midStatusDisable${n}`).check();
       await this.scrollToElement(row);
-      await this.captureScreen(`MID row ${n + 1}: ${extra.mid} (${data.host.name}, ${extra.paymentTypes.join(' + ')})`);
+      await this.captureScreen(`MID row ${n + 1}: ${extra.mid} (${host.name}, ${extra.paymentTypes.join(' + ')})`);
     }
   }
 
   // Review step: every extra MID with its Service Provider and card schemes (row 0: verifyReview)
   async verifyReviewExtraMids(data: NewHostCompany): Promise<void> {
     for (const extra of data.extraMids ?? []) {
-      await expect.soft(this.step2, `Review: MID ${extra.mid} with Service Provider ${data.host.name}`).toContainText(
-        new RegExp(`Merchant ID \\(MID\\)\\s*:\\s*${extra.mid}\\s*Service Provider\\s*:\\s*${data.host.name}`));
+      const host = extra.host ?? data.host;
+      await expect.soft(this.step2, `Review: MID ${extra.mid} with Service Provider ${host.name}`).toContainText(
+        new RegExp(`Merchant ID \\(MID\\)\\s*:\\s*${extra.mid}\\s*Service Provider\\s*:\\s*${host.name}`));
       for (const scheme of extra.cardSchemes) await expect.soft(this.step2, `Review: card scheme ${scheme}`).toContainText(scheme);
     }
     await this.captureScreen('Review - every MID');
@@ -479,8 +488,8 @@ export class AddCompanyFormPage extends BasePage {
     await this.page.goto(`/company/search?search=${encodeURIComponent(data.business.businessName)}`);
     const row = this.page.locator('#dataRow tr.dataListMid').filter({ hasText: data.business.businessName });
     await expect(row).toHaveCount(1);
-    for (const mid of [data.mid, ...(data.extraMids ?? []).map((m) => m.mid)]) {
-      await expect.soft(row, `List shows ${mid}${data.host.midSuffix}`).toContainText(`${mid}${data.host.midSuffix}`);
+    for (const [mid, host] of [[data.mid, data.host] as const, ...(data.extraMids ?? []).map((m) => [m.mid, m.host ?? data.host] as const)]) {
+      await expect.soft(row, `List shows ${mid}${host.midSuffix}`).toContainText(`${mid}${host.midSuffix}`);
     }
     await expect.soft(row.locator('td').nth(2), 'Status on All Companies').toHaveText(/^\s*active\s*$/i);
     await this.captureScreen('New company listed Active with every MID');
