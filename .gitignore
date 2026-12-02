@@ -42,6 +42,7 @@ __pycache__/
 /explore/scan/results/addCompanyAmbHlb-*.json
 /explore/scan/results/addCompanyUobTpaCimb-*.json
 /explore/scan/results/addCompanyMidRules-*.json
+/explore/scan/results/addCompanyMidStatus-*.json
 /explore/scan/results/company-screens-*.json
 /explore/scan/results/parent-details-*.json
 /explore/scan/results/find-company-*.json

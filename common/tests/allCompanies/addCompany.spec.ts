@@ -8,6 +8,7 @@ import type { HostProfile } from '../../hosts';
 import type { AddCompanyFormPage } from '../../pages/AddCompanyFormPage';
 import type { CompanyDetailsPage } from '../../pages/CompanyDetailsPage';
 import type { EditCompanyPage } from '../../pages/EditCompanyPage';
+import { existingMidFor, sameMidOtherProviders } from '../../testdata/existingMids';
 
 // SHARED: runs on every portal (APH + Fassbayar) from this one file.
 // The portal (ENV_NAME) decides the host profile, the form rules and the
@@ -39,7 +40,8 @@ const otherHosts = hostsFor().filter((h) => h.code !== HOST_CODE).map((h) => h.n
 // read only (card schemes, Host Swing Priority / DBA, QR schemes): Company Details does not show those.
 async function createAndCheckMids(
   data: NewHostCompany, host: HostProfile,
-  p: { addCompanyFormPage: AddCompanyFormPage; companyDetailsPage: CompanyDetailsPage; editCompanyPage: EditCompanyPage }
+  p: { addCompanyFormPage: AddCompanyFormPage; companyDetailsPage: CompanyDetailsPage; editCompanyPage: EditCompanyPage },
+  onReview?: () => Promise<void>   // extra checks while Review & Confirm is shown (e.g. MID status, TC-COMP-073)
 ): Promise<void> {
   const mids = [data, ...(data.extraMids ?? [])];
   const describe = (m: { mid: string; paymentTypes: string[]; cardSchemes: string[]; qrSchemes?: string[] }) =>
@@ -59,6 +61,7 @@ async function createAndCheckMids(
     expect(await p.addCompanyFormPage.visibleMessages(), 'form messages after Submit (step 1)').toEqual([]);
     await p.addCompanyFormPage.verifyReview(data);
     await p.addCompanyFormPage.verifyReviewExtraMids(data);
+    if (onReview) await onReview();
   });
   await test.step('Confirm (creates the company)', async () => {
     await p.addCompanyFormPage.confirm();
@@ -383,6 +386,90 @@ test.describe('Add a Company (shared)', () => {
         await addCompanyFormPage.open();
       });
       await createAndCheckMids(data, host!, { addCompanyFormPage, companyDetailsPage, editCompanyPage });
+    }
+  );
+
+  // Baseline TC-APH-BP-CMP-027 / TC-FB-BP-CMP-027 (Tier F (Full), Positive): the same MID number under a different service
+  // provider is accepted (uniqueness = MID + service provider). Kai Wen 2 Dec 2026: create once with the known MID
+  // (existingMids.ts); each run uses the next provider the MID is not used with yet (sameMidOtherProviders).
+  // Dry run 2 Dec (explore/scan/addCompanyMidStatus.scan.ts): under UOB the server answers "success" and Review opens;
+  // under its own provider (Global Payment) "Duplicated. Not Available". !! CREATES a company.
+  test(
+    'Same MID number under a different service provider is accepted',
+    testCase({ id: 'TC-COMP-072', module: 'Add a Company', priority: 'Low', screenshots: 'final', gaps: [{
+      description: 'Each run uses up one provider for the known MID (UOB, CIMB, AmBank, Hong Leong, Maybank, in order); when all are used the test skips until a new known MID is set in existingMids.ts.',
+      impact: 'After 5 runs the case is not re-tested without new test data.'
+    }] }),
+    async ({ loginPage, consolePage, addCompanyFormPage: form, companyDetailsPage, editCompanyPage }) => {
+      const existing = existingMidFor(ENV_NAME);
+      test.skip(!existing, `No existing MID recorded for ${ENV_NAME} in common/testdata/existingMids.ts`);
+      test.setTimeout(600_000);
+      await loginAs({ loginPage, consolePage });
+      for (const p of sameMidOtherProviders.filter((x) => x.host !== existing!.hostCode)) {
+        const host = hostsFor().find((h) => h.code === p.host);
+        if (!host) continue;
+        const data: NewHostCompany = { ...createCompanyForHost(host), mid: existing!.mid, cardSchemes: p.cardSchemes, paymentTypes: p.paymentTypes };
+        const answer = await test.step(`MID ${existing!.mid} (registered under ${existing!.hostCode}) under ${host.name}: Submit`, async () => {
+          await form.page.goto('/company/register', { waitUntil: 'domcontentloaded', timeout: 90_000 });
+          await form.open();
+          await form.fillCompany(data);
+          return form.submitForAvailability();
+        });
+        if (answer === 'duplicate') {
+          test.info().annotations.push({ type: 'info', description: `MID ${existing!.mid} already used with ${host.name} (an earlier run): next provider` });
+          continue;
+        }
+        await test.step(`Accepted: Review shows MID ${existing!.mid} with ${host.name}; Confirm (creates the company)`, async () => {
+          await form.verifyReview(data);
+          await form.confirm();
+        });
+        await test.step('Listed Active; Company Details and Edit show the MID under the new provider', async () => {
+          await form.verifyListedActiveWithAllMids(data);
+          await companyDetailsPage.openForCompany(data.business.businessName);
+          await companyDetailsPage.verifyMid(host, data);
+          await companyDetailsPage.openEdit();
+          await editCompanyPage.verifyMidRow(data, PORTAL_PROFILE.form.midRowExtraFields);
+        });
+        return;
+      }
+      test.skip(true, `MID ${existing!.mid} is already used with every provider in sameMidOtherProviders: set a new known MID in existingMids.ts`);
+    }
+  );
+
+  // Baseline TC-APH-BP-CMP-028 / TC-FB-BP-CMP-028 (Tier F (Full), Positive): MID status Disable saves a disabled MID. The
+  // two Hong Leong MIDs of TC-COMP-066 (Retail; Pre Auth + HLB MyDebit), MID 2 set to Disable. Dry run 2 Dec 2026: Review
+  // shows "Status : Disabled" for it (Kai Wen 2 Dec: follow the portal; the sheet says "Status : Disable"). !! CREATES a company.
+  test(
+    'MID status Disable saves a disabled MID',
+    testCase({ id: 'TC-COMP-073', module: 'Add a Company', priority: 'Low', screenshots: 'final' }),
+    async ({ loginPage, consolePage, homePage, addCompanyFormPage, companyDetailsPage, editCompanyPage }) => {
+      const host = hostsFor().find((h) => h.code === HLB_CODE);
+      test.skip(!host, `${HLB_CODE} is not a host of ${ENV_NAME} (portals.config.ts)`);
+      test.info().annotations.push({ type: 'finding', description: 'Sheet: Confirm page "Status : Disable"; the portal shows "Status : Disabled" (Kai Wen 2 Dec 2026: portal correct)' });
+      const data = withExtraMid(
+        { ...createCompanyForHost(host!), cardSchemes: ['HLB VISA', 'HLB MASTERCARD'], paymentTypes: ['retail'] },
+        { cardSchemes: ['HLB MyDebit'], paymentTypes: ['preAuth'], status: 'disable' }
+      );
+      const disabledMid = data.extraMids![0].mid;
+
+      await loginAs({ loginPage, consolePage });
+      await test.step('Open All Companies > Add a Company', async () => {
+        await homePage.openAllCompanies();
+        await addCompanyFormPage.open();
+      });
+      await createAndCheckMids(data, host!, { addCompanyFormPage, companyDetailsPage, editCompanyPage }, async () => {
+        await expect.soft(addCompanyFormPage.step2, `Review: MID ${data.mid} Status : Enabled`).toContainText(
+          new RegExp(`Merchant ID \\(MID\\)\\s*:\\s*${data.mid}\\s*Service Provider\\s*:\\s*${host!.name}\\s*Status\\s*:\\s*Enabled`));
+        await expect.soft(addCompanyFormPage.step2, `Review: MID ${disabledMid} Status : Disabled`).toContainText(
+          new RegExp(`Merchant ID \\(MID\\)\\s*:\\s*${disabledMid}\\s*Service Provider\\s*:\\s*${host!.name}\\s*Status\\s*:\\s*Disabled`));
+      });
+      await test.step(`Company Details: MID ${data.mid} Active, MID ${disabledMid} disabled`, async () => {
+        await companyDetailsPage.openForCompany(data.business.businessName);
+        expect.soft(await companyDetailsPage.midStatus(data.mid), `MID ${data.mid} status`).toMatch(/^active$/i);
+        const status = await companyDetailsPage.midStatus(disabledMid);
+        test.info().annotations.push({ type: 'info', description: `Company Details shows MID ${disabledMid} "Status : ${status}"` });
+        expect.soft(status, `MID ${disabledMid} shown disabled on Company Details`).toMatch(/disable|inactive/i);
+      });
     }
   );
 });

@@ -33,6 +33,7 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-12-02 10:00: TC-COMP-072 (CMP-027 same MID, other provider) and TC-COMP-073 (CMP-028 disabled MID)](#2026-12-02-1000-tc-comp-072-cmp-027-same-mid-other-provider-and-tc-comp-073-cmp-028-disabled-mid)
 - [2026-12-01 17:13: Workbook sync back to Kai Wen's pre-merge version (Derrick's Excel Online / self-healing sync taken out)](#2026-12-01-1713-workbook-sync-back-to-kai-wens-pre-merge-version-derricks-excel-online--self-healing-sync-taken-out)
 - [2026-12-01 16:14: Merged Derrick's 42b1f3e (Add a Company settings, Company Details actions, Excel Online sync); report kept as Kai Wen's; Kai Wen's TC-COMP-043..049 -> 065..071](#2026-12-01-1614-merged-derricks-42b1f3e-add-a-company-settings-company-details-actions-excel-online-sync-report-kept-as-kai-wens-kai-wens-tc-comp-043049---065071)
 - [2026-12-01 15:59: TC-COMP-048 (CMP-023 MID length) and TC-COMP-049 (CMP-025 MID row required fields)](#2026-12-01-1559-tc-comp-048-cmp-023-mid-length-and-tc-comp-049-cmp-025-mid-row-required-fields)
@@ -182,6 +183,30 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-11-18: Structure built: one codebase, two portals](#2026-11-18-structure-built-one-codebase-two-portals)
 
 ---
+
+### 2026-12-02 10:00: TC-COMP-072 (CMP-027 same MID, other provider) and TC-COMP-073 (CMP-028 disabled MID)
+
+**Why:** Kai Wen asked to dry run APH CMP-027 and CMP-028 (both sheets, Tier F) and code them in the agreed structure. Decisions (Kai Wen, 2 Dec): CMP-027 **create once with the known MID** (`existingMids.ts`); CMP-028 **follow the portal**: Review shows "Status : **Disabled**" (the sheet says "Status : Disable").
+
+**Dry run (APH, `explore/scan/addCompanyMidStatus.scan.ts`, no Confirm):** MID 261118112937535 (registered under Global Payment) entered under UOB: the server's check at Submit (`/company/checkItemsAvailability`) answers "success", Review opens; under Global Payment: "Duplicated. Not Available" (uniqueness = MID + service provider). MID Status radios `midStatus{n}` (#midStatusEnable{n} default / #midStatusDisable{n}); MID 2 set to Disable: Review "Status : Disabled", MID 1 "Status : Enabled".
+
+| File / folder | Change |
+|---|---|
+| `explore/scan/addCompanyMidStatus.scan.ts` | New: dry run |
+| `common/creation/hostCompanyData.ts` | Changed (added): optional `status: 'enable' \| 'disable'` on an extra MID row |
+| `common/pages/AddCompanyFormPage.ts` | Changed (added): `fillExtraMids` ticks `#midStatusDisable{n}` when asked; `submitForAvailability()` ('accepted' / 'duplicate' from the server's check) |
+| `common/pages/CompanyDetailsPage.ts` | Changed (added): `openForCompany(businessName)` (a MID number can belong to two companies), `midStatus(mid)` |
+| `common/testdata/existingMids.ts` | Changed (added): `sameMidOtherProviders` (UOB, CIMB, AmBank, Hong Leong, Maybank) |
+| `common/tests/allCompanies/addCompany.spec.ts` | Changed (added): **TC-COMP-072** (tries the providers in order, Confirms under the first one the server accepts, checks list / Company Details / Edit; skips when all are used), **TC-COMP-073** (Hong Leong Retail + Pre Auth / HLB MyDebit, MID 2 Disable; Review "Enabled" / "Disabled"; Company Details MID 1 Active, MID 2 disabled). `createAndCheckMids()` gets an optional `onReview` check |
+| `report-notes/uat-aph/sheet_links.json`, `report-notes/uat-fassbayar/sheet_links.json` | Changed: APH rows 42 / 43, Fassbayar rows 48 / 49 |
+| `README.md`, `.gitignore` | Changed: module row; scan output ignored |
+
+**Not run with Confirm yet** (each creates a company; Kai Wen runs). How Company Details words a disabled MID is not known before the first real run: the test expects "Disable..." or "Inactive" and notes the exact text.
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-APH'; $env:DEMO='false'; npx playwright test -g "Same MID number under a different service provider|MID status Disable saves" --workers=1
+```
 
 ### 2026-12-01 17:13: Workbook sync back to Kai Wen's pre-merge version (Derrick's Excel Online / self-healing sync taken out)
 

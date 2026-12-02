@@ -52,6 +52,7 @@ export interface ExtraMid {
   qrSchemes?: QrSchemeKey[];
   hostSwingPriority: number;     // APH
   dba: string;                   // Fassbayar
+  status?: 'enable' | 'disable'; // MID Status radios midStatus{n} (default Enable; baseline CMP-028, 2 Dec 2026)
 }
 
 // The company with one more MID row of the same host, e.g. Aeon Credit "Member Info on its own MID"
@@ -60,7 +61,7 @@ export interface ExtraMid {
 // (baseline CMP-013, MAYBANK_AMEX_MID; tenDigitMid() below).
 export function withExtraMid(
   data: NewHostCompany,
-  row: { cardSchemes: string[]; paymentTypes: PaymentTypeKey[]; qrSchemes?: QrSchemeKey[]; mid?: string; midPattern?: RegExp }
+  row: { cardSchemes: string[]; paymentTypes: PaymentTypeKey[]; qrSchemes?: QrSchemeKey[]; mid?: string; midPattern?: RegExp; status?: 'enable' | 'disable' }
 ): NewHostCompany {
   const taken = new Set([data.mid, ...(data.extraMids ?? []).map((m) => m.mid)]);
   let mid = row.mid ?? data.mid;

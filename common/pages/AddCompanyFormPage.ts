@@ -304,6 +304,20 @@ export class AddCompanyFormPage extends BasePage {
     await expect(this.confirmButton, 'Review step must NOT open').not.toBeInViewport();
   }
 
+  // Submit and report the server's MID check (POST /company/checkItemsAvailability, CMP-027 dry run 2 Dec 2026):
+  // 'duplicate' = "Duplicated. Not Available", Review does not open; 'accepted' = Review & Confirm slides in
+  async submitForAvailability(): Promise<'accepted' | 'duplicate'> {
+    await this.scrollToElement(this.submitButton);
+    const answer = this.page.waitForResponse((r) => r.url().includes('/company/checkItemsAvailability'), { timeout: 30_000 });
+    await this.submitButton.click();
+    await answer;
+    await this.page.waitForTimeout(1_500);
+    if (await this.duplicateMessage.isVisible().catch(() => false)) return 'duplicate';
+    await this.confirmButton.scrollIntoViewIfNeeded();
+    await expect(this.confirmButton, 'Review & Confirm after an accepted Submit').toBeInViewport();
+    return 'accepted';
+  }
+
   // ---------- step 2: review ----------
 
   // "Merchant ID (MID) : <mid> Service Provider : <host> Status : Enabled Card Scheme : ..."
@@ -443,6 +457,8 @@ export class AddCompanyFormPage extends BasePage {
       }
       await this.tickQrSchemes(row, n, extra.qrSchemes);
       await this.fillPortalMidFields(row, n, { ...data, ...extra });   // APH Host Swing Priority / Fassbayar DBA
+      // MID Status: Enable (default) / Disable = #midStatusEnable{n} / #midStatusDisable{n} (CMP-028, 2 Dec 2026)
+      if (extra.status === 'disable') await row.locator(`#midStatusDisable${n}`).check();
       await this.scrollToElement(row);
       await this.captureScreen(`MID row ${n + 1}: ${extra.mid} (${data.host.name}, ${extra.paymentTypes.join(' + ')})`);
     }

@@ -83,6 +83,23 @@ export class CompanyDetailsPage extends BasePage {
     await this.captureScreen(`Company Details - ${mid}`);
   }
 
+  // From All Companies by BUSINESS NAME (a MID number can belong to two companies, one per service provider: CMP-027)
+  async openForCompany(businessName: string): Promise<void> {
+    await this.page.goto(`/company/search?search=${encodeURIComponent(businessName)}`);
+    const row = this.page.locator('#dataRow tr.dataListMid').filter({ hasText: businessName }).first();
+    await expect(row, `company "${businessName}" on All Companies`).toBeVisible({ timeout: Timeouts.pageLoad });
+    await row.locator('select.selectInTable').selectOption({ label: 'View Details' });
+    await row.locator('#buttonGo, a').filter({ hasText: /^\s*Go\s*$/ }).first().click();
+    await this.page.waitForURL(/\/company\/viewDetails\?itemid=\d+/, { timeout: Timeouts.pageLoad });
+    await expect(this.main.getByText('MID Settings').first()).toBeVisible();
+    await this.captureScreen(`Company Details - ${businessName}`);
+  }
+
+  // "Status : Active" of one MID block ('' = not found)
+  async midStatus(mid: string): Promise<string> {
+    return ((await this.midBlock(mid)).match(/Status\s*:\s*(\S+)/) ?? [])[1] ?? '';
+  }
+
   // Text of one MID block: from its "Merchant ID (MID) : <mid>" to the next MID block (or the end)
   async midBlock(mid: string): Promise<string> {
     const text = (await this.main.innerText()).replace(/\s+/g, ' ');
