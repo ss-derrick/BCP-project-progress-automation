@@ -33,6 +33,7 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-12-02 10:55: Add a Company create tests keep a Company Details screenshot (proof of creation)](#2026-12-02-1055-add-a-company-create-tests-keep-a-company-details-screenshot-proof-of-creation)
 - [2026-12-02 10:44: TC-COMP-074 (CMP-101 one company, a MID on every host); card-scheme picker retries a missed Enter](#2026-12-02-1044-tc-comp-074-cmp-101-one-company-a-mid-on-every-host-card-scheme-picker-retries-a-missed-enter)
 - [2026-12-02 10:00: TC-COMP-072 (CMP-027 same MID, other provider) and TC-COMP-073 (CMP-028 disabled MID)](#2026-12-02-1000-tc-comp-072-cmp-027-same-mid-other-provider-and-tc-comp-073-cmp-028-disabled-mid)
 - [2026-12-01 17:13: Workbook sync back to Kai Wen's pre-merge version (Derrick's Excel Online / self-healing sync taken out)](#2026-12-01-1713-workbook-sync-back-to-kai-wens-pre-merge-version-derricks-excel-online--self-healing-sync-taken-out)
@@ -184,6 +185,28 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-11-18: Structure built: one codebase, two portals](#2026-11-18-structure-built-one-codebase-two-portals)
 
 ---
+
+### 2026-12-02 10:55: Add a Company create tests keep a Company Details screenshot (proof of creation)
+
+**Why:** Kai Wen (after the TC-COMP-074 pass, 2 Dec): the only screenshot (`screenshots: 'final'`) shows the read-only Edit Company Details page, which looks like a company not yet submitted. Add one more screenshot on Company Details to prove the expected result.
+
+| File / folder | Change |
+|---|---|
+| `common/tests/allCompanies/addCompany.spec.ts` | Changed (added): `createAndCheckMids` attaches a full-page **Company Details** screenshot (every MID checked) even in `screenshots: 'final'` mode; the final screenshot stays as it was |
+
+Applies to every create test using `createAndCheckMids` (TC-COMP-009 / 014 / 015 / 065-069 / 073 / 074). No framework file changed (BasePage / fixtures untouched); a failed test still gets the red failure screens.
+
+**Key code**
+```ts
+const body = await markedScreenshot(p.companyDetailsPage.page, { caption: `Company Details - ${name}: ${mids.length} MID(s) created` }, true);
+if (body) await test.info().attach(`screen: Company Details - ${name} (${mids.length} MIDs)`, { body, contentType: 'image/png' });
+```
+
+**How to run / check** (creates another company)
+```powershell
+$env:ENV_NAME='UAT-APH'; $env:DEMO='false'; npx playwright test -g "Create one company with a MID on every host" --workers=1
+```
+Evidence: `execution-report-uat-aph/evidence/TC-COMP-074/` = 01 Company Details, 02 Final result.
 
 ### 2026-12-02 10:44: TC-COMP-074 (CMP-101 one company, a MID on every host); card-scheme picker retries a missed Enter
 

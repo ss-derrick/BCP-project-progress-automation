@@ -9,6 +9,7 @@ import type { AddCompanyFormPage } from '../../pages/AddCompanyFormPage';
 import type { CompanyDetailsPage } from '../../pages/CompanyDetailsPage';
 import type { EditCompanyPage } from '../../pages/EditCompanyPage';
 import { existingMidFor, sameMidOtherProviders } from '../../testdata/existingMids';
+import { markedScreenshot } from '../../utils/screenMarks';
 
 // SHARED: runs on every portal (APH + Fassbayar) from this one file.
 // The portal (ENV_NAME) decides the host profile, the form rules and the
@@ -72,6 +73,10 @@ async function createAndCheckMids(
   await test.step('Company Details > MID Settings: service provider and payment types of every MID', async () => {
     await p.companyDetailsPage.openFor(data.mid);
     for (const m of mids) await p.companyDetailsPage.verifyMid(('host' in m && m.host) ? m.host : host, m);   // a row may have its own host (CMP-101)
+    // Proof the company was really created (Kai Wen, 2 Dec 2026): Company Details with every MID, kept even when the
+    // test has screenshots: 'final' (whose one final screenshot is the read-only Edit page, which looks unsubmitted)
+    const body = await markedScreenshot(p.companyDetailsPage.page, { caption: `Company Details - ${data.business.businessName}: ${mids.length} MID(s) created` }, true);
+    if (body) await test.info().attach(`screen: Company Details - ${data.business.businessName} (${mids.length} MIDs)`, { body, contentType: 'image/png' });
   });
   await test.step(`Edit Company Details (read only): card schemes, ${PORTAL_PROFILE.form.midRowExtraFields.join(' / ')}, QR schemes`, async () => {
     await p.companyDetailsPage.openEdit();
