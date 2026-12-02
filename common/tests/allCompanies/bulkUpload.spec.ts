@@ -1,5 +1,6 @@
 import { test, expect } from '../../fixtures/portal';
 import { testCase } from '../../utils/testCase';
+import { sheetTestsFor } from '../../testdata/sheetTests';
 import { loginAs } from '../../flows/loginFlow';
 import { ENV_NAME, PORTAL_PROFILE, hostsFor } from '../../../portals.config';
 import { referenceCompanyFor, workingCompanyFor } from '../../testdata/knownCompanies';
@@ -22,7 +23,7 @@ const CREATE_URL = '/company/bulkupload';
 const EDIT_URL = '/company/bulkEditUpload';
 
 // A case runs only on the portal whose sheet links it; elsewhere "Applicable for ... only" (left out of that report / workbook)
-const LINKED = new Set(Object.keys(JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', '..', 'report-notes', ENV_NAME.toLowerCase(), 'sheet_links.json'), 'utf8')).links ?? {}));
+const LINKED = sheetTestsFor(ENV_NAME);
 const inThisSheet = (id: string) => test.skip(!LINKED.has(id), `Applicable for the other portal only: ${id} is not linked to a case of the ${PORTAL_PROFILE.name} sheet`);
 
 const main = (page: Page) => page.locator('#rightMainContent');

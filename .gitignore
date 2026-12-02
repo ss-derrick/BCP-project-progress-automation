@@ -61,3 +61,11 @@ __pycache__/
 /explore/scan/results/bulkUpload*
 /explore/scan/results/bulkEditProbe*
 /explore/scan/results/bulk-*
+# Local only (2 Dec 2026): workbook auto-sync and Test Execution Report logic are not kept in the repo
+/tools/workbook-results/
+/tools/report-generator/
+/common/reporters/
+/common/utils/sheetExpected.ts
+/scripts/workbook-sync.js
+/scripts/package-reports.js
+/report-notes/*/sheet_links.json

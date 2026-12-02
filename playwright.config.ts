@@ -132,7 +132,9 @@ export default defineConfig({
     //   execution-report-uat-aph/   execution-report-uat-fassbayar/
     //   (mobile: execution-report-mobile-uat-aph/ ...)
     // REPORT_DIR overrides the folder:  $env:REPORT_DIR='execution-report-sit'
-    ['./common/reporters/executionReport.ts', {
+    // The Test Execution Report, Test Summary and workbook sync are local only (not in the repo since 2 Dec 2026):
+    // used when common/reporters/*.ts exist on this PC; otherwise only the list + html reporters run.
+    ...(fs.existsSync(`${__dirname}/common/reporters/executionReport.ts`) ? [['./common/reporters/executionReport.ts', {
       outputDir: reportDir,
       notesDir,
       projectName: PROJECT_NAME,
@@ -150,16 +152,16 @@ export default defineConfig({
       // workbook found in this user's OneDrive folders). Off: WORKBOOK_SYNC=false or <ENV>_WORKBOOK=off.
       envName: ENV_NAME,
       buildLabel: process.env.BUILD_LABEL
-    }],
+    }] as [string, unknown]] : []),
 
     // Test Summary -> test_summary.html: one card per environment, built
     // from every execution-report-<env>/ folder. Must stay AFTER the
     // Test Execution Report above (it reads what that one writes).
-    ['./common/reporters/summaryReport.ts', {
+    ...(fs.existsSync(`${__dirname}/common/reporters/summaryReport.ts`) ? [['./common/reporters/summaryReport.ts', {
       title: `${PROJECT_NAME}: Summary`,
       folders: summaryFolders,
       timezone: REPORT_TIMEZONE,
       timezoneShort: REPORT_TIMEZONE_SHORT
-    }]
+    }] as [string, unknown]] : [])
   ]
 });

@@ -18,7 +18,15 @@ import { MobileUsersPage } from '../pages/MobileUsersPage';
 import { ReinstateFormPage } from '../pages/ReinstateFormPage';
 import { MobileAppSettingsPage } from '../pages/MobileAppSettingsPage';
 import { cssMarks, failureCardShot } from '../utils/screenMarks';
-import { sheetCases } from '../utils/sheetExpected';
+import * as nodeFs from 'node:fs';
+import * as nodePath from 'node:path';
+
+// Sheet cases of a test (red "FAILED" card), from common/utils/sheetExpected.ts. That file reads the workbook and is
+// local only (not in the repo since 2 Dec 2026): without it the card shows no sheet case.
+type SheetCasesFn = (automationId: string) => { sheetId: string; row: number; title: string; steps: string; expected: string }[];
+const sheetCasesFile = nodePath.join(__dirname, '..', 'utils', 'sheetExpected.ts');
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const sheetCases: SheetCasesFn = nodeFs.existsSync(sheetCasesFile) ? require('../utils/sheetExpected').sheetCases : () => [];
 import { explainMessages, failureParts } from '../utils/explainFailure';
 import { finalScreenshotOnly } from '../utils/testCase';
 

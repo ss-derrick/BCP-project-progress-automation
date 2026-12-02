@@ -1,5 +1,6 @@
 import { test, expect } from '../../fixtures/base';
 import { testCase } from '../../utils/testCase';
+import { sheetTestsFor } from '../../testdata/sheetTests';
 import { loginAs } from '../../flows/loginFlow';
 import { referenceCompanyFor, workingCompanyFor } from '../../testdata/knownCompanies';
 import { requireUatChanges, humanAction } from '../../utils/uatChanges';
@@ -25,7 +26,7 @@ const MODULE = 'All Companies';
 // ---------- Company Details actions (CMP-046 .. 058, FB CMP-117) ----------
 const CASES = PORTAL_PROFILE.companyDetailsCases;
 // A case runs only on the portal whose sheet links it; elsewhere "Applicable for ... only" (left out of that report / workbook)
-const LINKED = new Set(Object.keys(JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', '..', 'report-notes', ENV_NAME.toLowerCase(), 'sheet_links.json'), 'utf8')).links ?? {}));
+const LINKED = sheetTestsFor(ENV_NAME);
 const inThisSheet = (id: string) => test.skip(!LINKED.has(id), `Applicable for the other portal only: ${id} is not linked to a case of the ${PORTAL_PROFILE.name} sheet`);
 const harCase = (n: string, why: string) => { if (CASES.humanActionCases.includes(n)) humanAction(why); };
 const flat = (t: string) => t.replace(/\s+/g, '');   // pop-up text compared without spaces / line breaks
