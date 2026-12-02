@@ -498,4 +498,105 @@ test.describe('All Companies > Company Summary', { tag: '@company-summary' }, ()
     }
   );
 
+  // Baseline TC-APH-BP-CMP-102 (FR-CMP-S01-002, 004-006, 013) / TC-FB-BP-CMP-102 (FR-CMP-S01-001-004). Read-only.
+  // Data-driven from the Field Registry: search box (no Max Length in the registry, so a long value is used), Status
+  // options + default, Date from / to (read-only = picker only, default today - 10 years .. today), Quicklink options.
+  // Special characters ' " < > % must be plain text: no error page, no extra rows.
+  const SPECIALS = `'"<>%`;
+  test(
+    'All Companies (Company Summary): search and filter field validation',
+    testCase({ id: 'TC-COMP-072', module: MODULE, priority: 'Medium' }),
+    async ({ companySummaryPage: cs }) => {
+      test.setTimeout(6 * 60_000);
+      const page = cs.page;
+      const errorPage = async () => (await cs.errorPage.count()) > 0 || /error/i.test(await page.title());
+      const statuses = PORTAL_PROFILE.companySummary.statuses;
+
+      await test.step(`1. Search box: hint "${COMPANY_SEARCH_HINT}", maxlength; Status options ${statuses.join(' / ')} (default Select One); dates picker-only`, async () => {
+        const hint = await cs.searchHint();
+        const maxlength = await cs.searchInput.getAttribute('maxlength');
+        const opts = await cs.options('status');
+        const from = await cs.input('from').inputValue();
+        const to = await cs.input('to').inputValue();
+        const typable = { from: await cs.input('from').isEditable(), to: await cs.input('to').isEditable() };
+        const problems = [
+          ...(hint === COMPANY_SEARCH_HINT ? [] : [`Search box hint "${hint}", expected "${COMPANY_SEARCH_HINT}"`]),
+          ...(JSON.stringify(opts) === JSON.stringify(statuses) ? [] : [`Status options ${opts.join(' / ')}, expected ${statuses.join(' / ')}`]),
+          ...(from === portalDate({ years: -10 }) && to === portalDate() ? [] : [`Dates ${from} - ${to}, expected ${portalDate({ years: -10 })} - ${portalDate()}`]),
+          ...(typable.from || typable.to ? ['A date field can be typed into (should be picker only)'] : [])
+        ];
+        test.info().annotations.push({ type: 'info', description: `Search box maxlength: ${maxlength ?? 'none (no Max Length in the Field Registry)'}` });
+        await evidence(cs, `Fields: hint "${hint}", Status ${opts.join('/')}, Date ${from} - ${to} (${typable.from || typable.to ? 'TYPABLE' : 'picker only'})`, problems,
+          [[cs.searchInput, `HINT / MAXLENGTH ${maxlength ?? 'NONE'}`], [cs.input('status'), 'STATUS OPTIONS'], [cs.input('from'), 'PICKER ONLY']]);
+        expect.soft(hint, 'search box hint (Field Registry)').toBe(COMPANY_SEARCH_HINT);
+        expect.soft(opts, 'Status options (Field Registry)').toEqual(statuses);
+        expect.soft(await cs.selected('status'), 'Status default').toBe('Select One');
+        expect.soft(from, 'Date from default = today - 10 years').toBe(portalDate({ years: -10 }));
+        expect.soft(to, 'Date to default = today').toBe(portalDate());
+        expect.soft(typable, 'Date from / to cannot be typed into (picker only)').toEqual({ from: false, to: false });
+      });
+
+      await test.step(`2a. Search box with special characters ${SPECIALS} > Search: plain text, no error page, no rows`, async () => {
+        await cs.searchInput.click(); await cs.searchInput.fill(SPECIALS);
+        await cs.searchButton.click();
+        await page.waitForLoadState('load');
+        const err = await errorPage();
+        const rows = err ? -1 : await cs.rows.count();
+        const kept = err ? '' : await cs.searchInput.inputValue().catch(() => '');
+        await evidence(cs, `Search ${SPECIALS}: ${err ? 'ERROR PAGE' : `${rows} rows`}`, err ? [`Searching ${SPECIALS} opened the error page`] : rows > 0 ? [`Searching ${SPECIALS} listed ${rows} rows (expected none)`] : [],
+          [[cs.searchInput, `SEARCHED ${SPECIALS}`]]);
+        expect.soft(err, `search ${SPECIALS}: no error page`).toBe(false);
+        expect.soft(rows, `search ${SPECIALS}: no rows`).toBe(0);
+        test.info().annotations.push({ type: 'info', description: `After the search the box holds "${kept}"` });
+      });
+
+      for (const [label, value] of [['51 characters', 'M'.repeat(51)], ['101 characters', 'N'.repeat(101)]] as const) {
+        await test.step(`2b. Search box with ${label} > Search: no error page`, async () => {
+          await homeOfList(cs);
+          await cs.searchInput.click(); await cs.searchInput.fill(value);
+          const typed = (await cs.searchInput.inputValue()).length;
+          await cs.searchButton.click();
+          await page.waitForLoadState('load');
+          const err = await errorPage();
+          await evidence(cs, `Search ${label} (${typed} kept in the box): ${err ? 'ERROR PAGE' : `${await cs.rows.count()} rows`}`, err ? [`A ${label} search opened the error page`] : [], [[cs.searchInput, `${typed} CHARACTERS`]]);
+          expect.soft(err, `search ${label}: no error page`).toBe(false);
+        });
+      }
+
+      await test.step(`2c. Status / Date filter with special characters in the request (as an edited link): no error page`, async () => {
+        await page.goto(`/company/list?status=${encodeURIComponent(SPECIALS)}&from=${encodeURIComponent(SPECIALS)}&to=${encodeURIComponent(SPECIALS)}`);
+        await page.waitForLoadState('load');
+        const err = await errorPage();
+        await evidence(cs, `Filter request with ${SPECIALS}: ${err ? 'ERROR PAGE' : 'list shown'}`, err ? [`A filter request with ${SPECIALS} opened the error page`] : [], []);
+        expect.soft(err, `filter with ${SPECIALS}: no error page`).toBe(false);
+      });
+
+      await test.step('3. Each dropdown: Status filtered list, Quicklink options of an Active company', async () => {
+        await homeOfList(cs);
+        const row = await cs.firstRowWithStatus('Active');
+        const quick = await cs.quicklinkOptions(row);
+        await evidence(cs, `Quicklink options: ${quick.join(' / ')}`, JSON.stringify(quick) === JSON.stringify(COMPANY_QUICKLINKS) ? [] : [`Quicklink options ${quick.join(' / ')}, expected ${COMPANY_QUICKLINKS.join(' / ')}`],
+          [[row.locator('select').first(), 'QUICKLINK']]);
+        expect.soft(quick, 'Quicklink options (Active company)').toEqual(COMPANY_QUICKLINKS);
+      });
+
+      await test.step('4. Date fields: typing is refused (only the picker sets them)', async () => {
+        await homeOfList(cs);
+        const before = await cs.input('from').inputValue();
+        await cs.input('from').click();
+        await page.keyboard.type('01 Jan 1999');
+        await page.keyboard.press('Escape');
+        const after = await cs.input('from').inputValue();
+        await evidence(cs, `Typed "01 Jan 1999" into Date from: it shows "${after}"`, after === before || !after.includes('1999') ? [] : ['Date from accepted typed text (should be picker only)'], [[cs.input('from'), 'TYPED HERE']]);
+        expect.soft(after.includes('1999'), 'typed text not accepted in Date from').toBe(false);
+      });
+    }
+  );
+
 });
+
+// Back to the All Companies list (Company Summary)
+async function homeOfList(cs: CompanySummaryPage): Promise<void> {
+  await cs.page.goto('/company');
+  await cs.page.waitForLoadState('load');
+}

@@ -66,3 +66,9 @@ __pycache__/
 /explore/scan/results/companyDetailsActions-*.json
 /explore/scan/results/companyValidationFb-*.json
 /explore/scan/results/switchCompany-*.json
+/explore/scan/results/editCompany-*
+/test-results-fb/
+/explore/scan/results/bulkUpload*
+/explore/scan/results/bulkEditProbe*
+/explore/scan/results/bulk-*
+# (Derrick 79c26dd keeps the report / workbook-sync files out of his repo; Kai Wen keeps them: not ignored here)

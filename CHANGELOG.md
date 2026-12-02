@@ -33,12 +33,15 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-12-02 15:54: Merge Derrick's 79c26dd (Edit Company, Bulk Company Upload, CMP-102) without his report / workbook-sync removal](#2026-12-02-1554-merge-derricks-79c26dd-edit-company-bulk-company-upload-cmp-102-without-his-report--workbook-sync-removal)
 - [2026-12-02 15:52: Renumber TC-COMP-065..078 to 080..093 before merging Derrick 79c26dd (his 065..079 are published)](#2026-12-02-1552-renumber-tc-comp-065078-to-080093-before-merging-derrick-79c26dd-his-065079-are-published)
 - [2026-12-02 15:33: TC-COMP-077 / 078 (CMP-082 parent details + edit, CMP-083 suspend / reinstate a parent)](#2026-12-02-1533-tc-comp-077--078-cmp-082-parent-details--edit-cmp-083-suspend--reinstate-a-parent)
 - [2026-12-02 14:32: TC-COMP-075 / 076 (CMP-080 Add a Parent Company, CMP-081 parent field rules)](#2026-12-02-1432-tc-comp-075--076-cmp-080-add-a-parent-company-cmp-081-parent-field-rules)
 - [2026-12-02 11:35: Workbook sync keeps the SharePoint properties (APH stuck on Sync pending)](#2026-12-02-1135-workbook-sync-keeps-the-sharepoint-properties-aph-stuck-on-sync-pending)
+- [2026-12-02 11:16: Edit Company CMP-061, 062, 063, 103 (both), APH 065 / 099, FB 064: TC-COMP-065..071](#2026-12-02-1116-edit-company-cmp-061-062-063-103-both-aph-065--099-fb-064-tc-comp-065071)
 - [2026-12-02 10:55: Add a Company create tests keep a Company Details screenshot (proof of creation)](#2026-12-02-1055-add-a-company-create-tests-keep-a-company-details-screenshot-proof-of-creation)
 - [2026-12-02 10:44: TC-COMP-074 (CMP-101 one company, a MID on every host); card-scheme picker retries a missed Enter](#2026-12-02-1044-tc-comp-074-cmp-101-one-company-a-mid-on-every-host-card-scheme-picker-retries-a-missed-enter)
+- [2026-12-02 10:36: Excel Online sync types values (no clipboard), Area-filter option, recovers from a covered Name Box](#2026-12-02-1036-excel-online-sync-types-values-no-clipboard-area-filter-option-recovers-from-a-covered-name-box)
 - [2026-12-02 10:00: TC-COMP-072 (CMP-027 same MID, other provider) and TC-COMP-073 (CMP-028 disabled MID)](#2026-12-02-1000-tc-comp-072-cmp-027-same-mid-other-provider-and-tc-comp-073-cmp-028-disabled-mid)
 - [2026-12-01 17:13: Workbook sync back to Kai Wen's pre-merge version (Derrick's Excel Online / self-healing sync taken out)](#2026-12-01-1713-workbook-sync-back-to-kai-wens-pre-merge-version-derricks-excel-online--self-healing-sync-taken-out)
 - [2026-12-01 16:14: Merged Derrick's 42b1f3e (Add a Company settings, Company Details actions, Excel Online sync); report kept as Kai Wen's; Kai Wen's TC-COMP-043..049 -> 065..071](#2026-12-01-1614-merged-derricks-42b1f3e-add-a-company-settings-company-details-actions-excel-online-sync-report-kept-as-kai-wens-kai-wens-tc-comp-043049---065071)
@@ -171,6 +174,7 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-11-20 10:55: Open any Markdown file in the browser (npm run md)](#2026-11-20-1055-open-any-markdown-file-in-the-browser-npm-run-md)
 - [2026-11-20 10:50: Site map of both portals: every module, flow and difference](#2026-11-20-1050-site-map-of-both-portals-every-module-flow-and-difference)
 - [2026-11-20 10:41: Shared on GitHub (private repo, branch kaiwen/tryout)](#2026-11-20-1041-shared-on-github-private-repo-branch-kaiwentryout)
+- [2026-11-19: APH test transaction is now Settled (TC-TRX-001)](#2026-11-19-aph-test-transaction-is-now-settled-tc-trx-001)
 - [2026-11-19 17:30: Tests grouped by menu module (tests/&lt;module&gt;/)](#2026-11-19-1730-tests-grouped-by-menu-module-testsmodule)
 - [2026-11-19 16:00: TC-CS-006 archive-hours message is an expected result, not a skip](#2026-11-19-1600-tc-cs-006-archive-hours-message-is-an-expected-result-not-a-skip)
 - [2026-11-19 15:27: Structure map updated (no code change)](#2026-11-19-1527-structure-map-updated-no-code-change)
@@ -179,16 +183,53 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-11-19 11:50: Full Test Execution Report is built again (tools/report-generator)](#2026-11-19-1150-full-test-execution-report-is-built-again-toolsreport-generator)
 - [2026-11-19 10:52: Reporting and skipping from Derrick (auto Human Action / Gaps, per-portal summary, portal-only tests)](#2026-11-19-1052-reporting-and-skipping-from-derrick)
 - [2026-11-19 09:47: Add a Company validations from Derrick (card schemes, Fassbayar extras, random data)](#2026-11-19-0947-add-a-company-validations-from-derrick)
-- [2026-11-19: APH test transaction is now Settled (TC-TRX-001)](#2026-11-19-aph-test-transaction-is-now-settled-tc-trx-001)
+- [2026-11-18: Structure built: one codebase, two portals](#2026-11-18-structure-built-one-codebase-two-portals)
+- [2026-11-18 afternoon: Old copied pages and specs removed](#2026-11-18-afternoon-old-copied-pages-and-specs-removed)
 - [2026-11-18 17:09: New module: Manage Credit Settlements (from Derrick)](#2026-11-18-1709-new-module-manage-credit-settlements-from-derrick)
 - [2026-11-18 15:19: New Fassbayar-only module: Bill Payment Report](#2026-11-18-1519-new-fassbayar-only-module-bill-payment-report)
 - [2026-11-18 15:07: Automation accounts in .env](#2026-11-18-1507-automation-accounts-in-env)
 - [2026-11-18 15:01: New module: Transaction Summary](#2026-11-18-1501-new-module-transaction-summary)
 - [2026-11-18 14:25: New module: Company Summary](#2026-11-18-1425-new-module-company-summary)
-- [2026-11-18 afternoon: Old copied pages and specs removed](#2026-11-18-afternoon-old-copied-pages-and-specs-removed)
-- [2026-11-18: Structure built: one codebase, two portals](#2026-11-18-structure-built-one-codebase-two-portals)
 
 ---
+
+### 2026-12-02 15:54: Merge Derrick's 79c26dd (Edit Company, Bulk Company Upload, CMP-102) without his report / workbook-sync removal
+
+**Why:** Kai Wen asked to merge Derrick's latest `main` (276a774, 36086ec, 79c26dd), with **nothing of his merged that touches the reporting files**, and the agreed structure kept.
+
+**Taken from Derrick:**
+- `common/tests/allCompanies/editCompany.spec.ts`: Edit Company CMP-061..063, 103, APH 065 / 099, FB 064 (TC-COMP-065..071)
+- `common/tests/allCompanies/bulkUpload.spec.ts` (new) + `common/testdata/bulkCompanyCsv.ts`: Bulk Company Upload CMP-072..078 (TC-COMP-073..079)
+- `common/tests/allCompanies/companySummary.spec.ts`: search / filter validation CMP-102 (TC-COMP-072)
+- `common/testdata/sheetTests.ts` (new): per-portal test list, used by his specs when `sheet_links.json` is not on the PC (here it is, so the links decide)
+- `companyDetails.spec.ts`: `LINKED = sheetTestsFor(ENV_NAME)` (same result here: reads `sheet_links.json`)
+- `portals.config.ts` (his additions), 4 scans in `explore/scan/`, his scan-output lines in `.gitignore`, his CHANGELOG entries (2 Dec 10:36, 11:16)
+
+**Kept as Kai Wen's (his 79c26dd deletes / git-ignores them):** `common/reporters/*`, `tools/report-generator/*`, `tools/workbook-results/*`, `scripts/workbook-sync.js`, `scripts/package-reports.js`, `common/utils/sheetExpected.ts`, `report-notes/*/sheet_links.json`, and the report parts of `playwright.config.ts` / `common/fixtures/base.ts` (his optional-reporter versions not taken). His "local only" ignore block left out of `.gitignore`.
+
+**Added for his tests** (his specs skip a test whose ID is not in this portal's `sheet_links.json`):
+
+| Test | APH | Fassbayar |
+|---|---|---|
+| TC-COMP-065 .. 068 | CMP-061, 062, 063, 103 | same |
+| TC-COMP-069 / 070 | CMP-065 / 099 | - |
+| TC-COMP-071 | - | CMP-064 |
+| TC-COMP-072 | CMP-102 | CMP-102 |
+| TC-COMP-073 .. 075 | CMP-072, 073, 074 | same |
+| TC-COMP-076 | CMP-075 | - |
+| TC-COMP-077 | CMP-076 | CMP-076 |
+| TC-COMP-078 / 079 | - | CMP-077 / 078 |
+
+(065..071 from his last `sheet_links.json`, 36086ec; 072..079 from his spec comments + `sheetTests.ts`; rows looked up in the workbooks.)
+
+**Structure check (after the merge):** specs only in module folders; no portal branching in his new specs; `common/` imports `aph/` / `fassbayar/` only in `common/fixtures/portal.ts`; no duplicate test IDs (Kai Wen's renumbered to 080..093 first). APH 203 / Fassbayar 203 tests (22 / 21 files); Smoke 27 / 28.
+
+**How to run / check**
+```powershell
+npx tsc --noEmit
+$env:ENV_NAME='UAT-APH'; npx playwright test --list --reporter=list
+$env:ENV_NAME='UAT-APH'; npx playwright test common/tests/allCompanies/bulkUpload.spec.ts --list   # his new tests (some CREATE companies)
+```
 
 ### 2026-12-02 15:52: Renumber TC-COMP-065..078 to 080..093 before merging Derrick 79c26dd (his 065..079 are published)
 
@@ -329,6 +370,37 @@ npm run workbook:sync
 python -c "import zipfile;print(len([n for n in zipfile.ZipFile(r'%USERPROFILE%\Soft Space Sdn Bhd\Mobile POS - Baseline\APH_System_Portal_Baseline_Test_Cases_v1.1.xlsx').namelist() if n.startswith('customXml')]))"   # 9
 ```
 
+### 2026-12-02 11:16: Edit Company CMP-061, 062, 063, 103 (both), APH 065 / 099, FB 064: TC-COMP-065..071
+
+**Why:** APH TC-APH-BP-CMP-061, 062, 063, 065, 099, 103 and FB TC-FB-BP-CMP-061, 062, 063, 064, 103 asked for, in the
+same spec as CMP-060 (editCompany.spec.ts); report and both workbooks synced.
+
+| File / folder | Change | What |
+|---|---|---|
+| `explore/scan/editCompany.scan.ts` | New | Read-only scan of Edit Company on TD-07: blank Submit, invalid values, duplicate name, review, Add another MID |
+| `portals.config.ts` | Changed | `editCases` per portal: CMP-061 changes, review labels, CMP-103 mandatory fields (sheet Field IDs), CMP-062 host, Reference check |
+| `common/tests/allCompanies/editCompany.spec.ts` | Changed | TC-COMP-065 (CMP-061, TD-07 edited and restored, audit), 066 (CMP-062 on a new company: add MID, disable it), 067 (CMP-063 read-only), 068 (CMP-103 read-only), 069 / 070 (APH HAR), 071 (FB CMP-064: references edited + restored; sale = HAR) |
+| `report-notes/*/sheet_links.json` | Changed | APH rows 69-72, 101, 105; FB rows 78-81, 119 |
+| `tools/workbook-results/workbook.js` | Changed | Excel Online sync always passes `--clear-area-filter` (session only) |
+
+**Key code**
+
+```ts
+// CMP-062: APH needs a different Host Swing Priority per MID ("Duplicate Host Swing Priority in form")
+data.extraMids![0].hostSwingPriority = base.hostSwingPriority + 1;
+```
+
+**Results (2 Dec 2026)** APH: 011, 066, 067 pass; 065 fail (review "Maximum Changed Amount per Day"); 068 fail (no error for blank
+BRN, Business Contact No., Host Swing Priority); 069 / 070 Blocked (HAR). FB: 011, 066 pass; 065 fail (same label); 067 fail
+(Reference 'a<b' reaches the review); 068 fail (no error for blank BRN, Business Contact No., Bank Account No.); 071 Blocked (sale).
+
+**How to run / check**
+
+```powershell
+$env:ADM_ALLOW_UAT_CHANGES='true'; npx playwright test common/tests/allCompanies/editCompany.spec.ts
+npx playwright test --config explore/scan/scan.config.ts editCompany
+```
+
 ### 2026-12-02 10:55: Add a Company create tests keep a Company Details screenshot (proof of creation)
 
 **Why:** Kai Wen (after the TC-COMP-074 pass, 2 Dec): the only screenshot (`screenshots: 'final'`) shows the read-only Edit Company Details page, which looks like a company not yet submitted. Add one more screenshot on Company Details to prove the expected result.
@@ -375,6 +447,34 @@ Existing tests are unchanged in what they check (a row without its own host uses
 **How to run / check**
 ```powershell
 $env:ENV_NAME='UAT-APH'; $env:DEMO='false'; npx playwright test -g "Create one company with a MID on every host" --workers=1
+```
+
+### 2026-12-02 10:36: Excel Online sync types values (no clipboard), Area-filter option, recovers from a covered Name Box
+
+**Why:** the full runs of 1-2 Dec could not reach SharePoint: the clipboard is shared with the person using the PC (a
+failed clipboard write pasted old text into FB rows 62 / 70 on 1 Dec), text inserted into Excel's editor without key
+presses was silently dropped, and a co-author's Area filter hid most APH rows.
+
+| File / folder | Change | What |
+|---|---|---|
+| `tools/workbook-results/excel-online-sync.js` | Changed | Values TYPED cell by cell with real key presses into the formula bar (focus checked first), each cell read back until stable; a mismatch stops the sync. `--clear-area-filter` (clears a co-author's Area filter for this session only), Escape + retry when the Name Box is covered, browser closed on errors, hidden column Y (Build) skipped (`EXCEL_ONLINE_SKIP_COLS`), optional `check` cells (read-only), `EXCEL_ONLINE_DEBUG` screenshots |
+| `.gitignore` | Changed | New scan results ignored |
+
+**Key code**
+
+```js
+await formula.click();                                   // focus must be in the formula bar of THIS cell
+await page.keyboard.press('Control+A');
+await page.keyboard.type(text, { delay: 5 });            // real key presses; insertText was dropped by Excel
+await page.keyboard.press('Enter');
+return same(await read(cell), want);                     // read back until two reads agree
+```
+
+**How to run / check**
+
+```powershell
+npm run workbook:sync -- UAT-APH            # local copy + Excel Online (about 30 s per row)
+node tools/workbook-results/excel-online-sync.js --url <workbook link> --emit <rows.json> --clear-area-filter
 ```
 
 ### 2026-12-02 10:00: TC-COMP-072 (CMP-027 same MID, other provider) and TC-COMP-073 (CMP-028 disabled MID)

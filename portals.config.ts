@@ -117,6 +117,28 @@ export interface CompanyDetailsCaseRules {
 // Add a Company > settings (baseline CMP-041 .. 044), from each portal's sheet + explore/scan/addCompanySettings.scan.ts (1 Dec 2026).
 // tick: form checkbox id -> how Company Details shows it: a toggle id there, or 'fasstapPin' (Edit Fasstap Setting pop-up)
 export interface CompanySettingRule { form: string; label: string; details: string }
+// Bulk Company Upload (baseline CMP-072 .. 078, TD-14), from each portal's sheet + explore/scan/bulkUpload.scan.ts (2 Dec 2026).
+// Rows are built from the portal's own template (common/testdata/bulkCompanyCsv.ts).
+export interface BulkHostRule { code: string; midHeader: string; cardSchemes: string }
+// invalid row: header '@mid' = the host's MID column; value '@td06' = the reference company's business name
+export interface BulkInvalidRule { label: string; header: string; value: string }
+export interface BulkUploadRules {
+  validHosts: BulkHostRule[];        // CMP-073: one company row per host
+  cimbHost?: BulkHostRule;           // APH CMP-075: Retail-only CIMB
+  invalid: BulkInvalidRule[];        // CMP-074: the sheet's bad rows
+  edit: boolean;                     // Fassbayar: Bulk Company Upload (Edit), CMP-077 / 078
+}
+
+// Edit Company Details (baseline CMP-061, 062, 063, 103), from each portal's sheet + explore/scan/editCompany.scan.ts (2 Dec 2026)
+export interface EditMandatoryField { name: string; label: string; error: string }
+export interface EditCaseRules {
+  update: Record<string, string>;        // CMP-061: field name -> new value on TD-07 (restored after)
+  updateLabels: Record<string, string>;  // review label expected for a changed field (sheet wording)
+  mandatory: EditMandatoryField[];       // CMP-103: Field IDs of the sheet -> field + its error element
+  newMidHost: string;                    // CMP-062: host of the MID added on edit (sheet: 15-digit UOB MID)
+  referenceCheck: boolean;               // CMP-063: Reference 1 with '<' (Fassbayar only)
+}
+
 export interface CompanySettingsRules {
   host: string;                      // host code of the company created (Test Data / Host Matrix)
   paymentTypes: string[];            // MID row 1 payment types (APH: QR, so FacePay can be ticked)
@@ -235,6 +257,8 @@ export interface PortalProfile {
   companyScreens: CompanyScreenRules;
   companyDetailsCases: CompanyDetailsCaseRules;
   companySettings: CompanySettingsRules;
+  editCases: EditCaseRules;
+  bulkUpload: BulkUploadRules;
   home: HomeRules;
   auth: AuthRules;
   mobileUsers: MobileUserRules;
@@ -311,6 +335,44 @@ export const portals: Record<Portal, PortalProfile> = {
       applicationIdentifier: { default: 'AEON Bayar', pick: 'Fasspay Bayar' },
       qrType: { default: 'Merchant Scan', pick: 'Customer Scan' },
       facepayNeedsQr: true
+    },
+    // APH sheet CMP-061 (Address, City, authoriser contact + email, Maximum Charged Amount per Day) and CMP-103 Field IDs
+    // 045-047, 050, 051, 053, 056, 059, 061-063 (+ 072 Host Swing Priority of the existing MID row)
+    editCases: {
+      update: { address1: 'No. 9, Jalan Automasi', city: 'Petaling Jaya', contact_body: '23575149', email: 'automation.edit@example.com', maxAmountPerDay: '888888' },
+      updateLabels: { maxAmountPerDay: 'Maximum Charged Amount per Day' },
+      mandatory: [
+        { name: 'businessName', label: 'Business Name', error: 'businessNameError' },
+        { name: 'businessShortName', label: 'Business Short Name', error: 'businessShortNameError' },
+        { name: 'businessRegistrationNo', label: 'Business Registration Number (BRN)', error: 'businessRegistrationNoError' },
+        { name: 'postcode', label: 'Postcode', error: 'postcodeError' },
+        { name: 'city', label: 'City', error: 'cityError' },
+        { name: 'businessContact', label: 'Business Contact No.', error: 'businessContactError' },
+        { name: 'fullName', label: 'Name', error: 'fullNameError' },
+        { name: 'email', label: 'Email Address', error: 'emailError' },
+        { name: 'maxAmountPerTransac', label: 'Maximum Charged Amount per Transaction', error: 'maxAmountPerTransacError' },
+        { name: 'maxAmountPerDay', label: 'Maximum Charged Amount per Day', error: 'maxAmountPerDayError' },
+        { name: 'maxAmountPerMonth', label: 'Maximum Charged Amount per Month', error: 'maxAmountPerMonthError' },
+        { name: 'hostSwingPriority0', label: 'Host Swing Priority (MID row 1)', error: 'hostSwingPriorityError' }
+      ],
+      newMidHost: 'UOB',
+      referenceCheck: false
+    },
+    // APH sheet CMP-073 (TD-14 "ACS + HLB rows"), CMP-074 (MID with letters, bad email, duplicate business name, postcode
+    // with letters), CMP-075 (CIMB row)
+    bulkUpload: {
+      validHosts: [
+        { code: 'ACS', midHeader: 'ACS Retail MID', cardSchemes: 'Aeon Visa;Aeon Mastercard' },
+        { code: 'HLB', midHeader: 'HLB Retail MID', cardSchemes: 'HLB Visa;HLB Mastercard' }
+      ],
+      cimbHost: { code: 'CIMB', midHeader: 'CIMB Retail MID', cardSchemes: 'CIMB Visa;CIMB Mastercard' },
+      invalid: [
+        { label: 'MID with letters', header: '@mid', value: 'ABC123456789012' },
+        { label: 'bad email', header: 'Authoriser Email', value: 'not-an-email' },
+        { label: 'duplicate business name', header: 'Business Name', value: '@td06' },
+        { label: 'postcode with letters', header: 'Post code', value: '3400A' }
+      ],
+      edit: false
     },
     // APH sheet CMP-033 (QA Lead 22 Nov: follow FassBayar limits) and CMP-034 Test Data
     companyValidation: {
@@ -491,6 +553,46 @@ export const portals: Record<Portal, PortalProfile> = {
       applicationIdentifier: { default: 'Fasspay Bayar', pick: 'NTech' },
       qrType: { default: 'Merchant Scan', pick: 'Customer Scan' },
       facepayNeedsQr: false
+    },
+    // FB sheet CMP-061 (Business Short Name, City, contact number, bank account, Maximum Charged Amount per Day) and CMP-103
+    // Field IDs 002 (DBA), 007-009, 014, 015, 017, 019, 022, 024, 025, 027-029
+    editCases: {
+      update: { businessShortName: 'TEST AUTO EDIT', city: 'Petaling Jaya', contact_body: '12345679', businessBankAccountNo: '22222222222222', maxAmountPerDay: '888888' },
+      updateLabels: { maxAmountPerDay: 'Maximum Charged Amount per Day' },
+      mandatory: [
+        { name: 'dba0', label: 'DBA (MID row 1)', error: 'dba0Error' },
+        { name: 'businessName', label: 'Business Name', error: 'businessNameError' },
+        { name: 'businessShortName', label: 'Business Short Name', error: 'businessShortNameError' },
+        { name: 'businessRegistrationNo', label: 'Business Registration Number (BRN)', error: 'businessRegistrationNoError' },
+        { name: 'postcode', label: 'Postcode', error: 'postcodeError' },
+        { name: 'city', label: 'City', error: 'cityError' },
+        { name: 'businessContact', label: 'Business Contact No.', error: 'businessContactError' },
+        { name: 'fullName', label: 'Name', error: 'fullNameError' },
+        { name: 'email', label: 'Email Address', error: 'emailError' },
+        { name: 'businessBankAccountNo', label: 'Business Bank Account No.', error: 'businessBankAccountNoError' },
+        { name: 'businessBankAccountHolderName', label: 'Business Bank Account Holder Name', error: 'businessBankAccountHolderNameError' },
+        { name: 'maxAmountPerTransac', label: 'Maximum Charged Amount per Transaction', error: 'maxAmountPerTransacError' },
+        { name: 'maxAmountPerDay', label: 'Maximum Charged Amount per Day', error: 'maxAmountPerDayError' },
+        { name: 'maxAmountPerMonth', label: 'Maximum Charged Amount per Month', error: 'maxAmountPerMonthError' }
+      ],
+      newMidHost: 'UOB',
+      referenceCheck: true
+    },
+    // FB sheet CMP-073 (TD-14 "3 rows, 3 hosts"), CMP-074 (duplicate business name, bad MID length, invalid MCC, special
+    // field > 100), CMP-077 / 078 (Bulk Company Upload (Edit))
+    bulkUpload: {
+      validHosts: [
+        { code: 'ACS', midHeader: 'ACS Retail MID', cardSchemes: 'Aeon Visa;Aeon Mastercard' },
+        { code: 'HLB', midHeader: 'HLB Retail MID', cardSchemes: 'HLB VISA;HLB Mastercard' },
+        { code: 'UOB', midHeader: 'UOB Retail MID', cardSchemes: 'UOB Visa;UOB Mastercard' }
+      ],
+      invalid: [
+        { label: 'duplicate business name', header: 'Business Name', value: '@td06' },
+        { label: 'bad MID length (14 digits)', header: '@mid', value: '12345678901234' },
+        { label: 'invalid MCC', header: 'Merchant Category Code', value: 'ABCD' },
+        { label: 'special field over 100 characters', header: 'Reference1', value: 'R'.repeat(101) }
+      ],
+      edit: true
     },
     // FB sheet CMP-033 Field IDs (053 .. 099) and CMP-034 runs. FB remark: the email rule rejects upper-case domains and
     // TLDs over 4 letters - "confirm that is intended" -> recorded, not judged
