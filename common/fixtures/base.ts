@@ -14,6 +14,8 @@ import { ReadersPage } from '../pages/ReadersPage';
 import { CompanyDetailsPage } from '../pages/CompanyDetailsPage';
 import { EditCompanyPage } from '../pages/EditCompanyPage';
 import { ParentCompanySummaryPage } from '../pages/ParentCompanySummaryPage';
+import { AddParentCompanyFormPage } from '../pages/AddParentCompanyFormPage';
+import { EditParentCompanyPage } from '../pages/EditParentCompanyPage';
 import { MobileUsersPage } from '../pages/MobileUsersPage';
 import { ReinstateFormPage } from '../pages/ReinstateFormPage';
 import { MobileAppSettingsPage } from '../pages/MobileAppSettingsPage';
@@ -44,6 +46,8 @@ type SharedPages = {
   companyDetailsPage: CompanyDetailsPage;
   editCompanyPage: EditCompanyPage;
   parentCompanySummaryPage: ParentCompanySummaryPage;
+  addParentCompanyFormPage: AddParentCompanyFormPage;
+  editParentCompanyPage: EditParentCompanyPage;
   mobileUsersPage: MobileUsersPage;
   reinstateFormPage: ReinstateFormPage;
   mobileAppSettingsPage: MobileAppSettingsPage;
@@ -70,6 +74,8 @@ export const test = base.extend<SharedPages & AutoFixtures>({
   companyDetailsPage: async ({ page }, use) => { await use(new CompanyDetailsPage(page)); },
   editCompanyPage: async ({ page }, use) => { await use(new EditCompanyPage(page)); },
   parentCompanySummaryPage: async ({ page }, use) => { await use(new ParentCompanySummaryPage(page)); },
+  addParentCompanyFormPage: async ({ page }, use) => { await use(new AddParentCompanyFormPage(page)); },
+  editParentCompanyPage: async ({ page }, use) => { await use(new EditParentCompanyPage(page)); },
   mobileUsersPage: async ({ page }, use) => { await use(new MobileUsersPage(page)); },
   reinstateFormPage: async ({ page }, use) => { await use(new ReinstateFormPage(page)); },
   mobileAppSettingsPage: async ({ page }, use) => { await use(new MobileAppSettingsPage(page)); },

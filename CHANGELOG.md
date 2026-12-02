@@ -33,6 +33,7 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-12-02 14:32: TC-COMP-075 / 076 (CMP-080 Add a Parent Company, CMP-081 parent field rules)](#2026-12-02-1432-tc-comp-075--076-cmp-080-add-a-parent-company-cmp-081-parent-field-rules)
 - [2026-12-02 11:35: Workbook sync keeps the SharePoint properties (APH stuck on Sync pending)](#2026-12-02-1135-workbook-sync-keeps-the-sharepoint-properties-aph-stuck-on-sync-pending)
 - [2026-12-02 10:55: Add a Company create tests keep a Company Details screenshot (proof of creation)](#2026-12-02-1055-add-a-company-create-tests-keep-a-company-details-screenshot-proof-of-creation)
 - [2026-12-02 10:44: TC-COMP-074 (CMP-101 one company, a MID on every host); card-scheme picker retries a missed Enter](#2026-12-02-1044-tc-comp-074-cmp-101-one-company-a-mid-on-every-host-card-scheme-picker-retries-a-missed-enter)
@@ -186,6 +187,48 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-11-18: Structure built: one codebase, two portals](#2026-11-18-structure-built-one-codebase-two-portals)
 
 ---
+
+### 2026-12-02 14:32: TC-COMP-075 / 076 (CMP-080 Add a Parent Company, CMP-081 parent field rules)
+
+**Why:** Kai Wen asked to dry run APH CMP-080 and CMP-081 and code them in the agreed structure, asking (not assuming) on anything unclear.
+
+**Dry run** (`explore/scan/addParentCompany.scan.ts`, APH and Fassbayar, Submit / Back only, Confirm never clicked):
+- Add a Parent Company (`/company/registerMasterMerchant`): Business + Authoriser details (same ids as Add a Company), Merchant Type radios **Master Merchant** (default) / **HQ Merchant**, no MID section. Fassbayar also has SST, TIN and SSO (optional). Submit asks `POST /company/checkParentMerchantItemsAvailability`.
+- Both types reach Review & Confirm; Review shows the Merchant Type.
+- Add: City 16, Postcode 4 refused ("Please enter valid City / Postcode"); contact box stops at 8; an existing parent name -> "Duplicated. Not Available".
+- **Contact 7 digits is accepted** (Add + Edit, both portals). The first run typed `1234567`, the box's hint value, which the portal treats as empty.
+- Edit Parent (`/company/editParentCompany`, from Parent Company Details > Edit Company Details): **City 16 accepted**; contact box maxlength 12; 9 digits refused on APH, **accepted on Fassbayar**. Reloading the (POSTed) edit page crashed the browser: every run opens it again.
+- Parent Company Summary search -> `/company/searchParent?search=<name>`.
+
+**Decisions (Kai Wen, 2 Dec):** 080 creates both parents, the email (NTF-04, TD-18 mailbox = `ADM_TEST_EMAIL`) is a human-action item; 081 follows the portal with a remark for contact 7, Edit City 16 and Fassbayar Edit contact 9; Edit contact checked by behaviour only (maxlength 12 noted); the Edit runs open the parent 080 created.
+
+| File / folder | Change |
+|---|---|
+| `explore/scan/addParentCompany.scan.ts` | New: dry run (SCAN_STEP inventory / runs / search; SKIP_ADD, SCAN_ONLY) |
+| `common/creation/parentCompanyData.ts` | New: `createParentCompany(merchantType)` (business / authoriser from the Add a Company generator, email `ADM_TEST_EMAIL`) |
+| `common/pages/AddParentCompanyFormPage.ts` | New (extends AddCompanyFormPage): open, fillParent, setField, submitParent (messages or Review), reviewText, backToForm, confirmParent |
+| `common/pages/EditParentCompanyPage.ts` | New (extends AddParentCompanyFormPage): openFromDetails, maxLength |
+| `common/pages/ParentCompanySummaryPage.ts` | Changed (added): `searchParent(name)` |
+| `common/fixtures/base.ts` | Changed (added): fixtures `addParentCompanyFormPage`, `editParentCompanyPage` |
+| `portals.config.ts` | Changed (added): `companyScreens.parentEditContact9` (APH refused, Fassbayar accepted) |
+| `common/tests/allCompanies/parentCompany.spec.ts` | Changed (added): **TC-COMP-075** (Tier S, Smoke, creates 2 parents), **TC-COMP-076** (Tier F, Submit only) |
+| `report-notes/uat-aph/sheet_links.json`, `report-notes/uat-fassbayar/sheet_links.json` | Changed: CMP-080 / 081 (APH rows 85 / 86, Fassbayar 96 / 97) |
+| `README.md`, `.gitignore` | Changed: module row; scan output ignored |
+
+Checked: TC-COMP-076 alone on APH passed (Add runs, 34 s; Edit runs need 075 in the same run). **TC-COMP-075 not run** (creates 2 parent companies; Kai Wen runs).
+
+**Key code**
+```ts
+for (const type of PARENT_MERCHANT_TYPES) { ... await form.fillParent(d); const r = await form.submitParent(); ... await form.confirmParent(name);
+  const row = await pc.searchParent(name); ... expect.soft(await pc.detailsMerchantType()).toBe(type); }
+{ label: 'Contact 9 digits', ..., accepted: PORTAL_PROFILE.companyScreens.parentEditContact9 === 'accepted' }
+```
+
+**How to run / check** (075 creates 2 parent companies)
+```powershell
+$env:ENV_NAME='UAT-APH'; $env:DEMO='false'; npx playwright test -g "Add a Parent Company as|Parent company field rules" --workers=1 --list
+$env:ENV_NAME='UAT-APH'; $env:DEMO='false'; npx playwright test -g "Add a Parent Company as|Parent company field rules" --workers=1
+```
 
 ### 2026-12-02 11:35: Workbook sync keeps the SharePoint properties (APH stuck on Sync pending)
 

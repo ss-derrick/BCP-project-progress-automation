@@ -143,6 +143,9 @@ export interface CompanyScreenRules {
   // Parent Company Summary (APH SCR-CMP-S19, Fassbayar SCR-CMP-S05)
   parentStatuses: string[];
   parentListMerchantType: boolean;  // true = the list's Merchant Type column is filled; false = blank (shown on View Details only)
+  // Edit Parent Company (CMP-081): what the portal does with a 9-digit authoriser contact (the box allows 12 there).
+  // Dry run 2 Dec 2026: APH refuses it, Fassbayar accepts it; Kai Wen 2 Dec: follow the portal, remark on Fassbayar.
+  parentEditContact9: 'refused' | 'accepted';
   // Add a Company (CMP-007, TC-COMP-042): Field Registry rows where Kai Wen decided the PORTAL is right. Per Field ID,
   // the registry values that are replaced (e.g. default: '' = no default expected) and why (shown as a finding).
   registryDecisions: Record<string, { default?: string; options?: string; maxlength?: string; hint?: string; why: string }>;
@@ -368,6 +371,7 @@ export const portals: Record<Portal, PortalProfile> = {
       parentStatuses: ['Select One', 'Active', 'Suspended'],   // FR-CMP-S19-004
       // APH list leaves Merchant Type blank; each parent's View Details shows it. Kai Wen 30 Nov 2026: portal correct (CMP-079)
       parentListMerchantType: false,
+      parentEditContact9: 'refused',   // "Please enter valid Contact" (dry run 2 Dec 2026)
       registryDecisions: {
         // Kai Wen 1 Dec 2026: portal correct. Service Provider defaults to Aeon Credit; no card scheme is pre-selected
         'FR-CMP-S02-005': { default: '', why: 'the sheet says default "VISA"; Kai Wen 1 Dec 2026: the portal is correct (Service Provider Aeon Credit, no card scheme pre-selected)' }
@@ -563,6 +567,7 @@ export const portals: Record<Portal, PortalProfile> = {
         'Please enter valid Email', 'Please enter valid User ID Prefix', 'Please enter valid MID', 'Please enter valid DBA', 'Invalid payment type'],
       parentStatuses: ['Select One', 'Active', 'Suspended', 'Disabled'],   // FR-CMP-S05-002
       parentListMerchantType: true,   // Fassbayar list shows Master / HQ Merchant (25 Nov run)
+      parentEditContact9: 'accepted',   // Review opens (dry run 2 Dec 2026); remark (Kai Wen 2 Dec)
       registryDecisions: {}
     },
     auth: { lockoutUser: 'ZifvhxMD', viewerUser: 'ICynadCm', wrongPasswordUser: 'TD-01' },      // Fassbayar Test Data TD-03 / TD-02

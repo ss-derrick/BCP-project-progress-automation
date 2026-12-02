@@ -43,6 +43,20 @@ export class ParentCompanySummaryPage extends CompanySummaryPage {
     return text.match(/Merchant Type\s*\n\s*([^\n]+)/)?.[1].trim() ?? '';
   }
 
+  // Search box (Name of Business / Authoriser) -> /company/searchParent?search=<name> (scan 2 Dec 2026); the row of that
+  // business name. Status shows in capitals there ("ACTIVE").
+  async searchParent(businessName: string): Promise<Locator> {
+    await this.scrollToElement(this.searchInput);
+    await this.typeInto(this.searchInput, businessName);
+    await this.searchButton.click();
+    await this.page.waitForURL(/\/company\/searchParent\?search=/, { timeout: Timeouts.pageLoad });
+    // names made by the tests carry a timestamp, so the text is unique
+    const row = this.rows.filter({ hasText: businessName }).first();
+    await expect(row, `parent company "${businessName}" on Parent Company Summary`).toBeVisible({ timeout: Timeouts.pageLoad });
+    await this.captureScreen(`Parent Company Summary - search ${businessName}`);
+    return row;
+  }
+
   // Every row on the page shown (first page of the list)
   async readParentRows(): Promise<ParentRow[]> {
     const out: ParentRow[] = [];
