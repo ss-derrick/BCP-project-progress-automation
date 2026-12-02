@@ -16,6 +16,14 @@ export const PARENT_QUICKLINKS = ['View Details', 'Link Companies', 'Unlink Comp
 // "Only Master/HQ merchants listed" (CMP-079 expected result; Merchant Type options of Add a Parent Company)
 export const PARENT_MERCHANT_TYPES = ['Master Merchant', 'HQ Merchant'];
 
+// Parent Company Details (/company/viewParentCompanyDetails), APH Field Registry SCR-CMP-S22 (CMP-082): labels, sections
+// and buttons; a portal's labels it does not show are taken out (portals.config.ts companyScreens.parentDetailsNotShown)
+export const PARENT_DETAILS_LABELS = ['Link Companies', 'Parent Company Details', 'Edit Company Details', 'Status History >>',
+  'Business Details', 'Business Name', 'Business Short Name', 'Business Registration Number (BRN)', 'Business Registration Address',
+  'Postcode', 'City', 'Region / State', 'Business Contact No.', 'Authoriser Details', 'User ID', 'Salutation', 'Name',
+  'Contact No.', 'Email Address', 'Business Configurations', 'Application Identifier', 'Merchant Type',
+  'API Authentication Setting', 'Enable API Authentication Setting'];
+
 export interface ParentRow { businessName: string; authoriser: string; status: string; merchantType: string; date: string }
 
 export class ParentCompanySummaryPage extends CompanySummaryPage {
@@ -55,6 +63,23 @@ export class ParentCompanySummaryPage extends CompanySummaryPage {
     await expect(row, `parent company "${businessName}" on Parent Company Summary`).toBeVisible({ timeout: Timeouts.pageLoad });
     await this.captureScreen(`Parent Company Summary - search ${businessName}`);
     return row;
+  }
+
+  // Parent Company Details page text, whitespace folded ("Activation Date: 02 Dec 2026", "Business Short Name X", ...)
+  async detailsText(): Promise<string> {
+    await expect(this.page).toHaveURL(/\/company\/viewParentCompanyDetails/, { timeout: Timeouts.pageLoad });
+    return (await this.main.innerText()).replace(/\s+/g, ' ').trim();
+  }
+
+  // Parent Company Details labels: each label as a line of its own on the page
+  async detailsLabels(): Promise<string[]> {
+    const lines = (await this.main.innerText()).split('\n').map((l) => l.replace(/\s+/g, ' ').trim()).filter(Boolean);
+    return PARENT_DETAILS_LABELS.filter((l) => lines.some((x) => x === l || x.startsWith(`${l}:`)));
+  }
+
+  // Quicklink option of a row matching a pattern (e.g. /Reinstate/), '' when there is none
+  async quicklinkMatching(row: Locator, pattern: RegExp): Promise<string> {
+    return (await this.quicklinkOptions(row)).find((o) => pattern.test(o)) ?? '';
   }
 
   // Every row on the page shown (first page of the list)

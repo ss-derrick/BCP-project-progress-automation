@@ -114,3 +114,22 @@ export const workingCompanies: Record<string, WorkingCompany> = {
 };
 export const workingCompanyFor = (env: string): WorkingCompany | undefined =>
   Object.entries(workingCompanies).find(([name]) => name.toUpperCase() === env.toUpperCase())?.[1];
+
+// Parent company cases CMP-082 / 083 (Kai Wen 2 Dec 2026). referenceParents = TD-09, view only (Parent Company Details
+// labels). editParent: a parent the TESTS created (TC-COMP-075, 2 Dec), its Business Short Name is changed and saved.
+// suspendParent: suspended and reinstated by the test, with linkCompanies linked to it (linked once, then kept).
+export interface ParentTestData { referenceParents: string[]; editParent: string; suspendParent: string; linkCompanies: string[]; note: string }
+
+export const parentTestData: Record<string, ParentTestData> = {
+  'UAT-APH': {
+    referenceParents: ['APH MM 261117160905', 'APH HQ 261117160916'],
+    editParent: 'Cahaya Baru 261202143437',
+    suspendParent: 'testingparentcompany1',
+    linkCompanies: ['QA HLB Test 0113', 'QA HLB Test 0114'],
+    note: 'Kai Wen 2 Dec 2026'
+  }
+  // 'UAT-FASSBAYAR': TD-09 = Master "parent B", HQ "HQ HQ BHD"; edit / suspend parent and the 2 companies to link: to be provided by Kai Wen
+};
+
+export const parentTestDataFor = (env: string): ParentTestData | undefined =>
+  Object.entries(parentTestData).find(([name]) => name.toUpperCase() === env.toUpperCase())?.[1];

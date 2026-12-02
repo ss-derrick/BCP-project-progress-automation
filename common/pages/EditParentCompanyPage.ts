@@ -21,6 +21,14 @@ export class EditParentCompanyPage extends AddParentCompanyFormPage {
     await this.page.waitForLoadState('load');
   }
 
+  // Confirm on Review & Confirm = SAVES the edit (CMP-082 only, on a parent the tests created)
+  async confirmEdit(): Promise<void> {
+    await this.confirmButton.click();
+    await this.page.waitForLoadState('load', { timeout: Timeouts.pageLoad });
+    await this.page.waitForTimeout(1_500);
+    await this.captureScreen('Edit Parent Company - after Confirm');
+  }
+
   async maxLength(id: string): Promise<string> {
     return (await this.page.locator(`#${id}`).getAttribute('maxlength')) ?? '';
   }

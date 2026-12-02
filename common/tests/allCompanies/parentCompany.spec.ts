@@ -1,16 +1,20 @@
 import { test, expect } from '../../fixtures/base';
 import { testCase } from '../../utils/testCase';
 import { loginAs } from '../../flows/loginFlow';
-import { PORTAL_PROFILE } from '../../../portals.config';
+import { PORTAL_PROFILE, ENV_NAME } from '../../../portals.config';
 import { portalDate } from '../../pages/AdministratorPage';
 import {
-  PARENT_SEARCH_HINT, PARENT_SECTION, PARENT_COLUMNS, PARENT_QUICKLINKS, PARENT_MERCHANT_TYPES
+  PARENT_SEARCH_HINT, PARENT_SECTION, PARENT_COLUMNS, PARENT_QUICKLINKS, PARENT_MERCHANT_TYPES, PARENT_DETAILS_LABELS
 } from '../../pages/ParentCompanySummaryPage';
 import { PARENT_DUPLICATE_NAME } from '../../pages/AddParentCompanyFormPage';
 import { createParentCompany, type MerchantType } from '../../creation/parentCompanyData';
+import { parentTestDataFor } from '../../testdata/knownCompanies';
+import { requireUatChanges, UAT_CHANGES_ALLOWED } from '../../utils/uatChanges';
 
 // All Companies > Parent Company Summary - SHARED: runs on APH and Fassbayar.
 // TC-COMP-012 is read-only. TC-COMP-075 CREATES two parent companies; TC-COMP-076 presses Submit only (never Confirm).
+// TC-COMP-077 SAVES an edit on a test parent; TC-COMP-078 links 2 companies to a test parent, suspends and reinstates it
+// (both only with ADM_ALLOW_UAT_CHANGES=true).
 // Status options differ per portal: portals.config.ts companyScreens.parentStatuses.
 
 const MODULE = 'All Companies';
@@ -221,6 +225,145 @@ test.describe('All Companies > Parent Company Summary', { tag: '@parent-company'
           if (run.remark) note(run.remark);
           if (r.review) await edit.backToForm();   // never Confirm
         });
+      }
+    }
+  );
+
+  // ---------- Parent Company Details / Edit, Suspend / Reinstate (dry run 2 Dec 2026: explore/scan/parentDetailsActions.scan.ts) ----------
+  // Test data per portal: knownCompanies.ts parentTestData (Kai Wen 2 Dec 2026; Fassbayar to be provided).
+
+  // Baseline TC-APH-BP-CMP-082 / TC-FB-BP-CMP-082 (Tier R (Regression), Positive). !! SAVES a Business Short Name change
+  // on the edit test parent (a parent the tests created). TD-09 reference parents are only read.
+  test(
+    'Parent Company Details and Edit show the expected fields; edit saves',
+    testCase({ id: 'TC-COMP-077', module: MODULE, priority: 'Medium' }),
+    async ({ loginPage, consolePage, homePage, parentCompanySummaryPage: pc, editParentCompanyPage: edit }) => {
+      requireUatChanges('saves a Business Short Name change on the edit test parent');
+      const data = parentTestDataFor(ENV_NAME);
+      test.skip(!data, `Not verified on ${ENV_NAME}: parent test data to be provided (knownCompanies.ts parentTestData)`);
+      const { referenceParents, editParent } = data!;
+      const notShown = PORTAL_PROFILE.companyScreens.parentDetailsNotShown;
+      const expected = PARENT_DETAILS_LABELS.filter((l) => !notShown.includes(l));
+      if (notShown.length) test.info().annotations.push({ type: 'finding', description:
+        `Parent Company Details does not show ${notShown.join(', ')} (Field Registry lists it). Kai Wen 2 Dec 2026: follow the portal` });
+      await loginAs({ loginPage, consolePage });
+
+      for (const name of referenceParents) {
+        await test.step(`TD-09 "${name}": Parent Company Details labels (read only)`, async () => {
+          await homePage.openAllCompanies();
+          await pc.open();
+          await pc.quicklinkGo(await pc.searchParent(name), 'View Details');
+          expect.soft(await pc.detailsLabels(), `Parent Company Details labels of ${name}`).toEqual(expected);
+          expect.soft(await pc.detailsText(), 'Business Name').toContain(`Business Name ${name}`);
+          await pc.captureScreen(`Parent Company Details - ${name}`);
+        });
+      }
+
+      const newShort = `QAEdit${new Date().toISOString().replace(/\D/g, '').slice(2, 14)}`;   // 18 characters, unique
+      await test.step(`"${editParent}": Edit Company Details, Business Short Name -> ${newShort}, Submit, Confirm (saves)`, async () => {
+        await homePage.openAllCompanies();
+        await pc.open();
+        await pc.quicklinkGo(await pc.searchParent(editParent), 'View Details');
+        expect.soft(await pc.detailsLabels(), `Parent Company Details labels of ${editParent}`).toEqual(expected);
+        await edit.openFromDetails();
+        await edit.setField('businessShortName', newShort);
+        const r = await edit.submitParent();
+        expect(r.errors, 'form messages after Submit').toEqual([]);
+        expect(r.review, 'Review & Confirm opened').toBe(true);
+        expect(await edit.reviewText(), 'Review: new Business Short Name').toContain(`Business Short Name ${newShort}`);
+        await edit.confirmEdit();
+      });
+      await test.step(`Parent Company Details shows Business Short Name ${newShort}`, async () => {
+        await homePage.openAllCompanies();
+        await pc.open();
+        await pc.quicklinkGo(await pc.searchParent(editParent), 'View Details');
+        expect(await pc.detailsText(), 'saved and shown').toContain(`Business Short Name ${newShort}`);
+        await pc.captureScreen(`Parent Company Details - ${editParent} after the edit`);
+      });
+    }
+  );
+
+  // Baseline TC-APH-BP-CMP-083 / TC-FB-BP-CMP-083 (Tier R (Regression), Positive). !! LINKS the 2 test companies to the
+  // suspend test parent (once; kept linked), SUSPENDS the parent and REINSTATES it (always reinstated at the end).
+  // Linked companies must stay Active (no status cascade, QA Lead 19 Nov).
+  test(
+    'Suspend and reinstate a parent company; linked companies keep their status',
+    testCase({ id: 'TC-COMP-078', module: MODULE, priority: 'Medium' }),
+    async ({ loginPage, consolePage, homePage, parentCompanySummaryPage: pc, linkCompaniesPage: link, companySummaryPage: cs, reinstateFormPage: rf }) => {
+      requireUatChanges('links 2 companies to the suspend test parent, suspends and reinstates it');
+      const data = parentTestDataFor(ENV_NAME);
+      test.skip(!data, `Not verified on ${ENV_NAME}: parent test data to be provided (knownCompanies.ts parentTestData)`);
+      const { suspendParent: parent, linkCompanies } = data!;
+      test.setTimeout(600_000);
+      const openParentRow = async () => { await homePage.openAllCompanies(); await pc.open(); return pc.searchParent(parent); };
+      await loginAs({ loginPage, consolePage });
+
+      try {
+        await test.step(`"${parent}" has ${linkCompanies.join(' + ')} linked (linked now if not yet)`, async () => {
+          await pc.quicklinkGo(await openParentRow(), 'Unlink Companies');
+          await link.expectOpened('Unlink Companies');
+          const linked = await link.availableNames();
+          const missing = linkCompanies.filter((n) => !linked.some((l) => l.includes(n)));
+          test.info().annotations.push({ type: 'info', description: `Linked before the test: ${linked.join(', ') || 'none'}` });
+          if (missing.length) {
+            await pc.quicklinkGo(await openParentRow(), 'Link Companies');
+            await link.expectOpened('Link Companies');
+            await link.choose(missing);
+            await link.submitAndConfirm(missing);
+            await pc.quicklinkGo(await openParentRow(), 'Unlink Companies');
+            const now = await link.availableNames();
+            for (const n of linkCompanies) expect(now.join(' | '), `${n} linked to ${parent}`).toContain(n);
+          }
+        });
+
+        await test.step(`Quicklink Suspend Company Access: Reason High Risk, remarks, Submit`, async () => {
+          await pc.quicklinkGo(await openParentRow(), 'Suspend Company Access');
+          await rf.submitWith('Suspend Company Access', 'High Risk', 'QA baseline parent suspend (CMP-083)');
+        });
+        await test.step(`"${parent}" Suspended (list + Quicklink Reinstate); Details show Suspended Date: ${portalDate()}`, async () => {
+          const row = await openParentRow();
+          expect.soft((await pc.readParentRow(row)).status, 'list Status').toMatch(/^suspended$/i);
+          expect.soft(await pc.quicklinkMatching(row, /Reinstate/i), 'Quicklink Reinstate Company Access').not.toBe('');
+          await pc.quicklinkGo(row, 'View Details');
+          expect.soft(await pc.detailsText(), 'Suspended Date').toContain(`Suspended Date: ${portalDate()}`);
+          await pc.captureScreen(`Parent Company Details - ${parent} suspended`);
+        });
+        await test.step(`Linked companies stay Active: ${linkCompanies.join(', ')}`, async () => {
+          for (const n of linkCompanies) {
+            await homePage.openAllCompanies();
+            await cs.search(n);
+            expect.soft((await cs.readRow(cs.row(n).first())).status, `${n} status`).toMatch(/^active$/i);
+          }
+          await cs.captureScreen(`All Companies - ${linkCompanies[linkCompanies.length - 1]} still Active`);
+        });
+
+        await test.step('Quicklink Reinstate Company Access: Reason Reinstate, remarks, Submit', async () => {
+          const row = await openParentRow();
+          await pc.quicklinkGo(row, await pc.quicklinkMatching(row, /Reinstate/i));
+          await rf.submitWith('Reinstate Company Access', 'Reinstate', 'QA baseline parent reinstate (CMP-083)');
+        });
+        await test.step(`"${parent}" Active again; Details show Activation Date: ${portalDate()}; linked companies Active`, async () => {
+          const row = await openParentRow();
+          expect.soft((await pc.readParentRow(row)).status, 'list Status').toMatch(/^active$/i);
+          await pc.quicklinkGo(row, 'View Details');
+          expect.soft(await pc.detailsText(), 'Activation Date').toContain(`Activation Date: ${portalDate()}`);
+          await pc.captureScreen(`Parent Company Details - ${parent} reinstated`);
+          for (const n of linkCompanies) {
+            await homePage.openAllCompanies();
+            await cs.search(n);
+            expect.soft((await cs.readRow(cs.row(n).first())).status, `${n} status`).toMatch(/^active$/i);
+          }
+        });
+      } finally {
+        // never leave the test parent suspended
+        if (UAT_CHANGES_ALLOWED) {
+          const row = await openParentRow().catch(() => undefined);
+          const reinstate = row ? await pc.quicklinkMatching(row, /Reinstate/i).catch(() => '') : '';
+          if (row && reinstate) {
+            await pc.quicklinkGo(row, reinstate);
+            await rf.submitWith('Reinstate Company Access', 'Reinstate', 'QA baseline cleanup').catch(() => undefined);
+          }
+        }
       }
     }
   );

@@ -33,6 +33,7 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-12-02 15:33: TC-COMP-077 / 078 (CMP-082 parent details + edit, CMP-083 suspend / reinstate a parent)](#2026-12-02-1533-tc-comp-077--078-cmp-082-parent-details--edit-cmp-083-suspend--reinstate-a-parent)
 - [2026-12-02 14:32: TC-COMP-075 / 076 (CMP-080 Add a Parent Company, CMP-081 parent field rules)](#2026-12-02-1432-tc-comp-075--076-cmp-080-add-a-parent-company-cmp-081-parent-field-rules)
 - [2026-12-02 11:35: Workbook sync keeps the SharePoint properties (APH stuck on Sync pending)](#2026-12-02-1135-workbook-sync-keeps-the-sharepoint-properties-aph-stuck-on-sync-pending)
 - [2026-12-02 10:55: Add a Company create tests keep a Company Details screenshot (proof of creation)](#2026-12-02-1055-add-a-company-create-tests-keep-a-company-details-screenshot-proof-of-creation)
@@ -187,6 +188,47 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-11-18: Structure built: one codebase, two portals](#2026-11-18-structure-built-one-codebase-two-portals)
 
 ---
+
+### 2026-12-02 15:33: TC-COMP-077 / 078 (CMP-082 parent details + edit, CMP-083 suspend / reinstate a parent)
+
+**Why:** Kai Wen asked to dry run APH CMP-082 / 083 and code them in the agreed structure (asking, not assuming).
+
+**Dry run** (`explore/scan/parentDetailsActions.scan.ts`, APH; nothing saved: Edit to Review then Back, Suspend / Link only opened or Back):
+- Parent Company Details (TD-09 "APH MM 261117160905" / "APH HQ 261117160916"): all S22 labels except **Application Identifier** (FR-CMP-S22-021, not on APH); Activation Date in the header; buttons Link Companies, Edit Company Details, Status History >>.
+- Edit (`/company/editParentCompany`): Business Short Name changed -> Submit (`POST /company/checkItemsAvailabilityEdit`) -> Review shows it.
+- Suspend Company Access (`/company/suspendParentCompany`): Effective Date, Reason High Risk / Others, Remarks 250 + counter; **Submit saves** (Details > Complete, no review).
+- Link Companies: two-sided picker (~980 companies; p.AddOne "Add Selected") -> Submit -> Review -> Confirm. testingparentcompany1 had no linked company; QA HLB Test 0113 / 0114 Active and offered.
+- Filtering Parent Company Summary by Suspended crashed the browser (3 tries): the Reinstate form was not seen; the test reaches it on its own suspended parent (Field Registry S27: Reason "Reinstate", Remarks).
+
+**Decisions (Kai Wen, 2 Dec):** 083 parent = **testingparentcompany1**, link **QA HLB Test 0114** + **QA HLB Test 0113**; 082 may save an edit on a test-created parent; Application Identifier: follow the portal (finding).
+
+| File / folder | Change |
+|---|---|
+| `explore/scan/parentDetailsActions.scan.ts` | New: dry run (SCAN_REFERENCE, SCAN_PARENT, SCAN_LINK, SCAN_LINK_ONLY, SCAN_SKIP_SUSPENDED) |
+| `common/pages/LinkCompaniesPage.ts` | New (extends AddParentCompanyFormPage): expectOpened, availableNames, choose, submitAndConfirm |
+| `common/pages/ParentCompanySummaryPage.ts` | Changed (added): `PARENT_DETAILS_LABELS`, detailsText, detailsLabels, quicklinkMatching |
+| `common/pages/EditParentCompanyPage.ts` | Changed (added): confirmEdit |
+| `common/testdata/knownCompanies.ts` | Changed (added): `parentTestData` (APH) |
+| `portals.config.ts` | Changed (added): `companyScreens.parentDetailsNotShown` (APH Application Identifier) |
+| `common/fixtures/base.ts` | Changed (added): fixture `linkCompaniesPage` |
+| `common/tests/allCompanies/parentCompany.spec.ts` | Changed (added): **TC-COMP-077** (Tier R), **TC-COMP-078** (Tier R); both `requireUatChanges`; Suspend / Reinstate through `ReinstateFormPage.submitWith` |
+| `report-notes/*/sheet_links.json` | Changed: CMP-082 / 083 (APH rows 87 / 88, Fassbayar 98 / 99) |
+| `README.md`, `.gitignore` | Changed: module row; scan output ignored |
+
+Not run (they change UAT data; Kai Wen runs). Fassbayar: skipped "Not verified on UAT-Fassbayar" until its parent test data is given.
+
+**Key code**
+```ts
+requireUatChanges('links 2 companies to the suspend test parent, suspends and reinstates it');
+await link.choose(missing); await link.submitAndConfirm(missing);
+await rf.submitWith('Suspend Company Access', 'High Risk', 'QA baseline parent suspend (CMP-083)');
+```
+
+**How to run / check** (changes UAT data: list first)
+```powershell
+$env:ENV_NAME='UAT-APH'; $env:DEMO='false'; $env:ADM_ALLOW_UAT_CHANGES='true'; npx playwright test -g "Parent Company Details and Edit show|Suspend and reinstate a parent company" --workers=1 --list
+$env:ENV_NAME='UAT-APH'; $env:DEMO='false'; $env:ADM_ALLOW_UAT_CHANGES='true'; npx playwright test -g "Parent Company Details and Edit show|Suspend and reinstate a parent company" --workers=1
+```
 
 ### 2026-12-02 14:32: TC-COMP-075 / 076 (CMP-080 Add a Parent Company, CMP-081 parent field rules)
 
