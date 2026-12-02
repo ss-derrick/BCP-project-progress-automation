@@ -50,6 +50,56 @@ def case_status(statuses):
     return "Pass"
 
 
+# ---------- SharePoint document properties (Derrick 30 Nov 2026; back in 2 Dec 2026) ----------
+# A workbook in a SharePoint library carries the library's content type + column values in customXml/ parts.
+# openpyxl drops them when it saves; SharePoint then rejects every upload of the file ("This file has missing or
+# invalid required properties") and OneDrive leaves it on "Sync pending" (APH, 2 Dec 2026). So: take the parts from
+# the workbook before writing (or from the last copy seen, cached in .workbook-ledger/, git-ignored) and put them back.
+CX_TYPE = "application/vnd.openxmlformats-officedocument.customXmlProperties+xml"
+CX_REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/customXml"
+CX_CACHE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".workbook-ledger")
+
+
+def read_custom_xml(path):
+    """{name: bytes} of the customXml/ parts of an .xlsx ({} when none / unreadable)."""
+    import zipfile
+    try:
+        with zipfile.ZipFile(path) as z:
+            return {n: z.read(n) for n in z.namelist() if n.startswith("customXml/")}
+    except (OSError, zipfile.BadZipFile):
+        return {}
+
+
+def put_custom_xml(saved, parts):
+    """Rewrite the saved .xlsx with the customXml parts, their content types and workbook relationships."""
+    import zipfile
+    if not parts:
+        return
+    with zipfile.ZipFile(saved) as z:
+        entries = [(i, z.read(i.filename)) for i in z.infolist()]
+    items = sorted(n for n in parts if re.match(r"customXml/item\d+\.xml$", n))
+    props = sorted(n for n in parts if re.match(r"customXml/itemProps\d+\.xml$", n))
+    out = []
+    for info, data in entries:
+        if info.filename.startswith("customXml/"):
+            continue                                   # replaced by the original parts below
+        if info.filename == "[Content_Types].xml":
+            t = data.decode("utf-8")
+            add = "".join(f'<Override PartName="/{p}" ContentType="{CX_TYPE}"/>' for p in props if f'PartName="/{p}"' not in t)
+            data = t.replace("</Types>", add + "</Types>").encode("utf-8")
+        elif info.filename == "xl/_rels/workbook.xml.rels":
+            t = data.decode("utf-8")
+            add = "".join(f'<Relationship Id="rIdSpCx{i}" Type="{CX_REL}" Target="../{n}"/>'
+                          for i, n in enumerate(items, 1) if f'Target="../{n}"' not in t)
+            data = t.replace("</Relationships>", add + "</Relationships>").encode("utf-8")
+        out.append((info, data))
+    with zipfile.ZipFile(saved, "w", zipfile.ZIP_DEFLATED) as z:
+        for info, data in out:
+            z.writestr(info, data)
+        for n in sorted(parts):
+            z.writestr(n, parts[n])
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--workbook", required=True)
@@ -83,6 +133,18 @@ def main():
     for test_id, links in mapping.get("links", {}).items():
         for link in links:
             ids_by_case.setdefault(link["sheetId"], set()).add(test_id)
+
+    # SharePoint properties of this workbook: from the file itself, else the last copy seen (cache)
+    cx_cache = os.path.join(CX_CACHE_DIR, os.path.splitext(os.path.basename(a.workbook))[0] + ".customXml.json")
+    custom_xml = read_custom_xml(a.workbook)
+    restore = False
+    if custom_xml and not a.dry_run:
+        os.makedirs(CX_CACHE_DIR, exist_ok=True)
+        json.dump({n: v.decode("latin-1") for n, v in custom_xml.items()}, open(cx_cache, "w", encoding="utf-8"))
+    elif not custom_xml and os.path.exists(cx_cache):
+        custom_xml = {n: v.encode("latin-1") for n, v in json.load(open(cx_cache, encoding="utf-8")).items()}
+        restore = True
+        print("[workbook] SharePoint properties were missing from the file: restored from the last copy seen")
 
     wb = load_workbook(a.workbook)
     if sheet_name not in wb.sheetnames:
@@ -156,7 +218,7 @@ def main():
     for case_id in sorted(set(ids_by_case) - set(rows)):
         if case_id not in not_found:
             print(f"[workbook] {case_id}: not in the workbook (check sheet_links.json)")
-    if not written and not ids_changed:
+    if not written and not ids_changed and not restore:
         print("[workbook] nothing to write")
         return 0
     if a.dry_run:
@@ -174,6 +236,7 @@ def main():
     os.close(fd)
     try:
         wb.save(tmp)
+        put_custom_xml(tmp, custom_xml)   # keep the SharePoint properties, or SharePoint rejects the upload
         for attempt in range(1, 7):
             try:
                 shutil.copyfile(tmp, a.workbook)

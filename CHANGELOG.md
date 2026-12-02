@@ -33,6 +33,7 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-12-02 11:35: Workbook sync keeps the SharePoint properties (APH stuck on Sync pending)](#2026-12-02-1135-workbook-sync-keeps-the-sharepoint-properties-aph-stuck-on-sync-pending)
 - [2026-12-02 10:55: Add a Company create tests keep a Company Details screenshot (proof of creation)](#2026-12-02-1055-add-a-company-create-tests-keep-a-company-details-screenshot-proof-of-creation)
 - [2026-12-02 10:44: TC-COMP-074 (CMP-101 one company, a MID on every host); card-scheme picker retries a missed Enter](#2026-12-02-1044-tc-comp-074-cmp-101-one-company-a-mid-on-every-host-card-scheme-picker-retries-a-missed-enter)
 - [2026-12-02 10:00: TC-COMP-072 (CMP-027 same MID, other provider) and TC-COMP-073 (CMP-028 disabled MID)](#2026-12-02-1000-tc-comp-072-cmp-027-same-mid-other-provider-and-tc-comp-073-cmp-028-disabled-mid)
@@ -185,6 +186,29 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-11-18: Structure built: one codebase, two portals](#2026-11-18-structure-built-one-codebase-two-portals)
 
 ---
+
+### 2026-12-02 11:35: Workbook sync keeps the SharePoint properties (APH stuck on Sync pending)
+
+**Why:** Kai Wen ("fix and check", 2 Dec): the APH baseline workbook stayed on OneDrive "Sync pending". Cause found: openpyxl drops the workbook's SharePoint document properties (`customXml/` parts) when the sync saves it; SharePoint then rejects every upload ("missing or invalid required properties"). Every APH write since 10:47 had 0 parts (9 before). Derrick had fixed this on 30 Nov; it went out with his sync on 1 Dec (60b9e2e). Only this part comes back: no ledger, no Excel Online, Kai Wen's sync flow and report unchanged.
+
+| File / folder | Change |
+|---|---|
+| `tools/workbook-results/update_workbook.py` | Changed (added, Derrick's code): `read_custom_xml` / `put_custom_xml`; the properties are read before writing and put back into the saved file; a file that already lost them gets them from the last copy seen (`.workbook-ledger/<workbook>.customXml.json`, git-ignored) |
+
+The APH cache was refreshed from the 10:25 copy (the newest that still had the properties) and `npm run workbook:sync` wrote them back: APH file has 9 parts again, results kept.
+
+**Key code**
+```python
+custom_xml = read_custom_xml(a.workbook)           # or the cache when the file has none
+wb.save(tmp)
+put_custom_xml(tmp, custom_xml)   # keep the SharePoint properties, or SharePoint rejects the upload
+```
+
+**How to run / check**
+```powershell
+npm run workbook:sync
+python -c "import zipfile;print(len([n for n in zipfile.ZipFile(r'%USERPROFILE%\Soft Space Sdn Bhd\Mobile POS - Baseline\APH_System_Portal_Baseline_Test_Cases_v1.1.xlsx').namelist() if n.startswith('customXml')]))"   # 9
+```
 
 ### 2026-12-02 10:55: Add a Company create tests keep a Company Details screenshot (proof of creation)
 
