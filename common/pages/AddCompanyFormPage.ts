@@ -227,7 +227,7 @@ export class AddCompanyFormPage extends BasePage {
     const highlighted = row.locator('.chosen-results li.highlighted');
     const selected = row.locator(`select[name="cardScheme${n}"] option:checked`).filter({ hasText: new RegExp(`^\\s*${scheme}\\s*$`) });
     // Type -> highlighted -> Enter -> really selected, retried TOGETHER: on a slow portal the Enter is sometimes not
-    // taken (30 Nov / 1-2 Dec 2026: TC-COMP-070 / 071 and the CMP-101 dry runs). Never pressed again once selected.
+    // taken (30 Nov / 1-2 Dec 2026: TC-COMP-085 / 071 and the CMP-101 dry runs). Never pressed again once selected.
     await expect(async () => {
       if (await selected.count()) return;
       await search.click();

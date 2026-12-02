@@ -3,7 +3,7 @@
 // NOTHING is saved: Edit goes to Review & Confirm then Back; Suspend, Reinstate and Link Companies are only OPENED
 // (their fields read); no Submit / Confirm on them.
 //   TD-09 reference parents (view only): APH MM 261117160905, APH HQ 261117160916
-//   OWN parent (edit / suspend / link cases): SCAN_PARENT = part of its name, e.g. 261202143437 (TC-COMP-075, 2 Dec)
+//   OWN parent (edit / suspend / link cases): SCAN_PARENT = part of its name, e.g. 261202143437 (TC-COMP-090, 2 Dec)
 //   $env:ENV_NAME='UAT-APH'; $env:SCAN_PARENT='261202143437'; npx playwright test --config explore/scan/scan.config.ts parentDetailsActions
 // Output: explore/scan/results/parentDetailsActions-<env>.json (git-ignored), screenshots test-results/parentDetailsActions-*
 import { test, type Page, type Locator } from '@playwright/test';

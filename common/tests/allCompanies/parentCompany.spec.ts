@@ -12,8 +12,8 @@ import { parentTestDataFor } from '../../testdata/knownCompanies';
 import { requireUatChanges, UAT_CHANGES_ALLOWED } from '../../utils/uatChanges';
 
 // All Companies > Parent Company Summary - SHARED: runs on APH and Fassbayar.
-// TC-COMP-012 is read-only. TC-COMP-075 CREATES two parent companies; TC-COMP-076 presses Submit only (never Confirm).
-// TC-COMP-077 SAVES an edit on a test parent; TC-COMP-078 links 2 companies to a test parent, suspends and reinstates it
+// TC-COMP-012 is read-only. TC-COMP-090 CREATES two parent companies; TC-COMP-091 presses Submit only (never Confirm).
+// TC-COMP-092 SAVES an edit on a test parent; TC-COMP-093 links 2 companies to a test parent, suspends and reinstates it
 // (both only with ADM_ALLOW_UAT_CHANGES=true).
 // Status options differ per portal: portals.config.ts companyScreens.parentStatuses.
 
@@ -87,14 +87,14 @@ test.describe('All Companies > Parent Company Summary', { tag: '@parent-company'
   );
 
   // ---------- Add a Parent Company (dry run 2 Dec 2026: explore/scan/addParentCompany.scan.ts, both portals) ----------
-  // The parent TC-COMP-075 creates is the one TC-COMP-076 opens for its Edit Parent runs (Kai Wen 2 Dec 2026): run both
+  // The parent TC-COMP-090 creates is the one TC-COMP-091 opens for its Edit Parent runs (Kai Wen 2 Dec 2026): run both
   // together (same file, this order):  -g "Add a Parent Company as|Parent company field rules"
   let createdParent = '';
 
   // Baseline TC-APH-BP-CMP-080 / TC-FB-BP-CMP-080 (Tier S (Smoke), Positive). !! CREATES 2 parent companies per run.
   test(
     'Add a Parent Company as Master Merchant and as HQ Merchant',
-    testCase({ id: 'TC-COMP-075', module: MODULE, priority: 'High', suite: ['smoke'], manual: [{
+    testCase({ id: 'TC-COMP-090', module: MODULE, priority: 'High', suite: ['smoke'], manual: [{
       title: 'Welcome email of both new parent companies (NTF-04)',
       reason: 'The email goes to the TD-18 team mailbox (ADM_TEST_EMAIL); the test cannot read a mailbox.',
       handling: 'Open the mailbox and compare subject, body and dynamic values of both emails with NTF-04 in the Notification Registry (no activation code).'
@@ -131,7 +131,7 @@ test.describe('All Companies > Parent Company Summary', { tag: '@parent-company'
           expect.soft(await pc.detailsMerchantType(), 'View Details: Merchant Type').toBe(type);
           await pc.captureScreen(`Parent Company Details - ${name} (${type})`);
         });
-        createdParent ||= name;   // TC-COMP-076 edits the Master Merchant one
+        createdParent ||= name;   // TC-COMP-091 edits the Master Merchant one
       }
     }
   );
@@ -143,7 +143,7 @@ test.describe('All Companies > Parent Company Summary', { tag: '@parent-company'
   //   - Edit Parent contact: behaviour only (APH refuses 9 digits, Fassbayar accepts them); maxlength 12 noted, not failed
   test(
     'Parent company field rules: City 15, Postcode 5, contact digits, duplicate name',
-    testCase({ id: 'TC-COMP-076', module: MODULE, priority: 'Medium' }),
+    testCase({ id: 'TC-COMP-091', module: MODULE, priority: 'Medium' }),
     async ({ loginPage, consolePage, homePage, addParentCompanyFormPage: form, editParentCompanyPage: edit, parentCompanySummaryPage: pc }) => {
       test.setTimeout(600_000);
       const note = (description: string) => test.info().annotations.push({ type: 'finding', description });
@@ -159,7 +159,7 @@ test.describe('All Companies > Parent Company Summary', { tag: '@parent-company'
       await loginAs({ loginPage, consolePage });
       await homePage.openAllCompanies();
 
-      // an existing parent's name for the duplicate run: the one TC-COMP-075 made, else the list's first
+      // an existing parent's name for the duplicate run: the one TC-COMP-090 made, else the list's first
       let existing = createdParent;
       if (!existing) {
         await pc.open();
@@ -192,9 +192,9 @@ test.describe('All Companies > Parent Company Summary', { tag: '@parent-company'
         });
       }
 
-      // ---- Edit Parent Company (S23) of the parent TC-COMP-075 created: Submit only, never Confirm ----
+      // ---- Edit Parent Company (S23) of the parent TC-COMP-090 created: Submit only, never Confirm ----
       if (!createdParent) {
-        test.info().annotations.push({ type: 'info', description: 'Edit Parent runs not done: they open the parent TC-COMP-075 creates in the same run (run both: -g "Add a Parent Company as|Parent company field rules")' });
+        test.info().annotations.push({ type: 'info', description: 'Edit Parent runs not done: they open the parent TC-COMP-090 creates in the same run (run both: -g "Add a Parent Company as|Parent company field rules")' });
         return;
       }
       const contact9 = PORTAL_PROFILE.companyScreens.parentEditContact9;
@@ -236,7 +236,7 @@ test.describe('All Companies > Parent Company Summary', { tag: '@parent-company'
   // on the edit test parent (a parent the tests created). TD-09 reference parents are only read.
   test(
     'Parent Company Details and Edit show the expected fields; edit saves',
-    testCase({ id: 'TC-COMP-077', module: MODULE, priority: 'Medium' }),
+    testCase({ id: 'TC-COMP-092', module: MODULE, priority: 'Medium' }),
     async ({ loginPage, consolePage, homePage, parentCompanySummaryPage: pc, editParentCompanyPage: edit }) => {
       requireUatChanges('saves a Business Short Name change on the edit test parent');
       const data = parentTestDataFor(ENV_NAME);
@@ -288,7 +288,7 @@ test.describe('All Companies > Parent Company Summary', { tag: '@parent-company'
   // Linked companies must stay Active (no status cascade, QA Lead 19 Nov).
   test(
     'Suspend and reinstate a parent company; linked companies keep their status',
-    testCase({ id: 'TC-COMP-078', module: MODULE, priority: 'Medium' }),
+    testCase({ id: 'TC-COMP-093', module: MODULE, priority: 'Medium' }),
     async ({ loginPage, consolePage, homePage, parentCompanySummaryPage: pc, linkCompaniesPage: link, companySummaryPage: cs, reinstateFormPage: rf }) => {
       requireUatChanges('links 2 companies to the suspend test parent, suspends and reinstates it');
       const data = parentTestDataFor(ENV_NAME);

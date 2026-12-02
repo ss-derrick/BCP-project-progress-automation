@@ -33,6 +33,7 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-12-02 15:52: Renumber TC-COMP-065..078 to 080..093 before merging Derrick 79c26dd (his 065..079 are published)](#2026-12-02-1552-renumber-tc-comp-065078-to-080093-before-merging-derrick-79c26dd-his-065079-are-published)
 - [2026-12-02 15:33: TC-COMP-077 / 078 (CMP-082 parent details + edit, CMP-083 suspend / reinstate a parent)](#2026-12-02-1533-tc-comp-077--078-cmp-082-parent-details--edit-cmp-083-suspend--reinstate-a-parent)
 - [2026-12-02 14:32: TC-COMP-075 / 076 (CMP-080 Add a Parent Company, CMP-081 parent field rules)](#2026-12-02-1432-tc-comp-075--076-cmp-080-add-a-parent-company-cmp-081-parent-field-rules)
 - [2026-12-02 11:35: Workbook sync keeps the SharePoint properties (APH stuck on Sync pending)](#2026-12-02-1135-workbook-sync-keeps-the-sharepoint-properties-aph-stuck-on-sync-pending)
@@ -188,6 +189,39 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-11-18: Structure built: one codebase, two portals](#2026-11-18-structure-built-one-codebase-two-portals)
 
 ---
+
+### 2026-12-02 15:52: Renumber TC-COMP-065..078 to 080..093 before merging Derrick 79c26dd (his 065..079 are published)
+
+**Why:** Kai Wen asked to merge Derrick's latest `main` (276a774, 36086ec, 79c26dd). His published tests use TC-COMP-065..068 and 071..079; Kai Wen's tests used 065..078. As on 1 Dec (043..049 -> 065..071), Kai Wen's are renumbered: +15, same order. Older CHANGELOG entries keep the IDs of their day.
+
+| Old | New |
+|---|---|
+| TC-COMP-065 | TC-COMP-080 |
+| TC-COMP-066 | TC-COMP-081 |
+| TC-COMP-067 | TC-COMP-082 |
+| TC-COMP-068 | TC-COMP-083 |
+| TC-COMP-069 | TC-COMP-084 |
+| TC-COMP-070 | TC-COMP-085 |
+| TC-COMP-071 | TC-COMP-086 |
+| TC-COMP-072 | TC-COMP-087 |
+| TC-COMP-073 | TC-COMP-088 |
+| TC-COMP-074 | TC-COMP-089 |
+| TC-COMP-075 | TC-COMP-090 |
+| TC-COMP-076 | TC-COMP-091 |
+| TC-COMP-077 | TC-COMP-092 |
+| TC-COMP-078 | TC-COMP-093 |
+
+| File / folder | Change |
+|---|---|
+| `common/tests/allCompanies/addCompany.spec.ts`, `addCompanyValidation.spec.ts`, `parentCompany.spec.ts` | Changed: test IDs |
+| `common/pages/AddCompanyFormPage.ts`, `common/testdata/knownCompanies.ts`, `explore/scan/parentDetailsActions.scan.ts` | Changed: IDs in comments |
+| `report-notes/uat-aph/sheet_links.json`, `report-notes/uat-fassbayar/sheet_links.json` | Changed: keys |
+| `README.md` | Changed: module rows |
+
+**How to run / check**
+```powershell
+git grep -hoE "id: 'TC-COMP-[0-9]+" -- common aph fassbayar | sort | uniq -d   # nothing = no duplicate IDs
+```
 
 ### 2026-12-02 15:33: TC-COMP-077 / 078 (CMP-082 parent details + edit, CMP-083 suspend / reinstate a parent)
 
