@@ -56,3 +56,5 @@ __pycache__/
 /explore/scan/results/companyDetailsActions-*.json
 /explore/scan/results/companyValidationFb-*.json
 /explore/scan/results/switchCompany-*.json
+/explore/scan/results/editCompany-*
+/test-results-fb/

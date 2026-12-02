@@ -33,6 +33,8 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-12-02 11:16: Edit Company CMP-061, 062, 063, 103 (both), APH 065 / 099, FB 064: TC-COMP-065..071](#2026-12-02-1116-edit-company-cmp-061-062-063-103-both-aph-065--099-fb-064-tc-comp-065071)
+- [2026-12-02 10:36: Excel Online sync types values (no clipboard), Area-filter option, recovers from a covered Name Box](#2026-12-02-1036-excel-online-sync-types-values-no-clipboard-area-filter-option-recovers-from-a-covered-name-box)
 - [2026-12-01 14:59: Add a Company settings CMP-041..044 (TC-COMP-061..064), FB CMP-050/052/053 linked; Excel Online paste verified](#2026-12-01-1459-add-a-company-settings-cmp-041044-tc-comp-061064-fb-cmp-050052053-linked-excel-online-paste-verified)
 - [2026-12-01 11:41: Excel Online sync (reaches SharePoint while a colleague has the workbook open); FB MCC test renumbered TC-COMP-060](#2026-12-01-1141-excel-online-sync-reaches-sharepoint-while-a-colleague-has-the-workbook-open-fb-mcc-test-renumbered-tc-comp-060)
 - [2026-12-01 10:05: Company Details CMP-046..058 (both portals) + FB CMP-117: TC-COMP-046..059](#2026-12-01-1005-company-details-cmp-046058-both-portals--fb-cmp-117-tc-comp-046059)
@@ -169,6 +171,65 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-11-18: Structure built: one codebase, two portals](#2026-11-18-structure-built-one-codebase-two-portals)
 
 ---
+
+### 2026-12-02 11:16: Edit Company CMP-061, 062, 063, 103 (both), APH 065 / 099, FB 064: TC-COMP-065..071
+
+**Why:** APH TC-APH-BP-CMP-061, 062, 063, 065, 099, 103 and FB TC-FB-BP-CMP-061, 062, 063, 064, 103 asked for, in the
+same spec as CMP-060 (editCompany.spec.ts); report and both workbooks synced.
+
+| File / folder | Change | What |
+|---|---|---|
+| `explore/scan/editCompany.scan.ts` | New | Read-only scan of Edit Company on TD-07: blank Submit, invalid values, duplicate name, review, Add another MID |
+| `portals.config.ts` | Changed | `editCases` per portal: CMP-061 changes, review labels, CMP-103 mandatory fields (sheet Field IDs), CMP-062 host, Reference check |
+| `common/tests/allCompanies/editCompany.spec.ts` | Changed | TC-COMP-065 (CMP-061, TD-07 edited and restored, audit), 066 (CMP-062 on a new company: add MID, disable it), 067 (CMP-063 read-only), 068 (CMP-103 read-only), 069 / 070 (APH HAR), 071 (FB CMP-064: references edited + restored; sale = HAR) |
+| `report-notes/*/sheet_links.json` | Changed | APH rows 69-72, 101, 105; FB rows 78-81, 119 |
+| `tools/workbook-results/workbook.js` | Changed | Excel Online sync always passes `--clear-area-filter` (session only) |
+
+**Key code**
+
+```ts
+// CMP-062: APH needs a different Host Swing Priority per MID ("Duplicate Host Swing Priority in form")
+data.extraMids![0].hostSwingPriority = base.hostSwingPriority + 1;
+```
+
+**Results (2 Dec 2026)** APH: 011, 066, 067 pass; 065 fail (review "Maximum Changed Amount per Day"); 068 fail (no error for blank
+BRN, Business Contact No., Host Swing Priority); 069 / 070 Blocked (HAR). FB: 011, 066 pass; 065 fail (same label); 067 fail
+(Reference 'a<b' reaches the review); 068 fail (no error for blank BRN, Business Contact No., Bank Account No.); 071 Blocked (sale).
+
+**How to run / check**
+
+```powershell
+$env:ADM_ALLOW_UAT_CHANGES='true'; npx playwright test common/tests/allCompanies/editCompany.spec.ts
+npx playwright test --config explore/scan/scan.config.ts editCompany
+```
+
+### 2026-12-02 10:36: Excel Online sync types values (no clipboard), Area-filter option, recovers from a covered Name Box
+
+**Why:** the full runs of 1-2 Dec could not reach SharePoint: the clipboard is shared with the person using the PC (a
+failed clipboard write pasted old text into FB rows 62 / 70 on 1 Dec), text inserted into Excel's editor without key
+presses was silently dropped, and a co-author's Area filter hid most APH rows.
+
+| File / folder | Change | What |
+|---|---|---|
+| `tools/workbook-results/excel-online-sync.js` | Changed | Values TYPED cell by cell with real key presses into the formula bar (focus checked first), each cell read back until stable; a mismatch stops the sync. `--clear-area-filter` (clears a co-author's Area filter for this session only), Escape + retry when the Name Box is covered, browser closed on errors, hidden column Y (Build) skipped (`EXCEL_ONLINE_SKIP_COLS`), optional `check` cells (read-only), `EXCEL_ONLINE_DEBUG` screenshots |
+| `.gitignore` | Changed | New scan results ignored |
+
+**Key code**
+
+```js
+await formula.click();                                   // focus must be in the formula bar of THIS cell
+await page.keyboard.press('Control+A');
+await page.keyboard.type(text, { delay: 5 });            // real key presses; insertText was dropped by Excel
+await page.keyboard.press('Enter');
+return same(await read(cell), want);                     // read back until two reads agree
+```
+
+**How to run / check**
+
+```powershell
+npm run workbook:sync -- UAT-APH            # local copy + Excel Online (about 30 s per row)
+node tools/workbook-results/excel-online-sync.js --url <workbook link> --emit <rows.json> --clear-area-filter
+```
 
 ### 2026-12-01 14:59: Add a Company settings CMP-041..044 (TC-COMP-061..064), FB CMP-050/052/053 linked; Excel Online paste verified
 

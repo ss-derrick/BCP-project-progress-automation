@@ -139,7 +139,8 @@ const excelOnlineOn = (env) => process.env.WORKBOOK_EXCEL_ONLINE === 'true' && /
 
 // Run tools/workbook-results/excel-online-sync.js for the rows update_workbook.py --emit wrote; returns its output lines
 function syncThroughExcelOnline(env, emitFile) {
-  const run = spawnSync(process.execPath, [path.join(__dirname, 'excel-online-sync.js'), '--url', workbookUrl(env), '--emit', emitFile],
+  // --clear-area-filter: a co-author's Area filter (APH, 1-2 Dec 2026) is cleared for the sync's own session only
+  const run = spawnSync(process.execPath, [path.join(__dirname, 'excel-online-sync.js'), '--url', workbookUrl(env), '--emit', emitFile, '--clear-area-filter'],
     { encoding: 'utf8', timeout: 15 * 60_000 });
   return { ok: run.status === 0, out: `${run.stdout ?? ''}${run.stderr ?? ''}`.trim() };
 }

@@ -7,8 +7,8 @@
 //   - before writing a row, column A must show that row's TC ID (read through the formula bar); a hidden row (filter),
 //     a moved row or anything unexpected = the row is SKIPPED and reported, never guessed;
 //   - Defect ID is never written (update_workbook.py does not emit it);
-//   - the clipboard is read back before every Ctrl+V and the pasted cell read back after; any mismatch STOPS the sync
-//     (1 Dec 2026: a clipboard write that failed silently pasted the previous row's text into FB rows 62 / 70).
+//   - values are TYPED cell by cell through the formula bar (no clipboard: it is shared with the person using the PC;
+//     1 Dec 2026 a failed clipboard write pasted old text into FB rows 62 / 70), every cell read back; a mismatch STOPS it.
 //
 // Input: the JSON that update_workbook.py --emit writes: [{ id, row, cells: { "B": "...", "T": "...", ... } }]
 //   node tools/workbook-results/excel-online-sync.js --url <workbook Doc.aspx link> --emit <file.json>
@@ -20,15 +20,18 @@ const path = require('node:path');
 
 const arg = (name) => { const i = process.argv.indexOf(name); return i > 0 ? process.argv[i + 1] : undefined; };
 const PROFILE = path.join(process.env.LOCALAPPDATA || os.homedir(), 'system-portal-automation', 'excel-online-profile');
+const SKIP_COLS = (process.env.EXCEL_ONLINE_SKIP_COLS ?? 'Y').split(',').map((c) => c.trim().toUpperCase()).filter(Boolean);
 const colIndex = (c) => [...c].reduce((n, ch) => n * 26 + ch.charCodeAt(0) - 64, 0);
 
+let openCtx = null;   // closed on an error too, or the profile stays locked for the next run
 async function openWorkbook(url, headless) {
   const { chromium } = require(path.resolve(__dirname, '..', '..', 'node_modules', '@playwright', 'test'));
   fs.mkdirSync(PROFILE, { recursive: true });
   const ctx = await chromium.launchPersistentContext(PROFILE, { channel: 'msedge', headless, viewport: { width: 1600, height: 900 },
     permissions: ['clipboard-read', 'clipboard-write'] });
+  openCtx = ctx;
   const page = ctx.pages()[0] ?? await ctx.newPage();
-  await page.goto(url);
+  await page.goto(url, { timeout: 120_000 });
   let frame = null;
   const t0 = Date.now();
   while (Date.now() - t0 < 180_000 && !frame) {
@@ -57,51 +60,82 @@ async function main() {
   await page.waitForTimeout(4000);
   const nameBox = frame.locator('#FormulaBar-NameBox-input');
   const formula = frame.locator('#formulaBarTextDivId_textElement, #formulaBarTextDivId').first();
-  const goTo = async (cell) => { await nameBox.click(); await nameBox.fill(cell); await nameBox.press('Enter'); await page.waitForTimeout(1200); return (await nameBox.inputValue()).toUpperCase(); };
-  const read = async (cell) => { await goTo(cell); return ((await formula.innerText().catch(() => '')) || '').replace(/\s+/g, ' ').trim(); };
-  const paste = async (cell, text) => {
-    if ((await goTo(cell)) !== cell) return false;
-    await page.bringToFront();
-    // the clipboard must hold THIS text before Ctrl+V (1 Dec 2026: a failed write left the previous row's text there,
-    // and it was pasted into rows 62 / 70 of the Fassbayar sheet)
-    let clip = '';
-    for (let k = 0; k < 5 && clip !== text; k++) {
-      await frame.evaluate(async (t) => navigator.clipboard.writeText(t), text).catch(() => {});
-      await page.waitForTimeout(400);
-      clip = await frame.evaluate(async () => navigator.clipboard.readText()).catch(() => '');
+  // a pop-up / edit state can cover the Name Box (seen 2 Dec 2026 overnight): Escape and try again
+  const goTo = async (cell) => {
+    for (let k = 0; ; k++) {
+      try { await nameBox.click({ timeout: 15_000 }); break; } catch (e) {
+        if (k >= 2) throw e;
+        await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); await page.waitForTimeout(2000);
+      }
     }
-    if (clip !== text) return false;
-    if ((await nameBox.inputValue()).toUpperCase() !== cell) return false;
-    await page.keyboard.press('Control+V');
-    await page.waitForTimeout(2500);
-    if ((await nameBox.inputValue()).toUpperCase() !== cell) { await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); return false; }
-    // read the first pasted cell back (a date shows as m/d/yyyy)
-    const want = text.split('\t')[0].replace(/\s+/g, ' ').trim();
-    await page.waitForTimeout(1000);
-    const shown = ((await formula.innerText().catch(() => '')) || '').replace(/\s+/g, ' ').trim();
-    return shown === want || (/^\d{4}-\d{2}-\d{2}$/.test(want) && /^\d{1,2}\/\d{1,2}\/\d{4}$/.test(shown));
+    await nameBox.fill(cell); await nameBox.press('Enter'); await page.waitForTimeout(1200); return (await nameBox.inputValue()).toUpperCase(); };
+  const bar = async () => ((await formula.innerText().catch(() => '')) || '').replace(/\s+/g, ' ').trim();
+  // the formula bar can still show the previous cell for a moment: read until two reads agree
+  const read = async (cell) => {
+    await goTo(cell);
+    let last = await bar();
+    for (let k = 0; k < 5; k++) { await page.waitForTimeout(800); const now = await bar(); if (now === last) return now; last = now; }
+    return last;
+  };
+  const same = (shown, want) => shown === want || (/^\d{4}-\d{2}-\d{2}$/.test(want) && /^\d{1,2}\/\d{1,2}\/\d{4}$/.test(shown));
+  // TYPE the value into the cell through the formula bar - no clipboard. (1 Dec 2026: the system clipboard is shared with
+  // the person using the PC; a clipboard write that failed while the window had no focus made Ctrl+V paste old text.)
+  const typeCell = async (cell, text) => {
+    if ((await goTo(cell)) !== cell) return false;
+    // the typing must go into the formula bar of THIS cell: never type while the Name Box (or anything else) has focus
+    let inBar = false;
+    for (let k = 0; k < 3 && !inBar; k++) {
+      await page.waitForTimeout(600);
+      await formula.click();
+      await page.waitForTimeout(400);
+      inBar = await frame.evaluate(() => !!document.activeElement?.closest?.('#formulaBarTextDivId, [id^="formulaBarTextDivId"]')).catch(() => false);
+    }
+    if (process.env.EXCEL_ONLINE_DEBUG) { console.log(`[excel-online]   ${cell}: formula bar focused = ${inBar}, active = ${await frame.evaluate(() => `${document.activeElement?.tagName}#${document.activeElement?.id}.${document.activeElement?.className}`.slice(0, 120))}`); await page.screenshot({ path: path.join(os.tmpdir(), `excel-online-${cell}.png`) }); }
+    if (!inBar) { await page.keyboard.press('Escape'); return false; }
+    await page.keyboard.press('Control+A');
+    // real key presses (Excel ignores text inserted into its editor without key events: the cell kept its old value, 2 Dec 2026)
+    if (text) await page.keyboard.type(text, { delay: 5 }); else await page.keyboard.press('Delete');
+    await page.waitForTimeout(500);
+    if (process.env.EXCEL_ONLINE_DEBUG) console.log(`[excel-online]   ${cell}: bar before Enter = "${(await bar()).slice(0, 120)}"`);
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(1200);
+    if (process.env.EXCEL_ONLINE_DEBUG) await page.screenshot({ path: path.join(os.tmpdir(), `excel-online-${cell}-after.png`) });
+    const got = await read(cell); const want = text.replace(/\s+/g, ' ').trim();
+    if (!same(got, want)) console.log(`[excel-online]   ${cell} reads "${got.slice(0, 200)}"\n[excel-online]   expected "${want.slice(0, 200)}"`);
+    return same(got, want);
   };
 
   const written = []; const skipped = [];
-  // reading A of the first row twice: the formula bar shows the previous cell until the grid has settled
+  // --clear-area-filter: a co-author's filter on Area (D) hides rows. Cleared for THIS session only (Excel for the web
+  // keeps filters per person while co-authoring; theirs is untouched): funnel of D1 at the default 1600x900 view.
+  if (process.argv.includes('--clear-area-filter')) {
+    await goTo('D1');
+    await page.mouse.click(522, 271);
+    await page.waitForTimeout(2500);
+    const item = frame.getByText(/Clear Filter From 'Area'/i).first();
+    // greyed out = no filter on Area (e.g. the Fassbayar sheet): just close the menu
+    if (await item.count() && await item.isEnabled().catch(() => false) && !(await item.locator('xpath=ancestor::*[@aria-disabled="true"][1]').count())) {
+      await item.click({ timeout: 10_000 }).catch(() => page.keyboard.press('Escape'));
+      console.log('[excel-online] Area filter cleared for this session');
+    } else { await page.keyboard.press('Escape'); console.log('[excel-online] no Area filter to clear'); }
+    await page.waitForTimeout(4000);
+  }
   if (writes[0]) await read(`A${writes[0].row}`);
   for (const w of writes) {
     const shown = await read(`A${w.row}`);
     if (shown !== w.id) { skipped.push(`${w.id} (row ${w.row}): column A shows "${shown.slice(0, 30)}" (hidden by a filter, moved, or not loaded)`); continue; }
-    // the row's cells in column order, written as runs of adjacent columns (a gap, e.g. Defect ID, is left alone)
-    const cols = Object.keys(w.cells).sort((a, b) => colIndex(a) - colIndex(b));
-    const runs = [];
-    for (const c of cols) {
-      const last = runs[runs.length - 1];
-      if (last && colIndex(c) === colIndex(last[last.length - 1]) + 1) last.push(c); else runs.push([c]);
+    let ok = true; let bad = '';
+    // Y (Build) is a hidden column in the shared sheets: a hidden cell cannot be read back, so it is left out here
+    for (const c of Object.keys(w.cells).filter((c) => !SKIP_COLS.includes(c)).sort((a, b) => colIndex(a) - colIndex(b))) {
+      if (!(await typeCell(`${c}${w.row}`, String(w.cells[c] ?? '').replace(/[\t\r\n]+/g, ' ')))) { ok = false; bad = `${c}${w.row}`; break; }
     }
-    let ok = true;
-    for (const run of runs) {
-      const text = run.map((c) => String(w.cells[c] ?? '').replace(/[\t\r\n]+/g, ' ')).join('\t');
-      if (!(await paste(`${run[0]}${w.row}`, text))) { ok = false; break; }
+    // optional read-only checks: cells that must still hold their value (e.g. Defect ID), reported, never written
+    for (const [c, want] of Object.entries(w.check ?? {})) {
+      const got = await read(`${c}${w.row}`);
+      if (got !== String(want ?? '').replace(/\s+/g, ' ').trim()) console.log(`[excel-online]   CHECK ${c}${w.row}: shows "${got.slice(0, 60)}", expected "${String(want ?? '').slice(0, 60)}"`);
     }
-    (ok ? written : skipped).push(ok ? `${w.id} (row ${w.row})` : `${w.id} (row ${w.row}): the paste did not go into the cell or did not read back - STOPPED, check this row`);
-    if (!ok) break;   // never carry on after a paste that could not be verified
+    (ok ? written : skipped).push(ok ? `${w.id} (row ${w.row})` : `${w.id} (row ${w.row}): ${bad} did not read back as written - STOPPED, check this row`);
+    if (!ok) break;   // never carry on after a write that could not be verified
   }
   await page.waitForTimeout(6000);   // let Excel Online save
   await ctx.close();
@@ -110,4 +144,4 @@ async function main() {
   return skipped.length && !written.length ? 1 : 0;
 }
 
-main().then((code) => process.exit(code)).catch((e) => { console.log('[excel-online] ✘', e.message); process.exit(1); });
+main().then((code) => process.exit(code)).catch(async (e) => { console.log('[excel-online] ✘', e.message); await openCtx?.close().catch(() => {}); process.exit(1); });
