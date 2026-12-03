@@ -21,11 +21,11 @@ const HOST_CODE = 'GP';   // Global Payment = the sample host
 const ACS_CODE = 'ACS';   // Aeon Credit (TC-COMP-009)
 const MBB_CODE = 'MBB';   // Maybank (TC-COMP-014)
 const FP_CODE = 'FP';     // Fasspay QR Host (TC-COMP-015)
-const AMB_CODE = 'AMB';   // AmBank (TC-COMP-080)
-const HLB_CODE = 'HLB';   // Hong Leong Bank (TC-COMP-081)
-const UOB_CODE = 'UOB';   // UOB (TC-COMP-082)
-const TPA_CODE = 'TPA';   // TPA (TC-COMP-083)
-const CIMB_CODE = 'CIMB'; // CIMB (TC-COMP-084)
+const AMB_CODE = 'AMB';   // AmBank (TC-COMP-500)
+const HLB_CODE = 'HLB';   // Hong Leong Bank (TC-COMP-501)
+const UOB_CODE = 'UOB';   // UOB (TC-COMP-502)
+const TPA_CODE = 'TPA';   // TPA (TC-COMP-503)
+const CIMB_CODE = 'CIMB'; // CIMB (TC-COMP-504)
 
 // Baseline CMP-013 step 1: Maybank Retail MID card schemes, as the case lists them (the form offers all four)
 const MBB_RETAIL_SCHEMES = ['MBB VISA', 'MBB Mastercard', 'JCB', 'UPI'];
@@ -42,7 +42,7 @@ const otherHosts = hostsFor().filter((h) => h.code !== HOST_CODE).map((h) => h.n
 async function createAndCheckMids(
   data: NewHostCompany, host: HostProfile,
   p: { addCompanyFormPage: AddCompanyFormPage; companyDetailsPage: CompanyDetailsPage; editCompanyPage: EditCompanyPage },
-  onReview?: () => Promise<void>   // extra checks while Review & Confirm is shown (e.g. MID status, TC-COMP-088)
+  onReview?: () => Promise<void>   // extra checks while Review & Confirm is shown (e.g. MID status, TC-COMP-508)
 ): Promise<void> {
   const mids = [data, ...(data.extraMids ?? [])];
   const describe = (m: { mid: string; paymentTypes: string[]; cardSchemes: string[]; qrSchemes?: string[] }) =>
@@ -288,7 +288,7 @@ test.describe('Add a Company (shared)', () => {
   // (explore/scan/addCompanyAmbHlb.scan.ts): both portals reach Review with "Retail & MyDebit". !! CREATES a company.
   test(
     'Add an AmBank company: Retail + MyDebit together on one MID',
-    testCase({ id: 'TC-COMP-080', module: 'Add a Company', priority: 'Medium', screenshots: 'final' }),
+    testCase({ id: 'TC-COMP-500', module: 'Add a Company', priority: 'Medium', screenshots: 'final' }),
     async ({ loginPage, consolePage, homePage, addCompanyFormPage, companyDetailsPage, editCompanyPage }) => {
       const host = hostsFor().find((h) => h.code === AMB_CODE);
       test.skip(!host, `${AMB_CODE} is not a host of ${ENV_NAME} (portals.config.ts)`);
@@ -310,7 +310,7 @@ test.describe('Add a Company (shared)', () => {
   // scheme in form"); Retail, MyDebit and Pre Auth exclude each other on one HLB MID. !! CREATES a company.
   test(
     'Add a Hong Leong Bank company: Retail MID and a Pre Auth MID with HLB MyDebit',
-    testCase({ id: 'TC-COMP-081', module: 'Add a Company', priority: 'Medium', screenshots: 'final', gaps: [{
+    testCase({ id: 'TC-COMP-501', module: 'Add a Company', priority: 'Medium', screenshots: 'final', gaps: [{
       description: 'Pre-auth Type is left at its default (CNP, Card Not Present Completion); CP is not tried. Fassbayar HM-HLB-02 (IPP + plan code) is not added.',
       impact: 'A defect with Pre-auth Type CP would not be caught here.'
     }] }),
@@ -335,7 +335,7 @@ test.describe('Add a Company (shared)', () => {
   // Dry run 1 Dec 2026 (explore/scan/addCompanyUobTpaCimb.scan.ts): reached Review with this data. !! CREATES a company.
   test(
     'Add a UOB company: Retail only',
-    testCase({ id: 'TC-COMP-082', module: 'Add a Company', priority: 'Medium', screenshots: 'final' }),
+    testCase({ id: 'TC-COMP-502', module: 'Add a Company', priority: 'Medium', screenshots: 'final' }),
     async ({ loginPage, consolePage, homePage, addCompanyFormPage, companyDetailsPage, editCompanyPage }) => {
       const host = hostsFor().find((h) => h.code === UOB_CODE);
       test.skip(!host, `${UOB_CODE} is not a host of ${ENV_NAME} (portals.config.ts)`);
@@ -356,7 +356,7 @@ test.describe('Add a Company (shared)', () => {
   // Dry run 1 Dec 2026 (explore/scan/addCompanyUobTpaCimb.scan.ts): reached Review with this data. !! CREATES a company.
   test(
     'Add a TPA company: TPA, Pre Auth and Cash Out on one MID',
-    testCase({ id: 'TC-COMP-083', module: 'Add a Company', priority: 'Medium', screenshots: 'final', gaps: [{
+    testCase({ id: 'TC-COMP-503', module: 'Add a Company', priority: 'Medium', screenshots: 'final', gaps: [{
       description: 'Card scheme TPA MyDebit (Kai Wen 1 Dec 2026); the Host Matrix HM-TPA-01 lists "MyDebit, JCB", which is not tried. Pre-auth Type stays the default (CNP).',
       impact: 'A TPA MID with MyDebit / JCB card schemes, or Pre-auth Type CP, is not covered.'
     }] }),
@@ -379,7 +379,7 @@ test.describe('Add a Company (shared)', () => {
   // Dry run 1 Dec 2026 (explore/scan/addCompanyUobTpaCimb.scan.ts): reached Review with this data. !! CREATES a company.
   test(
     'Add a CIMB company: Retail only (other payment types disabled)',
-    testCase({ id: 'TC-COMP-084', module: 'Add a Company', priority: 'Medium', screenshots: 'final' }),
+    testCase({ id: 'TC-COMP-504', module: 'Add a Company', priority: 'Medium', screenshots: 'final' }),
     async ({ loginPage, consolePage, homePage, addCompanyFormPage, companyDetailsPage, editCompanyPage }) => {
       const host = hostsFor().find((h) => h.code === CIMB_CODE);
       test.skip(!host, `${CIMB_CODE} is not a host of ${ENV_NAME} (portals.config.ts)`);
@@ -401,7 +401,7 @@ test.describe('Add a Company (shared)', () => {
   // under its own provider (Global Payment) "Duplicated. Not Available". !! CREATES a company.
   test(
     'Same MID number under a different service provider is accepted',
-    testCase({ id: 'TC-COMP-087', module: 'Add a Company', priority: 'Low', screenshots: 'final', gaps: [{
+    testCase({ id: 'TC-COMP-507', module: 'Add a Company', priority: 'Low', screenshots: 'final', gaps: [{
       description: 'Each run uses up one provider for the known MID (UOB, CIMB, AmBank, Hong Leong, Maybank, in order); when all are used the test skips until a new known MID is set in existingMids.ts.',
       impact: 'After 5 runs the case is not re-tested without new test data.'
     }] }),
@@ -442,11 +442,11 @@ test.describe('Add a Company (shared)', () => {
   );
 
   // Baseline TC-APH-BP-CMP-028 / TC-FB-BP-CMP-028 (Tier F (Full), Positive): MID status Disable saves a disabled MID. The
-  // two Hong Leong MIDs of TC-COMP-081 (Retail; Pre Auth + HLB MyDebit), MID 2 set to Disable. Dry run 2 Dec 2026: Review
+  // two Hong Leong MIDs of TC-COMP-501 (Retail; Pre Auth + HLB MyDebit), MID 2 set to Disable. Dry run 2 Dec 2026: Review
   // shows "Status : Disabled" for it (Kai Wen 2 Dec: follow the portal; the sheet says "Status : Disable"). !! CREATES a company.
   test(
     'MID status Disable saves a disabled MID',
-    testCase({ id: 'TC-COMP-088', module: 'Add a Company', priority: 'Low', screenshots: 'final' }),
+    testCase({ id: 'TC-COMP-508', module: 'Add a Company', priority: 'Low', screenshots: 'final' }),
     async ({ loginPage, consolePage, homePage, addCompanyFormPage, companyDetailsPage, editCompanyPage }) => {
       const host = hostsFor().find((h) => h.code === HLB_CODE);
       test.skip(!host, `${HLB_CODE} is not a host of ${ENV_NAME} (portals.config.ts)`);
@@ -484,7 +484,7 @@ test.describe('Add a Company (shared)', () => {
   // Global Payment Retail and IPP may both have VISA + MasterCard (HM-GP-01). !! CREATES a company.
   test(
     'Create one company with a MID on every host',
-    testCase({ id: 'TC-COMP-089', module: 'Add a Company', priority: 'Medium', screenshots: 'final', gaps: [{
+    testCase({ id: 'TC-COMP-509', module: 'Add a Company', priority: 'Medium', screenshots: 'final', gaps: [{
       description: 'Global Payment IPP is added without a plan code / tenure (the APH form has no such fields on the MID row). Fasspay QR Host ticks 4 QR schemes (DuitNow, TnG, Boost, GrabPay), as TC-COMP-015.',
       impact: 'IPP plan set-up and the other QR schemes are not covered here.'
     }] }),
@@ -504,7 +504,7 @@ test.describe('Add a Company (shared)', () => {
       add({ host: h('GP'), cardSchemes: ['VISA', 'MasterCard'], paymentTypes: ['retail'] });                                // HM-GP-01 Retail
       add({ host: h('GP'), cardSchemes: ['VISA', 'MasterCard'], paymentTypes: ['ipp'] });                                   // HM-GP-01 IPP
       add({ host: h('UOB'), cardSchemes: ['UOB VISA', 'UOB Mastercard'], paymentTypes: ['retail'] });                       // HM-UOB-01
-      add({ host: h('TPA'), cardSchemes: ['TPA MyDebit'], paymentTypes: ['tpa', 'preAuth', 'cashOut'] });                   // HM-TPA-01 (TC-COMP-083)
+      add({ host: h('TPA'), cardSchemes: ['TPA MyDebit'], paymentTypes: ['tpa', 'preAuth', 'cashOut'] });                   // HM-TPA-01 (TC-COMP-503)
       add({ host: h('CIMB'), cardSchemes: ['CIMB VISA', 'CIMB Mastercard'], paymentTypes: ['retail'] });                    // HM-CIMB-01
       add({ host: h('FP'), cardSchemes: [], paymentTypes: ['fasspayWallet'], qrSchemes: FP_QR_SCHEMES });                  // HM-FP-01
 

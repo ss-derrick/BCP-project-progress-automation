@@ -33,6 +33,7 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-12-03 09:30: Kai Wen's tests get their own ID block TC-COMP-500.. (were 080..093; Derrick's 3b48e1b uses 080..085)](#2026-12-03-0930-kai-wens-tests-get-their-own-id-block-tc-comp-500-were-080093-derricks-3b48e1b-uses-080085)
 - [2026-12-02 15:54: Merge Derrick's 79c26dd (Edit Company, Bulk Company Upload, CMP-102) without his report / workbook-sync removal](#2026-12-02-1554-merge-derricks-79c26dd-edit-company-bulk-company-upload-cmp-102-without-his-report--workbook-sync-removal)
 - [2026-12-02 15:52: Renumber TC-COMP-065..078 to 080..093 before merging Derrick 79c26dd (his 065..079 are published)](#2026-12-02-1552-renumber-tc-comp-065078-to-080093-before-merging-derrick-79c26dd-his-065079-are-published)
 - [2026-12-02 15:33: TC-COMP-077 / 078 (CMP-082 parent details + edit, CMP-083 suspend / reinstate a parent)](#2026-12-02-1533-tc-comp-077--078-cmp-082-parent-details--edit-cmp-083-suspend--reinstate-a-parent)
@@ -192,6 +193,40 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-11-18 14:25: New module: Company Summary](#2026-11-18-1425-new-module-company-summary)
 
 ---
+
+### 2026-12-03 09:30: Kai Wen's tests get their own ID block TC-COMP-500.. (were 080..093; Derrick's 3b48e1b uses 080..085)
+
+**Why:** Kai Wen asked to merge Derrick's latest `main` (3b48e1b, Parent / child link tests TC-COMP-080..085). Third clash in a row (Derrick numbers upward). Kai Wen's decision (3 Dec): **own block TC-COMP-500..**, so his upward numbering never reaches it; Kai Wen's next new test = **TC-COMP-514**. Older CHANGELOG entries keep the IDs of their day.
+
+| Old (2 Dec) | New | Test |
+|---|---|---|
+| TC-COMP-080 | **TC-COMP-500** | AmBank (CMP-011) |
+| TC-COMP-081 | **TC-COMP-501** | Hong Leong 2 MIDs (CMP-012) |
+| TC-COMP-082 | **TC-COMP-502** | UOB (CMP-015) |
+| TC-COMP-083 | **TC-COMP-503** | TPA (CMP-016) |
+| TC-COMP-084 | **TC-COMP-504** | CIMB (CMP-018) |
+| TC-COMP-085 | **TC-COMP-505** | MID length (CMP-023) |
+| TC-COMP-086 | **TC-COMP-506** | MID row required (CMP-025) |
+| TC-COMP-087 | **TC-COMP-507** | same MID other provider (CMP-027) |
+| TC-COMP-088 | **TC-COMP-508** | disabled MID (CMP-028) |
+| TC-COMP-089 | **TC-COMP-509** | MID on every host (CMP-101) |
+| TC-COMP-090 | **TC-COMP-510** | Add a Parent Company (CMP-080) |
+| TC-COMP-091 | **TC-COMP-511** | parent field rules (CMP-081) |
+| TC-COMP-092 | **TC-COMP-512** | parent details + edit (CMP-082) |
+| TC-COMP-093 | **TC-COMP-513** | suspend / reinstate a parent (CMP-083) |
+
+| File / folder | Change |
+|---|---|
+| `common/tests/allCompanies/addCompany.spec.ts`, `addCompanyValidation.spec.ts`, `parentCompany.spec.ts` | Changed: test IDs |
+| `common/pages/AddCompanyFormPage.ts`, `common/testdata/knownCompanies.ts`, `explore/scan/parentDetailsActions.scan.ts` | Changed: IDs in comments |
+| `report-notes/uat-aph/sheet_links.json`, `report-notes/uat-fassbayar/sheet_links.json` | Changed: keys |
+| `README.md` | Changed: module rows |
+| (local, not in git) `execution-report-uat-aph/data/last_execution_results.json`, `evidence/TC-COMP-512 / 513` | Renamed so the next workbook sync writes the right rows |
+
+**How to run / check**
+```powershell
+git grep -hoE "id: 'TC-[A-Z]+-[0-9]+" -- common aph fassbayar | sort | uniq -d   # nothing = no duplicate IDs
+```
 
 ### 2026-12-02 15:54: Merge Derrick's 79c26dd (Edit Company, Bulk Company Upload, CMP-102) without his report / workbook-sync removal
 
