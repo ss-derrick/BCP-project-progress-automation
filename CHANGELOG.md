@@ -33,6 +33,7 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-12-03 09:32: Merge Derrick's 3b48e1b (Parent / child company link and unlink, TC-COMP-080..085), no reporting files](#2026-12-03-0932-merge-derricks-3b48e1b-parent--child-company-link-and-unlink-tc-comp-080085-no-reporting-files)
 - [2026-12-03 09:30: Kai Wen's tests get their own ID block TC-COMP-500.. (were 080..093; Derrick's 3b48e1b uses 080..085)](#2026-12-03-0930-kai-wens-tests-get-their-own-id-block-tc-comp-500-were-080093-derricks-3b48e1b-uses-080085)
 - [2026-12-02 15:54: Merge Derrick's 79c26dd (Edit Company, Bulk Company Upload, CMP-102) without his report / workbook-sync removal](#2026-12-02-1554-merge-derricks-79c26dd-edit-company-bulk-company-upload-cmp-102-without-his-report--workbook-sync-removal)
 - [2026-12-02 15:52: Renumber TC-COMP-065..078 to 080..093 before merging Derrick 79c26dd (his 065..079 are published)](#2026-12-02-1552-renumber-tc-comp-065078-to-080093-before-merging-derrick-79c26dd-his-065079-are-published)
@@ -193,6 +194,27 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-11-18 14:25: New module: Company Summary](#2026-11-18-1425-new-module-company-summary)
 
 ---
+
+### 2026-12-03 09:32: Merge Derrick's 3b48e1b (Parent / child company link and unlink, TC-COMP-080..085), no reporting files
+
+**Why:** Kai Wen asked to merge Derrick's latest `main` (3b48e1b) into TRYOUTII, **excluding anything of the reporting part**, keeping the agreed structure. Kai Wen's tests were moved to TC-COMP-500.. first (ac3e3b9).
+
+**Taken from Derrick:**
+- `common/tests/allCompanies/parentLink.spec.ts` (new, shared): Parent Child Company Link / Link / Unlink. TC-COMP-080 CMP-085 (creates a parent + 2 companies, links them; UAT changes), 081 CMP-086 (read only), 082 CMP-087 (creates, links, unlinks; UAT changes), 083 CMP-110, 084 CMP-113, 085 CMP-114 (read only, TD-09 reference parents)
+- `common/testdata/knownCompanies.ts`: `referenceParentsFor` (TD-09 APH MM / HQ, Fassbayar "parent B" / "HQ HQ BHD"), kept next to Kai Wen's `parentTestData`
+- `common/testdata/sheetTests.ts`: his per-portal list (+080..085)
+- `explore/scan/parentFind / parentLink / parentLinkDom.scan.ts`; his 2 scan-output lines in `.gitignore`
+
+**Not taken / unchanged:** no reporting or workbook-sync file was touched by his commit; `.gitignore` keeps Kai Wen's line instead of his "local only" reporting block (only his 2 scan lines added). `common/reporters`, `tools/`, `scripts/`, `playwright.config.ts`, `base.ts`, `sheetExpected.ts`: identical to before.
+
+**Added:** sheet links for his tests (both portals): 080 CMP-085, 081 CMP-086, 082 CMP-087, 083 CMP-110, 084 CMP-113, 085 CMP-114 (APH rows 90, 91, 92, 112, 115, 116; Fassbayar 101, 102, 103, 126, 129, 130).
+
+**Structure check:** specs only in module folders; no portal branching in `parentLink.spec.ts`; `common/` imports `aph/` / `fassbayar/` only in `common/fixtures/portal.ts`; no duplicate IDs. APH 209 / Fassbayar 209 tests (23 / 22 files); Smoke 27 / 28.
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-APH'; npx playwright test common/tests/allCompanies/parentLink.spec.ts --list   # 080 / 082 need ADM_ALLOW_UAT_CHANGES=true (create data)
+```
 
 ### 2026-12-03 09:30: Kai Wen's tests get their own ID block TC-COMP-500.. (were 080..093; Derrick's 3b48e1b uses 080..085)
 
