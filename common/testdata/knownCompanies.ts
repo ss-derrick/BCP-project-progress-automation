@@ -113,3 +113,12 @@ export const workingCompanies: Record<string, WorkingCompany> = {
 };
 export const workingCompanyFor = (env: string): WorkingCompany | undefined =>
   Object.entries(workingCompanies).find(([name]) => name.toUpperCase() === env.toUpperCase())?.[1];
+
+// Test Data TD-09: reference parent companies (Master / HQ merchant). VIEW ONLY: link / unlink / suspend cases create
+// their own parent (TD-09 notes). itemid = the parent's id in /company/linkCompanies?itemid= (scan 3 Dec 2026).
+export interface ReferenceParents { master: string; hq: string; masterItemId: string }
+const referenceParents: Record<string, ReferenceParents> = {
+  'UAT-APH': { master: 'APH MM 261117160905', hq: 'APH HQ 261117160916', masterItemId: '1686' },
+  'UAT-FASSBAYAR': { master: 'parent B', hq: 'HQ HQ BHD', masterItemId: '1539' }
+};
+export const referenceParentsFor = (env: string): ReferenceParents | undefined => referenceParents[env.toUpperCase()];

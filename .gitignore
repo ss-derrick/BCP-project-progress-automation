@@ -69,3 +69,5 @@ __pycache__/
 /scripts/workbook-sync.js
 /scripts/package-reports.js
 /report-notes/*/sheet_links.json
+/explore/scan/results/parentLink*
+/explore/scan/results/parentFind*
