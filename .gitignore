@@ -37,6 +37,15 @@ Test_Execution_Report_*.html
 __pycache__/
 /explore/scan/results/home-*.json
 /report-notes/*/sheet_expected.json
+/report-notes/*/field_registry.json
+/explore/scan/results/addCompanyRegistry-*.json
+/explore/scan/results/addCompanyAmbHlb-*.json
+/explore/scan/results/addCompanyUobTpaCimb-*.json
+/explore/scan/results/addCompanyMidRules-*.json
+/explore/scan/results/addCompanyMidStatus-*.json
+/explore/scan/results/addCompanyAllHosts-*.json
+/explore/scan/results/addParentCompany-*.json
+/explore/scan/results/parentDetailsActions-*.json
 /explore/scan/results/company-screens-*.json
 /explore/scan/results/parent-details-*.json
 /explore/scan/results/find-company-*.json
@@ -47,6 +56,7 @@ __pycache__/
 /explore/scan/results/reinstate-mobileapp-*.json
 /explore/scan/results/companySyncHistory-*.json
 /explore/scan/results/companyStatusAuthoriser-*.json
+/explore/scan/results/crossCutting-*.json
 /explore/scan/results/companyList-*.json
 /explore/scan/results/companyValidation-*
 /explore/scan/results/contentValidator-*.json

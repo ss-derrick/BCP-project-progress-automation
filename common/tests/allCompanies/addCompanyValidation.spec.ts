@@ -13,6 +13,7 @@ import * as path from 'node:path';
 import type { Locator } from '@playwright/test';
 import { referenceCompanyFor } from '../../testdata/knownCompanies';
 import { markedScreenshot } from '../../utils/screenMarks';
+import { checkFormAgainstRegistry, fieldRegistry, formRows, withDecisions } from '../../utils/fieldRegistry';
 import { requireUatChanges } from '../../utils/uatChanges';
 import type { AddCompanyFormPage } from '../../pages/AddCompanyFormPage';
 import type { LoginPage } from '../../pages/LoginPage';
@@ -259,6 +260,38 @@ test.describe('Add a Company - MID Settings validation (shared)', () => {
         await form.captureScreen('Duplicate MID refused');
       });
       // Confirm is never reachable here: nothing is created
+    }
+  );
+
+  // Baseline TC-APH-BP-CMP-007 / TC-FB-BP-CMP-007 (Tier S (Smoke), UI), Kai Wen 1 Dec 2026. Data-driven: each portal's
+  // own Field Registry (SCR-CMP-S02) read from this PC's workbook (common/utils/fieldRegistry.ts); the form rows only
+  // (Review & Confirm rows are CMP-008). Read only: the form is opened and read, nothing typed or submitted.
+  // Dry run 1 Dec (explore/scan/addCompanyRegistry.scan.ts): APH 92 rows, Fassbayar 106 rows checked.
+  test(
+    'Add a Company form shows every section, field label, hint and default as in the Field Registry',
+    testCase({ id: 'TC-COMP-042', module: 'Add a Company', priority: 'High', suite: ['smoke'], gaps: [{
+      description: 'Only the form itself (step 1) is compared; the Review & Confirm labels (registry rows marked Confirm page) are CMP-008. Labels of parts shown after a tick (SSO identifier, API client ID / secret, CVM limit) count when they are in the page. Option lists the sheet only samples ("…") are compared up to the "…".',
+      impact: 'Review-step labels and the full MCC list are not checked here.'
+    }] }),
+    async ({ loginPage, consolePage, homePage, addCompanyFormPage: form }) => {
+      const reg = fieldRegistry('SCR-CMP-S02');
+      test.skip(!reg, `No Field Registry for SCR-CMP-S02: the ${ENV_NAME} workbook is not on this PC (npm run workbook:check)`);
+      // rows Kai Wen decided the portal is right for (portals.config companyScreens.registryDecisions): noted, not failed
+      const decided = withDecisions(formRows(reg!.rows), PORTAL_PROFILE.companyScreens.registryDecisions);
+      const rows = decided.rows;
+      for (const note of decided.notes) test.info().annotations.push({ type: 'finding', description: `Portal correct (decision): ${note}` });
+      await loginAs({ loginPage, consolePage });
+      await test.step('Open All Companies > Add a Company', async () => {
+        await homePage.openAllCompanies();
+        await form.open();
+      });
+      await test.step(`${rows.length} Field Registry rows of the form: labels, sections, steps, elements, maxlength, defaults, options, hints`, async () => {
+        const bad = await checkFormAgainstRegistry(form.page.locator('#rightMainContent'), reg!, rows);
+        for (const b of bad) {
+          expect.soft(b.actual, `${b.fieldId} ${b.label}: ${b.what}`).toBe(b.expected);
+        }
+        await form.captureScreen(`Add a Company form: ${rows.length - new Set(bad.map((b) => b.fieldId)).size} of ${rows.length} registry rows match`);
+      });
     }
   );
 
@@ -1011,6 +1044,103 @@ test.describe('Add a Company - settings (shared)', () => {
         expect.soft(row.length, `Audit Trail entry naming ${data.business.businessName}`).toBeGreaterThan(0);
         expect.soft(problems, 'entry: today, the logged-in user, Success').toEqual([]);
       });
+    }
+  );
+});
+
+// ---------- MID row rules (baseline CMP-023 / CMP-025, Kai Wen 1 Dec 2026) ----------
+// Dry run 1 Dec 2026 (explore/scan/addCompanyMidRules.scan.ts). Messages are the same on both portals (Kai Wen checked
+// Fassbayar). Every run starts from a freshly loaded Add a Company page and stops at Submit: nothing is created.
+const MID_ERROR = 'Please enter valid MID';
+// Sheet CMP-025 Run 1 says "Please choose one payment type"; both portals show "Invalid payment type".
+// Kai Wen 1 Dec 2026 (checked with the manager): the portal is correct -> expected here, the sheet wording is remarked.
+const NO_PAYMENT_TYPE = 'Invalid payment type';
+const NO_CARD_SCHEME = 'Please choose one card scheme';
+const HSP_ERROR = 'Please enter valid priority';
+
+// A fresh Add a Company page with a valid company of `code`, the MID row changed as given (the field under test)
+async function freshCompany(form: AddCompanyFormPage, code: string, row: Partial<Pick<NewHostCompany, 'mid' | 'paymentTypes' | 'cardSchemes'>>): Promise<NewHostCompany> {
+  const host = hostsFor().find((h) => h.code === code)!;
+  const base = createCompanyForHost(host);
+  const data: NewHostCompany = { ...base, ...row };
+  // don't wait for every resource (the portal was slow on 1 Dec 2026); form.open() waits until the form is ready
+  await form.page.goto('/company/register', { waitUntil: 'domcontentloaded', timeout: 90_000 });
+  await form.open();
+  await form.fillCompany(data);
+  return data;
+}
+
+// Submit must be refused on the page with `message` shown (Review does not open)
+async function expectRefused(form: AddCompanyFormPage, message: string, label: string): Promise<void> {
+  await form.submitExpectingErrors();
+  expect.soft(await form.visibleMessages(), `${label}: message after Submit`).toContain(message);
+  await form.captureScreen(`${label}: "${message}", Review not opened`);
+}
+
+test.describe('Add a Company - MID row rules (shared)', () => {
+
+  // Baseline TC-APH-BP-CMP-023 / TC-FB-BP-CMP-023 (Tier R (Regression), Boundary). MID = 15 digits; Maybank AMEX MID = exactly
+  // 10 digits. The sheet's 5 runs + its other test data (16 digits: the box stops at 15; 15 characters with a letter).
+  test(
+    'MID length: 15 digits; Maybank AMEX MID exactly 10 digits',
+    testCase({ id: 'TC-COMP-505', module: 'Add a Company', priority: 'Medium', gaps: [{
+      description: 'The sheet also says "the server also rejects them": the form refuses these MIDs before anything is sent, so the server is not reached from the screen.',
+      impact: 'A server that accepted a wrong-length MID sent another way would not be caught here.'
+    }] }),
+    async ({ loginPage, consolePage, addCompanyFormPage: form }) => {
+      test.skip(!hostsFor().some((h) => h.code === 'MBB') || !hostsFor().some((h) => h.code === 'UOB'), 'Maybank / UOB not hosts of this portal');
+      test.setTimeout(600_000);   // 7 fresh Add a Company forms, ~35 s each (1 Dec 2026 run hit the 4-minute default)
+      await loginAs({ loginPage, consolePage });
+      const stamp = `${Date.now()}`.slice(-15).padStart(15, '7');
+      const runs: [string, string, Partial<NewHostCompany>][] = [
+        ['Run 1: Maybank + AMEX, MID 9 digits', 'MBB', { mid: stamp.slice(0, 9), paymentTypes: ['amex'], cardSchemes: ['MBB AMEX'] }],
+        ['Run 2: Maybank + AMEX, MID 11 digits', 'MBB', { mid: stamp.slice(0, 11), paymentTypes: ['amex'], cardSchemes: ['MBB AMEX'] }],
+        ['Run 3: Maybank + AMEX, MID 15 digits', 'MBB', { mid: stamp, paymentTypes: ['amex'], cardSchemes: ['MBB AMEX'] }],
+        ['Run 4: Maybank + Retail, MID 10 digits', 'MBB', { mid: stamp.slice(0, 10), paymentTypes: ['retail'], cardSchemes: ['MBB VISA', 'MBB Mastercard'] }],
+        ['Run 5: UOB + Retail, MID 14 digits', 'UOB', { mid: stamp.slice(0, 14), paymentTypes: ['retail'], cardSchemes: ['UOB VISA', 'UOB Mastercard'] }],
+        ['UOB + Retail, 15 characters with a letter', 'UOB', { mid: `${stamp.slice(0, 14)}A`, paymentTypes: ['retail'], cardSchemes: ['UOB VISA', 'UOB Mastercard'] }]
+      ];
+      for (const [label, code, row] of runs) {
+        await test.step(`${label}: "${MID_ERROR}", nothing saved`, async () => {
+          await freshCompany(form, code, row);
+          await expectRefused(form, MID_ERROR, label);
+        });
+      }
+      await test.step('UOB + Retail, 16 digits typed: the MID box keeps 15 (maxlength)', async () => {
+        await freshCompany(form, 'UOB', { mid: `${stamp}9`, paymentTypes: ['retail'], cardSchemes: ['UOB VISA', 'UOB Mastercard'] });
+        expect.soft((await form.midRow(0).locator('[name="mid0"]').inputValue()).length, '16 digits typed: digits kept').toBe(15);
+      });
+    }
+  );
+
+  // Baseline TC-APH-BP-CMP-025 / TC-FB-BP-CMP-025 (Tier R (Regression), Negative). The sheet names no host: UOB (Retail only).
+  test(
+    'MID row requires a payment type, a card scheme and the host-specific mandatory fields',
+    testCase({ id: 'TC-COMP-506', module: 'Add a Company', priority: 'Medium' }),
+    async ({ loginPage, consolePage, addCompanyFormPage: form }) => {
+      test.skip(!hostsFor().some((h) => h.code === 'UOB'), 'UOB not a host of this portal');
+      test.info().annotations.push({ type: 'finding', description: `Run 1: the sheet expects "Please choose one payment type"; the portal shows "${NO_PAYMENT_TYPE}". Kai Wen 1 Dec 2026 (checked with the manager): portal correct, both portals` });
+      await loginAs({ loginPage, consolePage });
+      await test.step(`Run 1: no payment type ticked: "${NO_PAYMENT_TYPE}" (sheet: "Please choose one payment type")`, async () => {
+        await freshCompany(form, 'UOB', { paymentTypes: [], cardSchemes: ['UOB VISA', 'UOB Mastercard'] });
+        await expectRefused(form, NO_PAYMENT_TYPE, 'Run 1');
+      });
+      await test.step(`Run 2: Retail ticked, no card scheme: "${NO_CARD_SCHEME}"`, async () => {
+        await freshCompany(form, 'UOB', { paymentTypes: ['retail'], cardSchemes: [] });
+        await expectRefused(form, NO_CARD_SCHEME, 'Run 2');
+      });
+      // Run 3 only where the MID row has Host Swing Priority (portals.config form.hostSwingPriorityRequired: APH)
+      if (PORTAL_PROFILE.form.hostSwingPriorityRequired) {
+        await test.step(`Run 3: Host Swing Priority blank: "${HSP_ERROR}"`, async () => {
+          await freshCompany(form, 'UOB', { paymentTypes: ['retail'], cardSchemes: ['UOB VISA', 'UOB Mastercard'] });
+          const hsp = form.midRow(0).locator('[name="hostSwingPriority0"]');
+          await hsp.fill('');
+          await hsp.press('Tab');
+          await expectRefused(form, HSP_ERROR, 'Run 3');
+        });
+      } else {
+        test.info().annotations.push({ type: 'info', description: 'Run 3 (Host Swing Priority) is APH only: this portal has no Host Swing Priority field' });
+      }
     }
   );
 });

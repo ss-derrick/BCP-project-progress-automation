@@ -165,6 +165,15 @@ export interface CompanyScreenRules {
   // Parent Company Summary (APH SCR-CMP-S19, Fassbayar SCR-CMP-S05)
   parentStatuses: string[];
   parentListMerchantType: boolean;  // true = the list's Merchant Type column is filled; false = blank (shown on View Details only)
+  // Edit Parent Company (CMP-081): what the portal does with a 9-digit authoriser contact (the box allows 12 there).
+  // Dry run 2 Dec 2026: APH refuses it, Fassbayar accepts it; Kai Wen 2 Dec: follow the portal, remark on Fassbayar.
+  parentEditContact9: 'refused' | 'accepted';
+  // Parent Company Details (CMP-082): Field Registry labels this portal does not show. Kai Wen 2 Dec 2026: follow the
+  // portal, reported as a finding.
+  parentDetailsNotShown: string[];
+  // Add a Company (CMP-007, TC-COMP-042): Field Registry rows where Kai Wen decided the PORTAL is right. Per Field ID,
+  // the registry values that are replaced (e.g. default: '' = no default expected) and why (shown as a finding).
+  registryDecisions: Record<string, { default?: string; options?: string; maxlength?: string; hint?: string; why: string }>;
 }
 
 // Home (/console): Quicklinks panel boxes and their links (explore/scan/home.scan.ts 24 Nov 2026 + the APH
@@ -229,6 +238,13 @@ export interface CompanyValidationRules {
   recordLimitOrder: boolean;      // FB CMP-035 remark: is Day >= Transaction and Month >= Day enforced? (recorded)
 }
 
+// Cross-cutting, sheet module XCUT (both sheets, area 12.1 Listing behaviour). Listings that show rows WITHOUT a
+// search (Transactions / Credit Settlements need one), 15 rows per page; screens reachable by URL only.
+export interface CrossCuttingRules {
+  listings: { name: string; path: string; grouped?: boolean }[];   // grouped: one entry spans several records (rows not counted)
+  urlOnly: string[];
+}
+
 export interface PortalProfile {
   name: string;
   hosts: HostProfile[];
@@ -246,6 +262,7 @@ export interface PortalProfile {
   home: HomeRules;
   auth: AuthRules;
   mobileUsers: MobileUserRules;
+  crossCutting: CrossCuttingRules;
   features: {
     sstTin: boolean;          // SST / TIN / bank / MCC / references / DBA fields on Add a Company
     logoUpload: boolean;      // Upload / Remove Company Logo
@@ -386,6 +403,19 @@ export const portals: Record<Portal, PortalProfile> = {
       contactBodyExactly8: true,
       recordLimitOrder: false
     },
+    // XCUT-001 / 004 (explore/scan/crossCutting.scan.ts, 1 Dec 2026)
+    crossCutting: {
+      listings: [
+        { name: 'All Companies', path: '/company' }, { name: 'Parent Company Summary', path: '/company/parentCompanyListing' },
+        { name: 'All Mobile Users', path: '/mobileUser' }, { name: 'All Terminals', path: '/terminal' },
+        { name: 'All Readers', path: '/reader' }, { name: 'All Fasstap', path: '/fasstap/list' },
+        { name: 'All Users (bank users)', path: '/admin' }, { name: 'System Error Log', path: '/admin/errorLog' },
+        { name: 'User Activities (Audit Trail)', path: '/admin/auditTrail' }, { name: 'All Plan Code', path: '/admin/ippList' },
+        { name: 'All Card Brand Settings', path: '/admin/getCardBrandList', grouped: true }
+      ],
+      // Screen Index screens in no menu / left panel / Home Quicklink (APH sheet XCUT-004 remarks, OQ-APH-09)
+      urlOnly: ['/mobileUser/bulkupload', '/reader/replacement', '/reader/getReplacementReport', '/fasstap/list']
+    },
     companyScreens: {
       // SCR-CMP-S04
       detailsLabels: ['Fassbayar Sync Status', 'Last Sync Date', 'Last Sync Status', 'Allow Terminal to Show QR Response String',
@@ -405,7 +435,13 @@ export const portals: Record<Portal, PortalProfile> = {
         'Please enter valid Email', 'Please enter valid User ID Prefix', 'Please enter valid MID', 'Invalid payment type'],
       parentStatuses: ['Select One', 'Active', 'Suspended'],   // FR-CMP-S19-004
       // APH list leaves Merchant Type blank; each parent's View Details shows it. Kai Wen 30 Nov 2026: portal correct (CMP-079)
-      parentListMerchantType: false
+      parentListMerchantType: false,
+      parentEditContact9: 'refused',   // "Please enter valid Contact" (dry run 2 Dec 2026)
+      parentDetailsNotShown: ['Application Identifier'],   // FR-CMP-S22-021 (dry run 2 Dec 2026)
+      registryDecisions: {
+        // Kai Wen 1 Dec 2026: portal correct. Service Provider defaults to Aeon Credit; no card scheme is pre-selected
+        'FR-CMP-S02-005': { default: '', why: 'the sheet says default "VISA"; Kai Wen 1 Dec 2026: the portal is correct (Service Provider Aeon Credit, no card scheme pre-selected)' }
+      }
     },
     auth: { lockoutUser: 'test180', viewerUser: 'qaautotest01', wrongPasswordUser: 'TD-03' },   // APH Test Data TD-03 / TD-02
     mobileUsers: {
@@ -599,6 +635,19 @@ export const portals: Record<Portal, PortalProfile> = {
       contactBodyExactly8: false,
       recordLimitOrder: true
     },
+    // XCUT-001 / 004 (explore/scan/crossCutting.scan.ts, 1 Dec 2026). Terminal Summary opened "Internal Error" that day.
+    crossCutting: {
+      listings: [
+        { name: 'All Companies', path: '/company' }, { name: 'Parent Company Summary', path: '/company/parentCompanyListing' },
+        { name: 'All Mobile Users', path: '/mobileUser' }, { name: 'All Terminals', path: '/terminal' },
+        { name: 'All Readers', path: '/reader' }, { name: 'All Fasstap (Fasstap Summary)', path: '/fasstap/list' },
+        { name: 'All Users (bank users)', path: '/admin' }, { name: 'System Error Log', path: '/admin/errorLog' },
+        { name: 'User Activities (Audit Trail)', path: '/admin/auditTrail' }, { name: 'All Plan Code', path: '/admin/ippList' },
+        { name: 'All Card Brand Settings', path: '/admin/getCardBrandList', grouped: true }
+      ],
+      // Fassbayar: Replace Readers, Replacement Report and Fasstap Summary are Home Quicklinks; Bulk Mobile User Upload not seen
+      urlOnly: ['/mobileUser/bulkupload']
+    },
     companyScreens: {
       // SCR-CMP-S12
       detailsLabels: ['Sales and Services Tax (SST)', 'Tax Identification Number (TIN)', 'Bank Details', 'Business Bank Name',
@@ -623,7 +672,10 @@ export const portals: Record<Portal, PortalProfile> = {
         'Please enter valid Postcode', 'Please enter valid City', 'Please enter valid Name', 'Please enter valid Contact',
         'Please enter valid Email', 'Please enter valid User ID Prefix', 'Please enter valid MID', 'Please enter valid DBA', 'Invalid payment type'],
       parentStatuses: ['Select One', 'Active', 'Suspended', 'Disabled'],   // FR-CMP-S05-002
-      parentListMerchantType: true    // Fassbayar list shows Master / HQ Merchant (25 Nov run)
+      parentListMerchantType: true,   // Fassbayar list shows Master / HQ Merchant (25 Nov run)
+      parentEditContact9: 'accepted',   // Review opens (dry run 2 Dec 2026); remark (Kai Wen 2 Dec)
+      parentDetailsNotShown: [],   // not dry run on Fassbayar yet (CMP-082 Fassbayar test data to be provided)
+      registryDecisions: {}
     },
     auth: { lockoutUser: 'ZifvhxMD', viewerUser: 'ICynadCm', wrongPasswordUser: 'TD-01' },      // Fassbayar Test Data TD-03 / TD-02
     mobileUsers: {

@@ -64,12 +64,13 @@ export const editViewCompanyFor = (env: string): EditViewCompany | undefined =>
 
 // Company whose AUTHORISER is suspended, to open Reinstate Authoriser (CMP-105, TC-COMP-026). The form is checked
 // with blank remarks only (rejected by the page), so the authoriser stays suspended.
-// APH: Kai Wen 30 Nov 2026 - testingparentcompany (a parent company); Kai Wen suspends its authoriser first.
+// APH: Kai Wen 1 Dec 2026 - test_automation_suspended, MID 202611391011231 (company ACTIVE, authoriser 6243532464776001
+// Suspended, checked 1 Dec). Before that (30 Nov): testingparentcompany, whose authoriser was never suspended.
 // Fassbayar: not given yet - Kai Wen will provide it (30 Nov 2026) if Fassbayar has the function.
 export interface ReinstateAuthoriserCompany { businessName: string; parent: boolean; note: string }
 
 export const reinstateAuthoriserCompanies: Record<string, ReinstateAuthoriserCompany> = {
-  'UAT-APH': { businessName: 'testingparentcompany', parent: true, note: 'Kai Wen 30 Nov 2026; authoriser to be suspended by Kai Wen' }
+  'UAT-APH': { businessName: 'test_automation_suspended', parent: false, note: 'Kai Wen 1 Dec 2026; authoriser 6243532464776001 kept Suspended' }
   // 'UAT-FASSBAYAR': to be provided by Kai Wen (30 Nov 2026)
 };
 
@@ -113,6 +114,25 @@ export const workingCompanies: Record<string, WorkingCompany> = {
 };
 export const workingCompanyFor = (env: string): WorkingCompany | undefined =>
   Object.entries(workingCompanies).find(([name]) => name.toUpperCase() === env.toUpperCase())?.[1];
+
+// Parent company cases CMP-082 / 083 (Kai Wen 2 Dec 2026). referenceParents = TD-09, view only (Parent Company Details
+// labels). editParent: a parent the TESTS created (TC-COMP-510, 2 Dec), its Business Short Name is changed and saved.
+// suspendParent: suspended and reinstated by the test, with linkCompanies linked to it (linked once, then kept).
+export interface ParentTestData { referenceParents: string[]; editParent: string; suspendParent: string; linkCompanies: string[]; note: string }
+
+export const parentTestData: Record<string, ParentTestData> = {
+  'UAT-APH': {
+    referenceParents: ['APH MM 261117160905', 'APH HQ 261117160916'],
+    editParent: 'Cahaya Baru 261202143437',
+    suspendParent: 'testingparentcompany1',
+    linkCompanies: ['QA HLB Test 0113', 'QA HLB Test 0114'],
+    note: 'Kai Wen 2 Dec 2026'
+  }
+  // 'UAT-FASSBAYAR': TD-09 = Master "parent B", HQ "HQ HQ BHD"; edit / suspend parent and the 2 companies to link: to be provided by Kai Wen
+};
+
+export const parentTestDataFor = (env: string): ParentTestData | undefined =>
+  Object.entries(parentTestData).find(([name]) => name.toUpperCase() === env.toUpperCase())?.[1];
 
 // Test Data TD-09: reference parent companies (Master / HQ merchant). VIEW ONLY: link / unlink / suspend cases create
 // their own parent (TD-09 notes). itemid = the parent's id in /company/linkCompanies?itemid= (scan 3 Dec 2026).

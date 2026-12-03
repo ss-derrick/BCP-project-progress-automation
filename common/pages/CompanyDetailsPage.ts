@@ -15,7 +15,7 @@ import type { HostProfile, PaymentTypeKey } from '../hosts';
 // Payment type as the page writes it (form checkbox prefix -> label)
 export const PAYMENT_TYPE_LABELS: Partial<Record<PaymentTypeKey, string>> = {
   retail: 'Retail', qr: 'QR', member: 'Member Info', ipp: 'IPP', fasspayWallet: 'Fasspay Wallet',
-  myDebit: 'MyDebit', tpa: 'TPA', cashOut: 'Cash Out', preAuth: 'Pre Auth', amex: 'AMEX'
+  myDebit: 'MyDebit', tpa: 'TPA', cashOut: 'Cash Out', preAuth: 'PreAuth', amex: 'AMEX'   // "PreAuth": as Company Details and Review write it (1 Dec 2026)
 };
 
 // ---------- Company Details screen content (CMP-045) ----------
@@ -83,6 +83,23 @@ export class CompanyDetailsPage extends BasePage {
     await this.captureScreen(`Company Details - ${mid}`);
   }
 
+  // From All Companies by BUSINESS NAME (a MID number can belong to two companies, one per service provider: CMP-027)
+  async openForCompany(businessName: string): Promise<void> {
+    await this.page.goto(`/company/search?search=${encodeURIComponent(businessName)}`);
+    const row = this.page.locator('#dataRow tr.dataListMid').filter({ hasText: businessName }).first();
+    await expect(row, `company "${businessName}" on All Companies`).toBeVisible({ timeout: Timeouts.pageLoad });
+    await row.locator('select.selectInTable').selectOption({ label: 'View Details' });
+    await row.locator('#buttonGo, a').filter({ hasText: /^\s*Go\s*$/ }).first().click();
+    await this.page.waitForURL(/\/company\/viewDetails\?itemid=\d+/, { timeout: Timeouts.pageLoad });
+    await expect(this.main.getByText('MID Settings').first()).toBeVisible();
+    await this.captureScreen(`Company Details - ${businessName}`);
+  }
+
+  // "Status : Active" of one MID block ('' = not found)
+  async midStatus(mid: string): Promise<string> {
+    return ((await this.midBlock(mid)).match(/Status\s*:\s*(\S+)/) ?? [])[1] ?? '';
+  }
+
   // Text of one MID block: from its "Merchant ID (MID) : <mid>" to the next MID block (or the end)
   async midBlock(mid: string): Promise<string> {
     const text = (await this.main.innerText()).replace(/\s+/g, ' ');
@@ -100,7 +117,9 @@ export class CompanyDetailsPage extends BasePage {
     expect.soft(block, `MID ${m.mid}: Service Provider`).toMatch(new RegExp(`Service Provider\\s*:\\s*${esc(host.name)}\\b`));
     const paymentType = block.match(/Payment Type\s*:\s*(.*?)(?=\s+(?:Card Scheme|Host Swing Priority|DBA|Status)\s*:|$)/)?.[1] ?? '';
     for (const type of m.paymentTypes) {
-      expect.soft(paymentType, `MID ${m.mid}: Payment Type shows "${PAYMENT_TYPE_LABELS[type] ?? type}"`).toContain(PAYMENT_TYPE_LABELS[type] ?? type);
+      // spaces ignored: the portal writes "CashOut" / "PreAuth" (Review, Company Details; 1 Dec 2026)
+      const label = PAYMENT_TYPE_LABELS[type] ?? type;
+      expect.soft(paymentType.replace(/\s+/g, ''), `MID ${m.mid}: Payment Type shows "${label}"`).toContain(label.replace(/\s+/g, ''));
     }
     if (PORTAL_PROFILE.form.midRowExtraFields.includes('dba')) {
       expect.soft(block, `MID ${m.mid}: DBA`).toMatch(new RegExp(`DBA\\s*:\\s*${esc(m.dba)}`));

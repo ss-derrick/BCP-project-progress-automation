@@ -52,6 +52,8 @@ export interface ExtraMid {
   qrSchemes?: QrSchemeKey[];
   hostSwingPriority: number;     // APH
   dba: string;                   // Fassbayar
+  status?: 'enable' | 'disable'; // MID Status radios midStatus{n} (default Enable; baseline CMP-028, 2 Dec 2026)
+  host?: HostProfile;            // another host than MID 1's (one company, every host: baseline CMP-101, 2 Dec 2026)
 }
 
 // The company with one more MID row of the same host, e.g. Aeon Credit "Member Info on its own MID"
@@ -60,14 +62,15 @@ export interface ExtraMid {
 // (baseline CMP-013, MAYBANK_AMEX_MID; tenDigitMid() below).
 export function withExtraMid(
   data: NewHostCompany,
-  row: { cardSchemes: string[]; paymentTypes: PaymentTypeKey[]; qrSchemes?: QrSchemeKey[]; mid?: string; midPattern?: RegExp }
+  row: { cardSchemes: string[]; paymentTypes: PaymentTypeKey[]; qrSchemes?: QrSchemeKey[]; mid?: string; midPattern?: RegExp; status?: 'enable' | 'disable'; host?: HostProfile }
 ): NewHostCompany {
   const taken = new Set([data.mid, ...(data.extraMids ?? []).map((m) => m.mid)]);
   let mid = row.mid ?? data.mid;
   while (!row.mid && taken.has(mid)) mid = `${data.mid.slice(0, 12)}${String(randInt(0, 999)).padStart(3, '0')}`;
-  const rule = row.midPattern ?? data.host.midPattern;
+  const rowHost = row.host ?? data.host;
+  const rule = row.midPattern ?? rowHost.midPattern;
   if (!rule.test(mid) || taken.has(mid)) {
-    throw new Error(`MID ${mid} does not match ${data.host.name}'s rule ${rule} or is already used`);
+    throw new Error(`MID ${mid} does not match ${rowHost.name}'s rule ${rule} or is already used`);
   }
   const { mid: _m, midPattern: _p, ...rest } = row;
   const extra: ExtraMid = { mid, ...rest, hostSwingPriority: data.hostSwingPriority, dba: data.dba };
