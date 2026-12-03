@@ -207,7 +207,7 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - CMP-115 Suspend form (S26): Reason High Risk / Others, Remarks 250 + counter as in the registry; blank remarks refused by the page.
 - CMP-116 Reinstate form (S27) needs a suspended parent: reached in the test by suspending the suspend test parent first.
 
-**Incident (3 Dec ~12:05, first test run of TC-COMP-519):** the test also submitted remarks of **only spaces**, expected to be refused by the page (its script checks for a non-space character). APH **sent it to the server** (`/company/doUpdateParentCompanyStatus`). Checked straight after (read only): **testingparentcompany1 still Active**, nothing suspended. The test now submits blank remarks only; the spaces case is a finding and is never submitted again.
+**Incident (3 Dec ~11:43, first test run of TC-COMP-519):** the test also submitted remarks of **only spaces**, expected to be refused by the page (its script checks for a non-space character). APH **sent it to the server** (`/company/doUpdateParentCompanyStatus`). Checked straight after (read only): **testingparentcompany1 still Active**, nothing suspended. The test now submits blank remarks only; the spaces case is a finding and is never submitted again.
 
 | File / folder | Change |
 |---|---|
