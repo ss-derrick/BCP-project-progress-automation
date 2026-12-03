@@ -16,7 +16,10 @@ export interface RegistryRow {
   fieldId: string; section: string; label: string; type: string; name: string; id: string; locator: string;
   control: string; maxlength: string; default: string; options: string; hint: string; error: string; readOnly: string; notes: string;
 }
-export interface Registry { rows: RegistryRow[]; options: Record<string, string[]> }
+// Validation Rules sheet row (3 Dec 2026): rule name, its regex as written in the sheet (APH "/^...$/", Fassbayar "^...$"),
+// where it is applied ("city (CMP-S02), city (CMP-S20)" / "fullName (CMP-S02/S06/S15/S17)" / "businessName") and its message
+export interface ValidationRule { rule: string; regex: string; appliedTo: string; message: string }
+export interface Registry { rows: RegistryRow[]; options: Record<string, string[]>; rules: ValidationRule[] }
 export interface RegistryCheck { fieldId: string; label: string; what: string; expected: string; actual: string }
 
 const root = path.resolve(__dirname, '..', '..');
@@ -26,14 +29,20 @@ function refresh(screen: string): void {
   const workbook: string = resolveWorkbook(ENV_NAME).path;
   if (!workbook || !fs.existsSync(workbook)) return;
   let has = false;
-  try { has = !!JSON.parse(fs.readFileSync(cacheFile, 'utf8')).screens?.[screen]; } catch { /* no cache yet */ }
+  let cached: string[] = [];
+  try {
+    cached = Object.keys(JSON.parse(fs.readFileSync(cacheFile, 'utf8')).screens ?? {});
+    has = cached.includes(screen);
+  } catch { /* no cache yet */ }
   const stale = !has || fs.statSync(cacheFile).mtimeMs < fs.statSync(workbook).mtimeMs;
   if (!stale) return;
   const python = findPython();
   if (!python.cmd) return;
   fs.mkdirSync(path.dirname(cacheFile), { recursive: true });
+  // export the screens already cached too (3 Dec 2026): several tests use different screens (S02, S19, S20, ...)
+  const screens = [...new Set([...cached, screen])].join(',');
   spawnSync(python.cmd, [...python.pre, path.join(root, 'tools', 'workbook-results', 'export_field_registry.py'),
-    '--workbook', workbook, '--screens', screen, '--out', cacheFile], { encoding: 'utf8' });
+    '--workbook', workbook, '--screens', screens, '--out', cacheFile], { encoding: 'utf8' });
 }
 
 export function fieldRegistry(screen: string): Registry | null {
@@ -41,7 +50,7 @@ export function fieldRegistry(screen: string): Registry | null {
   try {
     const d = JSON.parse(fs.readFileSync(cacheFile, 'utf8'));
     const rows: RegistryRow[] | undefined = d.screens?.[screen];
-    return rows?.length ? { rows, options: d.options ?? {} } : null;
+    return rows?.length ? { rows, options: d.options ?? {}, rules: d.rules ?? [] } : null;
   } catch { return null; }
 }
 
@@ -127,4 +136,26 @@ export async function checkFormAgainstRegistry(scope: Locator, reg: Registry, ro
     }
     return out;
   }, { rows, options: reg.options });
+}
+
+// The Validation Rules row that applies to a field (HTML id / name) on a screen, e.g. ruleFor(reg, 'city', 'SCR-CMP-S20').
+// "field (CMP-S02, ...)" entries count only for the screens named; a bare "field" entry applies to every screen.
+export function ruleFor(reg: Registry, field: string, screen: string): { rule: ValidationRule; re: RegExp; min: number; max: number } | null {
+  const short = screen.replace(/^SCR-/, '').replace(/^CMP-/, '');   // "S20"
+  for (const rule of reg.rules) {
+    const applies = rule.appliedTo.split(/,\s*/).some((entry) => {
+      const m = entry.trim().match(/^([\w]+)\s*(?:\(([^)]*)\))?/);
+      if (!m || m[1] !== field) return false;
+      return !m[2] || m[2].split(/[\/,\s]+/).some((sc) => sc.replace(/^CMP-/, '') === short);
+    });
+    if (!applies || !/^\/?\^/.test(rule.regex)) continue;
+    const body = rule.regex.replace(/^\//, '').replace(/\/[a-z]*$/, '');
+    let re: RegExp;
+    try { re = new RegExp(body); } catch { continue; }
+    const q = body.match(/\{(\d+)(?:,(\d+))?\}\$?$/) ?? body.match(/\{(\d+)(?:,(\d+))?\}\)?\$/);
+    const min = q ? Number(q[1]) : 1;
+    const max = q ? Number(q[2] ?? q[1]) : 0;   // 0 = no length in the rule
+    return { rule, re, min, max };
+  }
+  return null;
 }

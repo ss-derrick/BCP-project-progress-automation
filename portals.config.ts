@@ -171,6 +171,12 @@ export interface CompanyScreenRules {
   // Parent Company Details (CMP-082): Field Registry labels this portal does not show. Kai Wen 2 Dec 2026: follow the
   // portal, reported as a finding.
   parentDetailsNotShown: string[];
+  // Parent company field validation (CMP-107 .. 109, dry run 3 Dec 2026): the portal's Field Registry screens, the Field
+  // IDs CMP-108 lists as mandatory, and the messages the portal shows on an empty Submit (Kai Wen 3 Dec: follow the
+  // portal, the differences from the Field IDs are a finding)
+  parentScreens: { summary: string; add: string };
+  parentMandatoryFieldIds: string[];
+  parentRequiredErrors: string[];
   // Add a Company (CMP-007, TC-COMP-042): Field Registry rows where Kai Wen decided the PORTAL is right. Per Field ID,
   // the registry values that are replaced (e.g. default: '' = no default expected) and why (shown as a finding).
   registryDecisions: Record<string, { default?: string; options?: string; maxlength?: string; hint?: string; why: string }>;
@@ -438,6 +444,13 @@ export const portals: Record<Portal, PortalProfile> = {
       parentListMerchantType: false,
       parentEditContact9: 'refused',   // "Please enter valid Contact" (dry run 2 Dec 2026)
       parentDetailsNotShown: ['Application Identifier'],   // FR-CMP-S22-021 (dry run 2 Dec 2026)
+      parentScreens: { summary: 'SCR-CMP-S19', add: 'SCR-CMP-S20' },
+      // APH CMP-108 Field IDs: FR-CMP-S20-001, 004, 029, 044-046, 049-050, 052, 055, 058-059
+      parentMandatoryFieldIds: ['FR-CMP-S20-001', 'FR-CMP-S20-004', 'FR-CMP-S20-029', 'FR-CMP-S20-044', 'FR-CMP-S20-045', 'FR-CMP-S20-046',
+        'FR-CMP-S20-049', 'FR-CMP-S20-050', 'FR-CMP-S20-052', 'FR-CMP-S20-055', 'FR-CMP-S20-058', 'FR-CMP-S20-059'],
+      parentRequiredErrors: ['Please enter valid Business Name', 'Please enter valid Business Short Name', 'Please enter valid Address',
+        'Please enter valid Postcode', 'Please enter valid City', 'Please enter valid Name', 'Please enter valid Contact',
+        'Please enter valid Email', 'Please enter valid User ID Prefix'],
       registryDecisions: {
         // Kai Wen 1 Dec 2026: portal correct. Service Provider defaults to Aeon Credit; no card scheme is pre-selected
         'FR-CMP-S02-005': { default: '', why: 'the sheet says default "VISA"; Kai Wen 1 Dec 2026: the portal is correct (Service Provider Aeon Credit, no card scheme pre-selected)' }
@@ -675,6 +688,13 @@ export const portals: Record<Portal, PortalProfile> = {
       parentListMerchantType: true,   // Fassbayar list shows Master / HQ Merchant (25 Nov run)
       parentEditContact9: 'accepted',   // Review opens (dry run 2 Dec 2026); remark (Kai Wen 2 Dec)
       parentDetailsNotShown: [],   // not dry run on Fassbayar yet (CMP-082 Fassbayar test data to be provided)
+      parentScreens: { summary: 'SCR-CMP-S05', add: 'SCR-CMP-S06' },
+      // Fassbayar CMP-108 Field IDs: FR-CMP-S06-002-004, 009-010, 012, 014, 017-018
+      parentMandatoryFieldIds: ['FR-CMP-S06-002', 'FR-CMP-S06-003', 'FR-CMP-S06-004', 'FR-CMP-S06-009', 'FR-CMP-S06-010', 'FR-CMP-S06-012',
+        'FR-CMP-S06-014', 'FR-CMP-S06-017', 'FR-CMP-S06-018'],
+      parentRequiredErrors: ['Please enter valid Business Name', 'Please enter valid Business Short Name', 'Please enter valid Address',
+        'Please enter valid Postcode', 'Please enter valid City', 'Please enter valid Name', 'Please enter valid Contact',
+        'Please enter valid Email', 'Please enter valid User ID Prefix'],
       registryDecisions: {}
     },
     auth: { lockoutUser: 'ZifvhxMD', viewerUser: 'ICynadCm', wrongPasswordUser: 'TD-01' },      // Fassbayar Test Data TD-03 / TD-02

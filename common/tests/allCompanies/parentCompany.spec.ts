@@ -10,14 +10,22 @@ import { PARENT_DUPLICATE_NAME } from '../../pages/AddParentCompanyFormPage';
 import { createParentCompany, type MerchantType } from '../../creation/parentCompanyData';
 import { parentTestDataFor } from '../../testdata/knownCompanies';
 import { requireUatChanges, UAT_CHANGES_ALLOWED } from '../../utils/uatChanges';
+import { fieldRegistry, checkFormAgainstRegistry, formRows, ruleFor, type RegistryRow } from '../../utils/fieldRegistry';
 
 // All Companies > Parent Company Summary - SHARED: runs on APH and Fassbayar.
 // TC-COMP-012 is read-only. TC-COMP-510 CREATES two parent companies; TC-COMP-511 presses Submit only (never Confirm).
 // TC-COMP-512 SAVES an edit on a test parent; TC-COMP-513 links 2 companies to a test parent, suspends and reinstates it
-// (both only with ADM_ALLOW_UAT_CHANGES=true).
+// (both only with ADM_ALLOW_UAT_CHANGES=true). TC-COMP-514 .. 516: field validation from the workbook's Field Registry
+// and Validation Rules, Submit only.
 // Status options differ per portal: portals.config.ts companyScreens.parentStatuses.
 
 const MODULE = 'All Companies';
+
+// Parent company field validation (TC-COMP-514 .. 516): special characters for the search, and the fields that share one
+// error element on the Add a Parent Company form (dry run 3 Dec 2026)
+const SPECIALS = `'"<>%`;
+const SHARED_ERROR: Record<string, string> = { contact_prefix: 'contactError', contact_body: 'contactError', address1: 'addressError', address2: 'addressError' };
+const errorIdOf = (r: RegistryRow): string => SHARED_ERROR[r.id || r.name] ?? (r.error || `${r.id || r.name}Error`);
 
 test.describe('All Companies > Parent Company Summary', { tag: '@parent-company' }, () => {
 
@@ -365,6 +373,205 @@ test.describe('All Companies > Parent Company Summary', { tag: '@parent-company'
           }
         }
       }
+    }
+  );
+
+  // ---------- Parent company field validation (dry run 3 Dec 2026: explore/scan/parentFieldValidation.scan.ts) ----------
+  // Data-driven from THIS portal's workbook (common/utils/fieldRegistry.ts): Field Registry screens
+  // (portals.config.ts companyScreens.parentScreens: APH S19 / S20, Fassbayar S05 / S06) and its Validation Rules sheet.
+  // Submit only: Confirm is never clicked, nothing is created. No workbook on the PC: the tests skip.
+
+  // Baseline TC-APH-BP-CMP-107 / TC-FB-BP-CMP-107 (Tier R (Regression), Negative). Read-only.
+  test(
+    'Parent Company Summary: search and filter field validation',
+    testCase({ id: 'TC-COMP-514', module: MODULE, priority: 'Medium' }),
+    async ({ loginPage, consolePage, homePage, parentCompanySummaryPage: pc }) => {
+      test.setTimeout(6 * 60_000);
+      const screen = PORTAL_PROFILE.companyScreens.parentScreens.summary;
+      const reg = fieldRegistry(screen);
+      test.skip(!reg, `No Field Registry ${screen}: the baseline workbook is not on this PC`);
+      const page = pc.page;
+      const errorPage = async () => /\/issue\//.test(page.url()) || /An error has occurred|Page not found/.test(await pc.main.innerText().catch(() => ''));
+      await loginAs({ loginPage, consolePage });
+      await homePage.openAllCompanies();
+      await pc.open();
+
+      await test.step(`1. Search box, Status, Date from / to as in the Field Registry (${screen}); dates picker only`, async () => {
+        // Date defaults are "today - 10 years .. today" (Fassbayar writes {today ...}; APH has the capture day, 19 Nov)
+        const rows = reg!.rows.filter((r) => /input/i.test(r.type) && (r.id || r.name)).map((r) =>
+          r.name === 'from' || r.id === 'from' ? { ...r, default: portalDate({ years: -10 }) } : r.name === 'to' || r.id === 'to' ? { ...r, default: portalDate() } : r);
+        const bad = await checkFormAgainstRegistry(pc.main, reg!, rows);
+        expect.soft(bad.map((b) => `${b.fieldId} ${b.label}: ${b.what} expected "${b.expected}", portal "${b.actual}"`), 'differences from the Field Registry').toEqual([]);
+        await expect.soft(pc.input('from'), 'Date from: picker only (read-only)').not.toBeEditable();
+        await expect.soft(pc.input('to'), 'Date to: picker only (read-only)').not.toBeEditable();
+        test.info().annotations.push({ type: 'info', description: 'Date fields are checked read-only, not by typing: typing into them crashed Chromium on this page (dry run 3 Dec 2026)' });
+        await pc.captureScreen('Parent Company Summary - search and filter fields');
+      });
+
+      for (const [label, value] of [[`special characters ${SPECIALS}`, SPECIALS], ['51 characters', 'M'.repeat(51)], ['101 characters', 'N'.repeat(101)]] as const) {
+        await test.step(`2. Search with ${label}: plain text, no error page, no rows`, async () => {
+          await page.goto('/company/parentCompanyListing', { waitUntil: 'domcontentloaded' });
+          await pc.searchInput.click();
+          await pc.searchInput.fill(value);
+          await pc.searchButton.click();
+          await page.waitForLoadState('load');
+          const err = await errorPage();
+          expect.soft(err, `search ${label}: no error page`).toBe(false);
+          if (!err) expect.soft(await pc.rows.count(), `search ${label}: no rows`).toBe(0);
+          await pc.captureScreen(`Parent Company Summary - search ${label}: ${err ? 'ERROR PAGE' : `${await pc.rows.count()} rows`}`);
+        });
+      }
+
+      await test.step(`3. Status / Date filter with ${SPECIALS} in the request: no error page`, async () => {
+        const q = encodeURIComponent(SPECIALS);
+        await page.goto(`/company/parentCompanyListing?status=${q}&from=${q}&to=${q}`, { waitUntil: 'domcontentloaded' });
+        expect.soft(await errorPage(), `filter request with ${SPECIALS}: no error page`).toBe(false);
+        await pc.captureScreen(`Parent Company Summary - filter request with ${SPECIALS}`);
+      });
+
+      await test.step('4. Quicklink options of an Active parent as in the Field Registry', async () => {
+        const quickRow = reg!.rows.find((r) => /quicklink/i.test(r.label) && r.options);
+        const expected = (quickRow?.options ?? PARENT_QUICKLINKS.join(' | ')).split(/\s\|\s|\s\/\s/).map((o) => o.trim()).filter(Boolean);
+        await page.goto('/company/parentCompanyListing', { waitUntil: 'domcontentloaded' });
+        const row = await pc.firstRowWithStatus('Active');
+        expect.soft(await pc.quicklinkOptions(row), `Quicklink options (${quickRow?.fieldId ?? 'registry'})`).toEqual(expected);
+        await pc.captureScreen('Parent Company Summary - Quicklink options');
+      });
+    }
+  );
+
+  // Baseline TC-APH-BP-CMP-108 / TC-FB-BP-CMP-108 (Tier R (Regression), Negative). Submit only.
+  // Kai Wen 3 Dec 2026: expect what the portal flags (companyScreens.parentRequiredErrors); the differences from the
+  // sheet's Field IDs (BRN / Business Contact not mandatory; MID block not on the parent form; Address / Contact
+  // mandatory but not listed) are written as a finding.
+  test(
+    'Add a Parent Company: mandatory fields',
+    testCase({ id: 'TC-COMP-515', module: MODULE, priority: 'Medium' }),
+    async ({ loginPage, consolePage, homePage, addParentCompanyFormPage: form }) => {
+      test.setTimeout(5 * 60_000);
+      const screen = PORTAL_PROFILE.companyScreens.parentScreens.add;
+      const reg = fieldRegistry(screen);
+      test.skip(!reg, `No Field Registry ${screen}: the baseline workbook is not on this PC`);
+      const expected = PORTAL_PROFILE.companyScreens.parentRequiredErrors;
+      await loginAs({ loginPage, consolePage });
+      await homePage.openAllCompanies();
+      await form.open();
+
+      await test.step(`1. Every field blank (hint values cleared) > Submit: ${expected.length} messages, Review does not open`, async () => {
+        for (const id of ['contact_prefix', 'contact_body', 'email']) await form.setField(id, '');
+        const r = await form.submitParent();
+        expect.soft(r.review, 'Review & Confirm must NOT open').toBe(false);
+        expect.soft([...r.errors].sort(), 'messages after an empty Submit').toEqual([...expected].sort());
+        await form.captureScreen(`Add a Parent Company - empty Submit: ${r.errors.length} messages`);
+        // the sheet's Field IDs vs what the portal flags
+        const listed = PORTAL_PROFILE.companyScreens.parentMandatoryFieldIds.map((id) => reg!.rows.find((x) => x.fieldId === id)).filter(Boolean) as RegistryRow[];
+        const shownIds = Object.keys(await form.errorsById());
+        const notFlagged = [] as string[];
+        for (const row of listed) {
+          const id = row.id || row.name;
+          const visible = id ? await form.page.locator(`#${id}:visible`).count() : 0;
+          if (!visible) notFlagged.push(`${row.label} (${row.fieldId}, not on the parent form)`);
+          else if (!shownIds.includes(errorIdOf(row))) notFlagged.push(`${row.label} (${row.fieldId}, not mandatory)`);
+        }
+        const listedErrors = listed.map(errorIdOf);
+        const extra = shownIds.filter((e) => !listedErrors.includes(e));
+        if (notFlagged.length || extra.length) test.info().annotations.push({ type: 'finding', description:
+          `Mandatory fields differ from the sheet's Field IDs: ${notFlagged.length ? `not flagged ${notFlagged.join(', ')}` : ''}${notFlagged.length && extra.length ? '; ' : ''}${extra.length ? `flagged but not listed ${extra.join(', ')}` : ''}. Kai Wen 3 Dec 2026: follow the portal` });
+      });
+
+      await test.step('2. Fill the fields one at a time: each message clears once its field is valid', async () => {
+        const d = createParentCompany('Master Merchant');
+        const valid: [string, string][] = [['businessName', d.business.businessName], ['businessShortName', d.business.businessShortName],
+          ['address1', d.business.address1], ['postcode', d.business.postcode], ['city', d.business.city], ['fullName', d.authoriser.fullName],
+          ['contact_prefix', d.authoriser.contactPrefix], ['contact_body', d.authoriser.contactBody], ['email', d.authoriser.email],
+          ['partnerPrefix', d.authoriser.userIdPrefix ?? `qa${Date.now()}`.slice(0, 15)]];
+        for (const [id, value] of valid) {
+          await form.setField(id, value);
+          if (id === 'contact_prefix') continue;   // shares "contactError" with the number
+          expect.soft(await form.errorText(SHARED_ERROR[id] ?? `${id}Error`), `${id}: message cleared once filled`).toBe('');
+        }
+        await form.captureScreen('Add a Parent Company - all mandatory fields filled: no message');
+        const r = await form.submitParent();
+        expect.soft(r.errors, 'no message once every mandatory field is filled').toEqual([]);
+        expect.soft(r.review, 'Review & Confirm opens').toBe(true);
+        if (r.review) await form.backToForm();   // never Confirm
+      });
+    }
+  );
+
+  // Baseline TC-APH-BP-CMP-109 / TC-FB-BP-CMP-109 (Tier R (Regression), Boundary). Submit only.
+  // Kai Wen 3 Dec 2026: each workbook's own Validation Rules decide (a value must match the field's regex, else its
+  // message shows); a box maxlength longer than the rule is a finding (APH OQ-APH-02/03/04, Fassbayar OQ-FB-02). Fields
+  // with no rule bound: what the portal does is recorded, not judged.
+  test(
+    'Add a Parent Company: field format and length',
+    testCase({ id: 'TC-COMP-516', module: MODULE, priority: 'Medium' }),
+    async ({ loginPage, consolePage, homePage, addParentCompanyFormPage: form }) => {
+      test.setTimeout(12 * 60_000);
+      const screen = PORTAL_PROFILE.companyScreens.parentScreens.add;
+      const reg = fieldRegistry(screen);
+      test.skip(!reg, `No Field Registry ${screen}: the baseline workbook is not on this PC`);
+      const page = form.page;
+      const d = createParentCompany('Master Merchant');
+      await loginAs({ loginPage, consolePage });
+      await homePage.openAllCompanies();
+      await form.open();
+      const rows = formRows(reg!.rows).filter((r) => /input/i.test(r.type) && (r.id || r.name));
+      const shown: RegistryRow[] = [];
+      const hidden: string[] = [];
+      for (const r of rows) ((await page.locator(`#${r.id || r.name}:visible`).count()) ? shown : hidden).push(r as never);
+      if (hidden.length) test.info().annotations.push({ type: 'info', description: `Not on the parent form (MID block etc.), not checked: ${(hidden as unknown as RegistryRow[]).map((r) => r.fieldId).join(', ')}` });
+
+      await test.step(`1. Maxlength, defaults and options of the ${shown.length} fields on the form as in the Field Registry (${screen})`, async () => {
+        const bad = await checkFormAgainstRegistry(page.locator('#rightMainContent'), reg!, shown);
+        expect.soft(bad.map((b) => `${b.fieldId} ${b.label}: ${b.what} expected "${b.expected}", portal "${b.actual}"`), 'differences from the Field Registry').toEqual([]);
+        await form.captureScreen('Add a Parent Company - fields vs Field Registry');
+      });
+      // defaults checked on the empty form above; now a valid parent, so only the field under test can show a message
+      await form.fillParent(d);
+
+      const findings: string[] = [];
+      const unjudged: string[] = [];
+      for (const r of shown.filter((x) => /^\d+$/.test(x.maxlength))) {
+        const id = r.id || r.name;
+        const rule = ruleFor(reg!, id, screen);
+        const box = Number(r.maxlength);
+        const isEmail = !!rule && rule.rule.regex.includes('@');
+        await test.step(`2. ${r.label} (${r.fieldId}, box ${box}${rule ? `, ${rule.rule.rule}` : ', no Validation Rule'}): values judged by the rule`, async () => {
+          const valid = await page.locator(`#${id}`).inputValue();
+          const ch = rule && /\\d/.test(rule.rule.regex) && !/A-Z/.test(rule.rule.regex) ? '1' : 'A';
+          const lengths = isEmail ? [] : [...new Set([rule?.min ? rule.min - 1 : 0, rule?.min ?? 0, rule?.max ?? 0, rule?.max ? rule.max + 1 : 0, box, box + 1])].filter((n) => n >= 1).sort((a, b) => a - b);
+          const probes = [...lengths.map((n) => ch.repeat(n)), ...(isEmail ? ['abc@', 'qa@TEST.COM', 'qa.rule@test.com'] : ['KL#', 'AB 12'])];
+          const errId = SHARED_ERROR[id] ?? (r.error || `${id}Error`);
+          if (id === 'contact_body') await form.setField('contact_prefix', '012');
+          if (id === 'contact_prefix') await form.setField('contact_body', '12345678');
+          for (const probe of probes) {
+            const kept = await form.setField(id, probe);
+            const error = await form.errorText(errId);
+            const label = `${probe.length > 12 ? `${probe.length} x '${probe[0]}'` : `'${probe}'`}${kept !== probe ? ` (box kept ${kept.length})` : ''}`;
+            if (rule) {
+              const ok = rule.re.test(kept);
+              expect.soft(error === '', `${r.label} ${label}: ${ok ? 'accepted' : 'rejected'} by ${rule.rule.rule}`).toBe(ok);
+            } else {
+              unjudged.push(`${r.label} ${label}: ${error ? `"${error}"` : 'accepted'}`);
+            }
+          }
+          if (rule && rule.max && !isEmail && box > rule.max) findings.push(`${r.label}: box takes ${box} but ${rule.rule.rule} allows ${rule.min}-${rule.max}`);
+          await form.setField(id, valid);
+          if (id === 'contact_body' || id === 'contact_prefix') await form.setField(id === 'contact_body' ? 'contact_prefix' : 'contact_body', id === 'contact_body' ? d.authoriser.contactPrefix : d.authoriser.contactBody);
+          expect.soft(await form.errorText(errId), `${r.label}: valid value back, no message`).toBe('');
+        });
+      }
+      if (findings.length) test.info().annotations.push({ type: 'finding', description: `Box maxlength longer than the Validation Rule (sheet: "Max length accepted"): ${findings.join('; ')}. Kai Wen 3 Dec 2026: the Validation Rules decide` });
+      if (unjudged.length) test.info().annotations.push({ type: 'info', description: `No Validation Rule bound (recorded, not judged): ${unjudged.join('; ')}` });
+
+      await test.step('3. Valid values everywhere > Submit: no message, Review & Confirm opens (never confirmed)', async () => {
+        const r = await form.submitParent();
+        expect.soft(r.errors, 'no message').toEqual([]);
+        expect.soft(r.review, 'Review & Confirm opens').toBe(true);
+        await form.captureScreen('Add a Parent Company - valid values: Review & Confirm');
+        if (r.review) await form.backToForm();
+      });
     }
   );
 });

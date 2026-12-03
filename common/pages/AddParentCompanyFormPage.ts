@@ -66,6 +66,18 @@ export class AddParentCompanyFormPage extends AddCompanyFormPage {
       .map((e) => (e.textContent ?? '').replace(/\s+/g, ' ').trim()).filter(Boolean));
   }
 
+  // Visible field messages by error element id ({ cityError: 'Please enter valid City', ... }), CMP-108 / 109
+  async errorsById(): Promise<Record<string, string>> {
+    return this.page.locator('#rightMainContent [id$="Error"]').evaluateAll((els) => Object.fromEntries(els
+      .filter((e) => (e as HTMLElement).offsetWidth || (e as HTMLElement).offsetHeight)
+      .map((e) => [e.id, (e.textContent ?? '').replace(/\s+/g, ' ').trim()]).filter(([, t]) => t)));
+  }
+
+  // The message of one error element ('' = none shown)
+  async errorText(errorId: string): Promise<string> {
+    return (await this.errorsById())[errorId] ?? '';
+  }
+
   // Review & Confirm in view (the slider moved Confirm on screen)
   async reviewOpened(): Promise<boolean> {
     return this.confirmButton.evaluate((b) => {

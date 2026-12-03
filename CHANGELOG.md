@@ -33,6 +33,7 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-12-03 11:11: TC-COMP-514 / 515 / 516 (CMP-107 parent search fields, CMP-108 parent mandatory fields, CMP-109 parent field format and length)](#2026-12-03-1111-tc-comp-514--515--516-cmp-107-parent-search-fields-cmp-108-parent-mandatory-fields-cmp-109-parent-field-format-and-length)
 - [2026-12-03 09:32: Merge Derrick's 3b48e1b (Parent / child company link and unlink, TC-COMP-080..085), no reporting files](#2026-12-03-0932-merge-derricks-3b48e1b-parent--child-company-link-and-unlink-tc-comp-080085-no-reporting-files)
 - [2026-12-03 09:30: Kai Wen's tests get their own ID block TC-COMP-500.. (were 080..093; Derrick's 3b48e1b uses 080..085)](#2026-12-03-0930-kai-wens-tests-get-their-own-id-block-tc-comp-500-were-080093-derricks-3b48e1b-uses-080085)
 - [2026-12-02 15:54: Merge Derrick's 79c26dd (Edit Company, Bulk Company Upload, CMP-102) without his report / workbook-sync removal](#2026-12-02-1554-merge-derricks-79c26dd-edit-company-bulk-company-upload-cmp-102-without-his-report--workbook-sync-removal)
@@ -194,6 +195,35 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-11-18 14:25: New module: Company Summary](#2026-11-18-1425-new-module-company-summary)
 
 ---
+
+### 2026-12-03 11:11: TC-COMP-514 / 515 / 516 (CMP-107 parent search fields, CMP-108 parent mandatory fields, CMP-109 parent field format and length)
+
+**Why:** Kai Wen asked to dry run APH CMP-107 / 108 / 109 and code them in the agreed structure. The sheet asks for data-driven tests ("loop over the Field IDs and read Max Length / Client Rule / Error Element id / Options from the Field Registry").
+
+**Dry run** (`explore/scan/parentFieldValidation.scan.ts`, APH + Fassbayar, Submit only, nothing created):
+- CMP-107: search hint, Status, Quicklink options as in the registry; `'"<>%`, 51 / 101 characters and a filter request with them: no error page, no rows. Dates = today - 10 years .. today (APH registry has the capture day 19 Nov, Fassbayar `{today ...}`). **Typing into the Date field crashed Chromium (3 of 3)**: read-only checked instead.
+- CMP-108 (both portals the same): an empty Submit flags Business Name, Short Name, Address, Postcode, City, Name, Contact, Email, User ID Prefix; each clears once filled. The sheet's Field IDs also list BRN / Business Contact (not mandatory) and, on APH, MID / Service Provider / Host Swing Priority (MID block not on the parent form); Address / Contact are mandatory but not listed.
+- CMP-109: each portal applies **its own workbook's Validation Rules** (APH Business Name 1-25, City 2-15, Name / User ID Prefix 3-20, Contact 7-8; Fassbayar Business Name 1-50, Name 2-50, Contact 0-12, Address 1-50). Where the box maxlength is longer the maximum is refused.
+
+**Decisions (Kai Wen, 3 Dec):** CMP-108 follow the portal, the Field ID differences as a finding; CMP-109 the Validation Rules sheet decides (maxlength longer than the rule = finding; fields with no rule recorded, not judged).
+
+| File / folder | Change |
+|---|---|
+| `explore/scan/parentFieldValidation.scan.ts` | New: dry run (SCAN_PART summary / add) |
+| `tools/workbook-results/export_field_registry.py` | Changed (added): also exports the **Validation Rules** sheet (rule, regex, applied to, message) |
+| `common/utils/fieldRegistry.ts` | Changed (added): `rules` in the registry, `ruleFor(reg, field, screen)`; the local cache keeps every screen already exported (S02 for TC-COMP-042 + the parent screens) |
+| `common/pages/AddParentCompanyFormPage.ts` | Changed (added): `errorsById`, `errorText` |
+| `portals.config.ts` | Changed (added): `companyScreens.parentScreens`, `parentMandatoryFieldIds`, `parentRequiredErrors` |
+| `common/tests/allCompanies/parentCompany.spec.ts` | Changed (added): **TC-COMP-514** (CMP-107), **515** (CMP-108), **516** (CMP-109), all Tier R |
+| `report-notes/*/sheet_links.json` | Changed: APH rows 109-111, Fassbayar 123-125 |
+| `README.md`, `.gitignore` | Changed: module row; scan output ignored |
+
+Checked: all 3 passed on APH and on Fassbayar (list reporter, workbook sync off). First APH run of 516 failed on my own ordering (defaults compared after filling the form): fixed (defaults checked on the empty form).
+
+**How to run / check** (read only / Submit only)
+```powershell
+$env:ENV_NAME='UAT-APH'; $env:DEMO='false'; npx playwright test -g "Parent Company Summary: search and filter field validation|Add a Parent Company: mandatory fields|Add a Parent Company: field format and length" --workers=1
+```
 
 ### 2026-12-03 09:32: Merge Derrick's 3b48e1b (Parent / child company link and unlink, TC-COMP-080..085), no reporting files
 

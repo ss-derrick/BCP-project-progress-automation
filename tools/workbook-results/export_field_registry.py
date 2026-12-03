@@ -64,9 +64,24 @@ def main():
             values = next((c for c in cells if re.search(r"\s\|\s|\n", c)), cells[1] if len(cells) > 1 else "")
             options[r[0].strip()] = [norm(v) for v in re.split(r"\s\|\s|\n", values) if norm(v)]
 
-    json.dump({"workbook": a.workbook, "screens": screens, "options": options},
+    # Validation Rules (3 Dec 2026, CMP-109): the client rule (regex) of each field and where it is applied, e.g.
+    # APH "regex_city | /^[A-Za-z0-9 ]{2,15}$/ | ... | city (CMP-S02), city (CMP-S20) | Please enter valid City",
+    # Fassbayar "regex_contact_body | ^\d{0,12}$ | ... | contact_body | Please enter valid {field}"
+    rules = []
+    if "Validation Rules" in wb.sheetnames:
+        vr = wb["Validation Rules"].iter_rows(values_only=True)
+        head = [norm(v) for v in next(vr)]
+        col = lambda name: next((i for i, h in enumerate(head) if h.lower().startswith(name)), None)
+        ir, ix, ia, im = col("rule"), col("regex"), col("applied to"), col("message")
+        for r in vr:
+            if not r or ir is None or not isinstance(r[ir], str) or not r[ir].strip():
+                continue
+            cell = lambda i: norm(r[i]) if i is not None and i < len(r) else ""
+            rules.append({"rule": cell(ir), "regex": str(r[ix]).strip() if ix is not None and r[ix] else "", "appliedTo": cell(ia), "message": cell(im)})
+
+    json.dump({"workbook": a.workbook, "screens": screens, "options": options, "rules": rules},
               open(a.out, "w", encoding="utf8"), ensure_ascii=False, indent=1)
-    print(f"[field-registry] {', '.join(f'{k}: {len(v)} rows' for k, v in screens.items())}; {len(options)} option lists -> {a.out}")
+    print(f"[field-registry] {', '.join(f'{k}: {len(v)} rows' for k, v in screens.items())}; {len(options)} option lists; {len(rules)} validation rules -> {a.out}")
 
 
 if __name__ == "__main__":
