@@ -174,7 +174,10 @@ export interface CompanyScreenRules {
   // Parent company field validation (CMP-107 .. 109, dry run 3 Dec 2026): the portal's Field Registry screens, the Field
   // IDs CMP-108 lists as mandatory, and the messages the portal shows on an empty Submit (Kai Wen 3 Dec: follow the
   // portal, the differences from the Field IDs are a finding)
-  parentScreens: { summary: string; add: string };
+  parentScreens: { summary: string; add: string; edit: string; suspend: string; reinstate: string };
+  // CMP-111 (Edit Parent Company, dry run 3 Dec 2026): the sheet's mandatory Field IDs and what the portal flags
+  parentEditMandatoryFieldIds: string[];
+  parentEditRequiredErrors: string[];
   parentMandatoryFieldIds: string[];
   parentRequiredErrors: string[];
   // Add a Company (CMP-007, TC-COMP-042): Field Registry rows where Kai Wen decided the PORTAL is right. Per Field ID,
@@ -444,7 +447,12 @@ export const portals: Record<Portal, PortalProfile> = {
       parentListMerchantType: false,
       parentEditContact9: 'refused',   // "Please enter valid Contact" (dry run 2 Dec 2026)
       parentDetailsNotShown: ['Application Identifier'],   // FR-CMP-S22-021 (dry run 2 Dec 2026)
-      parentScreens: { summary: 'SCR-CMP-S19', add: 'SCR-CMP-S20' },
+      parentScreens: { summary: 'SCR-CMP-S19', add: 'SCR-CMP-S20', edit: 'SCR-CMP-S23', suspend: 'SCR-CMP-S26', reinstate: 'SCR-CMP-S27' },
+      // APH CMP-111 Field IDs: FR-CMP-S23-006-008, 011-012, 014, 017, 020
+      parentEditMandatoryFieldIds: ['FR-CMP-S23-006', 'FR-CMP-S23-007', 'FR-CMP-S23-008', 'FR-CMP-S23-011', 'FR-CMP-S23-012', 'FR-CMP-S23-014',
+        'FR-CMP-S23-017', 'FR-CMP-S23-020'],
+      parentEditRequiredErrors: ['Please enter valid Business Name', 'Please enter valid Business Short Name', 'Please enter valid Address',
+        'Please enter valid Name', 'Please enter valid Contact', 'Please enter valid Email'],
       // APH CMP-108 Field IDs: FR-CMP-S20-001, 004, 029, 044-046, 049-050, 052, 055, 058-059
       parentMandatoryFieldIds: ['FR-CMP-S20-001', 'FR-CMP-S20-004', 'FR-CMP-S20-029', 'FR-CMP-S20-044', 'FR-CMP-S20-045', 'FR-CMP-S20-046',
         'FR-CMP-S20-049', 'FR-CMP-S20-050', 'FR-CMP-S20-052', 'FR-CMP-S20-055', 'FR-CMP-S20-058', 'FR-CMP-S20-059'],
@@ -688,7 +696,12 @@ export const portals: Record<Portal, PortalProfile> = {
       parentListMerchantType: true,   // Fassbayar list shows Master / HQ Merchant (25 Nov run)
       parentEditContact9: 'accepted',   // Review opens (dry run 2 Dec 2026); remark (Kai Wen 2 Dec)
       parentDetailsNotShown: [],   // not dry run on Fassbayar yet (CMP-082 Fassbayar test data to be provided)
-      parentScreens: { summary: 'SCR-CMP-S05', add: 'SCR-CMP-S06' },
+      parentScreens: { summary: 'SCR-CMP-S05', add: 'SCR-CMP-S06', edit: 'SCR-CMP-S17', suspend: 'SCR-CMP-S25', reinstate: 'SCR-CMP-S26' },
+      // Fassbayar CMP-111 Field IDs: FR-CMP-S17-001-003, 008-009, 011, 013, 016. Not dry run yet (no Fassbayar parent
+      // test data): the messages are recorded on the first run
+      parentEditMandatoryFieldIds: ['FR-CMP-S17-001', 'FR-CMP-S17-002', 'FR-CMP-S17-003', 'FR-CMP-S17-008', 'FR-CMP-S17-009', 'FR-CMP-S17-011',
+        'FR-CMP-S17-013', 'FR-CMP-S17-016'],
+      parentEditRequiredErrors: [],
       // Fassbayar CMP-108 Field IDs: FR-CMP-S06-002-004, 009-010, 012, 014, 017-018
       parentMandatoryFieldIds: ['FR-CMP-S06-002', 'FR-CMP-S06-003', 'FR-CMP-S06-004', 'FR-CMP-S06-009', 'FR-CMP-S06-010', 'FR-CMP-S06-012',
         'FR-CMP-S06-014', 'FR-CMP-S06-017', 'FR-CMP-S06-018'],

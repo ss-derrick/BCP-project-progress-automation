@@ -33,6 +33,7 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-12-03 11:46: TC-COMP-517..520 (CMP-111 / 112 Edit Parent validation, CMP-115 / 116 parent Suspend / Reinstate form validation)](#2026-12-03-1146-tc-comp-517520-cmp-111--112-edit-parent-validation-cmp-115--116-parent-suspend--reinstate-form-validation)
 - [2026-12-03 11:11: TC-COMP-514 / 515 / 516 (CMP-107 parent search fields, CMP-108 parent mandatory fields, CMP-109 parent field format and length)](#2026-12-03-1111-tc-comp-514--515--516-cmp-107-parent-search-fields-cmp-108-parent-mandatory-fields-cmp-109-parent-field-format-and-length)
 - [2026-12-03 09:32: Merge Derrick's 3b48e1b (Parent / child company link and unlink, TC-COMP-080..085), no reporting files](#2026-12-03-0932-merge-derricks-3b48e1b-parent--child-company-link-and-unlink-tc-comp-080085-no-reporting-files)
 - [2026-12-03 09:30: Kai Wen's tests get their own ID block TC-COMP-500.. (were 080..093; Derrick's 3b48e1b uses 080..085)](#2026-12-03-0930-kai-wens-tests-get-their-own-id-block-tc-comp-500-were-080093-derricks-3b48e1b-uses-080085)
@@ -195,6 +196,34 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-11-18 14:25: New module: Company Summary](#2026-11-18-1425-new-module-company-summary)
 
 ---
+
+### 2026-12-03 11:46: TC-COMP-517..520 (CMP-111 / 112 Edit Parent validation, CMP-115 / 116 parent Suspend / Reinstate form validation)
+
+**Why:** Kai Wen asked to dry run APH CMP-111, 112, 115, 116 and code them with the same settings as CMP-107..109 (Field Registry + Validation Rules decide; mandatory fields follow the portal, differences = finding), in the agreed structure. All four are Tier R on both sheets.
+
+**Dry run** (`explore/scan/parentEditStatusForms.scan.ts`, APH; Edit -> Submit -> Back, Suspend form only opened):
+- CMP-111 Edit Parent (S23), every field blank: Business Name, Short Name, Address, Name, Contact, Email flagged. The sheet's Field IDs also list BRN, Postcode, City, Business Contact (not mandatory on Edit); Address / Contact mandatory but not listed.
+- CMP-112: Business Name, Short Name, BRN, Name, Contact, Email follow their Validation Rules on S23. **Postcode and City have no rule bound to S23** in the sheet (the Edit form accepts "AAAAA" / 50 characters: recorded, not judged). Contact box 12 vs rule 7-8: finding.
+- CMP-115 Suspend form (S26): Reason High Risk / Others, Remarks 250 + counter as in the registry; blank remarks refused by the page.
+- CMP-116 Reinstate form (S27) needs a suspended parent: reached in the test by suspending the suspend test parent first.
+
+**Incident (3 Dec ~12:05, first test run of TC-COMP-519):** the test also submitted remarks of **only spaces**, expected to be refused by the page (its script checks for a non-space character). APH **sent it to the server** (`/company/doUpdateParentCompanyStatus`). Checked straight after (read only): **testingparentcompany1 still Active**, nothing suspended. The test now submits blank remarks only; the spaces case is a finding and is never submitted again.
+
+| File / folder | Change |
+|---|---|
+| `explore/scan/parentEditStatusForms.scan.ts` | New: dry run |
+| `common/tests/allCompanies/parentCompany.spec.ts` | Changed (added): **TC-COMP-517** (CMP-111), **518** (CMP-112), **519** (CMP-115), **520** (CMP-116, UAT changes); helpers `judgeByValidationRules` (TC-COMP-516's loop, now shared with 518), `openEditParent`, `shownTextRows`, `mandatoryDifferences`, `checkStatusForm` |
+| `portals.config.ts` | Changed (added): `parentScreens.edit / suspend / reinstate` (APH S23 / S26 / S27, Fassbayar S17 / S25 / S26), `parentEditMandatoryFieldIds`, `parentEditRequiredErrors` |
+| `report-notes/*/sheet_links.json` | Changed: APH rows 113, 114, 117, 118; Fassbayar 127, 128, 131, 132 |
+| `README.md`, `.gitignore` | Changed: module row; scan output ignored |
+
+Checked on APH (list reporter, sync off): 516 (after the refactor), 517, 518, 519 passed. **520 not run** (suspends a parent; Kai Wen runs with ADM_ALLOW_UAT_CHANGES=true). Fassbayar: skipped "Not verified on" until its parent test data is given. Categories: all Tier R; no `@regression` tag yet (waiting for Kai Wen's OK to add it to `SUITES`).
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-APH'; $env:DEMO='false'; npx playwright test -g "Edit Parent Company Details: mandatory fields|Edit Parent Company Details: field format and length|Parent Suspend Company Access form: field validation" --workers=1
+$env:ENV_NAME='UAT-APH'; $env:DEMO='false'; $env:ADM_ALLOW_UAT_CHANGES='true'; npx playwright test -g "Parent Reinstate Company Access form: field validation" --workers=1 --list
+```
 
 ### 2026-12-03 11:11: TC-COMP-514 / 515 / 516 (CMP-107 parent search fields, CMP-108 parent mandatory fields, CMP-109 parent field format and length)
 
