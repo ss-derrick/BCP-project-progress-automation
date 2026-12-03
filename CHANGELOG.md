@@ -33,6 +33,7 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-12-03 14:20: docs/workbook-sync.md (how a run reaches the online baseline Excel)](#2026-12-03-1420-docsworkbook-syncmd-how-a-run-reaches-the-online-baseline-excel)
 - [2026-12-03 11:46: TC-COMP-517..520 (CMP-111 / 112 Edit Parent validation, CMP-115 / 116 parent Suspend / Reinstate form validation)](#2026-12-03-1146-tc-comp-517520-cmp-111--112-edit-parent-validation-cmp-115--116-parent-suspend--reinstate-form-validation)
 - [2026-12-03 11:11: TC-COMP-514 / 515 / 516 (CMP-107 parent search fields, CMP-108 parent mandatory fields, CMP-109 parent field format and length)](#2026-12-03-1111-tc-comp-514--515--516-cmp-107-parent-search-fields-cmp-108-parent-mandatory-fields-cmp-109-parent-field-format-and-length)
 - [2026-12-03 09:32: Merge Derrick's 3b48e1b (Parent / child company link and unlink, TC-COMP-080..085), no reporting files](#2026-12-03-0932-merge-derricks-3b48e1b-parent--child-company-link-and-unlink-tc-comp-080085-no-reporting-files)
@@ -196,6 +197,22 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-11-18 14:25: New module: Company Summary](#2026-11-18-1425-new-module-company-summary)
 
 ---
+
+### 2026-12-03 14:20: docs/workbook-sync.md (how a run reaches the online baseline Excel)
+
+**Why:** Kai Wen asked for a summary and a sequence of the workbook sync to explain it to others, kept in the repo on GitHub `main`.
+
+| File / folder | Change |
+|---|---|
+| `docs/workbook-sync.md` | New: summary, sequence diagram (mermaid, shown by GitHub), failure points and fixes, habits, commands, files |
+| `README.md` | Changed: `docs/` line mentions it |
+
+No code changed.
+
+**How to run / check**
+```powershell
+npm run md -- docs/workbook-sync.md   # open it in the browser (tables + diagram)
+```
 
 ### 2026-12-03 11:46: TC-COMP-517..520 (CMP-111 / 112 Edit Parent validation, CMP-115 / 116 parent Suspend / Reinstate form validation)
 

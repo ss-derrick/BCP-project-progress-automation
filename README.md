@@ -50,7 +50,7 @@ system-portal-automation/
 ├── report-notes/<env>/       # optional gaps + human-action cards per environment
 ├── scripts/run-all.js        # npm run test:all / test:aph / test:fassbayar
 ├── scripts/md-to-html.js     # npm run md -- <file.md>: open a Markdown file in the browser
-├── docs/                     # portal-module-map.md: every module, flow, APH vs Fassbayar difference
+├── docs/                     # portal-module-map.md: every module, flow, APH vs Fassbayar difference; workbook-sync.md: how results reach the online baseline Excel
 ├── tools/report-generator/   # builds test_execution_report.html (Python 3 + jinja2: pip install jinja2)
 ├── tools/workbook-results/   # writes run results into the test case workbook (pip install openpyxl; finds the synced copy itself)
 └── explore/scan/             # read-only scans comparing a screen on both portals (npm run scan), not part of the suite
