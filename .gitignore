@@ -81,3 +81,5 @@ __pycache__/
 /report-notes/*/sheet_links.json
 /explore/scan/results/parentLink*
 /explore/scan/results/parentFind*
+/explore/scan/results/parentFieldValidation-*.json
+/explore/scan/results/parentEditStatusForms-*.json
