@@ -1,5 +1,6 @@
 """Write automation results into a test case workbook (.xlsx).
 
+
 After a run, every sheet case linked to automated tests (report-notes/<env>/sheet_links.json)
 gets its yellow execution columns filled in the workbook's "Test Case Library" sheet:
 
@@ -21,6 +22,8 @@ run at all are left as they are; skips that only mean "not this portal" are igno
         --results <last_execution_results.json> --env UAT-APH [--build "UAT 20 Nov 2026"]
         [--tester "Automation (Playwright)"] [--backup-dir <folder>] [--dry-run]
 """
+#Store status, actual result, build, automation id and keeps sharepoint properties
+
 import argparse
 import json
 import re
@@ -31,7 +34,7 @@ import tempfile
 import time
 from datetime import datetime, timedelta, timezone
 
-from openpyxl import load_workbook
+from openpyxl import load_workbook # type: ignore
 
 MYT = timezone(timedelta(hours=8))
 COLUMNS = ["TC ID", "Status", "Actual Result", "Tester", "Execution Date", "Build"]

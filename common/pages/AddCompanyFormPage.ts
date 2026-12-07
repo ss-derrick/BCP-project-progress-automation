@@ -233,11 +233,22 @@ export class AddCompanyFormPage extends BasePage {
       await search.click();
       await search.fill('');
       await search.pressSequentially(scheme, { delay: 50 });
+      await expect(highlighted).toHaveCount(1, { timeout: 2_000 });
+      // Several schemes can match the typed text ("VISA" also finds "HSBC VISA" on Fassbayar, 4 Dec 2026):
+      // move down the list until the EXACT scheme is highlighted, never take a partial match.
+      const offered = (await row.locator('.chosen-results li.active-result').allInnerTexts()).map((t) => t.trim());
+      expect(offered, `card scheme "${scheme}" offered in MID row ${n} (list shows: ${offered.join(', ') || 'nothing'})`).toContain(scheme);
+      for (let i = 0; i < offered.length && (await highlighted.innerText()).trim() !== scheme; i++) await search.press('ArrowDown');
       await expect(highlighted).toHaveText(scheme, { timeout: 2_000 });
       await search.press('Enter');
       await expect(selected).toHaveCount(1, { timeout: 2_000 });
     }, `Find and select card scheme "${scheme}" in MID row ${n}`).toPass({ timeout: 30_000 });
     await expect(selected, `Card scheme "${scheme}" selected in MID row ${n}`).toHaveCount(1);
+    // A retry can leave the list open, and an open list covers the next MID row's boxes ("HLB VISA ... intercepts
+    // pointer events" on mid1, Fassbayar full run 7 Dec 2026: TC-COMP-009 / 014 / 501 / 508 / 509). Close it.
+    const dropdown = row.locator('.chosen-container.chosen-with-drop');
+    if (await dropdown.count()) await search.press('Escape');
+    await expect(dropdown, `Card scheme list of MID row ${n} closed`).toHaveCount(0, { timeout: 5_000 });
   }
 
   // Fill everything for one host company (step 1)

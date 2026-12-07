@@ -24,6 +24,11 @@ import type {
 //   report_config.json                config for generate_report.py
 //   test_execution_report.html        the finished report
 
+
+
+//Build test execution report to last_execution_result.json
+
+
 export interface ExecutionReportOptions {
   outputDir?: string;
   projectName?: string;

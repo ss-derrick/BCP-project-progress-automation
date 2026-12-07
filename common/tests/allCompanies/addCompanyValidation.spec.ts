@@ -778,7 +778,9 @@ test.describe('Add a Company - MID Settings validation (shared)', () => {
       await startValidCompany({ loginPage, consolePage, homePage, form });
       await test.step('Tick "Enable PIN for Fasstap devices": Remark is shown (Rental 10)', async () => openFasstapSettings(form));
       const remark = form.page.locator('#remarks');
-      const counter = async () => ((await form.page.locator('#kernelOnBoardOptions').innerText()).match(/Max characters:[^\n]*/)?.[0] ?? '').replace(/\s+/g, ' ').trim();
+      // The page reads "Max characters: 500 [490] remaining": the remaining count is in the countdown INPUT box, which the
+      // page text leaves out (4 Dec 2026: the text alone always read "500 remaining"). Read the box, as the sheet words it.
+      const counter = async () => `Max characters: ${(await form.page.locator('#kernelOnBoardOptions [name="countdown"]').inputValue()).trim()} remaining`;
 
       await test.step('1. Type 10 characters: counter "Max characters: 490 remaining"', async () => {
         await remark.click();

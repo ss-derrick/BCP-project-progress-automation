@@ -76,3 +76,4 @@ __pycache__/
 /explore/scan/results/parentFind*
 /explore/scan/results/parentFieldValidation-*.json
 /explore/scan/results/parentEditStatusForms-*.json
+/explore/scan/results/cardSchemeOptions-*.json

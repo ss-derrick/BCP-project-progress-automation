@@ -1,13 +1,15 @@
-// Where is this PC's test case workbook, and which Python can write it?
-// Used by the Test Execution Report (sync after every real run), common/utils/sheetExpected.ts and
-// scripts/workbook-sync.js (npm run workbook:sync / workbook:check). Plain CommonJS so all of them can load it.
-//
 // Workbook, in this order:
 //   1. WORKBOOK_SYNC=false or <ENV>_WORKBOOK=off  -> no sync (e.g. a trial run)
 //   2. <ENV>_WORKBOOK in .env, when that file exists on this PC
 //   3. found automatically in this user's OneDrive / SharePoint folders (any colleague's PC, whatever the
 //      folder is called): the newest "<portal>_System_Portal_Baseline_Test_Cases_v<x.y>.xlsx".
 //      Folders named Archive / Archieve are never opened (old versions live there).
+
+
+
+
+// Path in .env (those 2 path)
+
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');

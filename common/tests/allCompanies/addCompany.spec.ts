@@ -25,6 +25,8 @@ const AMB_CODE = 'AMB';   // AmBank (TC-COMP-500)
 const HLB_CODE = 'HLB';   // Hong Leong Bank (TC-COMP-501)
 const UOB_CODE = 'UOB';   // UOB (TC-COMP-502)
 const TPA_CODE = 'TPA';   // TPA (TC-COMP-503)
+// Review MID block: Fassbayar shows "DBA : <name>" between Service Provider and Status, APH does not (4 Dec 2026, TC-COMP-508)
+const OPTIONAL_DBA = '(?:\\s*DBA\\s*:\\s*[^:]*?)?';
 const CIMB_CODE = 'CIMB'; // CIMB (TC-COMP-504)
 
 // Baseline CMP-013 step 1: Maybank Retail MID card schemes, as the case lists them (the form offers all four)
@@ -363,7 +365,8 @@ test.describe('Add a Company (shared)', () => {
     async ({ loginPage, consolePage, homePage, addCompanyFormPage, companyDetailsPage, editCompanyPage }) => {
       const host = hostsFor().find((h) => h.code === TPA_CODE);
       test.skip(!host, `${TPA_CODE} is not a host of ${ENV_NAME} (portals.config.ts)`);
-      const data: NewHostCompany = { ...createCompanyForHost(host!), cardSchemes: ['TPA MyDebit'], paymentTypes: ['tpa', 'preAuth', 'cashOut'] };
+      // the portal's TPA scheme name (APH "TPA MyDebit", Fassbayar "TPA Test MyDebit": portals.config.ts)
+      const data: NewHostCompany = { ...createCompanyForHost(host!), cardSchemes: host!.cardSchemes, paymentTypes: ['tpa', 'preAuth', 'cashOut'] };
 
       await loginAs({ loginPage, consolePage });
       await test.step('Open All Companies > Add a Company', async () => {
@@ -464,9 +467,9 @@ test.describe('Add a Company (shared)', () => {
       });
       await createAndCheckMids(data, host!, { addCompanyFormPage, companyDetailsPage, editCompanyPage }, async () => {
         await expect.soft(addCompanyFormPage.step2, `Review: MID ${data.mid} Status : Enabled`).toContainText(
-          new RegExp(`Merchant ID \\(MID\\)\\s*:\\s*${data.mid}\\s*Service Provider\\s*:\\s*${host!.name}\\s*Status\\s*:\\s*Enabled`));
+          new RegExp(`Merchant ID \\(MID\\)\\s*:\\s*${data.mid}\\s*Service Provider\\s*:\\s*${host!.name}${OPTIONAL_DBA}\\s*Status\\s*:\\s*Enabled`));
         await expect.soft(addCompanyFormPage.step2, `Review: MID ${disabledMid} Status : Disabled`).toContainText(
-          new RegExp(`Merchant ID \\(MID\\)\\s*:\\s*${disabledMid}\\s*Service Provider\\s*:\\s*${host!.name}\\s*Status\\s*:\\s*Disabled`));
+          new RegExp(`Merchant ID \\(MID\\)\\s*:\\s*${disabledMid}\\s*Service Provider\\s*:\\s*${host!.name}${OPTIONAL_DBA}\\s*Status\\s*:\\s*Disabled`));
       });
       await test.step(`Company Details: MID ${data.mid} Active, MID ${disabledMid} disabled`, async () => {
         await companyDetailsPage.openForCompany(data.business.businessName);
@@ -502,9 +505,13 @@ test.describe('Add a Company (shared)', () => {
       add({ host: h('MBB'), cardSchemes: MBB_RETAIL_SCHEMES, paymentTypes: ['retail'] });                                   // HM-MBB-01
       add({ host: h('MBB'), mid: tenDigitMid(data), midPattern: MAYBANK_AMEX_MID, cardSchemes: [MBB_AMEX_SCHEME], paymentTypes: ['amex'] });   // HM-MBB-02
       add({ host: h('GP'), cardSchemes: ['VISA', 'MasterCard'], paymentTypes: ['retail'] });                                // HM-GP-01 Retail
-      add({ host: h('GP'), cardSchemes: ['VISA', 'MasterCard'], paymentTypes: ['ipp'] });                                   // HM-GP-01 IPP
+      const gpSecond = PORTAL_PROFILE.form.gpSecondMidCardSchemes;
+      if (gpSecond) {
+        test.info().annotations.push({ type: 'finding', description: `${PORTAL_PROFILE.name} offers VISA / MasterCard on one Global Payment MID only: the IPP MID uses ${gpSecond.join(' / ')}; Host Matrix HM-GP-01 says Retail and IPP may both have VISA + MasterCard (Kai Wen 4 Dec 2026: follow the portal)` });
+      }
+      add({ host: h('GP'), cardSchemes: gpSecond ?? ['VISA', 'MasterCard'], paymentTypes: ['ipp'] });                     // HM-GP-01 IPP
       add({ host: h('UOB'), cardSchemes: ['UOB VISA', 'UOB Mastercard'], paymentTypes: ['retail'] });                       // HM-UOB-01
-      add({ host: h('TPA'), cardSchemes: ['TPA MyDebit'], paymentTypes: ['tpa', 'preAuth', 'cashOut'] });                   // HM-TPA-01 (TC-COMP-503)
+      add({ host: h('TPA'), cardSchemes: h('TPA').cardSchemes, paymentTypes: ['tpa', 'preAuth', 'cashOut'] });             // HM-TPA-01 (TC-COMP-503), portal's TPA scheme name
       add({ host: h('CIMB'), cardSchemes: ['CIMB VISA', 'CIMB Mastercard'], paymentTypes: ['retail'] });                    // HM-CIMB-01
       add({ host: h('FP'), cardSchemes: [], paymentTypes: ['fasspayWallet'], qrSchemes: FP_QR_SCHEMES });                  // HM-FP-01
 

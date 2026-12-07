@@ -33,6 +33,10 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-12-07 14:30: Card scheme list is closed after each pick (multi-MID Add Company tests)](#2026-12-07-1430-card-scheme-list-is-closed-after-each-pick-multi-mid-add-company-tests)
+- [2026-12-04 16:55: TC-COMP-045 reads the remark counter from its countdown box](#2026-12-04-1655-tc-comp-045-reads-the-remark-counter-from-its-countdown-box)
+- [2026-12-04 15:52: TC-COMP-509 on Fassbayar: second Global Payment MID uses HSBC VISA / HSBC Mastercard (follow the portal)](#2026-12-04-1552-tc-comp-509-on-fassbayar-second-global-payment-mid-uses-hsbc-visa--hsbc-mastercard-follow-the-portal)
+- [2026-12-04 15:14: Fassbayar Add a Company fixes: TPA scheme name, exact card scheme pick, DBA on Review (TC-COMP-503 / 508 / 509)](#2026-12-04-1514-fassbayar-add-a-company-fixes-tpa-scheme-name-exact-card-scheme-pick-dba-on-review-tc-comp-503--508--509)
 - [2026-12-03 14:20: docs/workbook-sync.md (how a run reaches the online baseline Excel)](#2026-12-03-1420-docsworkbook-syncmd-how-a-run-reaches-the-online-baseline-excel)
 - [2026-12-03 11:46: TC-COMP-517..520 (CMP-111 / 112 Edit Parent validation, CMP-115 / 116 parent Suspend / Reinstate form validation)](#2026-12-03-1146-tc-comp-517520-cmp-111--112-edit-parent-validation-cmp-115--116-parent-suspend--reinstate-form-validation)
 - [2026-12-03 11:11: TC-COMP-514 / 515 / 516 (CMP-107 parent search fields, CMP-108 parent mandatory fields, CMP-109 parent field format and length)](#2026-12-03-1111-tc-comp-514--515--516-cmp-107-parent-search-fields-cmp-108-parent-mandatory-fields-cmp-109-parent-field-format-and-length)
@@ -197,6 +201,98 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-11-18 14:25: New module: Company Summary](#2026-11-18-1425-new-module-company-summary)
 
 ---
+
+### 2026-12-07 14:30: Card scheme list is closed after each pick (multi-MID Add Company tests)
+
+**Why:** Fassbayar full run 7 Dec 2026: TC-COMP-009 / 014 / 501 / 508 / 509 failed at "Add another MID". When the card
+scheme pick needed a retry, the chosen list of MID row 1 stayed open and covered the next row's MID box
+(`<li class="active-result">HLB VISA</li> ... intercepts pointer events`). Our script, not the portal.
+
+| File / folder | Change |
+|---|---|
+| `common/pages/AddCompanyFormPage.ts` | Changed: `chooseCardScheme` presses Escape if the list is still open and checks it is closed |
+
+**Key code**
+```ts
+const dropdown = row.locator('.chosen-container.chosen-with-drop');
+if (await dropdown.count()) await search.press('Escape');
+await expect(dropdown, `Card scheme list of MID row ${n} closed`).toHaveCount(0, { timeout: 5_000 });
+```
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-Fassbayar'; npx playwright test --list -g "<titles of TC-COMP-009 / 014 / 501 / 508 / 509>"   # then run the same -g with --workers=1
+```
+
+### 2026-12-04 16:55: TC-COMP-045 reads the remark counter from its countdown box
+
+**Why:** Fassbayar rerun of the full-run failures (Kai Wen: fix what is our script). The page shows
+"Max characters: 500 [490] remaining" with 490 in an input box (`name="countdown"`); the test read only the page text,
+which leaves input values out, so it always saw "500 remaining". The '#' check still fails: the portal accepts '#'.
+
+| File / folder | Change |
+|---|---|
+| `common/tests/allCompanies/addCompanyValidation.spec.ts` | Changed: TC-COMP-045 `counter()` reads `#kernelOnBoardOptions [name="countdown"]` |
+
+**Key code**
+```ts
+const counter = async () => `Max characters: ${(await form.page.locator('#kernelOnBoardOptions [name="countdown"]').inputValue()).trim()} remaining`;
+```
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-Fassbayar'; npx playwright test -g "Remark: 500-character limit, live counter and allowed characters" --workers=1
+```
+
+### 2026-12-04 15:52: TC-COMP-509 on Fassbayar: second Global Payment MID uses HSBC VISA / HSBC Mastercard (follow the portal)
+
+**Why:** with the exact card scheme pick (15:14), TC-COMP-509 showed that Fassbayar offers VISA / MasterCard on ONE
+Global Payment MID only: after the Retail MID took them, the IPP MID lists only HSBC VISA / HSBC Mastercard. APH allows
+both (Host Matrix HM-GP-01). Kai Wen (4 Dec): follow the portal, remark.
+
+| File / folder | Change |
+|---|---|
+| `portals.config.ts` | Changed: `FormRules.gpSecondMidCardSchemes?` (new, optional); Fassbayar `['HSBC VISA', 'HSBC Mastercard']`, APH not set |
+| `common/tests/allCompanies/addCompany.spec.ts` | Changed: TC-COMP-509 IPP row uses it when set, with a finding annotation |
+
+**Key code**
+```ts
+const gpSecond = PORTAL_PROFILE.form.gpSecondMidCardSchemes;
+add({ host: h('GP'), cardSchemes: gpSecond ?? ['VISA', 'MasterCard'], paymentTypes: ['ipp'] });   // HM-GP-01 IPP
+```
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-Fassbayar'; npx playwright test -g "Create one company with a MID on every host" --workers=1
+```
+
+### 2026-12-04 15:14: Fassbayar Add a Company fixes: TPA scheme name, exact card scheme pick, DBA on Review (TC-COMP-503 / 508 / 509)
+
+**Why:** Kai Wen asked to debug and fix the failures of the 3-4 Dec full runs. The Fassbayar rerun showed 3 failures in our code
+(not the portal): Fassbayar calls the TPA scheme "TPA Test MyDebit" (APH "TPA MyDebit"); typing "VISA" highlights
+"HSBC VISA" first on Fassbayar and the picker took it; Fassbayar's Review shows "DBA : ..." between Service Provider and Status.
+
+| File / folder | Change |
+|---|---|
+| `portals.config.ts` | Changed: Fassbayar TPA host `onPortal(Tpa, { cardSchemes: ['TPA Test MyDebit'] })` |
+| `common/tests/allCompanies/addCompany.spec.ts` | Changed: TC-COMP-503 / 509 take the TPA scheme from the host profile; TC-COMP-508 Review check allows an optional DBA line (`OPTIONAL_DBA`) |
+| `common/pages/AddCompanyFormPage.ts` | Changed: `chooseCardScheme` moves down to the EXACT scheme when several match, and fails with the offered list when it is not offered |
+| `explore/scan/cardSchemeOptions.scan.ts` | New: read-only scan, the card schemes each host offers on Add a Company |
+| `.gitignore` | Changed: `/explore/scan/results/cardSchemeOptions-*.json` (scan output, not committed) |
+
+**Key code**
+```ts
+const OPTIONAL_DBA = '(?:\\s*DBA\\s*:\\s*[^:]*?)?';
+// chooseCardScheme
+expect(offered, `card scheme "${scheme}" offered in MID row ${n} (list shows: ...)`).toContain(scheme);
+for (let i = 0; i < offered.length && (await highlighted.innerText()).trim() !== scheme; i++) await search.press('ArrowDown');
+```
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-Fassbayar'; npx playwright test --config explore/scan/scan.config.ts cardSchemeOptions   # read only
+$env:ENV_NAME='UAT-Fassbayar'; npx playwright test -g "Add a TPA company|MID status Disable saves|Create one company with a MID on every host" --workers=1
+```
 
 ### 2026-12-03 14:20: docs/workbook-sync.md (how a run reaches the online baseline Excel)
 
