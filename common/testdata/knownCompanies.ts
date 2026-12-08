@@ -115,6 +115,15 @@ export const workingCompanies: Record<string, WorkingCompany> = {
 export const workingCompanyFor = (env: string): WorkingCompany | undefined =>
   Object.entries(workingCompanies).find(([name]) => name.toUpperCase() === env.toUpperCase())?.[1];
 
+// Company Logo cases (FB CMP-088 / 089 / 090, 8 Dec 2026): two automation companies that had NO logo (not on the
+// Remove Company Logo list, scan 8 Dec). The tests upload a logo to them and remove it again afterwards.
+// TD-07 + TEST COMPANY AUTOMATION 2 (not used by any other test). APH has no logo screens (features.logoUpload).
+export const logoCompanies: Record<string, string[]> = {
+  'UAT-FASSBAYAR': ['TEST COMPANY AUTOMATION 1', 'TEST COMPANY AUTOMATION 2']
+};
+export const logoCompaniesFor = (env: string): string[] =>
+  Object.entries(logoCompanies).find(([name]) => name.toUpperCase() === env.toUpperCase())?.[1] ?? [];
+
 // Parent company cases CMP-082 / 083 (Kai Wen 2 Dec 2026). referenceParents = TD-09, view only (Parent Company Details
 // labels). editParent: a parent the TESTS created (TC-COMP-510, 2 Dec), its Business Short Name is changed and saved.
 // suspendParent: suspended and reinstated by the test, with linkCompanies linked to it (linked once, then kept).

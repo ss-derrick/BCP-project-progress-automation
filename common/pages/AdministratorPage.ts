@@ -143,31 +143,52 @@ export class AdministratorPage extends BasePage {
 
   // Step screenshot of a dropdown's choices. The portal hides the real <select> behind a styled box, and
   // a closed dropdown shows no choices, so a panel listing them is drawn under the box for the shot and
-  // removed again. Choices not in `expected` (the sheet) are marked red "NOT IN SHEET".
+  // removed again. Choices not in `expected` (the sheet) are marked red "NOT IN SHEET"; sheet choices the
+  // portal lacks are listed in a red "MISSING ON PORTAL" section. Long lists (> 20, e.g. Audit Trail Action)
+  // are numbered in columns and saved as PNG so every name can be read.
   async captureOptions(name: string, label: string, expected: string[] = [], scope: Locator = this.main): Promise<void> {
     if (process.env.STEP_SCREENSHOTS === 'false') return;
     const select = scope.locator(`select[name="${name}"]`).first();
-    const drawn = await select.evaluate((s, exp) => {
+    const count = await select.evaluate((s, exp) => {
       const el = s as HTMLSelectElement;
       let anchor: HTMLElement = el;                                   // the visible box replacing the select
       while (anchor.parentElement && anchor.getBoundingClientRect().width === 0) anchor = anchor.parentElement;
-      anchor.scrollIntoView({ block: 'center' });
+      anchor.scrollIntoView({ block: 'start' });
       const r = anchor.getBoundingClientRect();
+      const texts = [...el.options].map((o) => (o.textContent ?? '').replace(/\s+/g, ' ').trim());
+      const long = texts.length > 20;
+      // count-aware compare: a choice listed twice in the sheet must be on the portal twice
+      const left = [...exp];
+      const extra = texts.map((t) => { const i = left.indexOf(t); if (i < 0) return exp.length > 0; left.splice(i, 1); return false; });
+      const missing = left;
+      const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
       const panel = document.createElement('div');
       panel.id = 'qa-options-panel';
-      panel.style.cssText = `position:absolute;left:${r.left + window.scrollX}px;top:${r.bottom + window.scrollY + 4}px;` +
-        'z-index:99999;background:#fff;border:3px solid #1565c0;padding:6px 10px;font:14px Arial;box-shadow:0 4px 12px rgba(0,0,0,.3);min-width:240px';
-      const rows = [...el.options].map((o) => {
-        const t = (o.textContent ?? '').replace(/\s+/g, ' ').trim();
-        const extra = exp.length > 0 && !exp.includes(t);
-        return `<div style="padding:2px 0;${extra ? 'color:#c62828;font-weight:bold' : ''}">${t}${extra ? '  &larr; NOT IN SHEET' : ''}</div>`;
+      const width = long ? Math.min(1100, document.documentElement.clientWidth - 16) : 0;
+      const x = long ? Math.max(8, Math.min(r.left, document.documentElement.clientWidth - width - 8)) : r.left;
+      panel.style.cssText = `position:absolute;left:${x + window.scrollX}px;top:${r.bottom + window.scrollY + 4}px;` +
+        'z-index:99999;background:#fff;border:3px solid #1565c0;padding:6px 10px;font:14px Arial;text-align:left;box-shadow:0 4px 12px rgba(0,0,0,.3);min-width:240px;' +
+        (long ? `width:${width}px;box-sizing:border-box;font-size:13px` : '');
+      const rows = texts.map((t, i) => {
+        const num = long ? `<span style="color:#888;display:inline-block;width:2.4em">${i + 1}.</span>` : '';
+        return `<div style="padding:2px 0;break-inside:avoid;${extra[i] ? 'color:#c62828;font-weight:bold' : ''}">${num}${esc(t)}${extra[i] ? '  &larr; NOT IN SHEET' : ''}</div>`;
       });
-      panel.innerHTML = `<div style="color:#1565c0;font-weight:bold;margin-bottom:4px">Dropdown choices (${el.options.length})</div>${rows.join('')}`;
+      const head = exp.length
+        ? `Dropdown choices on the portal: ${texts.length} &nbsp;|&nbsp; Excel sheet lists: ${exp.length}`
+        : `Dropdown choices (${texts.length})`;
+      const miss = missing.length
+        ? `<div style="margin-top:8px;padding:6px 8px;border:2px solid #c62828;background:#ffebee;color:#c62828;font-weight:bold">` +
+          `MISSING ON PORTAL (in the Excel sheet, not in this dropdown): ${missing.length}` +
+          missing.map((m) => `<div style="font-weight:normal;padding-left:12px">&#10007; ${esc(m)}</div>`).join('') + '</div>'
+        : '';
+      panel.innerHTML = `<div style="color:#1565c0;font-weight:bold;margin-bottom:4px">${head}</div>` +
+        `<div style="${long ? 'column-count:3;column-gap:24px' : ''}">${rows.join('')}</div>${miss}`;
       document.body.appendChild(panel);
-      return true;
-    }, expected).catch(() => false);
-    if (!drawn) return;
-    await this.captureStep(`Dropdown choices: ${label}`);
+      return texts.length;
+    }, expected).catch(() => 0);
+    if (!count) return;
+    if (count > 20) await this.captureScreen(`Dropdown choices: ${label}`);   // PNG: long list stays readable
+    else await this.captureStep(`Dropdown choices: ${label}`);
     await this.page.evaluate(() => document.getElementById('qa-options-panel')?.remove()).catch(() => {});
   }
 

@@ -33,6 +33,12 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-12-08 16:15: Search Standard for 4 company listings, APH + FB CMP-118..121: TC-COMP-094..097](#2026-12-08-1615-search-standard-for-4-company-listings-aph--fb-cmp-118121-tc-comp-094097)
+- [2026-12-08 15:21: TC-ADM-025 names the missing / extra Audit Trail actions in the failure note](#2026-12-08-1521-tc-adm-025-names-the-missing--extra-audit-trail-actions-in-the-failure-note)
+- [2026-12-08 14:30: Linked company payments while the parent is suspended, APH + FB CMP-084 (HAR): TC-COMP-093; N/A rows are never overwritten](#2026-12-08-1430-linked-company-payments-while-the-parent-is-suspended-aph--fb-cmp-084-har-tc-comp-093-na-rows-are-never-overwritten)
+- [2026-12-08 14:10: Pre-auth Type saved (FB CMP-029): TC-COMP-091; NDPS Wallet only on an NDPS MID (FB CMP-030): TC-COMP-092](#2026-12-08-1410-pre-auth-type-saved-fb-cmp-029-tc-comp-091-ndps-wallet-only-on-an-ndps-mid-fb-cmp-030-tc-comp-092)
+- [2026-12-08 12:55: Duplicates in one Add a Company form, APH + FB CMP-026: TC-COMP-090; Excel Online sync picks the sheet and clears session filters](#2026-12-08-1255-duplicates-in-one-add-a-company-form-aph--fb-cmp-026-tc-comp-090-excel-online-sync-picks-the-sheet-and-clears-session-filters)
+- [2026-12-08 11:30: Company Logo CMP-088 / 089 / 090 (Fassbayar): TC-COMP-086..088; CMP-100 HAR: TC-COMP-089](#2026-12-08-1130-company-logo-cmp-088--089--090-fassbayar-tc-comp-086088-cmp-100-har-tc-comp-089)
 - [2026-12-08 10:30: Pulled Kai Wen da1b2cc (Add Company fixes for Fassbayar, multi-MID) without the workbook-sync files](#2026-12-08-1030-pulled-kai-wen-da1b2cc-add-company-fixes-for-fassbayar-multi-mid-without-the-workbook-sync-files)
 - [2026-12-07 14:30: Card scheme list is closed after each pick (multi-MID Add Company tests)](#2026-12-07-1430-card-scheme-list-is-closed-after-each-pick-multi-mid-add-company-tests)
 - [2026-12-04 16:55: TC-COMP-045 reads the remark counter from its countdown box](#2026-12-04-1655-tc-comp-045-reads-the-remark-counter-from-its-countdown-box)
@@ -182,6 +188,203 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-11-18: Structure built: one codebase, two portals](#2026-11-18-structure-built-one-codebase-two-portals)
 
 ---
+
+### 2026-12-08 16:15: Search Standard for 4 company listings, APH + FB CMP-118..121: TC-COMP-094..097
+
+**Why:** asked to go through TC-APH-BP-CMP-118..121 and TC-FB-BP-CMP-118..121 (3.1 List & search, 3.10 Parent company,
+3.11 Link / unlink, 3.6 Company Details), analyse the portal, create and run the tests, report and sync both workbooks.
+Same cases on both portals, data-driven from each workbook's "Search Standard" tab (SR-01 .. SR-07, partial match from
+1 character, case-insensitive, spaces not trimmed, % _ wildcards, * ? plain text, "No record found", blank = all).
+The LOCAL Fassbayar workbook is stale (no CMP-118..121, no Search Standard tab: OneDrive has not refreshed it since
+3 Dec); its rows and tab were read ONLINE (rows 134-137) with a read-only Excel for the web reader.
+
+| File / folder | Change |
+|---|---|
+| `common/tests/allCompanies/searchStandard.spec.ts` | New: one SR-01..07 routine; TC-COMP-094 All Companies (MID / Name / Authoriser, TD-06), 095 Parent Company Summary (TD-09; first listed parent when TD-09 is not found), 096 Link search (lists PARENTS: TD-09 parent used, TD-07 finding), 097 Switch Company (pop-up search, TD-06). Results looked for on up to 5 pages (more = not verified) |
+| `common/testdata/sheetTests.ts` | Changed: TC-COMP-094..097 in both lists |
+| `report-notes/uat-aph|uat-fassbayar/sheet_links.json` (local) | Changed: APH rows 120-123, FB rows 134-137 (online row numbers) |
+| `explore/scan/searchStandard.scan.ts`, `parentFindB.scan.ts`, `linkSearchDom.scan.ts`, `.gitignore` | New read-only scans |
+
+**Results (both Fail):**
+- Both portals, all listings: blank search shows "No record found" (the box keeps its hint as a value, so the hint text is searched).
+- Parent Company Summary: APH matches the START of the value only (middle parts find nothing; the sheet's code note
+  says so); Fassbayar often opens "An error has occurred" (/issue/generalError) and TD-09 "parent B" is not listed.
+- APH Link search: "Total Records: 1" but the results table has no row (the record is never listed).
+- Otherwise full / partial / case / leading space / no match / wildcards behave as the standard.
+
+**Sync:** APH rows 120-123 (local + Excel Online), FB rows 134-137 (Excel Online only: not in the stale local copy);
+all read back online (B = Automation ID, T = Fail).
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-APH'; npx playwright test common/tests/allCompanies/searchStandard.spec.ts --workers=1
+$env:ENV_NAME='UAT-Fassbayar'; npx playwright test common/tests/allCompanies/searchStandard.spec.ts --workers=1
+```
+
+### 2026-12-08 15:21: TC-ADM-025 names the missing / extra Audit Trail actions in the failure note
+
+**Why:** On the APH mpos server (`https://uat-aph-mpos.fasspay.net:8090`) TC-ADM-025 failed with only
+"expected 117, portal showed 114", which did not say what was wrong. Asked to make the failure report clear.
+Compared one by one: the portal lacks 3 options from the sheet's OPT_AUDIT_ACTION list
+(Retry Fassbayar Mirror-Delete, Retrigger Fassbayar Sync, View Fassbayar Sync History). On `10.0.1.30:35190` all 117 are there.
+
+| File / folder | Change | What |
+|---|---|---|
+| `common/testdata/auditActions.ts` | New | `APH_AUDIT_ACTIONS`: the 117 Action options from the APH workbook, Option Lists tab, OPT_AUDIT_ACTION (repeats kept) |
+| `portals.config.ts` | Changed | `administrator.auditActionCount` (number) replaced by `auditActions` (list); APH = `APH_AUDIT_ACTIONS`, Fassbayar = undefined (sheet only says "60+") |
+| `common/tests/administrator/logs.spec.ts` | Changed | TC-ADM-025: count check message now lists `missing on portal: ...` / `not in sheet: ...`; same count but different names also fails; screenshot of the Action choices before the check (`captureOptions`) |
+| `common/pages/AdministratorPage.ts` | Changed | `captureOptions()`: header "choices on the portal: N \| Excel sheet lists: M"; red "MISSING ON PORTAL" box; lists > 20 numbered in 3 columns and saved as PNG; count-aware compare (sheet repeats) |
+
+**Key code:**
+```ts
+const missing = expected.filter((e) => { const i = left.indexOf(e); if (i < 0) return true; left.splice(i, 1); return false; });
+expect.soft(actions.length, `number of actions (sheet Option Lists OPT_AUDIT_ACTION: ${expected.length}; missing on portal: ...)`)
+  .toBe(expected.length);
+```
+Report note now: `number of actions (sheet Option Lists OPT_AUDIT_ACTION: 117; missing on portal: Retry Fassbayar Mirror-Delete,
+Retrigger Fassbayar Sync, View Fassbayar Sync History) - expected 117, portal showed 114`.
+
+**How to run / check:**
+```powershell
+$env:ENV_NAME='UAT-APH'; $env:BASE_URL='https://uat-aph-mpos.fasspay.net:8090'; $env:WORKBOOK_SYNC='false'
+npx playwright test --grep "Audit Trail \(User Activities\): search and filter"
+```
+
+---
+
+### 2026-12-08 14:30: Linked company payments while the parent is suspended, APH + FB CMP-084 (HAR): TC-COMP-093; N/A rows are never overwritten
+
+**Why:** asked to go through TC-APH-BP-CMP-084 and TC-FB-BP-CMP-084 (area 3.10 Parent company), analyse the portal, create
+and run the test, report and sync both workbooks. Same case on both portals, sheet Automation = HAR (card and QR sale on
+a TD-19 device while the parent is suspended). The portal part (suspend the parent, linked companies stay Active) is
+TC-COMP-513 (CMP-083). Read: rows APH 89 / FB 100, Test Data TD-09 / TD-19, Field Registry FR-CMP-S26-001..009 /
+S05-015, README status values, Open Questions. The APH row was "N/A" (set by hand; 4 APH rows have it): Derrick chose
+to keep it.
+
+| File / folder | Change |
+|---|---|
+| `common/tests/allCompanies/parentCompany.spec.ts` | New: TC-COMP-093 (HAR): listed under Human Action with the data to use (APH: suspend parent testingparentcompany1, linked QA HLB Test 0113 / 0114; FB: no suspend parent recorded yet) |
+| `common/testdata/sheetTests.ts` | Changed: TC-COMP-093 in both lists |
+| `report-notes/uat-aph|uat-fassbayar/sheet_links.json` (local) | Changed: TC-COMP-093 -> APH CMP-084 r89, FB CMP-084 r100 |
+| `tools/workbook-results/update_workbook.py` (local) | Changed: `QA_DECISIONS = {"N/A", "Retired"}`: a row with that Status keeps it (only Automation ID written); the ledger never re-applies over it |
+
+**Key code**
+```python
+qa_status = str(ws.cell(r, cols["Status"]).value or "").strip()
+if qa_status in QA_DECISIONS:
+    kept.append((case_id, r, f"Status {qa_status} is a QA decision"))
+    continue
+```
+
+**Run / sync:** FB row 100 = Blocked + the human-action reason; APH row 89 keeps N/A, Automation ID TC-COMP-093.
+Both read back online (B, T).
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-Fassbayar'; npx playwright test -g "Payments by a linked company fail while its parent is suspended"
+npm run workbook:sync -- UAT-APH --dry-run   # shows "kept as it is (Status N/A is a QA decision)"
+```
+
+### 2026-12-08 14:10: Pre-auth Type saved (FB CMP-029): TC-COMP-091; NDPS Wallet only on an NDPS MID (FB CMP-030): TC-COMP-092
+
+**Why:** asked to go through TC-FB-BP-CMP-029 and 030 (area 3.3 Add a Company - MID & host, every column and related
+tab), analyse the portal, create and run the tests, report and sync the Fassbayar workbook. Neither row was linked.
+Read: Test Case Library rows 50 / 51, Field Registry FR-CMP-S02-016, 020, 032..044, 051, Host Matrix HM-HLB-04 /
+HM-NDPS-01, Validation Rules regex_mid_ndps, Option Lists, Open Questions (none), other NDPS / Pre-auth cases.
+
+| File / folder | Change |
+|---|---|
+| `common/tests/allCompanies/addCompanyPreAuthNdps.spec.ts` | New: TC-COMP-091 HLB Pre Auth MID (HLB VISA / MASTERCARD) with CP, then CNP: Review shows "Pre-auth Type : ..." (FR-CMP-S02-051), saved value read back on Edit Company Details; TC-COMP-092 UOB: NDPS Wallet disabled; NDPS MID: NDPS Wallet + 11 schemes shown, Boost / TNG / DuitNow QR ticked, Review and Company Details show them. !! creates 3 companies per run |
+| `common/testdata/sheetTests.ts` | Changed: FB list + TC-COMP-091 / 092 |
+| `report-notes/uat-fassbayar/sheet_links.json` (local) | Changed: 091 -> CMP-029 r50, 092 -> CMP-030 r51 |
+| `explore/scan/ndpsPreAuth.scan.ts`, `explore/scan/preAuthDetails.scan.ts`, `.gitignore` | New read-only scans (MID row controls per provider; where a saved Pre-auth Type shows) |
+
+**Findings:** NDPS Wallet (#ndpsQrCheckbox{n}) is disabled for every provider except NDPS; its 11 schemes appear once
+ticked. Pre-auth Type (#preAuthTypeEnable{n} CP / #preAuthTypeDisable{n} CNP, CNP default) shows after Pre Auth.
+Company Details does not show Pre-auth Type (MID block: MID, DBA, Status, Service Provider, Payment Type; the "›"
+reopens the same page): the Field Registry has "Pre-auth Type :" only on Add a Company, so the test reads the saved
+value on Edit (finding on TC-COMP-091, not a failure). An open chosen list (#cvmSettingMain0) covers the boxes under
+the card schemes: closed before ticking.
+
+**Run (Fassbayar, 14:01, sync on):** TC-COMP-091 pass, TC-COMP-092 pass. Rows 50 and 51 written locally and through
+Excel Online, read back online (B = Automation ID, T = Pass). (An earlier 13:53 run synced a Fail for row 51 from the
+open-list script issue; overwritten by the 14:01 run.)
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-Fassbayar'; npx playwright test -g "Pre-auth Type choice is saved|NDPS Wallet and its 11 QR schemes" --workers=1
+```
+
+### 2026-12-08 12:55: Duplicates in one Add a Company form, APH + FB CMP-026: TC-COMP-090; Excel Online sync picks the sheet and clears session filters
+
+**Why:** asked to go through TC-APH-BP-CMP-026 and TC-FB-BP-CMP-026 (area 3.3 Add a Company - MID & host, every column
+and related tab), analyse the CMP module on both portals, create and run the test, report and sync both workbooks.
+Neither row was linked (APH still showed a v1.0 "TC-COMP-003 pass"; TC-COMP-003 is CMP-091 now). Read: Field Registry
+APH FR-CMP-S02-001 / 004, FB 145 / 146 / 147 / 052; Validation Rules (midCompanySettings.js); Host Matrix (both);
+Test Data TD-06 (APH), HM-UOB-01 (FB); Option Lists OPT_SP / OPT_CS; Open Questions.
+
+| File / folder | Change |
+|---|---|
+| `common/tests/allCompanies/addCompanyDuplicates.spec.ts` | New: TC-COMP-090, three runs on a full valid company, Submit only (Confirm never clicked): 1 same MID twice (Hong Leong Retail + Pre Auth), 2 two UOB Retail MIDs (first two schemes UOB offers), 3 VISA on an Aeon Credit and a Global Payment MID |
+| `common/testdata/sheetTests.ts` | Changed: TC-COMP-090 in both lists |
+| `report-notes/uat-aph|uat-fassbayar/sheet_links.json` (local) | Changed: TC-COMP-090 -> TC-APH-BP-CMP-026 r41, TC-FB-BP-CMP-026 r47 |
+| `explore/scan/uobSchemesProbe.scan.ts` | New read-only probe: UOB card scheme list on row 1 (APH holds all 27, incl. UOB VISA) |
+| `tools/workbook-results/excel-online-sync.js` (local) | Changed: goes to `'Test Case Library'!A1` first (APH opened on another tab); `--clear-filters` = Sort & Filter > Clear when "Filters applied" (APH Status = "Not Run" filter hid row 41; session view only); debug line + screenshot with EXCEL_ONLINE_DEBUG |
+| `tools/workbook-results/workbook.js` (local) | Changed: the sync passes `--clear-filters` |
+
+**Page script midCompanySettings.js (fetched 8 Dec, both portals):** "Duplicate MID in form" = same MID + same
+provider; every "Duplicate service provider in form" check is commented out; "Duplicate card scheme in form" on APH for
+any two MIDs (not GP+GP, ACS+ACS, MyDebit), on Fassbayar for IPP MIDs only.
+
+**Run (sync on):** both **Fail**. APH (12:37): Run 1 pass, Run 2 fail (no message, Review & Confirm opened), Run 3 pass.
+Fassbayar (12:17): Run 1 pass, Runs 2 and 3 fail (no message, review opened). Nothing created. Workbooks: APH row 41 and
+FB row 47 written locally and through Excel Online, read back online (B = TC-COMP-090, T = Fail).
+
+```mermaid
+flowchart LR
+  A[Open workbook in Excel for the web] --> B["Name Box: 'Test Case Library'!A1"]
+  B --> C{"Filters applied?"}
+  C -- yes --> D["Sort & Filter > Clear (this session)"] --> E
+  C -- no --> E[Each row: column A = TC ID? then type cells, read back]
+```
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-APH'; npx playwright test -g "Duplicate MID, duplicate service provider and duplicate card scheme" --workers=1
+$env:ENV_NAME='UAT-Fassbayar'; npx playwright test -g "Duplicate MID, duplicate service provider and duplicate card scheme" --workers=1
+```
+
+### 2026-12-08 11:30: Company Logo CMP-088 / 089 / 090 (Fassbayar): TC-COMP-086..088; CMP-100 HAR: TC-COMP-089
+
+**Why:** asked to go through FB sheet cases CMP-065, 088, 089, 090, 099, 100 (every column and the related tabs), analyse
+the portal's CMP module, create and run the tests, build the report and sync the results to the Fassbayar workbook.
+CMP-065 / 099 were already linked (TC-COMP-069 / 070, HAR). New: the three Company Logo cases (Automation Y) and
+CMP-100 (HAR). Read: Test Case Library rows 82, 104-106, 115-116; Test Data (TD-01, 07, 09, 14, 15, 19), Screen Index
+S05 / S09 / S10 / S15, Field Registry FR-CMP-S09-001..008 / S10-001..005, Open Questions OQ-FB-08; APH Test Data too.
+
+| File / folder | Change |
+|---|---|
+| `common/tests/allCompanies/companyLogo.spec.ts` | New: TC-COMP-086 upload a PNG (400x180, made per run) to TD-07 + TEST COMPANY AUTOMATION 2, both then on Remove Company Logo, logos removed again; 087 Run 1 "Please select a merchant", Run 2 .txt rejected; 088 remove a logo (precondition: uploads one), company no longer listed; 089 HAR |
+| `common/testdata/knownCompanies.ts` | New: `logoCompanies` (FB: TEST COMPANY AUTOMATION 1 / 2, no logo before) |
+| `common/testdata/sheetTests.ts` | Changed: FB list + TC-COMP-086..089 |
+| `report-notes/uat-fassbayar/sheet_links.json` (local) | Changed: 086 -> CMP-088 r104, 087 -> CMP-089 r105, 088 -> CMP-090 r106, 089 -> CMP-100 r116 |
+| `explore/scan/companyLogo.scan.ts`, `.gitignore` | New read-only scan of both logo screens (non-GET requests aborted); results git-ignored |
+
+**Portal findings (scan + run 8 Dec)**
+- Upload accepts bmp/jpeg/png/gif/svg in the file box although the hint says only JPEG and PNG.
+- The page's own messages (select an image, invalid type / size, upload failed) are empty: a .txt is rejected with no message (finding on TC-COMP-087).
+- A Next clicked while the upload is still finishing leaves every Next dead (`e.preventDefault()` with no `e`); the test waits for the upload and clicks again once.
+- Remove Company Logo browser title "N/A" (OQ-FB-08).
+
+**Run (Fassbayar, 11:10, ADM_ALLOW_UAT_CHANGES=true):** 086 / 087 / 088 pass; 069 / 070 / 089 Blocked (human action).
+Workbook: rows 82, 104, 105, 106, 115, 116 written locally and through Excel Online, then read back online (A, B, T match).
+Excel Online skipped 18 Automation-ID-only rows (column A not confirmed); no result row was skipped.
+
+**How to run / check**
+```powershell
+$env:ADM_ALLOW_UAT_CHANGES='true'; $env:ENV_NAME='UAT-Fassbayar'; npx playwright test common/tests/allCompanies/companyLogo.spec.ts --workers=1
+$env:ENV_NAME='UAT-Fassbayar'; npx playwright test --config explore/scan/scan.config.ts companyLogo   # read only
+```
 
 ### 2026-12-08 10:30: Pulled Kai Wen da1b2cc (Add Company fixes for Fassbayar, multi-MID) without the workbook-sync files
 

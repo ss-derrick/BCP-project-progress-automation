@@ -84,3 +84,8 @@ __pycache__/
 /explore/scan/results/parentFieldValidation-*.json
 /explore/scan/results/parentEditStatusForms-*.json
 /explore/scan/results/cardSchemeOptions-*.json
+/explore/scan/results/companyLogo-*
+/explore/scan/results/logo-*
+/explore/scan/results/ndpsPreAuth-*
+/explore/scan/results/preAuthDetails-*
+/explore/scan/results/searchStandard-*
