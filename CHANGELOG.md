@@ -33,6 +33,12 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-12-03 14:30: Pulled Kai Wen 7f00dbf (TC-COMP-514..520) without the workbook-sync files](#2026-12-03-1430-pulled-kai-wen-7f00dbf-tc-comp-514520-without-the-workbook-sync-files)
+- [2026-12-03 11:10: Test Summary counts every test script (418), with an Excluded list](#2026-12-03-1110-test-summary-counts-every-test-script-418-with-an-excluded-list)
+- [2026-12-03 02:45: Excel Online sync: 4-hour limit, stale cell reads retried](#2026-12-03-0245-excel-online-sync-4-hour-limit-stale-cell-reads-retried)
+- [2026-12-03 00:55: Parent / child link and unlink CMP-085, 086, 087, 110, 113, 114 (both): TC-COMP-080..085](#2026-12-03-0055-parent--child-link-and-unlink-cmp-085-086-087-110-113-114-both-tc-comp-080085)
+- [2026-12-02 15:37: Bulk Company Upload CMP-072..076 (both) + FB Bulk Edit CMP-077 / 078: TC-COMP-073..079](#2026-12-02-1537-bulk-company-upload-cmp-072076-both--fb-bulk-edit-cmp-077--078-tc-comp-073079)
+- [2026-12-02 14:33: Company Summary search and filter field validation (CMP-102, both): TC-COMP-072](#2026-12-02-1433-company-summary-search-and-filter-field-validation-cmp-102-both-tc-comp-072)
 - [2026-12-02 11:16: Edit Company CMP-061, 062, 063, 103 (both), APH 065 / 099, FB 064: TC-COMP-065..071](#2026-12-02-1116-edit-company-cmp-061-062-063-103-both-aph-065--099-fb-064-tc-comp-065071)
 - [2026-12-02 10:36: Excel Online sync types values (no clipboard), Area-filter option, recovers from a covered Name Box](#2026-12-02-1036-excel-online-sync-types-values-no-clipboard-area-filter-option-recovers-from-a-covered-name-box)
 - [2026-12-01 14:59: Add a Company settings CMP-041..044 (TC-COMP-061..064), FB CMP-050/052/053 linked; Excel Online paste verified](#2026-12-01-1459-add-a-company-settings-cmp-041044-tc-comp-061064-fb-cmp-050052053-linked-excel-online-paste-verified)
@@ -171,6 +177,139 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-11-18: Structure built: one codebase, two portals](#2026-11-18-structure-built-one-codebase-two-portals)
 
 ---
+
+### 2026-12-03 14:30: Pulled Kai Wen 7f00dbf (TC-COMP-514..520) without the workbook-sync files
+
+**Why:** asked to pull Kai Wen's latest, leave out anything of the workbook auto sync, rerun and rebuild the report (no sync).
+
+| File | Change |
+|---|---|
+| merge commit `3fe8265` | New: TC-COMP-514..520 (parent field / edit / status form validation), AddParentCompanyFormPage, `portals.config.ts` parentScreens, `fieldRegistry.ts` Validation Rules (`ruleFor`), scans parentFieldValidation / parentEditStatusForms |
+| left out | `docs/workbook-sync.md`, `tools/workbook-results/export_field_registry.py` (in git), both `sheet_links.json`, his CHANGELOG |
+| `tools/workbook-results/export_field_registry.py` (local only) | New on this PC: read-only reader of the Field Registry + Validation Rules (TC-COMP-042, 514..520 skip without it); git-ignored |
+| `report-notes/*/sheet_links.json` (local only) | Changed: TC-COMP-514..520 linked on both portals, rows checked against the workbook |
+
+**Key code:** `fieldRegistry.ts` keeps the optional load: `fs.existsSync(workbookTools) ? require(workbookTools) : { resolveWorkbook: noTools, findPython: noTools }`
+
+**How to run / check:** `$env:WORKBOOK_SYNC='false'; npx playwright test common/tests/allCompanies/parentCompany.spec.ts` (216 tests per portal in `--list`)
+
+### 2026-12-03 11:10: Test Summary counts every test script (418), with an Excluded list
+
+**Why:** the summary showed 389 (tests with a result in each portal's sheet) while the code has 209 tests per portal
+(418). Asked to show 418 and list what is excluded and why.
+
+| File | Change |
+|---|---|
+| `common/reporters/summaryReport.ts` (local only) | Changed: lists every test of the portal (`playwright test --list --reporter=json` with that ENV_NAME, cached in `execution-report-<env>/data/test_inventory.json`); Test cases = all scripts; new Excluded stat + table (not in this portal's sheet / in the sheet but not run yet / known reason e.g. TC-COMP-507); "ran but no sheet row" listed; pass rate = of the tests with a result |
+| `report-notes/*/sheet_links.json` (local only) | Changed: Kai Wen's 18 tests linked (TC-COMP-042, 500..513, TC-XCUT-001/003/004), rows checked against the workbook |
+
+**Key code:**
+```ts
+total: own.length + excluded.length,   // 194 + 15 = 209 (APH), 195 + 14 = 209 (Fassbayar)
+reason: KNOWN_REASONS[t.id] ?? (!sheetIds.has(t.id) ? 'Not in this portal\'s sheet ...' : 'In this portal\'s sheet, not run on this PC yet')
+```
+
+**How to run / check:** `$env:SUMMARY_ENVS='UAT-APH,UAT-FASSBAYAR'; npm run report:summary` then open `test_summary.html` (Test cases 418)
+
+### 2026-12-03 02:45: Excel Online sync: 4-hour limit, stale cell reads retried
+
+**Why:** after the 3 Dec full dry run the Fassbayar sync was killed at exactly 15 min (spawn timeout) and the APH sync
+wrote 4 rows, then every column-A check read the last typed date (the Name Box had not moved), so 128 rows were skipped.
+
+| File | Change |
+|---|---|
+| `tools/workbook-results/workbook.js` | Changed: Excel Online step timeout 15 min -> 4 h |
+| `tools/workbook-results/excel-online-sync.js` | Changed: `read()` jumps again (Escape first) until the Name Box shows the cell, else returns ''; column-A ID check retried once before a row is skipped |
+
+**Key code:**
+```js
+for (let k = 0; k < 3 && at !== cell; k++) { if (k) { Escape; Escape; wait 2 s } at = await goTo(cell); }
+if (at !== cell) return '';
+```
+
+**How to run / check:** `npm run workbook:sync -- UAT-APH` (the log ends `written through Excel Online: N row(s)` with no skips)
+
+### 2026-12-03 00:55: Parent / child link and unlink CMP-085, 086, 087, 110, 113, 114 (both): TC-COMP-080..085
+
+**Why:** APH and FB CMP-085, 086, 087, 110, 113, 114 asked for (Link / unlink area); report and both workbooks synced.
+
+| File / folder | Change | What |
+|---|---|---|
+| `common/tests/allCompanies/parentLink.spec.ts` | New | TC-COMP-080 (create parent + 2 companies, link, details), 081 (linked / parent company not offered, read-only), 082 (unlink from the parent and via the child's "Unlink Company" button + pop-up), 083 / 084 / 085 (field validation, read-only) |
+| `common/testdata/knownCompanies.ts` | Changed | TD-09 reference parents (view only) |
+| `common/testdata/sheetTests.ts` | Changed | TC-COMP-080..085 |
+| `explore/scan/parentLink*.scan.ts`, `parentFind.scan.ts` | New | Read-only scans |
+
+**Results (3 Dec 2026)** Pass: 081, 082, 085 (both), 083 (FB). Fail (portal vs sheet): 080 both - a linked company's
+Company Details show no parent (the parent's "All Child Companies" lists them); APH also: the Parent Child Company Link
+search says "Total Records: 1" but draws no row (083 APH too). 084 both: the sub company list has entries without a MID
+("{name} (N/A)", e.g. HQ parents).
+
+**How to run / check**
+
+```powershell
+$env:ADM_ALLOW_UAT_CHANGES='true'; npx playwright test common/tests/allCompanies/parentLink.spec.ts
+```
+
+### 2026-12-02 15:37: Bulk Company Upload CMP-072..076 (both) + FB Bulk Edit CMP-077 / 078: TC-COMP-073..079
+
+**Why:** APH TC-APH-BP-CMP-072..076 and FB TC-FB-BP-CMP-072, 073, 074, 076, 077, 078 asked for (Bulk upload area);
+report and both workbooks synced.
+
+| File / folder | Change | What |
+|---|---|---|
+| `common/testdata/bulkCompanyCsv.ts` | New | Builds Bulk Company Upload CSVs from the portal's own template: sample row, host blocks emptied, one host filled, unique names / MIDs / TIDs / MUID / prefix / emails |
+| `common/tests/allCompanies/bulkUpload.spec.ts` | New | TC-COMP-073 (page + template), 074 (valid rows), 075 (bad rows, all or nothing), 076 (APH CIMB), 077 (.xlsx / empty / over 5 MB), 078 / 079 (FB Bulk Edit: Upload check summary, then Apply Changes) |
+| `portals.config.ts` | Changed | `bulkUpload` per portal: hosts, CIMB, the sheet's bad rows, edit |
+| `explore/scan/bulkUpload*.scan.ts`, `bulkEditProbe.scan.ts` | New | Read-only page scan; diagnostics of the upload answers |
+| `report-notes/*/sheet_links.json` | Changed | APH rows 79-83; FB rows 89-94 |
+
+**Key code**
+
+```ts
+// UAT: every Create upload answers HTTP 200 + only this sentence (same as for an empty file) -> Blocked (environment)
+const UPLOAD_BROKEN = 'File upload failed, please contact administrator.';
+// Bulk Edit = Upload (check summary "TOTAL n Row(s) With Error(s) m") + Apply Changes
+```
+
+**Results (2 Dec 2026)** Both: CMP-072 and CMP-076 pass; CMP-073 / 074 (and APH CMP-075) Blocked: the portal answers
+"File upload failed, please contact administrator." to every Create upload, even one clean valid row. FB CMP-077 pass
+(TD-07 restored). FB CMP-078 fail: both bad rows are listed with reasons, but the portal refuses the whole file ("The file
+has errors and cannot be applied until they are fixed. No changes have been made."); the sheet expects the valid row updated.
+
+**How to run / check**
+
+```powershell
+$env:ADM_ALLOW_UAT_CHANGES='true'; npx playwright test common/tests/allCompanies/bulkUpload.spec.ts
+```
+
+### 2026-12-02 14:33: Company Summary search and filter field validation (CMP-102, both): TC-COMP-072
+
+**Why:** APH TC-APH-BP-CMP-102 and FB TC-FB-BP-CMP-102 asked for, placed with the List & Search tests (CMP-001..006) as
+asked; report and both workbooks synced.
+
+| File / folder | Change | What |
+|---|---|---|
+| `common/tests/allCompanies/companySummary.spec.ts` | Changed | TC-COMP-072: hint, maxlength, Status options + default, dates picker-only (defaults, typing refused), special characters ` ' " < > % ` in the search box and in a filter request, 51 / 101 characters, Quicklink options. Read-only |
+| `report-notes/*/sheet_links.json` | Changed | APH row 104, FB row 118 |
+| `tools/workbook-results/excel-online-sync.js` | Changed | Area filter funnel found from the selected D1 cell's box (column widths change) instead of a fixed position |
+
+**Key code**
+
+```js
+const box = await frame.evaluate(() => Array.from(document.querySelectorAll('.ewr-selection-inner-border'))
+  .map((e) => e.getBoundingClientRect()).find((r) => r.left >= 0 && r.width > 20));
+await page.mouse.click(box.right - 10, (box.top + box.bottom) / 2);   // D1's filter funnel
+```
+
+**Results (2 Dec 2026)** APH and FB: pass. The search box has no maxlength (none in the Field Registry): 101 characters
+are kept and searched without an error page.
+
+**How to run / check**
+
+```powershell
+npx playwright test common/tests/allCompanies/companySummary.spec.ts --grep "search and filter field validation"
+```
 
 ### 2026-12-02 11:16: Edit Company CMP-061, 062, 063, 103 (both), APH 065 / 099, FB 064: TC-COMP-065..071
 
