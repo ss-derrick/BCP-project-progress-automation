@@ -55,6 +55,10 @@ export interface FormRules {
   contactBody: RegExp;                // Authoriser contact number body (regex_contact_body)
   hostSwingPriorityRequired: boolean; // "Host Swing Priority" field in each MID row
   midRowExtraFields: string[];        // extra fields in a MID row, e.g. 'dba'
+  // Card schemes of a SECOND Global Payment MID (IPP) when the first GP MID (Retail) already has VISA + MasterCard.
+  // Not set = the same VISA + MasterCard (Host Matrix HM-GP-01, APH). Fassbayar offers them on one GP MID only
+  // (4 Dec 2026, TC-COMP-509; Kai Wen: follow the portal, remark).
+  gpSecondMidCardSchemes?: string[];
 }
 
 // Manage Credit Settlements > View Details (batch page) - differs per portal
@@ -499,7 +503,7 @@ export const portals: Record<Portal, PortalProfile> = {
       onPortal(HongLeongBank, { paymentTypes: ['retail', 'ipp', 'myDebit', 'preAuth'] }),
       onPortal(FasspayQrHost, { paymentTypes: ['fasspayWallet', 'duitNowQRStatic'] }),
       onPortal(AmBank, { autoTicked: ['retail', 'myDebit'] }),
-      Tpa,
+      onPortal(Tpa, { cardSchemes: ['TPA Test MyDebit'] }),   // Fassbayar names it "TPA Test MyDebit" (scan 4 Dec 2026, cardSchemeOptions)
       onPortal(GlobalPayment, { cardSchemes: ['VISA', 'MasterCard', 'HSBC VISA', 'HSBC Mastercard'] }),
       Ocbc,
       onPortal(Maybank, { paymentTypes: ['retail', 'ipp', 'amex'] }),
@@ -513,7 +517,8 @@ export const portals: Record<Portal, PortalProfile> = {
       businessNameMax: 50,
       contactBody: /^\d{0,12}$/,
       hostSwingPriorityRequired: false,
-      midRowExtraFields: ['dba']
+      midRowExtraFields: ['dba'],
+      gpSecondMidCardSchemes: ['HSBC VISA', 'HSBC Mastercard']
     },
     creditSettlement: {
       showsRefundedTotal: true,

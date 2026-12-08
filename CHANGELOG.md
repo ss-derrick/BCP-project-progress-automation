@@ -33,6 +33,11 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-12-08 10:30: Pulled Kai Wen da1b2cc (Add Company fixes for Fassbayar, multi-MID) without the workbook-sync files](#2026-12-08-1030-pulled-kai-wen-da1b2cc-add-company-fixes-for-fassbayar-multi-mid-without-the-workbook-sync-files)
+- [2026-12-07 14:30: Card scheme list is closed after each pick (multi-MID Add Company tests)](#2026-12-07-1430-card-scheme-list-is-closed-after-each-pick-multi-mid-add-company-tests)
+- [2026-12-04 16:55: TC-COMP-045 reads the remark counter from its countdown box](#2026-12-04-1655-tc-comp-045-reads-the-remark-counter-from-its-countdown-box)
+- [2026-12-04 15:52: TC-COMP-509 on Fassbayar: second Global Payment MID uses HSBC VISA / HSBC Mastercard (follow the portal)](#2026-12-04-1552-tc-comp-509-on-fassbayar-second-global-payment-mid-uses-hsbc-visa--hsbc-mastercard-follow-the-portal)
+- [2026-12-04 15:14: Fassbayar Add a Company fixes: TPA scheme name, exact card scheme pick, DBA on Review (TC-COMP-503 / 508 / 509)](#2026-12-04-1514-fassbayar-add-a-company-fixes-tpa-scheme-name-exact-card-scheme-pick-dba-on-review-tc-comp-503--508--509)
 - [2026-12-03 14:30: Pulled Kai Wen 7f00dbf (TC-COMP-514..520) without the workbook-sync files](#2026-12-03-1430-pulled-kai-wen-7f00dbf-tc-comp-514520-without-the-workbook-sync-files)
 - [2026-12-03 11:10: Test Summary counts every test script (418), with an Excluded list](#2026-12-03-1110-test-summary-counts-every-test-script-418-with-an-excluded-list)
 - [2026-12-03 02:45: Excel Online sync: 4-hour limit, stale cell reads retried](#2026-12-03-0245-excel-online-sync-4-hour-limit-stale-cell-reads-retried)
@@ -177,6 +182,128 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-11-18: Structure built: one codebase, two portals](#2026-11-18-structure-built-one-codebase-two-portals)
 
 ---
+
+### 2026-12-08 10:30: Pulled Kai Wen da1b2cc (Add Company fixes for Fassbayar, multi-MID) without the workbook-sync files
+
+**Why:** asked to scan Kai Wen's latest before merging, then merge it. One new commit (7 Dec): card scheme pick fixes and
+Fassbayar differences on Add a Company. His comment-only edits to the workbook-sync / report files are left out: those
+files are local only since 79c26dd (2 Dec), and a plain merge would overwrite them with his older copies (git treats
+ignored files as replaceable).
+
+| File | Change |
+|---|---|
+| `common/pages/AddCompanyFormPage.ts` | (Kai Wen) exact card scheme pick (VISA vs HSBC VISA), chosen list closed after each pick |
+| `portals.config.ts` | (Kai Wen) Fassbayar TPA scheme "TPA Test MyDebit"; `form.gpSecondMidCardSchemes` HSBC VISA / HSBC Mastercard |
+| `common/tests/allCompanies/addCompany.spec.ts` | (Kai Wen) TPA scheme from the portal profile; optional DBA line on Review (TC-COMP-508); second GP MID schemes + finding (TC-COMP-509) |
+| `common/tests/allCompanies/addCompanyValidation.spec.ts` | (Kai Wen) TC-COMP-045 reads the countdown input box |
+| `explore/scan/cardSchemeOptions.scan.ts`, `.gitignore` | (Kai Wen) new read-only scan, results git-ignored |
+| `CHANGELOG.md` | His 4 entries (4 Dec 15:14 / 15:52 / 16:55, 7 Dec 14:30) copied below |
+| not taken | `tools/workbook-results/workbook.js`, `update_workbook.py`, `common/reporters/executionReport.ts` (comment-only edits; local copies kept, checked byte-identical with a backup taken before the merge) |
+
+**How it was merged**
+```powershell
+git merge --no-commit --no-ff kaiwen/main
+git rm --cached common/reporters/executionReport.ts tools/workbook-results/update_workbook.py tools/workbook-results/workbook.js
+# local copies restored from the backup, CHANGELOG = ours + his 4 entries
+```
+
+**How to run / check**
+```powershell
+npx tsc --noEmit
+$env:ENV_NAME='UAT-Fassbayar'; npx playwright test -g "Add a TPA company|MID status Disable saves|Create one company with a MID on every host" --workers=1
+```
+
+### 2026-12-07 14:30: Card scheme list is closed after each pick (multi-MID Add Company tests)
+
+**Why:** Fassbayar full run 7 Dec 2026: TC-COMP-009 / 014 / 501 / 508 / 509 failed at "Add another MID". When the card
+scheme pick needed a retry, the chosen list of MID row 1 stayed open and covered the next row's MID box
+(`<li class="active-result">HLB VISA</li> ... intercepts pointer events`). Our script, not the portal.
+
+| File / folder | Change |
+|---|---|
+| `common/pages/AddCompanyFormPage.ts` | Changed: `chooseCardScheme` presses Escape if the list is still open and checks it is closed |
+
+**Key code**
+```ts
+const dropdown = row.locator('.chosen-container.chosen-with-drop');
+if (await dropdown.count()) await search.press('Escape');
+await expect(dropdown, `Card scheme list of MID row ${n} closed`).toHaveCount(0, { timeout: 5_000 });
+```
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-Fassbayar'; npx playwright test --list -g "<titles of TC-COMP-009 / 014 / 501 / 508 / 509>"   # then run the same -g with --workers=1
+```
+
+### 2026-12-04 16:55: TC-COMP-045 reads the remark counter from its countdown box
+
+**Why:** Fassbayar rerun of the full-run failures (Kai Wen: fix what is our script). The page shows
+"Max characters: 500 [490] remaining" with 490 in an input box (`name="countdown"`); the test read only the page text,
+which leaves input values out, so it always saw "500 remaining". The '#' check still fails: the portal accepts '#'.
+
+| File / folder | Change |
+|---|---|
+| `common/tests/allCompanies/addCompanyValidation.spec.ts` | Changed: TC-COMP-045 `counter()` reads `#kernelOnBoardOptions [name="countdown"]` |
+
+**Key code**
+```ts
+const counter = async () => `Max characters: ${(await form.page.locator('#kernelOnBoardOptions [name="countdown"]').inputValue()).trim()} remaining`;
+```
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-Fassbayar'; npx playwright test -g "Remark: 500-character limit, live counter and allowed characters" --workers=1
+```
+
+### 2026-12-04 15:52: TC-COMP-509 on Fassbayar: second Global Payment MID uses HSBC VISA / HSBC Mastercard (follow the portal)
+
+**Why:** with the exact card scheme pick (15:14), TC-COMP-509 showed that Fassbayar offers VISA / MasterCard on ONE
+Global Payment MID only: after the Retail MID took them, the IPP MID lists only HSBC VISA / HSBC Mastercard. APH allows
+both (Host Matrix HM-GP-01). Kai Wen (4 Dec): follow the portal, remark.
+
+| File / folder | Change |
+|---|---|
+| `portals.config.ts` | Changed: `FormRules.gpSecondMidCardSchemes?` (new, optional); Fassbayar `['HSBC VISA', 'HSBC Mastercard']`, APH not set |
+| `common/tests/allCompanies/addCompany.spec.ts` | Changed: TC-COMP-509 IPP row uses it when set, with a finding annotation |
+
+**Key code**
+```ts
+const gpSecond = PORTAL_PROFILE.form.gpSecondMidCardSchemes;
+add({ host: h('GP'), cardSchemes: gpSecond ?? ['VISA', 'MasterCard'], paymentTypes: ['ipp'] });   // HM-GP-01 IPP
+```
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-Fassbayar'; npx playwright test -g "Create one company with a MID on every host" --workers=1
+```
+
+### 2026-12-04 15:14: Fassbayar Add a Company fixes: TPA scheme name, exact card scheme pick, DBA on Review (TC-COMP-503 / 508 / 509)
+
+**Why:** Kai Wen asked to debug and fix the failures of the 3-4 Dec full runs. The Fassbayar rerun showed 3 failures in our code
+(not the portal): Fassbayar calls the TPA scheme "TPA Test MyDebit" (APH "TPA MyDebit"); typing "VISA" highlights
+"HSBC VISA" first on Fassbayar and the picker took it; Fassbayar's Review shows "DBA : ..." between Service Provider and Status.
+
+| File / folder | Change |
+|---|---|
+| `portals.config.ts` | Changed: Fassbayar TPA host `onPortal(Tpa, { cardSchemes: ['TPA Test MyDebit'] })` |
+| `common/tests/allCompanies/addCompany.spec.ts` | Changed: TC-COMP-503 / 509 take the TPA scheme from the host profile; TC-COMP-508 Review check allows an optional DBA line (`OPTIONAL_DBA`) |
+| `common/pages/AddCompanyFormPage.ts` | Changed: `chooseCardScheme` moves down to the EXACT scheme when several match, and fails with the offered list when it is not offered |
+| `explore/scan/cardSchemeOptions.scan.ts` | New: read-only scan, the card schemes each host offers on Add a Company |
+| `.gitignore` | Changed: `/explore/scan/results/cardSchemeOptions-*.json` (scan output, not committed) |
+
+**Key code**
+```ts
+const OPTIONAL_DBA = '(?:\\s*DBA\\s*:\\s*[^:]*?)?';
+// chooseCardScheme
+expect(offered, `card scheme "${scheme}" offered in MID row ${n} (list shows: ...)`).toContain(scheme);
+for (let i = 0; i < offered.length && (await highlighted.innerText()).trim() !== scheme; i++) await search.press('ArrowDown');
+```
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-Fassbayar'; npx playwright test --config explore/scan/scan.config.ts cardSchemeOptions   # read only
+$env:ENV_NAME='UAT-Fassbayar'; npx playwright test -g "Add a TPA company|MID status Disable saves|Create one company with a MID on every host" --workers=1
+```
 
 ### 2026-12-03 14:30: Pulled Kai Wen 7f00dbf (TC-COMP-514..520) without the workbook-sync files
 
