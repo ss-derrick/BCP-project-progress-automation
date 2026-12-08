@@ -38,6 +38,7 @@ __pycache__/
 /explore/scan/results/home-*.json
 /report-notes/*/sheet_expected.json
 /report-notes/*/field_registry.json
+/report-notes/*/receipt_registry.json
 /explore/scan/results/addCompanyRegistry-*.json
 /explore/scan/results/addCompanyAmbHlb-*.json
 /explore/scan/results/addCompanyUobTpaCimb-*.json
@@ -77,3 +78,16 @@ __pycache__/
 /explore/scan/results/parentFieldValidation-*.json
 /explore/scan/results/parentEditStatusForms-*.json
 /explore/scan/results/cardSchemeOptions-*.json
+/explore/scan/results/transactionDateWindow-*
+/explore/scan/results/transactionViews-*
+/explore/scan/results/transactionDetails-*
+/explore/scan/results/settlementActions-*
+/explore/scan/results/voidCandidates-*
+/explore/scan/results/settledBatchCheck-*
+/explore/scan/results/settlementScreens-*
+# Derrick e732422 (8 Dec 2026): his scans
+/explore/scan/results/companyLogo-*
+/explore/scan/results/logo-*
+/explore/scan/results/ndpsPreAuth-*
+/explore/scan/results/preAuthDetails-*
+/explore/scan/results/searchStandard-*

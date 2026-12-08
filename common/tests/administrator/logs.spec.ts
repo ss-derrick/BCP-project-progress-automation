@@ -181,8 +181,18 @@ test.describe('Administrator > Logs @administrator', () => {
       await test.step('Action dropdown: OPT_AUDIT_ACTION (117 incl. Select One)', async () => {
         const actions = await admin.options('action');
         expect(actions.slice(0, AUDIT_ACTIONS_START.length)).toEqual(AUDIT_ACTIONS_START);
-        const count = PORTAL_PROFILE.administrator.auditActionCount;
-        if (count) expect.soft(actions.length, `number of actions (sheet: ${count})`).toBe(count);
+        const expected = PORTAL_PROFILE.administrator.auditActions;
+        await admin.captureOptions('action', 'Action (Audit Trail)', expected ?? [], admin.filterForm);
+        if (expected) {
+          // name what differs, so the report says WHICH options are missing / extra, not only the count
+          const left = [...actions.map((a) => a.trim())];
+          const missing = expected.filter((e) => { const i = left.indexOf(e); if (i < 0) return true; left.splice(i, 1); return false; });
+          const diff = [missing.length && `missing on portal: ${missing.join(', ')}`, left.length && `not in sheet: ${left.join(', ')}`]
+            .filter(Boolean).join('; ');
+          expect.soft(actions.length, `number of actions (sheet Option Lists OPT_AUDIT_ACTION: ${expected.length}${diff ? `; ${diff}` : ''})`)
+            .toBe(expected.length);
+          if (actions.length === expected.length && diff) expect.soft(diff, 'actions match the sheet list').toBe('');
+        }
       });
       await test.step('Special characters \' " < > % searched as plain text', async () => {
         await admin.search(`'"<>%`);

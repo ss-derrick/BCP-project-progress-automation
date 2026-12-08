@@ -17,6 +17,7 @@ import {
   AeonCredit, HongLeongBank, AmBank, GlobalPayment, FasspayQrHost, Tpa, Uob, Maybank, Cimb,
   Ocbc, Aeon360, Ndps
 } from './common/hosts';
+import { APH_AUDIT_ACTIONS } from './common/testdata/auditActions';
 
 try {
   process.loadEnvFile(path.join(__dirname, '.env'));
@@ -73,7 +74,9 @@ export interface CreditSettlementRules {
 // Administrator differences per portal (sheet + exploration 23 Nov 2026)
 export interface AdministratorRules {
   cardBrandLimitColumn: string;      // Card Brand list column: APH "(MYR)", Fassbayar "(RM)"
-  auditActionCount?: number;         // Audit Trail Action options incl. Select One (APH sheet: 117; FB sheet: "60+")
+  // Audit Trail Action options incl. Select One, as in the sheet's Option Lists (OPT_AUDIT_ACTION).
+  // APH sheet: 117 listed; FB sheet: "60+" only, so undefined = count and names not checked.
+  auditActions?: string[];
   // Audit Trail date range (ADM-019): true = a range beyond the limit must be refused with a message;
   // false = no limit by design (a long range simply lists the records). APH and Fassbayar: false (QA Lead, 24 Nov 2026).
   auditRangeLimited: boolean;
@@ -311,7 +314,7 @@ export const portals: Record<Portal, PortalProfile> = {
     // APH Test Data: TD-04 disposable user test_email (ADM-004, 006, 009); TD-02 for ADM-018 = qaautotest01
     // (QA Lead 23 Nov: "can use qaautotest01"; the automation's own user); TD-11 test plan code 789
     administrator: {
-      cardBrandLimitColumn: 'Contactless CVM Limit (MYR)', auditActionCount: 117, auditRangeLimited: false,   // no limit: QA Lead 24 Nov
+      cardBrandLimitColumn: 'Contactless CVM Limit (MYR)', auditActions: APH_AUDIT_ACTIONS, auditRangeLimited: false,   // no limit: QA Lead 24 Nov
       testBankUser: 'test_email', resetUser: 'test_email', loginTestUser: 'qaautotest01',
       testPlanCode: '789', testPlanProvider: ''
     },
@@ -533,7 +536,7 @@ export const portals: Record<Portal, PortalProfile> = {
     // Fassbayar Test Data: TD-01 disposable user hGtkMDzs (suspend / reinstate, ADM-018); no reset user
     // given; TD-05 test plan code 789 (Maybank)
     administrator: {
-      cardBrandLimitColumn: 'Contactless CVM Limit (RM)', auditActionCount: undefined, auditRangeLimited: false,  // no limit: QA Lead 24 Nov
+      cardBrandLimitColumn: 'Contactless CVM Limit (RM)', auditActions: undefined, auditRangeLimited: false,  // no limit: QA Lead 24 Nov
       testBankUser: 'hGtkMDzs', resetUser: '', loginTestUser: 'hGtkMDzs',
       testPlanCode: '789', testPlanProvider: 'MBB'   // MBB = Maybank (list shows the host code)
     },

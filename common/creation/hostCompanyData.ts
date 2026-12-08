@@ -4,11 +4,12 @@ import type { BusinessDetails, AuthoriserDetails, CompanyExtras } from './types'
 import { PORTAL_PROFILE, type PortalProfile } from '../../portals.config';
 import { pick, randInt, letters } from '../utils/random';
 import * as R from './randomCompanyData';
+import { CREATION_EMAIL } from '../testdata/testMailbox';
 
-// Authoriser email: random @example.com per company by default (no real
-// mailbox). Set AUTHORISER_EMAIL in .env to send every company's authoriser
-// mail to one real address instead.
-export const AUTHORISER_EMAIL = process.env.AUTHORISER_EMAIL ?? '';
+// Authoriser email: the team test mailbox softspace.automation@gmail.com for every new company (Kai Wen 8 Dec 2026;
+// common/testdata/testMailbox.ts; .env AUTHORISER_EMAIL / ADM_TEST_EMAIL can point it elsewhere). Was: a random
+// <name>.<xxxx>@example.com per company unless AUTHORISER_EMAIL was set.
+export const AUTHORISER_EMAIL = CREATION_EMAIL;
 
 // Builds a NEW company for one host that is valid on the given portal.
 // RANDOM on every call: business, authoriser, location, bank, MCC, references

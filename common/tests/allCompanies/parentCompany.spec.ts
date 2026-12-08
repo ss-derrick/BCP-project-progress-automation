@@ -9,7 +9,8 @@ import {
 import { PARENT_DUPLICATE_NAME } from '../../pages/AddParentCompanyFormPage';
 import { createParentCompany, type MerchantType } from '../../creation/parentCompanyData';
 import { parentTestDataFor } from '../../testdata/knownCompanies';
-import { requireUatChanges, UAT_CHANGES_ALLOWED } from '../../utils/uatChanges';
+import { requireUatChanges, UAT_CHANGES_ALLOWED, humanAction } from '../../utils/uatChanges';
+import { sheetTestsFor } from '../../testdata/sheetTests';
 import { fieldRegistry, checkFormAgainstRegistry, formRows, ruleFor, type Registry, type RegistryRow } from '../../utils/fieldRegistry';
 import type { AddParentCompanyFormPage } from '../../pages/AddParentCompanyFormPage';
 import type { EditParentCompanyPage } from '../../pages/EditParentCompanyPage';
@@ -827,3 +828,22 @@ async function checkStatusForm(rf: ReinstateFormPage, reg: Registry, screen: str
   }
   await rf.fillCounted('remarks', '');
 }
+
+// Baseline TC-APH-BP-CMP-084 / TC-FB-BP-CMP-084 (area 3.10 Parent company, sheet: HAR, TD-09 linked company + TD-19
+// device): card and QR sales on a company linked to a SUSPENDED parent must fail. The portal part (suspend the parent,
+// linked companies stay Active) is TC-COMP-513 (CMP-083); the sales need a payment device: listed, never run.
+test.describe('All Companies > Parent company - payments while suspended (HAR)', { tag: '@parent-company' }, () => {
+  test(
+    'Payments by a linked company fail while its parent is suspended',
+    testCase({ id: 'TC-COMP-093', module: MODULE, priority: 'Medium' }),
+    async () => {
+      const linked = sheetTestsFor(ENV_NAME);
+      test.skip(!linked.has('TC-COMP-093'), `Applicable for the other portal only: TC-COMP-093 is not linked to a case of the ${PORTAL_PROFILE.name} sheet`);
+      const data = parentTestDataFor(ENV_NAME);
+      const where = data
+        ? `suspend test parent "${data.suspendParent}" (TC-COMP-513 suspends and reinstates it), then sell on linked company ${data.linkCompanies.map((c) => `"${c}"`).join(' / ')}`
+        : 'suspend a test parent with a linked company (no suspend parent recorded for this portal yet: knownCompanies.ts parentTestData)';
+      humanAction(`card sale and QR sale on a TD-19 device while the parent is suspended; both must be unsuccessful (record the response). Data: ${where} (sheet: HAR)`);
+    }
+  );
+});

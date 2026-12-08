@@ -33,6 +33,18 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-12-08 16:57: Merge Derrick e732422: Company Logo, duplicates in one form, Pre-auth / NDPS, parent HAR, Search Standard (TC-COMP-086 ... 097)](#2026-12-08-1657-merge-derrick-e732422-company-logo-duplicates-in-one-form-pre-auth--ndps-parent-har-search-standard-tc-comp-086--097)
+- [2026-12-08 16:30: New companies, parent companies and bulk uploads use the team mailbox softspace.automation@gmail.com](#2026-12-08-1630-new-companies-parent-companies-and-bulk-uploads-use-the-team-mailbox-softspaceautomationgmailcom)
+- [2026-12-08 16:25: TC-TRX-017 (sheet TXN-020, HAR) + dry run of TC-TRX-001, TC-CS-001 ... 005, 008](#2026-12-08-1625-tc-trx-017-sheet-txn-020-har--dry-run-of-tc-trx-001-tc-cs-001--005-008)
+- [2026-12-08 15:15: Credit Settlements sheet STL-003 ... 015: TC-CS-012 ... 020, dry run on UAT-APH](#2026-12-08-1515-credit-settlements-sheet-stl-003--015-tc-cs-012--020-dry-run-on-uat-aph)
+- [2026-12-08 14:05: STL-004 batch settled (Kai Wen OK), TXN-022 = finding, APH sheet ID fix](#2026-12-08-1405-stl-004-batch-settled-kai-wen-ok-txn-022--finding-aph-sheet-id-fix)
+- [2026-12-08 12:26: TC-TRX-015 / 016, TC-CS-010 / 011 (sheet TXN-021 / 022, STL-004 / 006)](#2026-12-08-1226-tc-trx-015--016-tc-cs-010--011-sheet-txn-021--022-stl-004--006)
+- [2026-12-08 11:57: TC-TRX-012 / 013 / 014 (sheet TXN-013 / 014 / 015: void)](#2026-12-08-1157-tc-trx-012--013--014-sheet-txn-013--014--015-void)
+- [2026-12-08 11:49: TC-TRX-007 ... 011 (sheet TXN-008 ... 012: Transaction Details, receipts, Export CSV, Void page)](#2026-12-08-1149-tc-trx-007--011-sheet-txn-008--012-transaction-details-receipts-export-csv-void-page)
+- [2026-12-08 11:45: TC-TRX-004 step 2 follows the portal (yesterday's rows = finding)](#2026-12-08-1145-tc-trx-004-step-2-follows-the-portal-yesterdays-rows--finding)
+- [2026-12-08 11:30: TC-TRX-005 / 006 (sheet TXN-004 / 005: company and mobile user views, no card data in the listing)](#2026-12-08-1130-tc-trx-005--006-sheet-txn-004--005-company-and-mobile-user-views-no-card-data-in-the-listing)
+- [2026-12-07 16:16: TC-TRX-002 / 003 / 004 (sheet TXN-001 / 002 / 003, Transaction Summary date window)](#2026-12-07-1616-tc-trx-002--003--004-sheet-txn-001--002--003-transaction-summary-date-window)
+- [2026-12-07 15:40: Read-only scan: Transaction Summary date window (sheet TXN-001 / 002 / 003)](#2026-12-07-1540-read-only-scan-transaction-summary-date-window-sheet-txn-001--002--003)
 - [2026-12-07 14:30: Card scheme list is closed after each pick (multi-MID Add Company tests)](#2026-12-07-1430-card-scheme-list-is-closed-after-each-pick-multi-mid-add-company-tests)
 - [2026-12-04 16:55: TC-COMP-045 reads the remark counter from its countdown box](#2026-12-04-1655-tc-comp-045-reads-the-remark-counter-from-its-countdown-box)
 - [2026-12-04 15:52: TC-COMP-509 on Fassbayar: second Global Payment MID uses HSBC VISA / HSBC Mastercard (follow the portal)](#2026-12-04-1552-tc-comp-509-on-fassbayar-second-global-payment-mid-uses-hsbc-visa--hsbc-mastercard-follow-the-portal)
@@ -201,6 +213,476 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-11-18 14:25: New module: Company Summary](#2026-11-18-1425-new-module-company-summary)
 
 ---
+
+### 2026-12-08 16:57: Merge Derrick e732422: Company Logo, duplicates in one form, Pre-auth / NDPS, parent HAR, Search Standard (TC-COMP-086 ... 097)
+
+**Why:** Kai Wen 8 Dec: Derrick pushed new cases to his GitHub main (commit e732422, 8 Dec 16:23); merge them, keeping the
+agreed structure (structure map). Only e732422 is taken. Left out, as in every earlier merge: his reporting / workbook-sync
+changes (reporters, tools/, scripts, `playwright.config.ts`, `base.ts`, `fieldRegistry.ts`, `package.json`, docs), his
+`reports/` folder (af1114c) and his CHANGELOG / README / .env.example edits. Checked before merging: no test-ID clash
+(his 086 ... 097 are new; TC-ADM-025 exists and he only changed it), his 5 changed shared files were identical to ours
+before his edit, no sheet case already linked to another test. Backup:
+`scratchpad/backup-before-derrick-e732422/`.
+
+| File / folder | Change |
+|---|---|
+| `common/tests/allCompanies/companyLogo.spec.ts` | New (Derrick): TC-COMP-086 upload logo (FB CMP-088, UAT changes), 087 Next without company / .txt file (CMP-089), 088 remove logo (CMP-090, UAT changes), 089 HAR (CMP-100). Fassbayar only |
+| `common/tests/allCompanies/addCompanyDuplicates.spec.ts` | New (Derrick): TC-COMP-090 duplicate MID / provider / card scheme in one form (CMP-026, both) |
+| `common/tests/allCompanies/addCompanyPreAuthNdps.spec.ts` | New (Derrick): TC-COMP-091 Pre-auth Type CP / CNP saved (FB CMP-029), 092 NDPS Wallet only on an NDPS MID (FB CMP-030). **Press Confirm: create 2 companies each, no UAT-changes gate** |
+| `common/tests/allCompanies/searchStandard.spec.ts` | New (Derrick): TC-COMP-094 ... 097 Search Standard SR-01 ... 07 on All Companies, Parent Company Summary, Link search, Switch Company (CMP-118 ... 121, both). Read-only |
+| `common/tests/allCompanies/parentCompany.spec.ts` | Changed (Derrick): + TC-COMP-093 (CMP-084, HAR) |
+| `common/tests/administrator/logs.spec.ts` | Changed (Derrick): TC-ADM-025 compares the Audit Trail actions BY NAME with the APH sheet |
+| `common/testdata/auditActions.ts` | New (Derrick): `APH_AUDIT_ACTIONS` (sheet Option Lists OPT_AUDIT_ACTION) |
+| `portals.config.ts` | Changed (Derrick): `administrator.auditActionCount` -> `auditActions` (APH list, Fassbayar undefined) |
+| `common/pages/AdministratorPage.ts` | Changed (Derrick): `captureOptions()` also lists sheet choices MISSING ON PORTAL; long lists in columns, saved as PNG |
+| `common/testdata/knownCompanies.ts` | Changed (Derrick): + `logoCompanies` (Fassbayar: TEST COMPANY AUTOMATION 1 / 2) |
+| `explore/scan/*` (7 files) | New (Derrick): companyLogo, linkSearchDom, ndpsPreAuth, parentFindB, preAuthDetails, searchStandard, uobSchemesProbe |
+| `.gitignore` | Changed (added): his 5 scan result patterns |
+| `common/testdata/sheetTests.ts` | Changed: our lists + his IDs (APH + 090, 093 ... 097; Fassbayar + 069, 070, 086 ... 097) |
+| `report-notes/uat-aph/sheet_links.json` | Changed (added): TC-COMP-090 -> CMP-026 (row 41), 093 -> CMP-084 (89), 094 ... 097 -> CMP-118 ... 121 (120 ... 123). Needed: `sheetTestsFor()` reads this file first, so without it his tests skip as "other portal only" |
+| `report-notes/uat-fassbayar/sheet_links.json` | Changed (added): 086 ... 088 -> CMP-088 ... 090 (104 ... 106), 089 -> CMP-100 (116), 090 -> CMP-026 (47), 091 / 092 -> CMP-029 / 030 (50 / 51), 093 -> CMP-084 (100), 094 ... 097 -> CMP-118 ... 121 (134 ... 137) |
+
+Not changed (follow-up for Kai Wen / Derrick): his `searchStandard.spec.ts` has its own SR-01 ... 07 routine; ours is the
+shared `common/utils/searchStandard.ts` (`runSearchStandard()`, TC-TRX-016 / TC-CS-019 / 020). Two copies of one rule set.
+
+**Key code**
+```ts
+// portals.config.ts (APH)
+administrator: { cardBrandLimitColumn: 'Contactless CVM Limit (MYR)', auditActions: APH_AUDIT_ACTIONS, auditRangeLimited: false, ... }
+```
+
+**How to run / check**
+```powershell
+npx tsc --noEmit -p .                                     # clean
+$env:ENV_NAME='UAT-APH'; npx playwright test --list       # 255 tests, no duplicate IDs (UAT-Fassbayar: 255)
+$env:ENV_NAME='UAT-Fassbayar'; $env:DEMO='false'; npx playwright test common/tests/allCompanies/searchStandard.spec.ts   # read-only
+```
+
+---
+
+### 2026-12-08 16:30: New companies, parent companies and bulk uploads use the team mailbox softspace.automation@gmail.com
+
+**Why:** Kai Wen 8 Dec: company 261208101104369 (TC-COMP-509, "Bunga Raya 261208101104") was created with the random
+authoriser email lim.chee.keong.cyxs@example.com. Every new company or parent company that needs an email should use the
+team mailbox softspace.automation@gmail.com as a constant, so its emails can be read.
+
+| File / folder | Change |
+|---|---|
+| `common/testdata/testMailbox.ts` | New: `TEAM_MAILBOX` = softspace.automation@gmail.com; `CREATION_EMAIL` = .env `AUTHORISER_EMAIL`, else `ADM_TEST_EMAIL`, else `TEAM_MAILBOX` |
+| `common/creation/hostCompanyData.ts` | Changed: `AUTHORISER_EMAIL = CREATION_EMAIL` (was .env `AUTHORISER_EMAIL` or a random @example.com): every Add a Company test |
+| `common/creation/parentCompanyData.ts` | Changed: parent authoriser email = `CREATION_EMAIL` (was `ADM_TEST_EMAIL` or random) |
+| `.env.example` | Changed (added): `AUTHORISER_EMAIL` line |
+| `common/testdata/bulkCompanyCsv.ts` (Derrick's, Kai Wen OK 8 Dec) | Changed: column "Authoriser Email" = `CREATION_EMAIL` (was `bulk.auto.<id>@example.com`); "MU Email" unchanged |
+| `uat-aph-mpos/.env` (other folder, not committed) | Added `AUTHORISER_EMAIL=softspace.automation@gmail.com` (its code is still da1b2cc: Add a Company only, not bulk) |
+
+Kai Wen 8 Dec: if the portal refuses an authoriser email that is already used, switch to
+`softspace.automation+<id>@gmail.com` (same inbox, unique address). Mobile users / bank users already use `ADM_TEST_EMAIL`.
+
+**Key code**
+```ts
+export const TEAM_MAILBOX = 'softspace.automation@gmail.com';
+export const CREATION_EMAIL = (process.env.AUTHORISER_EMAIL || process.env.ADM_TEST_EMAIL || TEAM_MAILBOX).trim();
+```
+
+**How to run / check**
+```powershell
+npx tsc --noEmit -p .
+# next company creation (UAT changes): the Review page / Company Details show Email Address softspace.automation@gmail.com
+```
+
+### 2026-12-08 16:25: TC-TRX-017 (sheet TXN-020, HAR) + dry run of TC-TRX-001, TC-CS-001 ... 005, 008
+
+**Why:** Kai Wen 8 Dec: check that every case of TXN-001 ... 022 and STL-001 ... 015 is covered. Only TXN-020 (void with
+host decline / timeout, sheet Automation HAR, TD-17 host simulator) had no test: added as a Human action test. Then the
+older tests of that list not run today were dry run: TXN-006 = TC-TRX-001, STL-001 = TC-CS-001, STL-002 = TC-CS-002 /
+003 / 004 / 005 / 008 (Derrick's, unchanged).
+
+| File / folder | Change |
+|---|---|
+| `common/tests/manageTransactions/transactionDetails.spec.ts` | Changed (added): TC-TRX-017 (TXN-020, Full, Human action) |
+| `report-notes/uat-aph/sheet_links.json`, `report-notes/uat-fassbayar/sheet_links.json` | Changed (added): TC-TRX-017 -> TXN-020 (APH row 214, FB row 244) |
+| `common/testdata/sheetTests.ts` | Changed: TC-TRX-017 in both portals' lists |
+
+**Key code**
+```ts
+async () => { humanAction('void while the TD-17 host simulator declines / times out: failure message, sale not Voided (sheet: HAR)'); }
+```
+
+**Dry run 8 Dec 2026 4:2x PM, UAT-APH** (workbook sync off, UAT changes off; `execution-report-uat-aph/reruns/2026-12-08-older-trx-cs`):
+TC-CS-001, 002, 003, 004, 005, 008 pass; TC-TRX-001 skipped (no sale today; the known transaction is archived, viewable
+22:00 - 06:00 only); TC-TRX-017 skipped (Human action). No other run on the account at the time.
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-APH'; npx playwright test common/tests/manageTransactions common/tests/manageCreditSettlements --workers=1
+```
+
+### 2026-12-08 15:15: Credit Settlements sheet STL-003 ... 015: TC-CS-012 ... 020, dry run on UAT-APH
+
+**Why:** Kai Wen 8 Dec: dry run TC-APH-BP-STL-003 ... 015 following the structure map. Already covered: STL-003 = TC-CS-007
+and STL-005 = TC-CS-009 (Derrick's, unchanged), STL-004 = TC-CS-010, STL-006 = TC-CS-011. New: STL-007 ... 015 =
+TC-CS-012 ... 020. Read-only scan first (`explore/scan/settlementScreens.scan.ts`). Also found: the Field Registry cache
+had no SCR-STL screens, so the registry checks of TC-CS-010 / 011 had been skipped silently: the cache now has
+SCR-STL-S01 / S03 / S04 / S05 / S06, and both tests ran with them. The scan hung once in `pdfTexts()` (runaway regex on
+the settlement report PDF): fixed.
+
+| File / folder | Change |
+|---|---|
+| `explore/scan/settlementScreens.scan.ts` | New: read-only scan (dates, list / batch filters, settlement report PDF, Schedule Force Settlement search and step 2; never Confirm / settle) |
+| `common/tests/manageCreditSettlements/settlementActions.spec.ts` | Changed (added): TC-CS-012 (STL-007, HAR), TC-CS-013 (STL-008 settlement report vs Receipt Registry RPT-01), TC-CS-014 (STL-009 archived date); TC-CS-010 step 1 checks the stand-alone Settle Credit page (`body`) |
+| `common/tests/manageCreditSettlements/settlementValidation.spec.ts` | New (`@settlement-validation`): TC-CS-015 (STL-010), 016 (STL-011), 017 (STL-012), 018 (STL-013), 019 (STL-014, Batch No. Search Standard = finding), 020 (STL-015, company search Search Standard) |
+| `common/pages/CreditSettlementPage.ts` | Changed (added): `backFromScheduleReview()`, `content`, `listMessage(Text)()`, `isErrorPage()`, `searchBatchRaw()`, `filterRaw()`, `openBatchWithSales()`, `batchTransactions()`, `batchTotalAmount()`, `downloadSettlementReport`, `settlementReport()` (GET with the session), `searchScheduleCompany()` |
+| `common/utils/receiptRegistry.ts` | Changed: `pdfTexts()` reads only text streams and its regex cannot backtrack for ever (hung on the settlement report) |
+| `report-notes/uat-aph/sheet_links.json`, `report-notes/uat-fassbayar/sheet_links.json` | Changed (added): TC-CS-009 -> STL-005; TC-CS-012 ... 020 -> STL-007 ... 015 (APH rows 221, 223 ... 231; FB 252, 254 ... 262) |
+| `common/testdata/sheetTests.ts` | Changed: TC-CS-009, 012 ... 020 in both portals' lists |
+| `.gitignore` | Changed (added): `/explore/scan/results/settlementScreens-*` |
+| `report-notes/uat-aph/field_registry.json` (local, git-ignored) | Re-exported with SCR-STL-S01 / S03 / S04 / S05 / S06 |
+
+**Key code**
+```ts
+// STL-008: the report opens in a new tab: fetched with the page's session, read with pdfTexts()
+const rep = await cs.settlementReport();      // { file: 'receipt_000034.pdf', body }
+// STL-013: a different hour -> Review & Confirm -> Back (Confirm never pressed), schedule unchanged
+await cs.submitScheduleHour(other); expect(await cs.activeStep()).toBe('Review & Confirm'); await cs.backFromScheduleReview();
+```
+
+**Dry run 8 Dec 2026, UAT-APH** (workbook sync off, UAT changes off; `execution-report-uat-aph/reruns/2026-12-08-stl-*`):
+TC-CS-007 pass; TC-CS-009 pass (step 1 only); TC-CS-010 skipped (steps 1 + 3 pass incl. SCR-STL-S06; settling needs a
+new Pending batch); TC-CS-011 pass (now with SCR-STL-S05); TC-CS-012 skipped (HAR); TC-CS-013 pass (findings: footer
+without "©"; report tables differ from RPT-01: Issuer / No. of Sales / Base / Tip / No. of Refund and No. / Date /
+Acquirer / Authorization / Card No. / Verification / Total); TC-CS-014 skipped (archive only 22:00 - 06:00);
+TC-CS-015 pass (no maxlength anywhere); TC-CS-016 pass; TC-CS-017 pass (blank search: "No record found", no mandatory
+message); TC-CS-018 pass; TC-CS-019 pass with finding (Batch No. exact numeric match, 3/13 rules); TC-CS-020 FAIL:
+blank search lists nothing (SR-07; the box sends its default text), every other rule OK.
+First run: TC-CS-013 / 020 were logged out by another run on the same account (uat-aph-mpos, 3:00 - 3:06 PM); TC-CS-010
+/ 016 had code fixes. All reran.
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-APH'; npx playwright test --config explore/scan/scan.config.ts settlementScreens
+$env:ENV_NAME='UAT-APH'; npx playwright test common/tests/manageCreditSettlements --grep "@settlement-actions|@settlement-validation" --workers=1
+```
+
+### 2026-12-08 14:05: STL-004 batch settled (Kai Wen OK), TXN-022 = finding, APH sheet ID fix
+
+**Why:** Kai Wen 8 Dec, replies to the 12:26 questions: (1) TXN-022: record the exact-match search as a finding;
+(2) settling a real batch is OK on UAT; (3) TD-06 for STL-006 OK (nothing saved, so no other test is affected);
+(4) reorganise the sheet ID mismatch; (5) void OK (still needs the sales, see below).
+Read-only scan first (`explore/scan/voidCandidates.scan.ts`): the only sale of today / yesterday on APH is the QR sale
+10029642071226000224 (Approved, Void Payment Now shown); no card sale. Pending batches: 000061/00005536 (onn456, 0 sales),
+000001/10029658 (abguat02, 4 sales), 000128/00000204 (onn456, 0 sales), 000001/00000018 (preauth, 2023).
+TC-CS-010 then settled **batch 000061 / TID 00005536** (`ADM_ALLOW_UAT_CHANGES=true` for this one run only, `--list` = 1 test):
+"The credit settlement for this batch was successful", MYR 0.00; after: status Successful, no Settle Credit,
+"Download Settlement Report" shown (`explore/scan/settledBatchCheck.scan.ts`). The Settle Credit page and its result
+page (`/creditSettlement/doSettle`) are stand-alone (no top menu, no `#rightMainContent`): two fixes below.
+
+| File / folder | Change |
+|---|---|
+| `common/tests/manageCreditSettlements/settlementActions.spec.ts` | Changed: step 2 goes to `/creditSettlement/list` before `open()` (the Settle Credit page has no top menu); counts the batch's transactions (finding) and checks "transactions Settled" only when there are any; checks the Complete page text |
+| `common/pages/CreditSettlementPage.ts` | Changed: `submitSettle()` reads the result page's `body` (stand-alone page) |
+| `common/tests/manageTransactions/transactionSummary.spec.ts` | Changed: TC-TRX-016 (TXN-022) records the Search Standard differences as a finding (portal = exact match); fails only on an error page |
+| `explore/scan/voidCandidates.scan.ts` | New: read-only scan of the sales of today / yesterday (void link) and the Pending batches |
+| `explore/scan/settledBatchCheck.scan.ts` | New: read-only check of the batch named in `<ENV>_SETTLE_BATCH` |
+| `.gitignore` | Changed (added): `/explore/scan/results/voidCandidates-*`, `/explore/scan/results/settledBatchCheck-*` |
+| `.env` (not committed) | Added `UAT_APH_SETTLE_BATCH=000061/00005536` (now settled: the next run skips step 2 until a new Pending batch is named) |
+| APH workbook (OneDrive), sheet Search Standard A23 | `TC-APH-BP-TXN-023` -> `TC-APH-BP-TXN-022` (the case's ID in the Test Case Library); only that cell changed, backup in the session scratchpad |
+
+**Key code**
+```ts
+// TXN-022: rules the portal does not meet = finding; only an error page fails
+expect(checks.filter((c) => c.actual === 'ERROR PAGE').map((c) => `${c.rule} ${c.value}`)).toEqual([]);
+// STL-004 step 2: the Settle Credit page is stand-alone
+await cs.page.goto('/creditSettlement/list');
+```
+
+**Runs 8 Dec 2026, UAT-APH** (`execution-report-uat-aph/reruns/2026-12-08-settle-stl004*`, `-search-std-finding`):
+TC-CS-010 run 1 failed before Submit (top menu), run 2 SETTLED batch 000061 then failed reading the result page (fixed,
+checked read-only after); TC-TRX-016 pass with finding (3/13 rules as the sheet). Note: workbook Open Questions OQ-APH-31
+(QA Lead 7 Dec) says Transaction ID should match partial and "expect these cases to fail until changed".
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-APH'; npx playwright test --config explore/scan/scan.config.ts voidCandidates
+$env:ENV_NAME='UAT-APH'; npx playwright test --config explore/scan/scan.config.ts settledBatchCheck
+$env:ENV_NAME='UAT-APH'; npx playwright test common/tests/manageTransactions --grep @transaction-summary --workers=1
+```
+
+### 2026-12-08 12:26: TC-TRX-015 / 016, TC-CS-010 / 011 (sheet TXN-021 / 022, STL-004 / 006)
+
+**Why:** Kai Wen 8 Dec: dry run TC-APH-BP-TXN-021, TXN-022, STL-004, STL-006 following the structure map, and note
+what needs Kai Wen's confirmation. Read-only scan first (`explore/scan/settlementActions.scan.ts`): Settle Credit is
+shown only on the Pending batch (href `settleCredit?itemid=<n>&withinRange=true`), not on Successful / Unsuccessful /
+Processing; Schedule Force Settlement step 2 for TD-06 shows "Current Schedule Daily at 01:00" (and "Default daily
+settlement at 11pm."); Submit with 01:00 is refused on step 2 ("Please select a different time if you wish to
+reschedule"); Submit with 23:00 opens Review & Confirm (scan pressed "Back to Previous Page", never Confirm). The step
+bar ids start at 0 here (`#info1` = Details).
+
+| File / folder | Change |
+|---|---|
+| `explore/scan/settlementActions.scan.ts` | New: read-only scan (Settle Credit per batch status; schedule same time; never Confirm, never settles) |
+| `.gitignore` | Changed (added): `/explore/scan/results/settlementActions-*` |
+| `common/utils/searchStandard.ts` | New: `runSearchStandard()`: the Search Standard rules SR-01 ... SR-07 for ANY listing (sheet: "same function for every listing") |
+| `common/tests/manageTransactions/transactionSummary.spec.ts` | Changed (added): TC-TRX-015 (TXN-021, Full), TC-TRX-016 (TXN-022, Full) |
+| `common/pages/TransactionSummaryPage.ts` | Changed (added): `searchRaw()`, `isErrorPage()` |
+| `common/tests/manageCreditSettlements/settlementActions.spec.ts` | New: TC-CS-010 (STL-004, Smoke; settling = UAT changes + named batch), TC-CS-011 (STL-006, Full); tag `@settlement-actions` |
+| `common/pages/CreditSettlementPage.ts` | Changed (added): `openFirstBatchWithStatus()`, `settleCreditHref()`, `openSettleCreditReview()`, `submitSettle()` (the only settle click, throws unless `ADM_ALLOW_UAT_CHANGES=true`), `openScheduleFor()`, `currentSchedule()`, `activeStep()`, `submitScheduleHour()` |
+| `common/testdata/settleBatches.ts` | New: the batch to settle, from `.env` `<ENV>_SETTLE_BATCH=<Batch No.>/<TID>` |
+| `report-notes/uat-aph/sheet_links.json` | Changed (added): TC-TRX-015 / 016 -> TXN-021 / 022 (rows 215 / 216), TC-CS-010 / 011 -> STL-004 / 006 (rows 220 / 222) |
+| `report-notes/uat-fassbayar/sheet_links.json` | Changed (added): TC-TRX-015 -> TXN-021 (245), TC-TRX-016 -> **TXN-023** (247: on the Fassbayar sheet TXN-022 is Bill Payment Report), TC-CS-010 / 011 -> STL-004 / 006 (251 / 253) |
+| `common/testdata/sheetTests.ts` | Changed: TC-TRX-015 / 016, TC-CS-010 / 011 in both portals' lists |
+
+**Key code**
+```ts
+// one Search Standard function for every listing
+const checks = await runSearchStandard({ search: (v) => trx.searchRaw(v), read: async (rec) => ({ ... }) }, record);
+// STL-006: the current time again -> refused on step 2, nothing changed
+await cs.submitScheduleHour(current);
+expect(await cs.activeStep(), 'still on step 2').toBe('Details');
+```
+
+**Dry run 8 Dec 2026, UAT-APH** (workbook sync off, `ADM_ALLOW_UAT_CHANGES` not set, nothing settled or rescheduled;
+`execution-report-uat-aph/reruns/2026-12-08-search-stl*`, `-search-std`):
+TC-TRX-015 pass (findings: no maxlength on the search box in the sheet or the page; no dropdown);
+TC-TRX-016 FAIL: the Transaction ID search is exact match: SR-01 full value, SR-06 `*` / `?` OK; partial (SR-02),
+wildcards % _ (SR-06) and blank (SR-07) list nothing, and SR-04 / SR-05 show "Archive data can only be viewed between
+22:00 and 06:00..." instead of "No record found" (the sheet's own Search Standard notes "Exact match; not trimmed" for
+this listing) -> Kai Wen to decide: sheet or portal;
+TC-CS-010 skipped (step 3 passed: Settle Credit only on Pending; step 1 Review & Confirm opened, not submitted;
+step 2 settling needs UAT changes + a named batch);
+TC-CS-011 pass (after one fix: the step bar ids start at 0 on this page).
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-APH'; npx playwright test --config explore/scan/scan.config.ts settlementActions
+$env:ENV_NAME='UAT-APH'; npx playwright test common/tests/manageCreditSettlements --grep @settlement-actions --workers=1
+$env:ENV_NAME='UAT-APH'; npx playwright test common/tests/manageTransactions --grep @transaction-summary --workers=1
+```
+
+### 2026-12-08 11:57: TC-TRX-012 / 013 / 014 (sheet TXN-013 / 014 / 015: void)
+
+**Why:** Kai Wen 8 Dec: dry run TC-APH-BP-TXN-013 / 014 / 015 and write them following the structure map. These void a
+sale (Submit on the Void Payment page = `doVoid`), which cannot be undone, so: the void steps run ONLY with
+`ADM_ALLOW_UAT_CHANGES=true` AND a sale named in `.env` for that purpose (never "the newest sale": it could be
+someone else's); the read-only steps (who is offered "Void Payment Now", the void URL opened directly) always run.
+Same cases on the Fassbayar sheet (TC-FB-BP-TXN-013 / 014 / 015): shared tests in the same spec, no portal branch.
+
+| File / folder | Change |
+|---|---|
+| `common/tests/manageTransactions/transactionDetails.spec.ts` | Changed (added): TC-TRX-012 (TXN-013, Smoke, UAT changes), TC-TRX-013 (TXN-014, Smoke), TC-TRX-014 (TXN-015, Full), helper `voidSale()` |
+| `common/testdata/voidTransactions.ts` | New: the sales to void, from `.env` per environment: `<ENV>_VOID_TRX_ID` (card, TXN-013), `<ENV>_DOUBLE_VOID_TRX_ID` (TXN-014 step 3), `<ENV>_VOID_QR_TRX_ID` (DuitNow / Fasspay QR, TXN-015) |
+| `common/pages/TransactionDetailsPage.ts` | Changed (added): `itemId()`, `openVoidUrl()` (read only), `submitVoid()` = the ONLY void click, throws unless `ADM_ALLOW_UAT_CHANGES=true` |
+| `common/pages/TransactionSummaryPage.ts` | Changed (added): `openDetailsOf(trxId)`, `rowsOfTodayAndYesterday()` |
+| `report-notes/uat-aph/sheet_links.json` | Changed (added): TC-TRX-012..014 -> TC-APH-BP-TXN-013..015 (rows 211..213) |
+| `report-notes/uat-fassbayar/sheet_links.json` | Changed (added): TC-TRX-012..014 -> TC-FB-BP-TXN-013..015 (rows 237..239) |
+| `common/testdata/sheetTests.ts` | Changed: TC-TRX-012..014 in both portals' lists |
+
+**Key code**
+```ts
+// the only void click in the framework
+async submitVoid(twice = false): Promise<string> {
+  if (process.env.ADM_ALLOW_UAT_CHANGES !== 'true') throw new Error('submitVoid() voids a sale: needs ADM_ALLOW_UAT_CHANGES=true');
+  ...
+}
+// TXN-014 step 1 (read only): Void Payment Now shown <=> status Approved
+if (offered !== (status === 'Approved')) bad.push(...);
+```
+
+**Dry run 8 Dec 2026 11:5x, UAT-APH** (workbook sync off, `ADM_ALLOW_UAT_CHANGES` not set, nothing voided,
+`execution-report-uat-aph/reruns/2026-12-08-txn-void2`): 3 skipped (Human action).
+TC-TRX-012: UAT changes not allowed. TC-TRX-013: step 1 checked yesterday's Approved sale 10029642071226000224 (Void
+Payment Now shown = correct); no Settled / Voided / Declined / Refunded sale today or yesterday, so steps 1 (other
+statuses) and 2 not done; step 3 needs UAT changes + a named sale. TC-TRX-014: step 1 needs UAT changes + a named QR
+sale; step 2: the only QR sale is AEON QR (not a non-voidable wallet).
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-APH'; npx playwright test common/tests/manageTransactions --grep @transaction-details --workers=1
+# void steps, only with an explicit OK: name the sales in .env (UAT_APH_VOID_TRX_ID=..., UAT_APH_DOUBLE_VOID_TRX_ID=...,
+# UAT_APH_VOID_QR_TRX_ID=...), --list the exact filter first, then run with ADM_ALLOW_UAT_CHANGES=true
+```
+
+### 2026-12-08 11:49: TC-TRX-007 ... 011 (sheet TXN-008 ... 012: Transaction Details, receipts, Export CSV, Void page)
+
+**Why:** Kai Wen 8 Dec: dry run TC-APH-BP-TXN-008 / 009 / 010 / 011 / 012 and write them following the structure map.
+A read-only scan first (`explore/scan/transactionDetails.scan.ts`): Details sections and labels; "Void Payment Now" is
+`a.fancybox#btnVoid` href `void?itemid=<n>` (a pop-up page); the Void Payment page is stand-alone (no
+`#rightMainContent`), its Submit runs `doVoid` (never pressed); receipts download as `receipt_<trxId>.pdf`
+(JasperReports, Helvetica / Arial, Flate: text readable with `node:zlib`, no PDF library); Export to CSV is shown only
+when the day has rows. Same cases on the Fassbayar sheet (TC-FB-BP-TXN-008 ... 012): ONE shared spec, no portal branch.
+Also: both workbooks gained rows, so 90 APH / 88 Fassbayar links in `sheet_links.json` pointed at old row numbers
+(report links only: the workbook sync finds rows by TC ID). All re-matched by sheet ID.
+
+| File / folder | Change |
+|---|---|
+| `explore/scan/transactionDetails.scan.ts` | New: read-only scan (details, receipts, Void Payment page opened but never submitted, Export to CSV) |
+| `common/tests/manageTransactions/transactionDetails.spec.ts` | New: TC-TRX-007 (TXN-008, Smoke), 008 (TXN-009, Full), 009 (TXN-010, Full), 010 (TXN-011, Full), 011 (TXN-012, Smoke); tag `@transaction-details` |
+| `common/pages/TransactionDetailsPage.ts` | Changed (added): `values()`, `voidPageHref()`, `voidPage`, `openVoidReview()` (no locator for Submit), `downloadReceipt()`, `fullCardNumbersInSource()` |
+| `common/pages/TransactionSummaryPage.ts` | Changed (added): `openNewestDetails()` (today, else yesterday), `exportCsv()` |
+| `common/utils/receiptRegistry.ts` | New: Receipt Registry cache reader, `receiptIdsFor()` (payment type / CVM -> RCP IDs), `pdfTexts()` |
+| `tools/workbook-results/export_receipt_registry.py` | New: exports the workbook's Receipt Registry to `report-notes/<env>/receipt_registry.json` (local) |
+| `.gitignore` | Changed (added): `/report-notes/*/receipt_registry.json`, `/explore/scan/results/transactionDetails-*` |
+| `report-notes/uat-aph/sheet_links.json` | Changed: TC-TRX-007..011 -> TC-APH-BP-TXN-008..012 (rows 206..210); 90 row numbers updated |
+| `report-notes/uat-fassbayar/sheet_links.json` | Changed: TC-TRX-007..011 -> TC-FB-BP-TXN-008..012 (rows 232..236); 88 row numbers updated |
+| `common/testdata/sheetTests.ts` | Changed: TC-TRX-007..011 in both portals' lists |
+
+**Key code**
+```ts
+// test data: newest sale of today, else of yesterday (APH lists yesterday in the day)
+const t = await transactionSummaryPage.openNewestDetails();
+// TXN-010: receipt type from payment type / CVM, PDF text vs the Receipt Registry lines (QR sale -> RCP-11 / 12)
+const ids = receiptIdsFor({ status, paymentType, verification });
+const texts = pdfTexts(pdf);
+// TXN-012: Void Payment page opened as a page, Submit (doVoid) never pressed
+await transactionDetailsPage.openVoidReview();
+```
+
+**Dry run 8 Dec 2026, UAT-APH** (workbook sync off, `execution-report-uat-aph/reruns/2026-12-08-txn-details` and `-txn-void`),
+on yesterday's QR sale 10029642071226000224 (no sale today):
+TC-TRX-007 pass; TC-TRX-008 pass (PAN 888899******0561, expiry / cardholder blank: finding); TC-TRX-009 RCP-11 / 12
+pass, then skipped (Human action: the other receipt types need TD-16g sales); TC-TRX-010 skipped (no sale today, so no
+Export to CSV); TC-TRX-011 pass (findings: "Void Payment (Review & Confirm)" = heading + step; Invoice No. "224" vs
+details "000224"; date format). First TC-TRX-011 run: logged out with `error=concurrent` (the account signed in
+elsewhere), then two fixes (Void page has no `#rightMainContent`; Details values read with the full label list).
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-APH'; npx playwright test --config explore/scan/scan.config.ts transactionDetails
+$env:ENV_NAME='UAT-APH'; npx playwright test common/tests/manageTransactions --grep @transaction-details --workers=1
+```
+
+### 2026-12-08 11:45: TC-TRX-004 step 2 follows the portal (yesterday's rows = finding)
+
+**Why:** Kai Wen 8 Dec: "Follow the portal" for sheet TXN-003 step 2. On APH, Date = yesterday (07 Dec 2026) lists
+1 transaction during the day; the sheet expects no older data. Like step 3 (7 Dec), the rows are now a remark
+(finding), not a fail. The rows must still all be yesterday's.
+
+| File / folder | Change |
+|---|---|
+| `common/tests/manageTransactions/transactionSummary.spec.ts` | Changed: TC-TRX-004 step 2 no longer expects 0 rows; rows dated yesterday only, count recorded as a finding |
+
+**Key code**
+```ts
+expect(dates.filter((d) => d !== portalDaysAgo(1)), `rows not dated yesterday (${portalDaysAgo(1)})`).toEqual([]);
+found.push(dates.length ? `Step 2: Date = yesterday (...) lists ${dates.length} transaction(s) ...; Kai Wen 8 Dec 2026: follow the portal` : ...);
+```
+
+**Dry run 8 Dec 2026 11:4x, UAT-APH** (workbook sync off, `execution-report-uat-aph/reruns/2026-12-08-txn004-portal`):
+TC-TRX-004 pass, findings: step 2 yesterday lists 1 transaction; step 3 older ID found (7 Dec finding).
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-APH'; npx playwright test common/tests/manageTransactions --grep @transaction-summary --workers=1
+```
+
+### 2026-12-08 11:30: TC-TRX-005 / 006 (sheet TXN-004 / 005: company and mobile user views, no card data in the listing)
+
+**Why:** Kai Wen 8 Dec: dry run TC-APH-BP-TXN-001..005 on UAT-APH, following the structure map. TXN-001..003 are
+TC-TRX-002..004 (7 Dec); TXN-004 / 005 had no test. A read-only scan first (`explore/scan/transactionViews.scan.ts`):
+Company Details -> "View Transactions" opens `/transaction/company?itemid=`, Mobile User Details -> "View Transactions"
+opens `/transaction/mobileUser?itemid=`; both show "You are currently viewing" (company view: `Company: <name>`,
+mobile user view: `MID: <mid>`, not the user) and the same one-day Date box. Same cases on the Fassbayar sheet
+(TC-FB-BP-TXN-004 / 005), so ONE shared test each, no portal branch.
+
+| File / folder | Change |
+|---|---|
+| `explore/scan/transactionViews.scan.ts` | New: read-only scan (TD-06 company view, one TD-06 mobile user view, today's listing page source) |
+| `.gitignore` | Changed (added): `/explore/scan/results/transactionViews-*` |
+| `common/pages/TransactionSummaryPage.ts` | Changed (added): `openViewTransactions()`, `viewingText()`, `headers()`, `columnValues()`, `cardDataInSource()` |
+| `common/tests/manageTransactions/transactionSummary.spec.ts` | Changed (added): TC-TRX-005 (TXN-004, Full; sheet Tier R), TC-TRX-006 (TXN-005 PCI, Full; sheet Tier R) |
+| `report-notes/uat-aph/sheet_links.json` | Changed (added): TC-TRX-005 / 006 -> TC-APH-BP-TXN-004 / 005 (rows 194 / 195) |
+| `report-notes/uat-fassbayar/sheet_links.json` | Changed (added): TC-TRX-005 / 006 -> TC-FB-BP-TXN-004 / 005 (rows 219 / 220) |
+| `common/testdata/sheetTests.ts` | Changed: TC-TRX-005 / 006 in both portals' lists |
+
+**Key code**
+```ts
+// TXN-004: TD-06 (READ ONLY) company view names the company; with rows, column "TID(Mobile User ID)";
+// mobile user view rows belong to that user only. No sale today -> skip (Human action), views still checked
+await companyDetailsPage.openFor(ref.mid);
+await transactionSummaryPage.openViewTransactions();
+expect((await transactionSummaryPage.viewingText()).toLowerCase()).toContain(ref.name.toLowerCase());
+// TXN-005: page SOURCE of today's listing: no Luhn-valid 13-19 digit number that is not a shown ID,
+// no cardholder / expiry wording, no MM/YY value
+expect(await transactionSummaryPage.cardDataInSource(), 'card data in the listing / page source').toEqual([]);
+```
+
+**Dry run 8 Dec 2026 11:12, UAT-APH** (workbook sync off, `execution-report-uat-aph/reruns/2026-12-08-txn-005`):
+0 pass / 1 fail / 4 skip. No sale on APH today yet, so TC-TRX-002 / 003 / 005 / 006 skip (Human action: need a
+transaction today). TC-TRX-004 FAILS: Date = yesterday (07 Dec 2026) lists 1 transaction (1002964207122 6000224,
+11:10:16 AM, Approved 9.00); the sheet expects no older data (7 Dec it passed: 6 Dec had no sale). Kai Wen: follow the
+portal (see 11:45).
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-APH'; npx playwright test --config explore/scan/scan.config.ts transactionViews
+$env:ENV_NAME='UAT-APH'; npx playwright test common/tests/manageTransactions --grep @transaction-summary --workers=1
+```
+
+### 2026-12-07 16:16: TC-TRX-002 / 003 / 004 (sheet TXN-001 / 002 / 003, Transaction Summary date window)
+
+**Why:** Kai Wen 7 Dec: dry run then write TC-APH-BP-TXN-001 / 002 / 003 (same cases TC-FB-BP-TXN-001 / 002 / 003),
+following the structure map: ONE shared test per case in `common/tests/manageTransactions/`, portal differences from
+each workbook's own Field Registry (SCR-TXN-S01), no portal branch. TXN-003 step 3: the portal finds an older
+Transaction ID by the search box; Kai Wen: follow the portal, remark (finding).
+
+| File / folder | Change |
+|---|---|
+| `common/tests/manageTransactions/transactionSummary.spec.ts` | Changed (added): TC-TRX-002 (TXN-001, Smoke), TC-TRX-003 (TXN-002, Smoke), TC-TRX-004 (TXN-003, Full; sheet Tier R, no regression tag yet) |
+| `common/pages/TransactionSummaryPage.ts` | Changed (added): `dateBox`, `searchDate()`, `rowDates()`, `listMessageText()`, `otherFilters()` |
+| `report-notes/uat-aph/sheet_links.json` | Changed (added): TC-TRX-002..004 -> TC-APH-BP-TXN-001..003 (rows 191..193) |
+| `report-notes/uat-fassbayar/sheet_links.json` | Changed (added): TC-TRX-002..004 -> TC-FB-BP-TXN-001..003 (rows 216..218) |
+| `common/testdata/sheetTests.ts` | Changed: TC-TRX-002..004 in both portals' lists |
+
+**Key code**
+```ts
+// TXN-001: every Field Registry row of SCR-TXN-S01 on the page; Date default = today; two-line header
+// "Transaction Type / Status" (sheet) = "Transaction TypeStatus" (page text)
+const bad = await checkFormAgainstRegistry(transactionSummaryPage.content, reg!, rows);
+// TXN-003: 06:00-22:00 only (archive hours open older data at night: APH 22:00-06:00, Fassbayar 00:00-06:00)
+await transactionSummaryPage.searchDate(new Date(Date.now() - 86_400_000));
+expect(await transactionSummaryPage.rows.count(), 'rows listed for yesterday').toBe(0);
+```
+
+**Dry run 7 Dec 2026** (workbook sync off, evidence in `execution-report-uat-<env>/reruns/2026-12-07-txn*`):
+APH 3 / 3 pass, Fassbayar 3 / 3 pass. Note: with `WORKBOOK_SYNC=false` the Field Registry cache is not refreshed
+(`resolveWorkbook` returns no workbook), so SCR-TXN-S01 was put in the local cache once by
+`export_field_registry.py`; a normal run refreshes it by itself.
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-APH'; npx playwright test common/tests/manageTransactions --workers=1
+$env:ENV_NAME='UAT-FASSBAYAR'; npx playwright test common/tests/manageTransactions --workers=1
+```
+
+### 2026-12-07 15:40: Read-only scan: Transaction Summary date window (sheet TXN-001 / 002 / 003)
+
+**Why:** Kai Wen asked for a dry run of TC-APH-BP-TXN-001 / 002 / 003 (same cases in the Fassbayar sheet) before they
+are written. The page was scanned on 18 Nov, but not what happens for an older date or an older Transaction ID (TXN-003).
+APH 7 Dec 2026: Date box `todate0` read-only, default today, datepicker allows any date from Feb 2010; today = 1 row;
+yesterday (Sun 6 Dec) = "No record found. Please try again"; 18 Nov (date of the known transaction) = "Archive data can
+only be viewed between 22:00 and 06:00. Please try again during that time."; searching that 18 Nov Transaction ID in the
+search box DOES return it (1 row, Settled).
+Fassbayar 7 Dec 2026 (same scan): Date box `singledate0` read-only, default today, datepicker back to 7 Dec 2021; today =
+13 rows, all 07 Dec; yesterday = "No record found. Please try again"; 18 Nov = "Archive access is only allowed between
+00:00 and 06:00. Please try again within that window."; the 18 Nov Transaction ID is found by the search box (1 row,
+Settled). Header "Transaction Type" / "Status" is on two lines (sheet: "Transaction Type / Status").
+Kai Wen 7 Dec: an older ID found by search = follow the portal, remark (TXN-003 step 3).
+
+| File / folder | Change |
+|---|---|
+| `explore/scan/transactionDateWindow.scan.ts` | New: read-only scan (Date box + datepicker limits, today / yesterday / known-date Search, older ID search). Never Export / View Details |
+| `.gitignore` | Changed: `/explore/scan/results/transactionDateWindow-*` (scan output has real transaction IDs) |
+
+**Key code**
+```ts
+const kd = knownTrx && /^\d{8}(\d{2})(\d{2})(\d{2})/.exec(knownTrx.trxId);   // <TID 8><dd><MM><yy>...
+await picker.locator('select.ui-datepicker-year').selectOption(String(yy));
+await picker.locator('select.ui-datepicker-month').selectOption(String(mm - 1));
+```
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-APH'; npx playwright test --config explore/scan/scan.config.ts transactionDateWindow
+```
 
 ### 2026-12-07 14:30: Card scheme list is closed after each pick (multi-MID Add Company tests)
 
