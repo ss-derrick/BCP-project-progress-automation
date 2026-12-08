@@ -33,6 +33,7 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-12-08 16:40: reports/ folder: 8 Dec Test Execution Reports (APH, FassBayar) and Test Summary pushed](#2026-12-08-1640-reports-folder-8-dec-test-execution-reports-aph-fassbayar-and-test-summary-pushed)
 - [2026-12-08 16:15: Search Standard for 4 company listings, APH + FB CMP-118..121: TC-COMP-094..097](#2026-12-08-1615-search-standard-for-4-company-listings-aph--fb-cmp-118121-tc-comp-094097)
 - [2026-12-08 15:21: TC-ADM-025 names the missing / extra Audit Trail actions in the failure note](#2026-12-08-1521-tc-adm-025-names-the-missing--extra-audit-trail-actions-in-the-failure-note)
 - [2026-12-08 14:30: Linked company payments while the parent is suspended, APH + FB CMP-084 (HAR): TC-COMP-093; N/A rows are never overwritten](#2026-12-08-1430-linked-company-payments-while-the-parent-is-suspended-aph--fb-cmp-084-har-tc-comp-093-na-rows-are-never-overwritten)
@@ -188,6 +189,20 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-11-18: Structure built: one codebase, two portals](#2026-11-18-structure-built-one-codebase-two-portals)
 
 ---
+
+### 2026-12-08 16:40: reports/ folder: 8 Dec Test Execution Reports (APH, FassBayar) and Test Summary pushed
+
+**Why:** Derrick asked to push the report changes with the code (repo stays public, his decision after the reminder that
+the reports hold UAT MIDs, company / authoriser names and screenshots). The full execution-report folders (4.4 GB,
+files up to 500 MB) cannot go to GitHub (100 MB limit), so the single-file copies of the last runs are pushed.
+
+| File / folder | Change |
+|---|---|
+| `reports/APH_Test_Execution_Report_2026-12-08.html` | New: single-file report of the APH run 16:02 (64 MB) |
+| `reports/FassBayar_Test_Execution_Report_2026-12-08.html` | New: single-file report of the FassBayar run 15:47 (79 MB) |
+| `reports/test_summary_2026-12-08.html` | New: Test Summary (its links to the full report folders only work locally) |
+
+**How to run / check:** open the files from GitHub (download) or the local `reports/` folder.
 
 ### 2026-12-08 16:15: Search Standard for 4 company listings, APH + FB CMP-118..121: TC-COMP-094..097
 
