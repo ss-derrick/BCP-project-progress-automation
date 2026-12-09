@@ -7,6 +7,7 @@
 // A row is the template's first SAMPLE row (valid formats) with every host block emptied, one host block filled and
 // the unique values (names, BRN, MIDs, TIDs, MUID, prefix, emails) replaced.
 import { randInt } from '../utils/random';
+import { CREATION_EMAIL } from './testMailbox';
 
 export interface BulkHost {
   code: string;          // Service Provider value, e.g. 'ACS'
@@ -64,7 +65,7 @@ export function bulkRow(t: BulkTemplate, host: BulkHost, n: number): BulkRow {
   set('Business Name', businessName);
   set('Business Short Name', `BulkAuto${id}`.slice(0, 25));
   set('BRN', `BRN${id}`);
-  set('Authoriser Email', `bulk.auto.${id}@example.com`);
+  set('Authoriser Email', CREATION_EMAIL);   // team mailbox (Kai Wen 8 Dec 2026, common/testdata/testMailbox.ts); was bulk.auto.<id>@example.com
   set('MUID', `bulkmu${id}`.slice(0, 20));
   set('MU Email', `bulk.mu.${id}@example.com`);
   set('Company Prefix', `bulk${id}`.slice(0, 20));
