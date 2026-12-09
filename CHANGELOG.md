@@ -33,6 +33,13 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-12-09 08:59: APH CMP-122 / CMP-123 duplicate Host Swing Priority (Add a Company, Add a Parent Company, Edit Company): TC-COMP-105 / 106](#2026-12-09-0859-aph-cmp-122--cmp-123-duplicate-host-swing-priority-add-a-company-add-a-parent-company-edit-company-tc-comp-105--106)
+- [2026-12-09 08:47: FB CMP-020 (AEON360 MID: only Superks, DBA / card scheme / CVM hidden): TC-COMP-104 as a human-action case](#2026-12-09-0847-fb-cmp-020-aeon360-mid-only-superks-dba--card-scheme--cvm-hidden-tc-comp-104-as-a-human-action-case)
+- [2026-12-09 16:31: ADM_ALLOW_UAT_CHANGES=true turned on in local .env](#2026-12-09-1631-adm_allow_uat_changestrue-turned-on-in-local-env)
+- [2026-12-09 16:30: FB CMP-010 / 013 / 017 / 019 / 021 / 022 / 024 (Add a Company - MID & host, AEON360 / Superks): TC-COMP-014 / 015 extended, TC-COMP-099..103](#2026-12-09-1630-fb-cmp-010--013--017--019--021--022--024-add-a-company---mid--host-aeon360--superks-tc-comp-014--015-extended-tc-comp-099103)
+- [2026-12-09 14:25: Search Standard on Administrator lists, APH ADM-030..032 / FB ADM-031..033: TC-ADM-031 / 032 / 033](#2026-12-09-1425-search-standard-on-administrator-lists-aph-adm-030032--fb-adm-031033-tc-adm-031--032--033)
+- [2026-12-09 11:50: Search Standard on Reader Summary, APH + FB RDR-017: TC-RDR-017 (in readers.spec.ts); MU tests: every check its own screenshot](#2026-12-09-1150-search-standard-on-reader-summary-aph--fb-rdr-017-tc-rdr-017-in-readersspects-mu-tests-every-check-its-own-screenshot)
+- [2026-12-09 10:10: Search Standard on Manage Mobile Users, APH + FB MU-030 / 031: TC-MU-030 / 031; shared runner searchStandardListing.ts](#2026-12-09-1010-search-standard-on-manage-mobile-users-aph--fb-mu-030--031-tc-mu-030--031-shared-runner-searchstandardlistingts)
 - [2026-12-09 09:45: Pulled Kai Wen 8c827f1 (Credit Settlements STL-003..015, Transactions TXN-020, team mailbox) without the workbook-sync files](#2026-12-09-0945-pulled-kai-wen-8c827f1-credit-settlements-stl-003015-transactions-txn-020-team-mailbox-without-the-workbook-sync-files)
 - [2026-12-09 09:20: APH CMP-117 Switch Company search field validation linked to TC-COMP-059 (APH pass)](#2026-12-09-0920-aph-cmp-117-switch-company-search-field-validation-linked-to-tc-comp-059-aph-pass)
 - [2026-12-08 16:57: Merge Derrick e732422: Company Logo, duplicates in one form, Pre-auth / NDPS, parent HAR, Search Standard (TC-COMP-086 ... 097)](#2026-12-08-1657-merge-derrick-e732422-company-logo-duplicates-in-one-form-pre-auth--ndps-parent-har-search-standard-tc-comp-086--097)
@@ -205,6 +212,182 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-11-18: Structure built: one codebase, two portals](#2026-11-18-structure-built-one-codebase-two-portals)
 
 ---
+
+### 2026-12-09 08:59: APH CMP-122 / CMP-123 duplicate Host Swing Priority (Add a Company, Add a Parent Company, Edit Company): TC-COMP-105 / 106
+
+**Why:** Derrick asked to automate APH TC-APH-BP-CMP-122 (row 124, area 3.3) and TC-APH-BP-CMP-123 (row 125, area 3.7), added by the QA Lead on 9 Dec: a duplicate Host Swing Priority must not be allowed on Add a Company, Add a Parent Company and Edit Company. Sheet tabs checked: Test Data TD-07 / TD-08, Field Registry FR-CMP-S02/S20/S05-029 and S05-072, Validation Rules regex_hostSwingPriority, Open Questions OQ-APH-35 (the check runs only in the browser, and the on-change check can mark the wrong row), Change Log v1.1 9 Dec. Read-only scans on 9 Dec found:
+- APH TD-07 (testcreate888) has one Retail MID only, so CMP-123 creates its own company with two Retail MIDs; TD-07 is not touched.
+- APH Add a Parent Company has no MID section, so step 5 of CMP-122 is recorded as a gap.
+- The live midCompanySettings.js is the same as the 30 Nov copy (Add and Edit share it).
+
+| File / folder | Change |
+|---|---|
+| `common/utils/hostSwing.ts` | New: `HSP_DUP`, `hspRows()` (each shown priority box: row, MID, provider, value, message under it), `setHsp()` (types like a user, so the on-change check runs), `describeHsp()` |
+| `common/pages/AddCompanyFormPage.ts` | Changed: `fillExtraMids(data, firstRow = 1)`, so the first new row can start after the saved MIDs on Edit |
+| `common/tests/allCompanies/addCompanyDuplicates.spec.ts` | Changed: new **TC-COMP-105** (CMP-122, steps 1-5; step 3 creates 1 company); TC-COMP-098 now uses the shared `HSP_DUP` |
+| `common/tests/allCompanies/editCompany.spec.ts` | Changed: new **TC-COMP-106** (CMP-123, set-up + steps 1-4; creates 1 company and edits it) |
+| `common/testdata/sheetTests.ts`, `report-notes/uat-aph/sheet_links.json` (local) | Changed: TC-COMP-105 -> CMP-122 row 124, TC-COMP-106 -> CMP-123 row 125 |
+| `explore/scan/hostSwingScripts.scan.ts`, `explore/scan/parentMidProbe.scan.ts` | New: read-only scans (live page scripts, TD-07 MID rows, the MID section on Add a Parent Company) |
+
+**Key code:**
+```ts
+// after Submit: the message must be under exactly the rows holding the duplicate, and Review & Confirm must not open
+const flagged = (await hspRows(page)).filter((r) => r.error === HSP_DUP).map((r) => r.n);
+await form.fillExtraMids({ ...base, extraMids: [added] }, 2);   // Edit: new row after the 2 saved MIDs
+```
+
+**How to run / check:**
+```bash
+WORKBOOK_SYNC=false ENV_NAME=UAT-APH npx playwright test common/tests/allCompanies/addCompanyDuplicates.spec.ts common/tests/allCompanies/editCompany.spec.ts --grep "duplicate Host Swing Priority is not allowed"
+```
+
+### 2026-12-09 08:47: FB CMP-020 (AEON360 MID: only Superks, DBA / card scheme / CVM hidden): TC-COMP-104 as a human-action case
+
+**Why:** Derrick asked for a test script for TC-FB-BP-CMP-020 (row 41) even though it can't be automated: "whatever need human action we dont have to run the code, just the test case need to be created ... we label it human action we put it under the human action table". Workbook Status = **N/A** for this human-action case (Derrick's call).
+
+| File / folder | Change |
+|---|---|
+| `common/tests/allCompanies/addCompany.spec.ts` | Changed: new **TC-COMP-104**. Runs only where the sheet links it; nothing is executed, it goes straight to the Human Action table with the tester steps |
+| `common/testdata/sheetTests.ts` | Changed: TC-COMP-104 added to the UAT-FASSBAYAR list |
+| `report-notes/uat-fassbayar/sheet_links.json` (local) | Changed: TC-COMP-104 -> TC-FB-BP-CMP-020, row 41 |
+| FassBayar workbook row 41 (Excel Online) | B = TC-COMP-104, T = **N/A**, U = human-action note, W / X / Y set |
+
+**Key code:**
+```ts
+inThisSheet('TC-COMP-104');
+humanAction('Add a Company > MID row: Service Provider = AEON360. Check: ... only Superks can be ticked. Tick Superks > Submit > Confirm ...');
+```
+
+**How to run / check:**
+```bash
+WORKBOOK_SYNC=false ENV_NAME=UAT-FASSBAYAR npx playwright test common/tests/allCompanies/addCompany.spec.ts --grep "AEON360 MID: only Superks"
+# -> 1 skipped, Human action items: 1 (execution-report-uat-fassbayar/test_execution_report.html)
+```
+
+### 2026-12-09 16:31: ADM_ALLOW_UAT_CHANGES=true turned on in local .env
+
+**Why:** Derrick asked to add `ADM_ALLOW_UAT_CHANGES=true` to `.env`, so data-changing tests run by default
+instead of being skipped.
+
+| File / folder | Change |
+|---|---|
+| `.env` (local, never committed) | Changed: added `ADM_ALLOW_UAT_CHANGES=true` under the Administrator test settings |
+
+**Key code**
+```ini
+# Data-changing tests (create / edit / suspend / settle / void on UAT) run only when this is true
+ADM_ALLOW_UAT_CHANGES=true
+```
+Read by `common/utils/uatChanges.ts` (`UAT_CHANGES_ALLOWED`), `CreditSettlementPage.submitSettle()` and
+`TransactionDetailsPage.submitVoid()`. Settle / void still also need the batch / sale named in `.env`.
+
+**How to run / check**
+```powershell
+# every run now creates / changes UAT data; --list first to see exactly what runs
+npx playwright test --list
+# to turn it off for one run only:
+$env:ADM_ALLOW_UAT_CHANGES='false'; npx playwright test
+```
+
+---
+
+### 2026-12-09 16:30: FB CMP-010 / 013 / 017 / 019 / 021 / 022 / 024 (Add a Company - MID & host, AEON360 / Superks): TC-COMP-014 / 015 extended, TC-COMP-099..103
+
+**Why:** asked to go through these seven Fassbayar cases, add the tests to the existing CMP tests, run them; no workbook
+sync until Derrick says so. Rows checked ONLINE (31, 34, 38, 40, 42, 43, 45; all Not Run, none linked). Page script
+midCompanySettings.js (9 Dec): "IPP cannot be a primary MID" is ACTIVE, "Primary MID must be a retail MID only" is
+commented out; AEON360 rows can tick Superks only, Superks is locked for every other provider; NDPS MIDs use regex_mid_ndps.
+
+| File / folder | Change |
+|---|---|
+| `common/tests/allCompanies/addCompany.spec.ts` | TC-COMP-014: + Maybank IPP row where the portal's Maybank offers IPP (FB CMP-013); TC-COMP-015: + DuitNow Static QR where the FP host offers it (FB CMP-019); new TC-COMP-099 OCBC Retail (CMP-017), TC-COMP-100 first MID row IPP only / QR only (CMP-010), TC-COMP-102 AEON360 partner log (CMP-022, Automation N, human action); `inThisSheet` for sheet-only cases |
+| `common/tests/allCompanies/addCompanyValidation.spec.ts` | New TC-COMP-101 AEON360 with nothing ticked / UOB with Superks forced (Confirm when the form lets it through) (CMP-021); TC-COMP-103 NDPS MID 5 / 6 / 15 / 16 / letter (CMP-024), Submit only |
+| `common/pages/CompanyDetailsPage.ts` | PAYMENT_TYPE_LABELS + DuitNow Static QR, Superks, NDPS Wallet |
+| `common/testdata/sheetTests.ts`, `report-notes/uat-fassbayar/sheet_links.json` (local) | The seven FB rows linked |
+
+**Run (Fassbayar 16:05, sync off):** 014, 015, 099, 101, 103 pass; 100 Fail: Run 1 (first row Maybank IPP only) is refused
+with "IPP cannot be a primary MID" (sheet / QA Lead 22 Nov: both companies save), Run 2 (first row QR only) saves;
+102 human action. Companies created: Maybank (Retail + AMEX + IPP), Fasspay QR, OCBC, Aeon Credit QR-only.
+
+**How to run / check**
+```powershell
+$env:WORKBOOK_SYNC='false'; $env:ENV_NAME='UAT-Fassbayar'; npx playwright test -g "Add an OCBC company|First MID row can be IPP or QR|AEON360 MID|NDPS MID accepts 6" --workers=1
+```
+
+### 2026-12-09 14:25: Search Standard on Administrator lists, APH ADM-030..032 / FB ADM-031..033: TC-ADM-031 / 032 / 033
+
+**Why:** asked to go through APH ADM-030 / 031 / 032 and FB ADM-031 / 032 / 033, add the tests to the existing ADM tests,
+run them; no workbook sync until Derrick says so. Same three cases on both portals (APH rows 261-263 local; FB rows
+291-293 read ONLINE): All Users (User ID, TD-04), Audit Trail (User ID, TD-01), All Plan Code (Plan code, TD-11).
+APH sheet: the Test Case Library numbers them 030 / 031 / 032 while its Search Standard tab (and the FB sheet) use
+031 / 032 / 033; APH ADM-031's Area reads "3.5 Add a Company – settings" (it is the Audit Trail). OQ-APH-24 (TD-04 on
+APH) still open: test_email used, as the project already does.
+
+| File / folder | Change |
+|---|---|
+| `common/tests/administrator/bankUsers.spec.ts` | New: TC-ADM-031 (known record = administrator.testBankUser) |
+| `common/tests/administrator/logs.spec.ts` | New: TC-ADM-032 (known record = the logged-in TD-01 user: its activities are always in the 3-month default window) |
+| `common/tests/administrator/planCodes.spec.ts` | New: TC-ADM-033 (TD-11 plan code 789, else the first listed plan code with a finding) |
+| `common/testdata/sheetTests.ts`, `report-notes/*/sheet_links.json` (local) | APH 030 / 031 / 032 -> rows 261-263, FB 031 / 032 / 033 -> rows 291-293 |
+
+**Run (sync off, 14:16 / 14:20):** all Fail. Both portals: SR-07 blank search ("No record found", the hint is searched)
+on all three; Audit Trail also SR-06: "%" / "_" list 288,765 (FB) / 159,808 (APH) records while the default listing
+(last 3 months) has 35,737 / 32,685 - the search box ignores the date filter. Everything else as the standard.
+
+**How to run / check**
+```powershell
+$env:WORKBOOK_SYNC='false'; $env:ENV_NAME='UAT-APH'; npx playwright test common/tests/administrator -g "search behaviour"
+```
+
+### 2026-12-09 11:50: Search Standard on Reader Summary, APH + FB RDR-017: TC-RDR-017 (in readers.spec.ts); MU tests: every check its own screenshot
+
+**Why:** asked to go through TC-APH-BP-RDR-017 / TC-FB-BP-RDR-017 (5.1 List & search), add the test to the existing
+reader tests, run it; no workbook sync until Derrick says so. Same case on both portals (APH row 199; FB row 217 read
+ONLINE): Reader Summary searchable by Serial Number, known record TD-13 (reader CSV readers = the automation's QARDR
+readers). Read: all columns, Field Registry FR-RDR-S01-001..016, Screen Index, Search Standard, Test Data TD-13,
+Open Questions, Validation Rules.
+
+| File / folder | Change |
+|---|---|
+| `common/tests/manageReaders/readers.spec.ts` | New: TC-RDR-017 (after TC-RDR-016): known reader = first QARDR reader on the Reader Summary; default listing total = "every record"; SR-01..07 on Serial Number with the shared runner |
+| `common/utils/searchStandardListing.ts` | Changed: every check takes a captioned screenshot (the report lists screenshots, not passed steps); SR-06 / SR-07 compared with the default listing when given; SR-07 quotes "You are currently viewing", tries Enter (information only) |
+| `common/tests/manageMobileUsers/mobileUserSearch.spec.ts` | Changed: known record / default total as steps |
+| `common/testdata/sheetTests.ts`, `report-notes/*/sheet_links.json` (local) | TC-RDR-017 linked (APH 199, FB 217) |
+| `explore/scan/readerTotals.scan.ts` | New read-only check: Reader Summary totals per status vs "%" |
+
+**Run (sync off, 11:42):** Fassbayar: Fail on SR-07 only (blank search, 14 checks ok). APH: Fail on SR-07 and SR-06:
+the default Reader Summary lists 360 readers (= Active 323 + Suspended 9 + Permanently Suspended 28), the search "%"
+and "_" return 461 (101 readers the listing never shows under any status filter). MU-030 / 031 synced (APH 152 / 153 at
+11:20 after a clean run; FB 164 / 165).
+
+**How to run / check**
+```powershell
+$env:WORKBOOK_SYNC='false'; $env:ENV_NAME='UAT-APH'; npx playwright test common/tests/manageReaders/readers.spec.ts -g "All Readers \(Reader Summary\): search behaviour"
+```
+
+### 2026-12-09 10:10: Search Standard on Manage Mobile Users, APH + FB MU-030 / 031: TC-MU-030 / 031; shared runner searchStandardListing.ts
+
+**Why:** asked to go through TC-APH-BP-MU-030 / 031 and TC-FB-BP-MU-030 / 031 (4.1 List & search, 4.2 Register),
+create and run the tests. No workbook sync until Derrick says so (9 Dec). Same cases on both portals (APH rows
+152 / 153; FB rows 164 / 165 read ONLINE, the local FB copy is stale): Mobile User Summary searchable by Mobile User ID /
+TID, Add a Mobile User company search by MID / Name / Authoriser, known record TD-07.
+
+| File / folder | Change |
+|---|---|
+| `common/utils/searchStandardListing.ts` | New: the multi-attribute SR-01..07 runner moved out of searchStandard.spec.ts (used by TC-COMP-094..097 and TC-MU-030 / 031); Search link or Enter; page-load allowance; SR-04 accepts the record when it contains " value" itself |
+| `common/tests/allCompanies/searchStandard.spec.ts` | Changed: imports the runner (no behaviour change) |
+| `common/tests/manageMobileUsers/mobileUserSearch.spec.ts` | New: TC-MU-030 (known user from TD-07's company view; first summary user when TD-07 has none, finding), TC-MU-031 (TD-07 MID / name / authoriser) |
+| `common/testdata/sheetTests.ts`, `report-notes/*/sheet_links.json` (local) | TC-MU-030 / 031 linked (APH 152 / 153, FB 164 / 165) |
+| `explore/scan/muSearchBox.scan.ts` | New read-only check of the two search boxes |
+
+**Run (sync off):** Fassbayar 10:02: both Fail on SR-07 only (blank search = the box's hint text is searched, "No record
+found"); FB TD-07 has no mobile user (first summary user used). APH: blocked, the automation account was logged in
+elsewhere ("Auto Logged Out", error=concurrent) at 09:55 and 10:07.
+
+**How to run / check**
+```powershell
+$env:WORKBOOK_SYNC='false'; $env:ENV_NAME='UAT-Fassbayar'; npx playwright test common/tests/manageMobileUsers/mobileUserSearch.spec.ts --workers=1
+```
 
 ### 2026-12-09 09:45: Pulled Kai Wen 8c827f1 (Credit Settlements STL-003..015, Transactions TXN-020, team mailbox) without the workbook-sync files
 

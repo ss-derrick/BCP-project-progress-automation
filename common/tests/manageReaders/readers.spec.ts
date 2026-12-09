@@ -7,6 +7,7 @@ import { ReadersPage, READER_COLUMNS, READER_STATUSES, SUSPEND_REASONS, HISTORY_
 import { requireUatChanges, humanAction, stopBeforeSaving } from '../../utils/uatChanges';
 import { digits } from '../../utils/random';
 import { readerCsv } from '../../testdata/readerCsvFiles';
+import { runStandard, report, boxListing, readResult } from '../../utils/searchStandardListing';
 
 // Manage Readers (both portals, same screens). Written from the baseline sheets
 //   APH  TC-APH-BP-RDR-001..016 (rows 175-190)   Fassbayar  TC-FB-BP-RDR-001..016 (rows 193-208)
@@ -658,6 +659,33 @@ test.describe('Manage Readers @readers', () => {
         if ((await statusOf(rdr, serial)) === 'Suspended') await rdr.setStatus('Reinstate', serial, 'Reinstate', 'QA RDR-016 reinstate');
         expect(await statusOf(rdr, serial)).toBe('Active');
       });
+    }
+  );
+
+  // ---------- Search Standard (TC-APH-BP-RDR-017 / TC-FB-BP-RDR-017, 5.1 List & search, added 3 Dec 2026) ----------
+  // Reader Summary searchable by Serial Number (sheet tab "Search Standard"), known record TD-13 = the readers registered
+  // from the reader CSVs: the automation's own QARDR readers (QARDR + 10 digits). SR-01 .. SR-07 with the shared runner
+  // (common/utils/searchStandardListing.ts); "every record" = the Reader Summary's default listing. Read-only: only searches.
+  test(
+    'All Readers (Reader Summary): search behaviour – full, partial, case, spaces, no match, wildcard and blank',
+    testCase({ id: 'TC-RDR-017', module: MODULE, priority: 'Medium' }),
+    async ({ readersPage: rdr }) => {
+      test.setTimeout(40 * 60_000);
+      const page = rdr.page;
+      // the known record: a QARDR reader (TD-13 CSV readers)
+      await rdr.openQuicklink('Reader Summary');
+      await rdr.search(PREFIX);
+      const cells = await rdr.rowCells(rdr.rows.first()).catch(() => ({} as Record<string, string>));
+      const serial = (cells['Reader Serial No.'] ?? Object.values(cells)[0] ?? '').trim();
+      expect(serial, `a ${PREFIX} reader (TD-13 CSV readers) on the Reader Summary`).toMatch(new RegExp(`^${PREFIX}\\d+`));
+      await test.step(`Known record (TD-13): reader ${serial}${cells['MID(Business Name)'] ? `, ${cells['MID(Business Name)']}` : ''}`, async () => {});
+      await rdr.captureScreen(`Known reader ${serial}`);
+      // "every record within the active filters" = the default listing (no search, default filters)
+      await page.goto('/reader', { waitUntil: 'load', timeout: 120_000 });
+      const defaultTotal = (await readResult(page)).total || undefined;
+      await test.step(`Reader Summary default listing (no search, default filters): ${defaultTotal ?? 'no'} records = the SR-06 / SR-07 "every record"`, async () => {});
+      const l = boxListing(page, 'Reader Summary', '/reader', '#dataRow tr.dataListMid', 120_000);
+      await report(page, l, await runStandard(page, l, serial, [['Serial Number', serial]], { defaultTotal }));
     }
   );
 });

@@ -1,5 +1,6 @@
 import { test, expect } from '../../fixtures/base';
 import { testCase } from '../../utils/testCase';
+import { runStandard, report, boxListing, readResult } from '../../utils/searchStandardListing';
 import { loginAs } from '../../flows/loginFlow';
 import { portalDate, type AdministratorPage } from '../../pages/AdministratorPage';
 import { requireUatChanges, stopBeforeSaving } from '../../utils/uatChanges';
@@ -262,6 +263,39 @@ test.describe('Administrator > IPP Plan codes @administrator', () => {
         expect(await admin.rows.count(), 'no extra rows').toBe(0);
         await admin.captureScreen('Plan codes - special characters');
       });
+    }
+  );
+
+  // ---------- Search Standard (All Plan Code (IPP Plan code & Term Summary), searchable by Plan code, known record TD-11; added 3 Dec 2026, sheet tab "Search Standard") ----------
+  // SR-01 .. SR-07 with the shared runner (common/utils/searchStandardListing.ts); "every record within the active
+  // filters" = the default listing (no search, default filters). Read-only: only searches.
+  test(
+    'All Plan Code (IPP Plan code & Term Summary): search behaviour – full, partial, case, spaces, no match, wildcard and blank',
+    testCase({ id: 'TC-ADM-033', module: MODULE, priority: 'Medium' }),
+    async ({ page }) => {
+      test.setTimeout(40 * 60_000);
+      let record = PORTAL_PROFILE.administrator.testPlanCode;
+      // TD-11 plan code 789 is created and deleted only by the IPP cases: not listed -> the first listed plan code (finding)
+      await page.goto('/admin/ippList', { waitUntil: 'load', timeout: 120_000 });
+      const box = page.locator('#rightMainContent #search').first();
+      await box.click(); await box.fill(record);
+      const link = page.locator('#rightMainContent').getByRole('link', { name: 'Search', exact: true }).first();
+      if (await link.count()) await link.click(); else await box.press('Enter');
+      await page.waitForLoadState('load');
+      const found = (await page.locator('#dataRow tr.dataListMid').allInnerTexts()).some((t) => t.includes(record));
+      if (!found) {
+        await page.goto('/admin/ippList', { waitUntil: 'load', timeout: 120_000 });
+        const first = ((await page.locator('#dataRow tr.dataListMid').first().locator('td').first().innerText().catch(() => '')) || '').trim();
+        test.info().annotations.push({ type: 'finding', description: `Test data: TD-11 plan code ${record} is not listed (created / deleted only by the IPP cases); the first listed plan code ${first} is the known record` });
+        record = first;
+      }
+      expect(record, 'a known plan code').not.toBe('');
+      await test.step(`Known record (TD-11 plan code, else the first listed): ${record}`, async () => {});
+      await page.goto('/admin/ippList', { waitUntil: 'load', timeout: 120_000 });
+      const defaultTotal = (await readResult(page)).total || undefined;
+      await test.step(`Default listing (no search, default filters): ${defaultTotal ?? 'no'} records = the SR-06 / SR-07 "every record"`, async () => {});
+      const l = boxListing(page, 'All Plan Code', '/admin/ippList', '#dataRow tr.dataListMid', 120_000);
+      await report(page, l, await runStandard(page, l, record, [['Plan code', record]], { defaultTotal }));
     }
   );
 });

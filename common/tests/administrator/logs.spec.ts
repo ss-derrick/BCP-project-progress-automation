@@ -1,5 +1,6 @@
 import { test, expect } from '../../fixtures/base';
 import { testCase } from '../../utils/testCase';
+import { runStandard, report, boxListing, readResult } from '../../utils/searchStandardListing';
 import { loginAs } from '../../flows/loginFlow';
 import { Credentials, PORTAL_PROFILE } from '../../../portals.config';
 import { portalDate } from '../../pages/AdministratorPage';
@@ -200,6 +201,24 @@ test.describe('Administrator > Logs @administrator', () => {
         expect(await admin.rows.count(), 'no extra rows').toBe(0);
         await admin.captureScreen('Audit Trail - special characters');
       });
+    }
+  );
+
+  // ---------- Search Standard (Audit Trail (User Activities), searchable by User ID, known record TD-01; added 3 Dec 2026, sheet tab "Search Standard") ----------
+  // SR-01 .. SR-07 with the shared runner (common/utils/searchStandardListing.ts); "every record within the active
+  // filters" = the default listing (no search, default filters). Read-only: only searches.
+  test(
+    'Audit Trail (User Activities): search behaviour – full, partial, case, spaces, no match, wildcard and blank',
+    testCase({ id: 'TC-ADM-032', module: MODULE, priority: 'Medium' }),
+    async ({ page }) => {
+      test.setTimeout(40 * 60_000);
+      let record = Credentials.username;
+      await test.step(`Known record (TD-01, the main test user this run logs in with: its own activities are always in the default 3-month window): ${record}`, async () => {});
+      await page.goto('/admin/auditTrail', { waitUntil: 'load', timeout: 120_000 });
+      const defaultTotal = (await readResult(page)).total || undefined;
+      await test.step(`Default listing (no search, default filters): ${defaultTotal ?? 'no'} records = the SR-06 / SR-07 "every record"`, async () => {});
+      const l = boxListing(page, 'Audit Trail', '/admin/auditTrail', '#dataRow tr.dataListMid', 120_000);
+      await report(page, l, await runStandard(page, l, record, [['User ID', record]], { defaultTotal }));
     }
   );
 });

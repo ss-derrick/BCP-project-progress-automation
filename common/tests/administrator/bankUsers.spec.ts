@@ -1,6 +1,7 @@
 import { test, expect } from '../../fixtures/base';
 import type { Locator } from '@playwright/test';
 import { testCase } from '../../utils/testCase';
+import { runStandard, report, boxListing, readResult } from '../../utils/searchStandardListing';
 import { loginAs } from '../../flows/loginFlow';
 import { BASE_URL, Credentials, ENV_NAME, IGNORE_HTTPS_ERRORS, PORTAL_PROFILE, TEST_BANK_USER_PASSWORD } from '../../../portals.config';
 import { LoginPage } from '../../pages/LoginPage';
@@ -577,6 +578,24 @@ if (PORTAL_PROFILE.features.bankUsers) {
           expect(await admin.remaining()).toBe('0');
           await admin.captureScreen('Reinstate form validation');
         });
+      }
+    );
+
+    // ---------- Search Standard (All Users (Manage Bank Users), searchable by User ID, known record TD-04; added 3 Dec 2026, sheet tab "Search Standard") ----------
+    // SR-01 .. SR-07 with the shared runner (common/utils/searchStandardListing.ts); "every record within the active
+    // filters" = the default listing (no search, default filters). Read-only: only searches.
+    test(
+      'All Users (Manage Bank Users): search behaviour – full, partial, case, spaces, no match, wildcard and blank',
+      testCase({ id: 'TC-ADM-031', module: MODULE, priority: 'Medium' }),
+      async ({ page }) => {
+        test.setTimeout(40 * 60_000);
+        let record = SHEET.testBankUser;
+        await test.step(`Known record (TD-04 disposable bank user): ${record}`, async () => {});
+        await page.goto('/admin', { waitUntil: 'load', timeout: 120_000 });
+        const defaultTotal = (await readResult(page)).total || undefined;
+        await test.step(`Default listing (no search, default filters): ${defaultTotal ?? 'no'} records = the SR-06 / SR-07 "every record"`, async () => {});
+        const l = boxListing(page, 'All Users', '/admin', '#dataRow tr.dataListMid', 120_000);
+        await report(page, l, await runStandard(page, l, record, [['User ID', record]], { defaultTotal }));
       }
     );
   });

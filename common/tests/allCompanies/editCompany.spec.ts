@@ -8,6 +8,7 @@ import { EDIT_FIELDS, EDIT_SELECTS, EDIT_SAVED_LABELS, EDIT_LIMITS } from '../..
 import { createCompanyForHost, withExtraMid } from '../../creation/hostCompanyData';
 import { requireUatChanges, humanAction } from '../../utils/uatChanges';
 import { markedScreenshot } from '../../utils/screenMarks';
+import { HSP_DUP, hspRows, setHsp, describeHsp } from '../../utils/hostSwing';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import type { Page } from '@playwright/test';
@@ -441,6 +442,120 @@ test.describe('All Companies > Edit Company Details', { tag: '@edit-company' }, 
       }
       if (test.info().errors.length) return;
       humanAction('steps 2-3: a sale on TD-07 from the terminal, then its transaction details show Reference 1-5 (sheet: Automation N). Step 1 passed: Company Details show the edited references');
+    }
+  );
+
+  // Baseline TC-APH-BP-CMP-123 (Tier R, Negative, area 3.7 Edit Company; QA Lead 9 Dec 2026): duplicate Host Swing Priority
+  // not allowed on Edit Company Details, for saved and new MIDs. Sheet data TD-07 "with at least two Retail MIDs that have
+  // different Host Swing Priority": APH TD-07 testcreate888 has ONE (scan 9 Dec 2026, hostSwingScripts), and a MID cannot be
+  // removed again, so TD-07 is not touched: the test creates its own company (Hong Leong Bank priority 1, UOB priority 2).
+  //   1. 2nd MID set to the 1st MID's priority > Submit: the message under both; not saved (Edit still shows 1, 2)
+  //   2. reopened (undo) + Add another MID (Cimb Retail) with priority 1 > Submit: the message; not saved
+  //   3. the new MID set to 3 > Submit > Confirm: saved; it shows 3
+  //   4. Edit again, swap the first two (2, 1) > Submit > Confirm: saved (no duplicate at Submit); shows 2, 1, 3
+  // Company Details does not show Host Swing Priority: the saved values are read on Edit Company Details (left unsaved).
+  // !! CREATES 1 company and edits it (ADM_ALLOW_UAT_CHANGES=true).
+  test(
+    'Edit Company Details: duplicate Host Swing Priority is not allowed (existing and new MIDs)',
+    testCase({ id: 'TC-COMP-106', module: MODULE, priority: 'High' }),
+    async ({ loginPage, consolePage, homePage, companyDetailsPage: cd, addCompanyFormPage: form }) => {
+      inThisSheet('TC-COMP-106');
+      test.skip(!PORTAL_PROFILE.form.hostSwingPriorityRequired, `${PORTAL_PROFILE.name} has no Host Swing Priority on the MID row (portals.config.ts form.hostSwingPriorityRequired)`);
+      requireUatChanges('creates 1 company with 2 Retail MIDs, then adds a MID and swaps priorities on edit (test company only, TD-07 not touched)');
+      test.setTimeout(25 * 60_000);
+      const page = cd.page;
+      const where = () => `page: ${new URL(page.url()).pathname}`;
+      const h = (code: string) => { const x = hostsFor().find((y) => y.code === code); test.skip(!x, `${code} is not a host of ${ENV_NAME}`); return x!; };
+      const base = withExtraMid({ ...createCompanyForHost(h('HLB')), cardSchemes: ['HLB VISA', 'HLB MASTERCARD'], paymentTypes: ['retail'], hostSwingPriority: 1 },
+        { host: h('UOB'), cardSchemes: ['UOB VISA', 'UOB Mastercard'], paymentTypes: ['retail'] });
+      base.extraMids![0].hostSwingPriority = 2;
+      const added = withExtraMid(base, { host: h('CIMB'), cardSchemes: ['CIMB VISA', 'CIMB Mastercard'], paymentTypes: ['retail'] }).extraMids![1];
+      added.hostSwingPriority = 1;   // already used by the Hong Leong Bank MID
+      const name = base.business.businessName;
+      const reopenEdit = async () => { await homePage.openAllCompanies(); await cd.openFor(base.mid); await cd.openEdit(); };
+      // saved priorities, as Edit Company Details shows them (MID rows in order); the form is left without saving
+      const savedPriorities = async (label: string, want: string[]) => {
+        await reopenEdit();
+        const rows = await hspRows(page);
+        const got = rows.map((r) => r.value);
+        const ok = got.join(',') === want.join(',');
+        await page.locator(`#step1 [name="hostSwingPriority${rows[0]?.n ?? 0}"]`).scrollIntoViewIfNeeded().catch(() => {});
+        await shot(page, `${label}: saved Host Swing Priority (Edit Company Details, not saved) - ${describeHsp(rows)} | ${where()}`, ok ? [] : [`expected priorities ${want.join(', ')}; Edit shows ${got.join(', ') || 'none'}`]);
+        expect.soft(got, `${label}: saved priorities`).toEqual(want);
+      };
+      // Submit expecting the duplicate message under rows dupRows (0-based); the review must not open (Back if it does)
+      const submitExpectDup = async (label: string, dupRows: number[]) => {
+        const before = await hspRows(page);
+        test.info().annotations.push({ type: 'info', description: `${label} - on-change check before Submit (OQ-APH-35): ${describeHsp(before)}` });
+        await shot(page, `${label}: priorities typed - ${describeHsp(before)} | ${where()}`);
+        const review = await submitEdit(page);
+        const rows = await hspRows(page);
+        const flagged = rows.filter((r) => r.error === HSP_DUP).map((r) => r.n);
+        const other = (await visibleErrors(page)).filter((e) => !/^hostSwingPriority/.test(e));
+        const problems = [
+          ...dupRows.filter((n) => !flagged.includes(n)).map((n) => `row ${n + 1}: expected "${HSP_DUP}" under its Host Swing Priority, portal showed ${rows.find((r) => r.n === n)?.error ? `"${rows.find((r) => r.n === n)!.error}"` : 'no message'}`),
+          ...flagged.filter((n) => !dupRows.includes(n)).map((n) => `row ${n + 1}: "${HSP_DUP}" shown, but its priority is not a duplicate`),
+          ...(review ? [`Review & Confirm opened with a duplicate priority (${describeHsp(rows)}); Confirm would save it (not clicked)`] : [])
+        ];
+        if (!review) await page.locator(`#step1 [name="hostSwingPriority${dupRows[0]}"]`).scrollIntoViewIfNeeded().catch(() => {});
+        await shot(page, `${label} > Submit: ${review ? 'REVIEW & CONFIRM OPENED' : 'stays on the form'} - ${describeHsp(rows)}${other.length ? ` | other messages: ${other.join(' / ')}` : ''} | ${where()}`, problems);
+        if (review) await backToForm(page);   // never Confirm a duplicate
+        for (const p of problems) expect.soft(p, `${label} (expected: "${HSP_DUP}" under rows ${dupRows.map((n) => n + 1).join(' and ')}, not saved)`).toBe('');
+      };
+      // Submit expecting the review, then Confirm (saves)
+      const submitConfirm = async (label: string) => {
+        const rows = await hspRows(page);
+        const review = await submitEdit(page);
+        const errs = await visibleErrors(page);
+        await shot(page, `${label} > Submit: ${review ? 'Review & Confirm opened' : `NOT submitted - ${errs.join(' / ') || 'no message'}`} - ${describeHsp(rows)} | ${where()}`,
+          review ? [] : [`priorities ${rows.map((r) => r.value).join(', ')} have no duplicate and should be accepted; the portal showed ${errs.join(' / ') || 'no message'}`]);
+        expect(review, `${label}: accepted (Review & Confirm opens; portal: ${errs.join(' / ') || 'no message'})`).toBe(true);
+        const done = await confirmEdit(page);
+        await shot(page, `${label} > Confirm: "${done.slice(0, 120)}" | ${where()}`);
+      };
+
+      await loginAs({ loginPage, consolePage });
+      await test.step(`Set-up: create ${name} with two Retail MIDs - Hong Leong Bank ${base.mid} (priority 1), UOB ${base.extraMids![0].mid} (priority 2)`, async () => {
+        await homePage.openAllCompanies();
+        await form.open();
+        await form.fillCompany(base);
+        await form.fillExtraMids(base);
+        await form.submit();
+        await form.confirm();
+        await form.verifyListedActiveWithAllMids(base);
+        test.info().annotations.push({ type: 'info', description: `Created ${name} (MIDs ${base.mid}, ${base.extraMids![0].mid}); TD-07 has one Retail MID only, so it is not used` });
+      });
+      await savedPriorities('Set-up', ['1', '2']);
+
+      await test.step(`1. Change the second MID's Host Swing Priority to the first MID's value (1) > Submit: "${HSP_DUP}" under both; not saved`, async () => {
+        const rows = await hspRows(page);   // Edit is open (savedPriorities)
+        await setHsp(page, rows[1].n, 1);
+        await submitExpectDup('Step 1', [rows[0].n, rows[1].n]);
+      });
+      await test.step('1b. Company Details still show the original priorities (1, 2)', async () => { await savedPriorities('Step 1', ['1', '2']); });
+
+      await test.step(`2. Undo step 1 (Edit reopened: 1, 2); Add another MID ${added.mid} (Cimb, Retail) with priority 1 (used by the first MID) > Submit: "${HSP_DUP}"; not saved`, async () => {
+        await form.fillExtraMids({ ...base, extraMids: [added] }, 2);
+        await submitExpectDup('Step 2', [0, 2]);
+      });
+
+      await test.step(`3. Set the new MID to an unused priority (3) > Submit > Confirm: saved; the new MID shows 3`, async () => {
+        await setHsp(page, 2, 3);
+        await submitConfirm('Step 3');
+        await cd.openFor(base.mid);
+        const block = await cd.midBlock(added.mid);
+        await shot(page, `Step 3: Company Details - new MID ${added.mid} ${block ? 'listed' : 'NOT listed'} | ${where()}`, block ? [] : [`Company Details should list the new MID ${added.mid}`]);
+        expect.soft(block, `Company Details list ${added.mid}`).not.toBe('');
+        await savedPriorities('Step 3', ['1', '2', '3']);
+      });
+
+      await test.step('4. Edit again and swap the priorities of the first two MIDs (2, 1) > Submit > Confirm: saved (no duplicate at Submit); shows 2, 1, 3', async () => {
+        await setHsp(page, 0, 2);
+        await setHsp(page, 1, 1);
+        await submitConfirm('Step 4');
+        await savedPriorities('Step 4', ['2', '1', '3']);
+        await page.goto('/company/search', { waitUntil: 'domcontentloaded' });   // leave Edit without saving
+      });
     }
   );
 });
