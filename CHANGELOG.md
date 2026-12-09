@@ -33,6 +33,9 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-12-09 09:20: APH CMP-117 Switch Company search field validation linked to TC-COMP-059 (APH pass)](#2026-12-09-0920-aph-cmp-117-switch-company-search-field-validation-linked-to-tc-comp-059-aph-pass)
+- [2026-12-08 16:55: TC-COMP-098 duplicate Host Swing Priority in one Add a Company form (APH, not a sheet case)](#2026-12-08-1655-tc-comp-098-duplicate-host-swing-priority-in-one-add-a-company-form-aph-not-a-sheet-case)
+- [2026-12-08 16:45: Dry run: duplicate Host Swing Priority on APH Add a Company (Cher Lynn, Bunga Raya 261208101104)](#2026-12-08-1645-dry-run-duplicate-host-swing-priority-on-aph-add-a-company-cher-lynn-bunga-raya-261208101104)
 - [2026-12-08 16:40: reports/ folder: 8 Dec Test Execution Reports (APH, FassBayar) and Test Summary pushed](#2026-12-08-1640-reports-folder-8-dec-test-execution-reports-aph-fassbayar-and-test-summary-pushed)
 - [2026-12-08 16:15: Search Standard for 4 company listings, APH + FB CMP-118..121: TC-COMP-094..097](#2026-12-08-1615-search-standard-for-4-company-listings-aph--fb-cmp-118121-tc-comp-094097)
 - [2026-12-08 15:21: TC-ADM-025 names the missing / extra Audit Trail actions in the failure note](#2026-12-08-1521-tc-adm-025-names-the-missing--extra-audit-trail-actions-in-the-failure-note)
@@ -189,6 +192,64 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-11-18: Structure built: one codebase, two portals](#2026-11-18-structure-built-one-codebase-two-portals)
 
 ---
+
+### 2026-12-09 09:20: APH CMP-117 Switch Company search field validation linked to TC-COMP-059 (APH pass)
+
+**Why:** asked to go through TC-APH-BP-CMP-117 (3.6 Company Details), analyse the portal, create / run the test, report
+and sync the APH workbook. The case was added to APH on 7 Dec (OQ-APH-34: APH has the Switch Company search; screen
+SCR-CMP-S28, FR-CMP-S28-001 "Search for a Company", maxlength 50, placeholder "MID / Name of Business / Authoriser",
+copied from Fassbayar FR-CMP-S11-001, "verify on the first APH run"). Same case as FB CMP-117, already automated as the
+shared TC-COMP-059: linked to the APH sheet instead of a new test.
+
+| File / folder | Change |
+|---|---|
+| `common/tests/allCompanies/companyDetails.spec.ts` | Changed: TC-COMP-059 comment names APH CMP-117 too |
+| `common/testdata/sheetTests.ts` | Changed: TC-COMP-059 in the APH list |
+| `report-notes/uat-aph/sheet_links.json` (local) | Changed: TC-COMP-059 -> TC-APH-BP-CMP-117 row 119 |
+
+**Run (APH 09:15):** pass: maxlength 50 and the placeholder match the Field Registry (verified on APH), 51 typed -> 50
+kept, blank search "No record found" with no error page (finding), TD-07 MID 202610011060002 found. Row 119 written
+locally and through Excel Online, read back online (B = TC-COMP-059, T = Pass).
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-APH'; npx playwright test -g "Switch Company search: blank, max length and a valid search"
+```
+
+### 2026-12-08 16:55: TC-COMP-098 duplicate Host Swing Priority in one Add a Company form (APH, not a sheet case)
+
+**Why:** the QA Lead's question on "Bunga Raya 261208101104"; Derrick asked for the result in the Test Execution Report
+format, detailed, no workbook sync.
+
+| File / folder | Change |
+|---|---|
+| `common/tests/allCompanies/addCompanyDuplicates.spec.ts` | New: TC-COMP-098 (APH only: form.hostSwingPriorityRequired). Run 1: HLB + UOB Retail MIDs on priority 1; Run 2: TC-COMP-509's 12 MID rows (7 Retail rows on priority 1). Each: rows and priorities recorded, Submit, expects "Duplicate Host Swing Priority in form" and no Review; if Review opens, each MID's priority read from it, Back (never Confirm). Form filling retried once on a fresh form |
+
+**Run (APH 16:47, WORKBOOK_SYNC=false):** Fail: both runs show no message and Review & Confirm opens. Report copy:
+`Downloads/APH_Test_Execution_Report_Host_Swing_Priority_2026-12-08.html`.
+
+**How to run / check**
+```powershell
+$env:WORKBOOK_SYNC='false'; $env:ENV_NAME='UAT-APH'; npx playwright test -g "Duplicate Host Swing Priority in one Add a Company form" --workers=1
+```
+
+### 2026-12-08 16:45: Dry run: duplicate Host Swing Priority on APH Add a Company (Cher Lynn, Bunga Raya 261208101104)
+
+**Why:** the QA Lead asked whether merchant "Bunga Raya 261208101104" (APH, no duplicate-priority error) came from
+create or edit. It was created by TC-COMP-509 at 10:11 through Add a Company, never edited. The same form entry was
+repeated as a dry run to show the portal's answer at Submit.
+
+| File / folder | Change |
+|---|---|
+| `explore/scan/hostSwingDuplicate.scan.ts`, `.gitignore` | New: TC-COMP-509's 12 MID rows (Host Swing Priority 1 on the 7 Retail rows), Submit only, Confirm never clicked; rows, messages and screenshots saved |
+
+**Result (APH 16:37):** 7 MIDs with Host Swing Priority 1, no message after Submit, Review & Confirm opened (shows
+"Host Swing Priority : 1" on all 7). Shareable report: `Downloads/Host_Swing_Priority_Duplicate_APH_2026-12-08.html`.
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-APH'; npx playwright test --config explore/scan/scan.config.ts hostSwingDuplicate
+```
 
 ### 2026-12-08 16:40: reports/ folder: 8 Dec Test Execution Reports (APH, FassBayar) and Test Summary pushed
 

@@ -3,7 +3,8 @@ import { testCase } from '../../utils/testCase';
 import { sheetTestsFor } from '../../testdata/sheetTests';
 import { loginAs } from '../../flows/loginFlow';
 import { hostsFor, ENV_NAME, PORTAL_PROFILE } from '../../../portals.config';
-import { createCompanyForHost, withExtraMid } from '../../creation/hostCompanyData';
+import { createCompanyForHost, withExtraMid, tenDigitMid, type QrSchemeKey } from '../../creation/hostCompanyData';
+import { MAYBANK_AMEX_MID } from '../../hosts';
 import type { NewHostCompany } from '../../creation/hostCompanyData';
 import type { AddCompanyFormPage } from '../../pages/AddCompanyFormPage';
 import { markedScreenshot } from '../../utils/screenMarks';
@@ -136,6 +137,118 @@ test.describe('Add a Company - duplicates in one form (shared)', () => {
           if (review) await form.backButton.click().catch(() => {});
           expect.soft(shown, `${run.name}: "${run.expected}" shown (portal showed ${messages.length ? messages.map((m) => `"${m}"`).join(', ') : 'no message'})`).toBe(true);
           expect.soft(review, `${run.name}: not saved (stays on the form)`).toBe(false);
+        });
+      }
+    }
+  );
+
+  // Duplicate Host Swing Priority in one form (APH: form.hostSwingPriorityRequired). Not a sheet case: asked by the QA Lead
+  // (8 Dec 2026) after merchant "Bunga Raya 261208101104" (TC-COMP-509, Add a Company) was saved with the same priority on
+  // 7 MIDs. The APH page script has a "Duplicate Host Swing Priority in form" check across the MID rows. Submit only:
+  // Confirm is NEVER clicked, nothing is created.
+  //   Run 1: two Retail MIDs (Hong Leong Bank, UOB), Host Swing Priority 1 on both
+  //   Run 2: the 12 MID rows of TC-COMP-509 (one per host), Host Swing Priority 1 on every row that shows the box (Retail rows)
+  test(
+    'Duplicate Host Swing Priority in one Add a Company form is rejected',
+    testCase({ id: 'TC-COMP-098', module: MODULE, priority: 'Medium', gaps: [{
+      description: 'Not a case of the baseline sheet (asked by the QA Lead, 8 Dec 2026). Confirm is never clicked: when the duplicate is not stopped at Submit, the server answer at Confirm is not checked (it would create a company).',
+      impact: 'A server-side check at Confirm (if any) is not seen; Bunga Raya 261208101104 shows the company does save.'
+    }] }),
+    async ({ loginPage, consolePage, homePage, addCompanyFormPage: form }) => {
+      test.skip(!PORTAL_PROFILE.form.hostSwingPriorityRequired, `${PORTAL_PROFILE.name} has no Host Swing Priority on the MID row (portals.config.ts form.hostSwingPriorityRequired)`);
+      test.setTimeout(20 * 60_000);
+      const HSP_DUP = 'Duplicate Host Swing Priority in form';
+      const runs: { label: string; name: string; data: () => NewHostCompany }[] = [
+        {
+          label: 'Run 1',
+          name: 'two Retail MIDs (Hong Leong Bank, UOB) with Host Swing Priority 1',
+          data: () => withExtraMid({ ...createCompanyForHost(host('HLB')), cardSchemes: ['HLB VISA', 'HLB MASTERCARD'], paymentTypes: ['retail'], hostSwingPriority: 1 },
+            { host: host('UOB'), cardSchemes: ['UOB VISA', 'UOB Mastercard'], paymentTypes: ['retail'] })
+        },
+        {
+          label: 'Run 2',
+          name: 'the 12 MID rows of TC-COMP-509 (as Bunga Raya 261208101104), Host Swing Priority 1 on every Retail row',
+          data: () => {
+            let d: NewHostCompany = { ...createCompanyForHost(host('ACS')), cardSchemes: host('ACS').cardSchemes, paymentTypes: ['retail', 'qr'], hostSwingPriority: 1 };
+            const add = (row: Parameters<typeof withExtraMid>[1]) => { d = withExtraMid(d, row); };
+            add({ host: host('ACS'), cardSchemes: [], paymentTypes: ['member'] });
+            add({ host: host('AMB'), cardSchemes: ['AmBank VISA', 'AmBank Mastercard'], paymentTypes: ['retail', 'myDebit'] });
+            add({ host: host('HLB'), cardSchemes: ['HLB VISA', 'HLB MASTERCARD'], paymentTypes: ['retail'] });
+            add({ host: host('MBB'), cardSchemes: ['MBB VISA', 'MBB Mastercard', 'JCB', 'UPI'], paymentTypes: ['retail'] });
+            add({ host: host('MBB'), mid: tenDigitMid(d), midPattern: MAYBANK_AMEX_MID, cardSchemes: ['MBB AMEX'], paymentTypes: ['amex'] });
+            add({ host: host('GP'), cardSchemes: ['VISA', 'MasterCard'], paymentTypes: ['retail'] });
+            add({ host: host('GP'), cardSchemes: PORTAL_PROFILE.form.gpSecondMidCardSchemes ?? ['VISA', 'MasterCard'], paymentTypes: ['ipp'] });
+            add({ host: host('UOB'), cardSchemes: ['UOB VISA', 'UOB Mastercard'], paymentTypes: ['retail'] });
+            add({ host: host('TPA'), cardSchemes: host('TPA').cardSchemes, paymentTypes: ['tpa', 'preAuth', 'cashOut'] });
+            add({ host: host('CIMB'), cardSchemes: ['CIMB VISA', 'CIMB Mastercard'], paymentTypes: ['retail'] });
+            add({ host: host('FP'), cardSchemes: [], paymentTypes: ['fasspayWallet'], qrSchemes: ['duitNow', 'tng', 'boost', 'grabpay'] as QrSchemeKey[] });
+            return d;
+          }
+        }
+      ];
+
+      await loginAs({ loginPage, consolePage });
+      await homePage.openAllCompanies();
+      for (const run of runs) {
+        await test.step(`${run.label}: ${run.name}: "${HSP_DUP}", not submitted`, async () => {
+          const data = run.data();
+          await test.step('Open All Companies > Add a Company; fill Business / Authoriser details and every MID row', async () => {
+            // the card scheme list can miss a pick right after the provider changes (8 Dec 2026): one more try on a fresh form
+            for (let attempt = 1; ; attempt++) {
+              try {
+                await form.page.goto('/company/register', { waitUntil: 'domcontentloaded', timeout: 90_000 });
+                await form.open();
+                await form.fillCompany(data);
+                await form.fillExtraMids(data);
+                break;
+              } catch (e) {
+                if (attempt >= 2) throw e;
+                test.info().annotations.push({ type: 'info', description: `${run.label}: filling the form failed once (${String(e).split(/\r?\n/)[0].slice(0, 120)}); filled again on a fresh form` });
+              }
+            }
+          });
+          // every row as the form holds it: provider, payment types, Host Swing Priority (box shown only with Retail)
+          const rows = (await form.page.locator('#step1 [id^="paymentOption"]').evaluateAll((els) => els.map((el) => {
+            const sel = el.querySelector('select[name^="serviceProvider"]') as HTMLSelectElement | null;
+            const hsp = el.querySelector('input[name^="hostSwingPriority"]') as HTMLInputElement | null;
+            const mid = (el.querySelector('input[name^="mid"]') as HTMLInputElement | null)?.value ?? '';
+            const types = Array.from(el.querySelectorAll('input[type=checkbox]:checked')).map((c) => (c as HTMLInputElement).name.replace(/Checkbox\d+$/, '')).filter((t) => !/QR$/.test(t));
+            return { id: el.id, mid, host: sel?.selectedOptions[0]?.text ?? '', types: types.join(' + '), hsp: hsp && (hsp as HTMLElement).offsetWidth > 0 ? hsp.value : '' };
+          }))).filter((r) => r.mid);
+          const withHsp = rows.filter((r) => r.hsp);
+          await test.step(`Host Swing Priority entered: ${withHsp.map((r) => `${r.host} = ${r.hsp}`).join(', ')}`, async () => {
+            for (const r of rows) test.info().annotations.push({ type: 'info', description: `${run.label}: MID ${r.mid} ${r.host} (${r.types}): Host Swing Priority ${r.hsp || '(no box for this payment type)'}` });
+            await form.page.locator(`#step1 #${withHsp[0]?.id ?? 'paymentOption0'}`).scrollIntoViewIfNeeded();
+            await shot(form, `${run.label}: ${withHsp.length} MIDs with Host Swing Priority ${[...new Set(withHsp.map((r) => r.hsp))].join(' / ')}: ${withHsp.map((r) => r.host).join(', ')}`);
+            expect(withHsp.length, 'at least two MIDs with a Host Swing Priority').toBeGreaterThan(1);
+            expect(new Set(withHsp.map((r) => r.hsp)).size, 'the same Host Swing Priority on those MIDs').toBe(1);
+          });
+          await test.step(`Submit: "${HSP_DUP}" on the MID rows; the form is not submitted (Review & Confirm must not open)`, async () => {
+            const { messages, review } = await submitAndRead(form);
+            const hspErrors = await form.page.locator('#step1 [id^="hostSwingPriority"][id$="Error"]').evaluateAll((es) =>
+              es.filter((e) => (e as HTMLElement).offsetWidth > 0).map((e) => (e.textContent ?? '').trim()).filter(Boolean));
+            const shown = messages.includes(HSP_DUP) || hspErrors.includes(HSP_DUP);
+            const portalSaid = messages.length ? messages.map((m) => `"${m}"`).join(', ') : 'no message';
+            const failures = [
+              ...(shown ? [] : [`expected "${HSP_DUP}", portal showed ${portalSaid}`]),
+              ...(review ? [`Review & Confirm opened with ${withHsp.length} MIDs on the same Host Swing Priority (Confirm would save them; not clicked)`] : [])
+            ];
+            if (review) {
+              // the review lists each MID with its Host Swing Priority
+              const reviewText = (await form.step2.innerText()).replace(/\s+/g, ' ');
+              for (const r of withHsp) {
+                const m = reviewText.match(new RegExp(`Merchant ID \\(MID\\)\\s*:\\s*${r.mid}.*?Host Swing Priority\\s*:\\s*(\\d+)`));
+                test.info().annotations.push({ type: 'info', description: `${run.label} Review & Confirm: MID ${r.mid} (${r.host}) Host Swing Priority : ${m?.[1] ?? '?'}` });
+              }
+            }
+            await shot(form, `${run.label} > Submit: ${portalSaid}${review ? ' - REVIEW & CONFIRM OPENED' : ''}`, failures);
+            if (review) {
+              await form.backButton.click().catch(() => {});   // never Confirm
+              await form.page.waitForTimeout(1500);
+            }
+            expect.soft(shown, `${run.label}: "${HSP_DUP}" shown (portal showed ${portalSaid})`).toBe(true);
+            expect.soft(review, `${run.label}: not submitted (Review & Confirm must not open)`).toBe(false);
+          });
         });
       }
     }

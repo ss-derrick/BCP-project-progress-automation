@@ -523,7 +523,8 @@ test.describe('All Companies > Company Details', { tag: '@company-details' }, ()
     }
   );
 
-  // Baseline TC-FB-BP-CMP-117 (Fassbayar only). Switch Company (Search Results) search box: blank, max length 50, valid search.
+  // Baseline TC-FB-BP-CMP-117 and TC-APH-BP-CMP-117 (APH added 7 Dec 2026, OQ-APH-34: SCR-CMP-S28 / FR-CMP-S28-001, copied from
+  // Fassbayar FR-CMP-S11-001). Switch Company (Search Results) search box: blank, max length 50, valid search.
   test(
     'Switch Company search: blank, max length and a valid search',
     testCase({ id: 'TC-COMP-059', module: MODULE, priority: 'Low' }),

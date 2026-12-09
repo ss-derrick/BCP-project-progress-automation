@@ -89,3 +89,4 @@ __pycache__/
 /explore/scan/results/ndpsPreAuth-*
 /explore/scan/results/preAuthDetails-*
 /explore/scan/results/searchStandard-*
+/explore/scan/results/hostSwingDuplicate-*
