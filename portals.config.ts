@@ -226,6 +226,15 @@ export interface AuthRules {
 }
 
 // Manage Mobile Users (explore/scan/mobileUsers.scan.ts 26 Nov 2026 + each workbook's Test Data sheet)
+// Manage Mobile Users > Terminal Summary (All Terminals, /terminal; baseline TRM-001 / 002, both sheets SCR-TRM-S01).
+// Kai Wen 9 Dec 2026, from the dry run explore/scan/terminals.scan.ts. Columns differ: APH adds Fassbayar Sync History.
+export interface TerminalRules {
+  screen: string;                    // Field Registry screen ID
+  statuses: string[];                // Status filter options (sheet: Select One / Active / Available / Deleted)
+  columns: string[];                 // listing columns, in order
+  syncHistory: boolean;              // "Fassbayar Sync History" column with "View Sync History >>" (APH, SSR-496)
+}
+
 export interface MobileUserRules {
   sheetCases: string[];              // MU case numbers in this portal's sheet (APH: no 009; Fassbayar: no 011, 020, 022)
   refCompany: { name: string; mid: string };   // TD-06 reference company: READ ONLY (lists, details, forms never saved)
@@ -259,6 +268,8 @@ export interface CompanyValidationRules {
 export interface CrossCuttingRules {
   listings: { name: string; path: string; grouped?: boolean }[];   // grouped: one entry spans several records (rows not counted)
   urlOnly: string[];
+  // XCUT-007 (9 Dec 2026): CSV upload screens of the sheet (file input #realupload, "Upload" link)
+  uploadScreens: { name: string; path: string }[];
 }
 
 export interface PortalProfile {
@@ -278,6 +289,7 @@ export interface PortalProfile {
   home: HomeRules;
   auth: AuthRules;
   mobileUsers: MobileUserRules;
+  terminals: TerminalRules;
   crossCutting: CrossCuttingRules;
   features: {
     sstTin: boolean;          // SST / TIN / bank / MCC / references / DBA fields on Add a Company
@@ -430,7 +442,12 @@ export const portals: Record<Portal, PortalProfile> = {
         { name: 'All Card Brand Settings', path: '/admin/getCardBrandList', grouped: true }
       ],
       // Screen Index screens in no menu / left panel / Home Quicklink (APH sheet XCUT-004 remarks, OQ-APH-09)
-      urlOnly: ['/mobileUser/bulkupload', '/reader/replacement', '/reader/getReplacementReport', '/fasstap/list']
+      urlOnly: ['/mobileUser/bulkupload', '/reader/replacement', '/reader/getReplacementReport', '/fasstap/list'],
+      // APH sheet XCUT-007: SCR-CMP-S03, SCR-TRM-S02, SCR-RDR-S07, SCR-MU-S13
+      uploadScreens: [
+        { name: 'Bulk Company Upload', path: '/company/bulkupload' }, { name: 'Register New Terminal', path: '/terminal/register' },
+        { name: 'Register New Readers', path: '/reader/register' }, { name: 'Bulk Mobile User Upload', path: '/mobileUser/bulkupload' }
+      ]
     },
     companyScreens: {
       // SCR-CMP-S04
@@ -478,6 +495,10 @@ export const portals: Record<Portal, PortalProfile> = {
       workCompany: { name: 'testcreate888', mid: '202610011060002' },           // Test Data TD-07
       quicklinks: ['Mobile User Summary', 'Add a Mobile User', 'Terminal Summary', 'Register New Terminal'],
       failover: true, counterNo: false, fasstap: false, contactMandatoryOnEdit: true
+    },
+    terminals: {   // Terminal Summary, APH sheet TRM-001 / 002 (dry run 9 Dec 2026)
+      screen: 'SCR-TRM-S01', statuses: ['Select One', 'Active', 'Available', 'Deleted'],
+      columns: ['TID', 'Status', 'Mobile User ID', 'MID(Business Name)', 'Created Date', 'Quicklink', 'Fassbayar Sync History'], syncHistory: true
     },
     home: {
       dailySnapshot: false, headerCases: true, quicklinkCase: true, quicklinkId: 'TC-HOME-002',   // APH sheet: HOME-003..005
@@ -675,7 +696,13 @@ export const portals: Record<Portal, PortalProfile> = {
         { name: 'All Card Brand Settings', path: '/admin/getCardBrandList', grouped: true }
       ],
       // Fassbayar: Replace Readers, Replacement Report and Fasstap Summary are Home Quicklinks; Bulk Mobile User Upload not seen
-      urlOnly: ['/mobileUser/bulkupload']
+      urlOnly: ['/mobileUser/bulkupload'],
+      // FassBayar sheet XCUT-007: SCR-CMP-S03, SCR-TRM-S02, SCR-RDR-S02 (CSV); SCR-CMP-S09 Upload Company Logo is an
+      // image upload after picking companies: its .txt refusal is TC-COMP-087, not repeated here
+      uploadScreens: [
+        { name: 'Bulk Company Upload (Create)', path: '/company/bulkupload' }, { name: 'Register New Terminal', path: '/terminal/register' },
+        { name: 'Register New Readers', path: '/reader/register' }
+      ]
     },
     companyScreens: {
       // SCR-CMP-S12
@@ -725,6 +752,10 @@ export const portals: Record<Portal, PortalProfile> = {
       workCompany: { name: 'TEST COMPANY AUTOMATION 1', mid: '098821328347823' },  // Test Data TD-07 (no Available TID on 26 Nov)
       quicklinks: ['Mobile User Summary', 'Add a Mobile User', 'Terminal Summary', 'Register New Terminal'],
       failover: false, counterNo: true, fasstap: true, contactMandatoryOnEdit: false
+    },
+    terminals: {   // Terminal Summary, Fassbayar sheet TRM-001 / 002 (no Sync History column in the sheet)
+      screen: 'SCR-TRM-S01', statuses: ['Select One', 'Active', 'Available', 'Deleted'],
+      columns: ['TID', 'Status', 'Mobile User ID', 'MID(Business Name)', 'Created Date', 'Quicklink'], syncHistory: false
     },
     home: {
       dailySnapshot: true, headerCases: false, quicklinkCase: true, quicklinkId: 'TC-HOME-006',   // Fassbayar sheet: HOME-001..003

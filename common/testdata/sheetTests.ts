@@ -31,6 +31,8 @@ export const SHEET_TESTS: Record<string, string[]> = {
     'TC-TRX-001', 'TC-TRX-002', 'TC-TRX-003', 'TC-TRX-004', 'TC-TRX-005', 'TC-TRX-006', 'TC-TRX-007', 'TC-TRX-008',
     'TC-TRX-009', 'TC-TRX-010', 'TC-TRX-011', 'TC-TRX-012', 'TC-TRX-013', 'TC-TRX-014', 'TC-TRX-015', 'TC-TRX-016',
     'TC-TRX-017',
+    'TC-XCUT-005', 'TC-XCUT-006', 'TC-XCUT-007', 'TC-XCUT-008',
+    'TC-TRM-001', 'TC-TRM-002',
   ],
   'UAT-FASSBAYAR': [
     'TC-ADM-001', 'TC-ADM-002', 'TC-ADM-003', 'TC-ADM-004', 'TC-ADM-005', 'TC-ADM-006', 'TC-ADM-007', 'TC-ADM-008',
@@ -62,6 +64,8 @@ export const SHEET_TESTS: Record<string, string[]> = {
     'TC-RDR-015', 'TC-RDR-016', 'TC-RDR-017', 'TC-TRX-001', 'TC-TRX-002', 'TC-TRX-003', 'TC-TRX-004', 'TC-TRX-005',
     'TC-TRX-006', 'TC-TRX-007', 'TC-TRX-008', 'TC-TRX-009', 'TC-TRX-010', 'TC-TRX-011', 'TC-TRX-012', 'TC-TRX-013',
     'TC-TRX-014', 'TC-TRX-015', 'TC-TRX-016', 'TC-TRX-017',
+    'TC-XCUT-005', 'TC-XCUT-006', 'TC-XCUT-007', 'TC-XCUT-008',
+    'TC-TRM-001', 'TC-TRM-002',
   ],
 };
 

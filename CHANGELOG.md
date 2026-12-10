@@ -33,15 +33,22 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
-- [2026-12-09 08:59: APH CMP-122 / CMP-123 duplicate Host Swing Priority (Add a Company, Add a Parent Company, Edit Company): TC-COMP-105 / 106](#2026-12-09-0859-aph-cmp-122--cmp-123-duplicate-host-swing-priority-add-a-company-add-a-parent-company-edit-company-tc-comp-105--106)
-- [2026-12-09 08:47: FB CMP-020 (AEON360 MID: only Superks, DBA / card scheme / CVM hidden): TC-COMP-104 as a human-action case](#2026-12-09-0847-fb-cmp-020-aeon360-mid-only-superks-dba--card-scheme--cvm-hidden-tc-comp-104-as-a-human-action-case)
+- [2026-12-10 01:28: Pulled Kai Wen b9271c3 (TRM-001 / 002 Terminal Summary, XCUT-005..008 security / browsers) without the workbook-sync files](#2026-12-10-0128-pulled-kai-wen-b9271c3-trm-001--002-terminal-summary-xcut-005008-security--browsers-without-the-workbook-sync-files)
+- [2026-12-09 17:25: Merge Derrick 11f3787: APH CMP-122/123 Host Swing Priority, FB CMP-010..024, MU / RDR / ADM Search Standard (TC-COMP-099..106, MU-030/031, RDR-017, ADM-031..033)](#-2026-12-09-1725-merge-derrick-11f3787-aph-cmp-122123-host-swing-priority-fb-cmp-010024-mu--rdr--adm-search-standard-tc-comp-099106-mu-030031-rdr-017-adm-031033)
 - [2026-12-09 16:31: ADM_ALLOW_UAT_CHANGES=true turned on in local .env](#2026-12-09-1631-adm_allow_uat_changestrue-turned-on-in-local-env)
 - [2026-12-09 16:30: FB CMP-010 / 013 / 017 / 019 / 021 / 022 / 024 (Add a Company - MID & host, AEON360 / Superks): TC-COMP-014 / 015 extended, TC-COMP-099..103](#2026-12-09-1630-fb-cmp-010--013--017--019--021--022--024-add-a-company---mid--host-aeon360--superks-tc-comp-014--015-extended-tc-comp-099103)
+- [2026-12-09 16:29: TC-TRM-001 / 002 Terminal Summary (page, searches) in common/tests/manageMobileUsers/](#2026-12-09-1629-tc-trm-001--002-terminal-summary-page-searches-in-commontestsmanagemobileusers)
+- [2026-12-09 16:01: Fassbayar dry run + run of XCUT-005 ... 007; security scan uses each sheet's URLs](#2026-12-09-1601-fassbayar-dry-run--run-of-xcut-005--007-security-scan-uses-each-sheets-urls)
+- [2026-12-09 15:50: Dry run of CMP-122 / CMP-123 (duplicate Host Swing Priority): read-only scan](#2026-12-09-1550-dry-run-of-cmp-122--cmp-123-duplicate-host-swing-priority-read-only-scan)
+- [2026-12-09 14:28: TC-XCUT-005 ... 008 (protected pages, CSRF, bad uploads, Chrome / Edge) in common/tests/crossCutting/](#2026-12-09-1428-tc-xcut-005--008-protected-pages-csrf-bad-uploads-chrome--edge-in-commontestscrosscutting)
 - [2026-12-09 14:25: Search Standard on Administrator lists, APH ADM-030..032 / FB ADM-031..033: TC-ADM-031 / 032 / 033](#2026-12-09-1425-search-standard-on-administrator-lists-aph-adm-030032--fb-adm-031033-tc-adm-031--032--033)
+- [2026-12-09 14:18: Dry run of XCUT-005 ... 008 (security, browsers): read-only scan](#2026-12-09-1418-dry-run-of-xcut-005--008-security-browsers-read-only-scan)
 - [2026-12-09 11:50: Search Standard on Reader Summary, APH + FB RDR-017: TC-RDR-017 (in readers.spec.ts); MU tests: every check its own screenshot](#2026-12-09-1150-search-standard-on-reader-summary-aph--fb-rdr-017-tc-rdr-017-in-readersspects-mu-tests-every-check-its-own-screenshot)
 - [2026-12-09 10:10: Search Standard on Manage Mobile Users, APH + FB MU-030 / 031: TC-MU-030 / 031; shared runner searchStandardListing.ts](#2026-12-09-1010-search-standard-on-manage-mobile-users-aph--fb-mu-030--031-tc-mu-030--031-shared-runner-searchstandardlistingts)
 - [2026-12-09 09:45: Pulled Kai Wen 8c827f1 (Credit Settlements STL-003..015, Transactions TXN-020, team mailbox) without the workbook-sync files](#2026-12-09-0945-pulled-kai-wen-8c827f1-credit-settlements-stl-003015-transactions-txn-020-team-mailbox-without-the-workbook-sync-files)
 - [2026-12-09 09:20: APH CMP-117 Switch Company search field validation linked to TC-COMP-059 (APH pass)](#2026-12-09-0920-aph-cmp-117-switch-company-search-field-validation-linked-to-tc-comp-059-aph-pass)
+- [2026-12-09 08:59: APH CMP-122 / CMP-123 duplicate Host Swing Priority (Add a Company, Add a Parent Company, Edit Company): TC-COMP-105 / 106](#2026-12-09-0859-aph-cmp-122--cmp-123-duplicate-host-swing-priority-add-a-company-add-a-parent-company-edit-company-tc-comp-105--106)
+- [2026-12-09 08:47: FB CMP-020 (AEON360 MID: only Superks, DBA / card scheme / CVM hidden): TC-COMP-104 as a human-action case](#2026-12-09-0847-fb-cmp-020-aeon360-mid-only-superks-dba--card-scheme--cvm-hidden-tc-comp-104-as-a-human-action-case)
 - [2026-12-08 16:57: Merge Derrick e732422: Company Logo, duplicates in one form, Pre-auth / NDPS, parent HAR, Search Standard (TC-COMP-086 ... 097)](#2026-12-08-1657-merge-derrick-e732422-company-logo-duplicates-in-one-form-pre-auth--ndps-parent-har-search-standard-tc-comp-086--097)
 - [2026-12-08 16:55: TC-COMP-098 duplicate Host Swing Priority in one Add a Company form (APH, not a sheet case)](#2026-12-08-1655-tc-comp-098-duplicate-host-swing-priority-in-one-add-a-company-form-aph-not-a-sheet-case)
 - [2026-12-08 16:45: Dry run: duplicate Host Swing Priority on APH Add a Company (Cher Lynn, Bunga Raya 261208101104)](#2026-12-08-1645-dry-run-duplicate-host-swing-priority-on-aph-add-a-company-cher-lynn-bunga-raya-261208101104)
@@ -69,16 +76,42 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-12-04 15:52: TC-COMP-509 on Fassbayar: second Global Payment MID uses HSBC VISA / HSBC Mastercard (follow the portal)](#2026-12-04-1552-tc-comp-509-on-fassbayar-second-global-payment-mid-uses-hsbc-visa--hsbc-mastercard-follow-the-portal)
 - [2026-12-04 15:14: Fassbayar Add a Company fixes: TPA scheme name, exact card scheme pick, DBA on Review (TC-COMP-503 / 508 / 509)](#2026-12-04-1514-fassbayar-add-a-company-fixes-tpa-scheme-name-exact-card-scheme-pick-dba-on-review-tc-comp-503--508--509)
 - [2026-12-03 14:30: Pulled Kai Wen 7f00dbf (TC-COMP-514..520) without the workbook-sync files](#2026-12-03-1430-pulled-kai-wen-7f00dbf-tc-comp-514520-without-the-workbook-sync-files)
+- [2026-12-03 14:20: docs/workbook-sync.md (how a run reaches the online baseline Excel)](#2026-12-03-1420-docsworkbook-syncmd-how-a-run-reaches-the-online-baseline-excel)
+- [2026-12-03 11:46: TC-COMP-517..520 (CMP-111 / 112 Edit Parent validation, CMP-115 / 116 parent Suspend / Reinstate form validation)](#2026-12-03-1146-tc-comp-517520-cmp-111--112-edit-parent-validation-cmp-115--116-parent-suspend--reinstate-form-validation)
+- [2026-12-03 11:11: TC-COMP-514 / 515 / 516 (CMP-107 parent search fields, CMP-108 parent mandatory fields, CMP-109 parent field format and length)](#2026-12-03-1111-tc-comp-514--515--516-cmp-107-parent-search-fields-cmp-108-parent-mandatory-fields-cmp-109-parent-field-format-and-length)
 - [2026-12-03 11:10: Test Summary counts every test script (418), with an Excluded list](#2026-12-03-1110-test-summary-counts-every-test-script-418-with-an-excluded-list)
+- [2026-12-03 09:32: Merge Derrick's 3b48e1b (Parent / child company link and unlink, TC-COMP-080..085), no reporting files](#2026-12-03-0932-merge-derricks-3b48e1b-parent--child-company-link-and-unlink-tc-comp-080085-no-reporting-files)
+- [2026-12-03 09:30: Kai Wen's tests get their own ID block TC-COMP-500.. (were 080..093; Derrick's 3b48e1b uses 080..085)](#2026-12-03-0930-kai-wens-tests-get-their-own-id-block-tc-comp-500-were-080093-derricks-3b48e1b-uses-080085)
 - [2026-12-03 02:45: Excel Online sync: 4-hour limit, stale cell reads retried](#2026-12-03-0245-excel-online-sync-4-hour-limit-stale-cell-reads-retried)
 - [2026-12-03 00:55: Parent / child link and unlink CMP-085, 086, 087, 110, 113, 114 (both): TC-COMP-080..085](#2026-12-03-0055-parent--child-link-and-unlink-cmp-085-086-087-110-113-114-both-tc-comp-080085)
+- [2026-12-02 15:54: Merge Derrick's 79c26dd (Edit Company, Bulk Company Upload, CMP-102) without his report / workbook-sync removal](#2026-12-02-1554-merge-derricks-79c26dd-edit-company-bulk-company-upload-cmp-102-without-his-report--workbook-sync-removal)
+- [2026-12-02 15:52: Renumber TC-COMP-065..078 to 080..093 before merging Derrick 79c26dd (his 065..079 are published)](#2026-12-02-1552-renumber-tc-comp-065078-to-080093-before-merging-derrick-79c26dd-his-065079-are-published)
 - [2026-12-02 15:37: Bulk Company Upload CMP-072..076 (both) + FB Bulk Edit CMP-077 / 078: TC-COMP-073..079](#2026-12-02-1537-bulk-company-upload-cmp-072076-both--fb-bulk-edit-cmp-077--078-tc-comp-073079)
+- [2026-12-02 15:33: TC-COMP-077 / 078 (CMP-082 parent details + edit, CMP-083 suspend / reinstate a parent)](#2026-12-02-1533-tc-comp-077--078-cmp-082-parent-details--edit-cmp-083-suspend--reinstate-a-parent)
 - [2026-12-02 14:33: Company Summary search and filter field validation (CMP-102, both): TC-COMP-072](#2026-12-02-1433-company-summary-search-and-filter-field-validation-cmp-102-both-tc-comp-072)
+- [2026-12-02 14:32: TC-COMP-075 / 076 (CMP-080 Add a Parent Company, CMP-081 parent field rules)](#2026-12-02-1432-tc-comp-075--076-cmp-080-add-a-parent-company-cmp-081-parent-field-rules)
+- [2026-12-02 11:35: Workbook sync keeps the SharePoint properties (APH stuck on Sync pending)](#2026-12-02-1135-workbook-sync-keeps-the-sharepoint-properties-aph-stuck-on-sync-pending)
 - [2026-12-02 11:16: Edit Company CMP-061, 062, 063, 103 (both), APH 065 / 099, FB 064: TC-COMP-065..071](#2026-12-02-1116-edit-company-cmp-061-062-063-103-both-aph-065--099-fb-064-tc-comp-065071)
+- [2026-12-02 10:55: Add a Company create tests keep a Company Details screenshot (proof of creation)](#2026-12-02-1055-add-a-company-create-tests-keep-a-company-details-screenshot-proof-of-creation)
+- [2026-12-02 10:44: TC-COMP-074 (CMP-101 one company, a MID on every host); card-scheme picker retries a missed Enter](#2026-12-02-1044-tc-comp-074-cmp-101-one-company-a-mid-on-every-host-card-scheme-picker-retries-a-missed-enter)
 - [2026-12-02 10:36: Excel Online sync types values (no clipboard), Area-filter option, recovers from a covered Name Box](#2026-12-02-1036-excel-online-sync-types-values-no-clipboard-area-filter-option-recovers-from-a-covered-name-box)
+- [2026-12-02 10:00: TC-COMP-072 (CMP-027 same MID, other provider) and TC-COMP-073 (CMP-028 disabled MID)](#2026-12-02-1000-tc-comp-072-cmp-027-same-mid-other-provider-and-tc-comp-073-cmp-028-disabled-mid)
+- [2026-12-01 17:13: Workbook sync back to Kai Wen's pre-merge version (Derrick's Excel Online / self-healing sync taken out)](#2026-12-01-1713-workbook-sync-back-to-kai-wens-pre-merge-version-derricks-excel-online--self-healing-sync-taken-out)
+- [2026-12-01 16:14: Merged Derrick's 42b1f3e (Add a Company settings, Company Details actions, Excel Online sync); report kept as Kai Wen's; Kai Wen's TC-COMP-043..049 -> 065..071](#2026-12-01-1614-merged-derricks-42b1f3e-add-a-company-settings-company-details-actions-excel-online-sync-report-kept-as-kai-wens-kai-wens-tc-comp-043049---065071)
+- [2026-12-01 15:59: TC-COMP-048 (CMP-023 MID length) and TC-COMP-049 (CMP-025 MID row required fields)](#2026-12-01-1559-tc-comp-048-cmp-023-mid-length-and-tc-comp-049-cmp-025-mid-row-required-fields)
+- [2026-12-01 15:07: TC-COMP-045 / 046 / 047: Add a Company with UOB, TPA, CIMB (CMP-015 / 016 / 018)](#2026-12-01-1507-tc-comp-045--046--047-add-a-company-with-uob-tpa-cimb-cmp-015--016--018)
 - [2026-12-01 14:59: Add a Company settings CMP-041..044 (TC-COMP-061..064), FB CMP-050/052/053 linked; Excel Online paste verified](#2026-12-01-1459-add-a-company-settings-cmp-041044-tc-comp-061064-fb-cmp-050052053-linked-excel-online-paste-verified)
+- [2026-12-01 14:39: Company Details writes the Pre Auth payment type as "PreAuth" (TC-COMP-044)](#2026-12-01-1439-company-details-writes-the-pre-auth-payment-type-as-preauth-tc-comp-044)
+- [2026-12-01 14:33: TC-COMP-044 (CMP-012): 2 Hong Leong MIDs, Pre Auth with HLB MyDebit; form messages fail the Submit step](#2026-12-01-1433-tc-comp-044-cmp-012-2-hong-leong-mids-pre-auth-with-hlb-mydebit-form-messages-fail-the-submit-step)
+- [2026-12-01 13:57: TC-COMP-043 (CMP-011 AmBank) and TC-COMP-044 (CMP-012 Hong Leong Bank) Add a Company](#2026-12-01-1357-tc-comp-043-cmp-011-ambank-and-tc-comp-044-cmp-012-hong-leong-bank-add-a-company)
+- [2026-12-01 13:55: Dry run of CMP-011 (AmBank) and CMP-012 (Hong Leong Bank) Add a Company, no Confirm](#2026-12-01-1355-dry-run-of-cmp-011-ambank-and-cmp-012-hong-leong-bank-add-a-company-no-confirm)
+- [2026-12-01 11:45: TC-COMP-042 (CMP-007): Card Scheme default follows the portal (Kai Wen's decision)](#2026-12-01-1145-tc-comp-042-cmp-007-card-scheme-default-follows-the-portal-kai-wens-decision)
 - [2026-12-01 11:41: Excel Online sync (reaches SharePoint while a colleague has the workbook open); FB MCC test renumbered TC-COMP-060](#2026-12-01-1141-excel-online-sync-reaches-sharepoint-while-a-colleague-has-the-workbook-open-fb-mcc-test-renumbered-tc-comp-060)
+- [2026-12-01 11:28: TC-COMP-042 (CMP-007): Add a Company form vs the workbook's Field Registry (data-driven)](#2026-12-01-1128-tc-comp-042-cmp-007-add-a-company-form-vs-the-workbooks-field-registry-data-driven)
+- [2026-12-01 10:53: CMP-105 (TC-COMP-026) runs on test_automation_suspended; CMP-069 dry run of a suspended-authoriser login](#2026-12-01-1053-cmp-105-tc-comp-026-runs-on-testautomationsuspended-cmp-069-dry-run-of-a-suspended-authoriser-login)
 - [2026-12-01 10:05: Company Details CMP-046..058 (both portals) + FB CMP-117: TC-COMP-046..059](#2026-12-01-1005-company-details-cmp-046058-both-portals--fb-cmp-117-tc-comp-046059)
+- [2026-12-01 09:53: TC-XCUT-001 / 003 / 004 (pagination, page titles, navigation) in new common/tests/crossCutting/](#2026-12-01-0953-tc-xcut-001--003--004-pagination-page-titles-navigation-in-new-commontestscrosscutting)
+- [2026-12-01 09:32: Dry run of XCUT-001 / 003 / 004 (pagination, page titles, navigation): read-only scan](#2026-12-01-0932-dry-run-of-xcut-001--003--004-pagination-page-titles-navigation-read-only-scan)
 - [2026-12-01 00:25: FassBayar Add a Company field validation CMP-032..040: per-portal rules, TC-COMP-042..045](#2026-12-01-0025-fassbayar-add-a-company-field-validation-cmp-032040-per-portal-rules-tc-comp-042045)
 - [2026-11-30 23:28: FassBayar CMP-001, 003..006 run; FB sheet rules (no "Disabled", CSV injection), SSO list e-mailed](#2026-11-30-2328-fassbayar-cmp-001-003006-run-fb-sheet-rules-no-disabled-csv-injection-sso-list-e-mailed)
 - [2026-11-30 22:40: Human-action skips are written to the workbook as Blocked (with the reason)](#2026-11-30-2240-human-action-skips-are-written-to-the-workbook-as-blocked-with-the-reason)
@@ -148,8 +181,8 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-11-24 12:30: Summary warns when opened inside the zip or as a single file](#2026-11-24-1230-summary-warns-when-opened-inside-the-zip-or-as-a-single-file)
 - [2026-11-24 12:18: Company Summary fixes after the first Fassbayar run (labels, results on every page)](#2026-11-24-1218-company-summary-fixes-after-the-first-fassbayar-run-labels-results-on-every-page)
 - [2026-11-24 12:12: TC-COMP-007 / 008 check every expected result of CMP-001 / CMP-002](#2026-11-24-1212-tc-comp-007--008-check-every-expected-result-of-cmp-001--cmp-002)
-- [2026-11-24 11:48: Company Summary: page check (TC-COMP-007) and search by MID / name / authoriser (TC-COMP-008)](#2026-11-24-1148-company-summary-page-check-tc-comp-007-and-search-by-mid--name--authoriser-tc-comp-008)
 - [2026-11-24 12:00: Pushed to GitHub on branch readers-admin-report-highlights; local scan results ignored](#2026-11-24-1200-pushed-to-github-on-branch-readers-admin-report-highlights-local-scan-results-ignored)
+- [2026-11-24 11:48: Company Summary: page check (TC-COMP-007) and search by MID / name / authoriser (TC-COMP-008)](#2026-11-24-1148-company-summary-page-check-tc-comp-007-and-search-by-mid--name--authoriser-tc-comp-008)
 - [2026-11-24 11:25: Report: failed screens highlighted red in the screenshot flow; "starts failing here"](#2026-11-24-1125-report-failed-screens-highlighted-red-in-the-screenshot-flow-starts-failing-here)
 - [2026-11-24 11:10: TC-RDR-016: each kind of blank remarks tried separately](#2026-11-24-1110-tc-rdr-016-each-kind-of-blank-remarks-tried-separately)
 - [2026-11-24 10:55: TC-ADM-019: Fassbayar also has no Audit Trail date limit by design](#2026-11-24-1055-tc-adm-019-fassbayar-also-has-no-audit-trail-date-limit-by-design)
@@ -200,9 +233,9 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-11-19 14:41: Fassbayar pending batch shows "Settle Credit", same as APH (TC-CS-007)](#2026-11-19-1441-fassbayar-pending-batch-shows-settle-credit-same-as-aph-tc-cs-007)
 - [2026-11-19 14:25: Fassbayar test transaction is now Settled (TC-TRX-001)](#2026-11-19-1425-fassbayar-test-transaction-is-now-settled-tc-trx-001)
 - [2026-11-19 11:50: Full Test Execution Report is built again (tools/report-generator)](#2026-11-19-1150-full-test-execution-report-is-built-again-toolsreport-generator)
-- [2026-11-19: APH test transaction is now Settled (TC-TRX-001)](#2026-11-19-aph-test-transaction-is-now-settled-tc-trx-001)
 - [2026-11-19 10:52: Reporting and skipping from Derrick (auto Human Action / Gaps, per-portal summary, portal-only tests)](#2026-11-19-1052-reporting-and-skipping-from-derrick)
 - [2026-11-19 09:47: Add a Company validations from Derrick (card schemes, Fassbayar extras, random data)](#2026-11-19-0947-add-a-company-validations-from-derrick)
+- [2026-11-19: APH test transaction is now Settled (TC-TRX-001)](#2026-11-19-aph-test-transaction-is-now-settled-tc-trx-001)
 - [2026-11-18 17:09: New module: Manage Credit Settlements (from Derrick)](#2026-11-18-1709-new-module-manage-credit-settlements-from-derrick)
 - [2026-11-18 15:19: New Fassbayar-only module: Bill Payment Report](#2026-11-18-1519-new-fassbayar-only-module-bill-payment-report)
 - [2026-11-18 15:07: Automation accounts in .env](#2026-11-18-1507-automation-accounts-in-env)
@@ -213,55 +246,62 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ---
 
-### 2026-12-09 08:59: APH CMP-122 / CMP-123 duplicate Host Swing Priority (Add a Company, Add a Parent Company, Edit Company): TC-COMP-105 / 106
+### 2026-12-10 01:28: Pulled Kai Wen b9271c3 (TRM-001 / 002 Terminal Summary, XCUT-005..008 security / browsers) without the workbook-sync files
 
-**Why:** Derrick asked to automate APH TC-APH-BP-CMP-122 (row 124, area 3.3) and TC-APH-BP-CMP-123 (row 125, area 3.7), added by the QA Lead on 9 Dec: a duplicate Host Swing Priority must not be allowed on Add a Company, Add a Parent Company and Edit Company. Sheet tabs checked: Test Data TD-07 / TD-08, Field Registry FR-CMP-S02/S20/S05-029 and S05-072, Validation Rules regex_hostSwingPriority, Open Questions OQ-APH-35 (the check runs only in the browser, and the on-change check can mark the wrong row), Change Log v1.1 9 Dec. Read-only scans on 9 Dec found:
-- APH TD-07 (testcreate888) has one Retail MID only, so CMP-123 creates its own company with two Retail MIDs; TD-07 is not touched.
-- APH Add a Parent Company has no MID section, so step 5 of CMP-122 is recorded as a gap.
-- The live midCompanySettings.js is the same as the 30 Nov copy (Add and Edit share it).
+**Why:** Derrick asked to pull Kai Wen's latest code and merge it, without disturbing the local workbook auto-sync. Kai Wen's repo keeps the sync and report files tracked, and his `.gitignore` no longer ignores them, so they were kept out of this merge.
+
+| File | Change |
+|---|---|
+| merge commit | New from Kai Wen: `common/pages/TerminalsPage.ts`, `terminals.spec.ts` (TC-TRM-001 / 002), `securityBrowser.spec.ts` (TC-XCUT-005..008), `screenIndexUrls.ts`, `maliciousUploads.ts`, `portals.config.ts` additions, read-only scans (terminals, securityBrowser, hostSwingPriority), README line, his CHANGELOG entries |
+| `common/fixtures/base.ts` | Kept ours (the local-only `sheetExpected.ts` is loaded only when it is on the PC), plus his `terminalsPage` fixture |
+| `.gitignore` | Kept ours (sync / report files stay local only), plus his 4 new scan-results lines |
+| `common/testdata/sheetTests.ts` | Both sides: TC-XCUT-005..008 and TC-TRM-001 / 002 added to both lists |
+| `package.json`, `playwright.config.ts`, `common/utils/receiptRegistry.ts`, `reports/` | Kept ours (he dropped the optional loading of the local reporters / workbook tools, the `workbook:excel-login` script, and deleted `reports/`) |
+| `report-notes/*/sheet_links.json` (local) | Not tracked. His 6 new links per portal added. The APH rows of those 6 were corrected +2 to the online workbook (XCUT-005..008 = rows 270-273, TRM-001 / 002 = 156 / 157). Ours kept for ADM-031..033 (263-265, checked online) |
+| not changed | every local-only sync / report file (tools/workbook-results, tools/report-generator, common/reporters, sheetExpected.ts, workbook-sync.js, package-reports.js, report-notes registries): byte-identical to the backup taken before the merge |
+
+**How to run / check**
+```powershell
+npx tsc --noEmit
+npm run workbook:check   # Ready, Excel Online sync on
+```
+
+### 2026-12-09 17:25: Merge Derrick 11f3787: APH CMP-122/123 Host Swing Priority, FB CMP-010..024, MU / RDR / ADM Search Standard (TC-COMP-099..106, MU-030/031, RDR-017, ADM-031..033)
+
+**Why:** Kai Wen 9 Dec: Derrick pushed his latest code to GitHub main (11f3787, with 3a0158b and his merge dce5335 of our
+8c827f1); merge it into TRYOUTII without changing the agreed structure (structure map). Done in a scratch git worktree
+first (`git merge --no-commit origin/main` + our uncommitted work on top), checked, then copied in. Nothing committed.
+Left out, as in every earlier merge: his removal of the report / workbook-sync files (reporters, tools/, scripts,
+sheet_links, sheetExpected, docs/workbook-sync.md) and his edits that make them optional (`playwright.config.ts`,
+`base.ts`, `fieldRegistry.ts`, `receiptRegistry.ts`, `package.json` workbook:excel-login), his `reports/` folder
+(new top-level folder) and his CHANGELOG / README / .env.example edits. No test-ID clash (269 ids, `uniq -d` empty);
+his 21 code files are byte-for-byte his main (line endings aside). Backup of our uncommitted files before the merge:
+`%TEMP%/claude/.../scratchpad/tryoutii-uncommitted-before-derrick-11f3787/` (+ `uncommitted.patch`).
 
 | File / folder | Change |
 |---|---|
-| `common/utils/hostSwing.ts` | New: `HSP_DUP`, `hspRows()` (each shown priority box: row, MID, provider, value, message under it), `setHsp()` (types like a user, so the on-change check runs), `describeHsp()` |
-| `common/pages/AddCompanyFormPage.ts` | Changed: `fillExtraMids(data, firstRow = 1)`, so the first new row can start after the saved MIDs on Edit |
-| `common/tests/allCompanies/addCompanyDuplicates.spec.ts` | Changed: new **TC-COMP-105** (CMP-122, steps 1-5; step 3 creates 1 company); TC-COMP-098 now uses the shared `HSP_DUP` |
-| `common/tests/allCompanies/editCompany.spec.ts` | Changed: new **TC-COMP-106** (CMP-123, set-up + steps 1-4; creates 1 company and edits it) |
-| `common/testdata/sheetTests.ts`, `report-notes/uat-aph/sheet_links.json` (local) | Changed: TC-COMP-105 -> CMP-122 row 124, TC-COMP-106 -> CMP-123 row 125 |
-| `explore/scan/hostSwingScripts.scan.ts`, `explore/scan/parentMidProbe.scan.ts` | New: read-only scans (live page scripts, TD-07 MID rows, the MID section on Add a Parent Company) |
+| `common/tests/allCompanies/addCompany.spec.ts`, `addCompanyValidation.spec.ts`, `addCompanyDuplicates.spec.ts`, `editCompany.spec.ts`, `companyDetails.spec.ts`, `searchStandard.spec.ts` | His: TC-COMP-014 / 015 extended (FB CMP-013 / 019), new TC-COMP-099..104 (FB CMP-010 / 017 / 020..024), TC-COMP-105 / 106 (APH CMP-122 / 123 duplicate Host Swing Priority), TC-COMP-059 + APH CMP-117 |
+| `common/tests/manageMobileUsers/mobileUserSearch.spec.ts` | New (his): TC-MU-030 / 031 Search Standard |
+| `common/tests/manageReaders/readers.spec.ts` | His: + TC-RDR-017 Search Standard |
+| `common/tests/administrator/bankUsers.spec.ts`, `logs.spec.ts`, `planCodes.spec.ts` | His: + TC-ADM-031 / 032 / 033 Search Standard |
+| `common/pages/AddCompanyFormPage.ts`, `CompanyDetailsPage.ts` | His changes (PAYMENT_TYPE_LABELS + DuitNow Static QR, Superks, NDPS Wallet; form helpers) |
+| `common/utils/hostSwing.ts`, `common/utils/searchStandardListing.ts` | New (his): Host Swing helpers; shared Search Standard runner |
+| `explore/scan/hostSwingDuplicate`, `hostSwingScripts`, `muSearchBox`, `parentMidProbe`, `readerTotals` `.scan.ts` | New (his): read-only scans |
+| `common/testdata/sheetTests.ts` | His lists + our TC-XCUT-005..008, TC-TRM-001 / 002 |
+| `report-notes/uat-aph/sheet_links.json` (local) | + his 9 links: ADM-031..033 -> APH ADM-030..032 (261-263), COMP-059 -> CMP-117 (119), COMP-105 / 106 -> CMP-122 / 123 (124 / 125, his rows: not in our synced copy yet), MU-030 / 031 (152 / 153), RDR-017 (199). Needed: `sheetTestsFor()` reads this file first, without them his tests skip as "other portal only" |
+| `report-notes/uat-fassbayar/sheet_links.json` (local) | + his 16 links: ADM-031..033 (291-293), COMP-014 -> CMP-013 (34), 015 -> CMP-019 (40), 069 -> CMP-065 (82), 070 -> CMP-099 (115), 099 -> CMP-017 (38), 100 -> CMP-010 (31), 101 -> CMP-021 (42), 102 -> CMP-022 (43), 103 -> CMP-024 (45), 104 -> CMP-020 (41), MU-030 / 031 (164 / 165), RDR-017 (217); sheet ids / rows read from the synced workbooks |
+| `.gitignore` | + his `/explore/scan/results/hostSwingDuplicate-*` (his "local only" block for the report files NOT taken) |
 
-**Key code:**
-```ts
-// after Submit: the message must be under exactly the rows holding the duplicate, and Review & Confirm must not open
-const flagged = (await hspRows(page)).filter((r) => r.error === HSP_DUP).map((r) => r.n);
-await form.fillExtraMids({ ...base, extraMids: [added] }, 2);   // Edit: new row after the 2 saved MIDs
-```
+**Committed and pushed (10 Dec, Kai Wen's request):** `b96d970` on `main`, pushed to the private `kaiwen/main` (fast-forward from 8c827f1), with the 9 Dec TRM / XCUT work; `.env` and `test_summary.zip` not included.
 
-**How to run / check:**
-```bash
-WORKBOOK_SYNC=false ENV_NAME=UAT-APH npx playwright test common/tests/allCompanies/addCompanyDuplicates.spec.ts common/tests/allCompanies/editCompany.spec.ts --grep "duplicate Host Swing Priority is not allowed"
-```
+**Not run** (no UAT run asked). His new Add / Edit Company tests CREATE companies or press Submit / Confirm (TC-COMP-099,
+100, 101, 103, 104, 105, 106); read only: TC-COMP-102, MU-030 / 031, RDR-017, ADM-031..033: run them only with an explicit OK, one portal at a time.
 
-### 2026-12-09 08:47: FB CMP-020 (AEON360 MID: only Superks, DBA / card scheme / CVM hidden): TC-COMP-104 as a human-action case
-
-**Why:** Derrick asked for a test script for TC-FB-BP-CMP-020 (row 41) even though it can't be automated: "whatever need human action we dont have to run the code, just the test case need to be created ... we label it human action we put it under the human action table". Workbook Status = **N/A** for this human-action case (Derrick's call).
-
-| File / folder | Change |
-|---|---|
-| `common/tests/allCompanies/addCompany.spec.ts` | Changed: new **TC-COMP-104**. Runs only where the sheet links it; nothing is executed, it goes straight to the Human Action table with the tester steps |
-| `common/testdata/sheetTests.ts` | Changed: TC-COMP-104 added to the UAT-FASSBAYAR list |
-| `report-notes/uat-fassbayar/sheet_links.json` (local) | Changed: TC-COMP-104 -> TC-FB-BP-CMP-020, row 41 |
-| FassBayar workbook row 41 (Excel Online) | B = TC-COMP-104, T = **N/A**, U = human-action note, W / X / Y set |
-
-**Key code:**
-```ts
-inThisSheet('TC-COMP-104');
-humanAction('Add a Company > MID row: Service Provider = AEON360. Check: ... only Superks can be ticked. Tick Superks > Submit > Confirm ...');
-```
-
-**How to run / check:**
-```bash
-WORKBOOK_SYNC=false ENV_NAME=UAT-FASSBAYAR npx playwright test common/tests/allCompanies/addCompany.spec.ts --grep "AEON360 MID: only Superks"
-# -> 1 skipped, Human action items: 1 (execution-report-uat-fassbayar/test_execution_report.html)
+**How to run / check**
+```powershell
+npx tsc --noEmit
+git diff --name-only 8c827f1 origin/main      # his changed files
+# list only (inside the rerun script, never a bare --list):  Downloads/TRYOUTII-session-2026-12-08/rerun.sh
 ```
 
 ### 2026-12-09 16:31: ADM_ALLOW_UAT_CHANGES=true turned on in local .env
@@ -314,6 +354,158 @@ with "IPP cannot be a primary MID" (sheet / QA Lead 22 Nov: both companies save)
 $env:WORKBOOK_SYNC='false'; $env:ENV_NAME='UAT-Fassbayar'; npx playwright test -g "Add an OCBC company|First MID row can be IPP or QR|AEON360 MID|NDPS MID accepts 6" --workers=1
 ```
 
+### 2026-12-09 16:29: TC-TRM-001 / 002 Terminal Summary (page, searches) in common/tests/manageMobileUsers/
+
+**Why:** Kai Wen asked to dry run baseline **TRM-001 / TRM-002** (APH TC-APH-BP-TRM-001 / 002, rows 154-155; also in the Fassbayar sheet, TC-FB-BP-TRM-001 / 002, rows 166-167) on APH, then code them following the structure map. Dry run first with a read-only scan (4:22 PM), then one shared test file. Terminal Summary is under the Manage Mobile Users menu, so the spec goes in `common/tests/manageMobileUsers/`; the only portal difference (APH's Fassbayar Sync History column) is in `portals.config.ts`.
+
+| File / folder | Change |
+|---|---|
+| `explore/scan/terminals.scan.ts` | New: read-only dry run (page elements, Delete / Export / Sync History links read only, 5 searches) |
+| `common/pages/TerminalsPage.ts` | New: Terminal Summary page (extends `AdministratorPage`, menu `/mobileUser`): `open()`, `readRows()`, `filterBy()`, `searchTid()`, Delete / Sync History / Export locators. No method clicks Delete |
+| `common/tests/manageMobileUsers/terminals.spec.ts` | New: **TC-TRM-001** (Smoke) page vs Field Registry SCR-TRM-S01 + sheet Expected Result; **TC-TRM-002** (Smoke) searches by full TID, MID, Mobile User ID, Status = Available, Created Date range (values taken from the listing at run time) |
+| `portals.config.ts` | Added only: `TerminalRules` + `terminals` per portal (screen, statuses, columns, `syncHistory`: APH true) |
+| `common/fixtures/base.ts` | Added only: `terminalsPage` fixture |
+| `common/testdata/sheetTests.ts`, `report-notes/<env>/sheet_links.json` | TC-TRM-001 / 002 linked to both sheets' TRM-001 / 002 |
+| `.gitignore` | `/explore/scan/results/terminals-*` (real TIDs / MIDs) |
+
+**Dry run (UAT-APH, 9 Dec 4:22 PM):** All Terminals (`/terminal` -> `/terminal/list`), title "All Terminals \| Soft Space"; search box `#search` hint "Terminal ID" (TID only: a MID there finds nothing); filters `mid`, `muid`, `status` (Select One / Active / Available / Deleted), `from` / `to` read-only pickers, default 09 Sep 2026 - 09 Dec 2026 (today - 3 months); columns TID, Status, Mobile User ID, MID(Business Name), Created Date, Quicklink, Fassbayar Sync History; 103 terminals. Quicklink = Delete link `deleteItem?item=<id>` (none on Active terminals: "-"); "View Sync History >>" pop-up on every row; Export to CSV link `export`. Searches: TID 10029660 -> 2 rows (same TID on two companies), MID filter 1, Mobile User ID 3, Available 24 (all Available), 25 Nov 2026 -> 3 (all that day).
+
+**Run (rerun script, UAT-APH):** 4:27 PM both **pass**; TRM-001 again 4:28 PM after the Field Registry cache was filled (see note) **pass**. Finding: rows show status **"Active(New)"**, which the Status filter does not offer.
+
+**Follow-up 9 Dec 4:40 - 5:05 PM:** (1) read-only scan of all 103 APH terminals (scan now also reads every page and the Active filter): 70 Active(New), 9 Active, 24 Available; the Active filter returns 79 = both kinds; only Active(New) rows have a Delete link; Active(New) is in neither sheet. Finding text in the spec made exact. (2) Fassbayar via the rerun script 4:34 PM: TC-TRM-001 / 002 **fail**: Terminal Summary opens `/issue/generalError` "An error has occurred." (same as XCUT-001 / 004 on 1 Dec). (3) Results typed into both online workbooks (Excel Online): APH rows 156-157 Pass, Fassbayar rows 166-167 Fail (Automation ID, Status, Actual Result, Tester, Execution Date; Build left empty). (4) New read-only scan `explore/scan/terminalsError.scan.ts` (Fassbayar, 4:57 - 5:10 PM): `/terminal` -> 302 `/terminal/list` -> 302 `/issue/generalError` whenever the list holds the **Active** terminal created **23 Nov 2026**: TID 11111116, mobile user bnpldevtest1, MID 123131243243243-FP (Testing Solutions Sdn Bhd 123123). Available / Deleted lists, the last 7 days and every other single day load; Mobile User ID filter bnpldevtest1 alone fails. `.gitignore`: `/explore/scan/results/terminalsError-*`. (5) `explore/scan/terminalsErrorDemo.scan.ts` (5:07 PM): the same steps slowly in a visible browser with a yellow step banner and a screenshot per step (`test-results/scan/terminalsErrorDemo-uat-fassbayar/01..09.png`); run with `--headed`. Reproduced again 5:07 PM as automationfb.
+
+**Notes:**
+- Under the rerun script (`WORKBOOK_SYNC=false`) `fieldRegistry()` cannot find the workbook, so a screen not yet in `report-notes/<env>/field_registry.json` is skipped. SCR-TRM-S01 was exported into both caches by hand (`export_field_registry.py`, git-ignored files).
+- A plain `npx playwright test --list` rewrites `execution-report-uat-aph/test_execution_report.html` and `test_summary.html` (4:26 PM); both were put back from `Downloads/Test_Reports_2026-12-09.zip`. Use the rerun script, whose `--list` is inside its backup / restore.
+
+**Key code:**
+```ts
+// portals.config.ts (APH; Fassbayar the same without the last column, syncHistory: false)
+terminals: { screen: 'SCR-TRM-S01', statuses: ['Select One', 'Active', 'Available', 'Deleted'],
+  columns: ['TID', 'Status', 'Mobile User ID', 'MID(Business Name)', 'Created Date', 'Quicklink', 'Fassbayar Sync History'], syncHistory: true }
+// terminals.spec.ts: every row of a search must match, five columns filled
+expectOnly(await resultRows(t, 'MID filter'), `MID ${known.mid}`, (r) => r.mid === known.mid);
+```
+
+**How to run / check:**
+```powershell
+$env:ENV_NAME='UAT-APH'; npx playwright test --config explore/scan/scan.config.ts terminals
+```
+```bash
+bash Downloads/TRYOUTII-session-2026-12-08/rerun.sh UAT-APH trm001-002 TC-TRM-001 TC-TRM-002
+```
+
+### 2026-12-09 16:01: Fassbayar dry run + run of XCUT-005 ... 007; security scan uses each sheet's URLs
+
+**Why:** Kai Wen asked to check TC-FB-BP-XCUT-005, 006 and 007 on Fassbayar, dry run first, following the structure map. The tests already exist (shared `common/tests/crossCutting/securityBrowser.spec.ts`, 9 Dec 2:28 PM), so nothing new is coded: the read-only scan was made portal-neutral (its URL lists were the APH sheet's) and run on UAT-FASSBAYAR, then the three tests were run through the rerun script (workbook sync off; full Fassbayar run of 9 Dec 12:03 kept; the script's stale 7 Dec backup was replaced first).
+
+| File / folder | Change |
+|---|---|
+| `explore/scan/securityBrowser.scan.ts` | Changed: 005 URLs = `screenIndexUrls()` of the environment (was the APH list hard-coded); 007 screens = `PORTAL_PROFILE.crossCutting.uploadScreens` + optional `XCUT007_EXTRA_UPLOADS` (comma-separated). Nothing else changed |
+| `execution-report-uat-fassbayar/reruns/2026-12-09-xcut005-007/` | New (git-ignored): the run's report and evidence |
+
+**Results (UAT-FASSBAYAR, 9 Dec 3:58 ... 4:01 PM):**
+
+| Sheet case | Scan | Test |
+|---|---|---|
+| FB XCUT-005 Protected pages redirect to login (S) | 59 / 59 Screen Index URLs land on `/auth/login`, no data (no `/issue/generalError` as on APH) | TC-XCUT-005 **pass** |
+| FB XCUT-006 CSRF / GET toggles (R, sheet manual) | `_csrf` on every POST form; JSESSIONID Secure, SameSite=Lax, **not HttpOnly** (as APH) | TC-XCUT-006 **pass** + finding; replay / cross-site = Human Action |
+| FB XCUT-007 Uploads reject malicious files (R) | Bulk Company Upload (Create), Register New Terminal, Register New Readers: no `accept` filter, server check only. Upload Company Logo (SCR-CMP-S09, in the FB sheet): `accept="image/bmp, image/jpeg, image/png, image/gif, image/svg"`, "Only allowed to upload JPEG and PNG format" | TC-XCUT-007 **pass** (part 1: .exe / .jsp / .html refused with "Please upload a valid CSV" on the 3 CSV screens); part 2 (disguised .csv) not run (no ADM_ALLOW_UAT_CHANGES); logo screen not in the test (gap: TC-COMP-087) |
+
+**Key code:**
+```ts
+const SCREEN_URLS = screenIndexUrls().map((s) => s.path);
+const UPLOAD_URLS = [...PORTAL_PROFILE.crossCutting.uploadScreens.map((u) => u.path),
+  ...(process.env.XCUT007_EXTRA_UPLOADS ?? '').split(',').map((u) => u.trim()).filter(Boolean)];
+```
+
+**How to run / check:**
+```powershell
+$env:ENV_NAME='UAT-FASSBAYAR'; $env:XCUT007_EXTRA_UPLOADS='/company/uploadCompanyLogo'; npx playwright test --config explore/scan/scan.config.ts securityBrowser
+```
+```bash
+bash Downloads/TRYOUTII-session-2026-12-08/rerun.sh UAT-FASSBAYAR xcut005-007 TC-XCUT-005 TC-XCUT-006 TC-XCUT-007
+```
+
+### 2026-12-09 15:50: Dry run of CMP-122 / CMP-123 (duplicate Host Swing Priority): read-only scan
+
+**Why:** Kai Wen asked to study and dry run TC-APH-BP-CMP-122 (Add a Company / Add a Parent Company: duplicate Host Swing Priority refused) and TC-APH-BP-CMP-123 (Edit Company Details: duplicate refused, existing and new MIDs), both added by the QA Lead on 9 Dec, before coding them, following the structure map. Read-only scan on UAT-APH 9 Dec 3:05 PM ... 3:48 PM: Submit only, **Confirm never clicked**, nothing created or saved. Only on the APH sheet (Fassbayar has no Host Swing Priority).
+
+| File / folder | Change |
+|---|---|
+| `explore/scan/hostSwingPriority.scan.ts` | New: read-only scan. A: Add a Company, a fresh form per case (GP + HLB + UOB Retail rows): priorities 1/1, 1/2/2, 2/1/2, 1/2/3, Retail + TPA, Retail + Aeon Credit Member Info, each Submitted once. B: Add a Parent Company fields. C: Edit Company Details of TD-07: existing priorities, a new MID row ("Add another MID") with a used priority, then an unused one. `HSP_ONLY=edit` runs C only |
+| `.gitignore` | Changed: + `/explore/scan/results/hostSwingPriority-*` |
+
+**Results (UAT-APH):**
+
+| Sheet step | Dry run |
+|---|---|
+| CMP-122 step 1: 2 Retail rows 1 / 1 | "Duplicate Host Swing Priority in form" under **both** rows as soon as the value is typed, but **Submit clears it and Review & Confirm opens** (Confirm button ready). Expected: stays on step 1. Would fail |
+| CMP-122 step 2: 1 / 2 / 2 | On-change message under **row 1 only** (holds the 1, not a duplicate); 2 / 1 / 2: under **row 2 only**. The rows holding the duplicate are not marked (sheet's Automation Notes warned of this). Submit again opens the review |
+| CMP-122 step 3: 1 / 2 / 3 | No message, review opens (not confirmed) |
+| CMP-122 step 4: Retail + TPA / Member Info row | Priority box hidden on the TPA and Member Info rows, no duplicate message |
+| CMP-122 step 5: Add a Parent Company | The form has `mid` / `serviceProvider` / `hostSwingPriority` fields but they are **hidden**, and there is no "Add another MID": no MID can be entered, so a duplicate cannot happen there |
+| CMP-123 precondition | TD-07 testcreate888 has **one** MID (202610011060002, priority 1). Steps 1 and 4 need 2 Retail MIDs |
+| CMP-123 step 2: new MID row with a used priority | Submit **refused**: "Duplicate Host Swing Priority in form" under the existing row and the new row, review does not open (only messages on the form). Same row with priority 2: review opens. Edit blocks correctly; Add does not |
+
+**Key code:**
+```ts
+// every case on a fresh /company/register form: Submit slides to the review when it is not refused
+const runCase = (label, shot, priorities, extra?) => step(label, async () => { ... form.fillCompany(d); form.fillExtraMids(d); ... return submitAndRecord(page, shot); });
+// Edit Company new row: the hidden card scheme <select> (page JS errors on a scripted change)
+await page.locator(`#step1 select[name="cardScheme${n}"]`).selectOption({ label: 'VISA' }, { force: true });
+```
+
+**How to run / check:**
+```powershell
+$env:ENV_NAME='UAT-APH'; npx playwright test --config explore/scan/scan.config.ts hostSwingPriority
+$env:HSP_ONLY='edit'   # Edit Company part only
+```
+
+### 2026-12-09 14:28: TC-XCUT-005 ... 008 (protected pages, CSRF, bad uploads, Chrome / Edge) in common/tests/crossCutting/
+
+**Why:** After the dry run (entry 14:18) Kai Wen decided: XCUT-005 "(POST)" screens that show the general error page with no data = pass + finding; XCUT-006 automate the read-only part, replay / cross-site stay a Human Action; XCUT-007 build our own bad files, real uploads only with `ADM_ALLOW_UAT_CHANGES=true`, never Confirm; XCUT-008 one test on Chrome and Edge, no `playwright.config.ts` change. Shared screens on both portals, so the tests go in `common/tests/crossCutting/` (structure map); per-portal data in `portals.config.ts` / `common/testdata/`.
+
+| File / folder | Change |
+|---|---|
+| `common/tests/crossCutting/securityBrowser.spec.ts` | New: TC-XCUT-005 (Tier S, `@smoke`), 006 (R), 007 (R), 008 (F), tag `@cross-cutting` |
+| `common/testdata/screenIndexUrls.ts` | New: each sheet's Screen Index URLs (APH 86, FassBayar 60), `post` flag for "(POST)" screens |
+| `common/testdata/maliciousUploads.ts` | New: harmless stand-ins: `.exe` / `.jsp` / `.html` (refused by name when chosen) and a program renamed `.csv` + a CSV with `=cmd` / `@SUM` formulas (server check) |
+| `portals.config.ts` | Changed (added only): `CrossCuttingRules.uploadScreens`; APH 4 screens (CMP-S03, TRM-S02, RDR-S07, MU-S13), Fassbayar 3 (CMP-S03, TRM-S02, RDR-S02; logo upload = TC-COMP-087) |
+| `common/testdata/sheetTests.ts` | Changed: + TC-XCUT-005 ... 008 on both portals |
+| `report-notes/uat-aph/sheet_links.json`, `report-notes/uat-fassbayar/sheet_links.json` | Changed: + TC-XCUT-005 ... 008 (APH rows 268 ... 271, Fassbayar 298 ... 301) |
+| `README.md` | Changed: cross-cutting row lists the new tests |
+
+| Test | Sheet | Category | What it checks |
+|---|---|---|---|
+| TC-XCUT-005 | XCUT-005 | S (Smoke) | No session (fresh context): every Screen Index URL lands on Login and shows no signed-in screen; "(POST)" screens on `/issue/generalError` = finding |
+| TC-XCUT-006 | XCUT-006 | R (Regression) | Logged in: every POST form on 5 screens has a `_csrf` value, no state-changing GET form; session cookie Secure + SameSite not None; not HttpOnly = finding. Replay / cross-site = Human Action card |
+| TC-XCUT-007 | XCUT-007 | R (Regression) | Part 1 (read-only): `.exe` / `.jsp` / `.html` chosen on each upload screen -> "Please upload a valid CSV", Upload never clicked. Part 2 (only `ADM_ALLOW_UAT_CHANGES=true`): disguised `.csv` files uploaded -> rejected, nothing approved; later Submit / Confirm never clicked; without the switch: Human Action note, test keeps part 1's result |
+| TC-XCUT-008 | XCUT-008 | F (Full) | Chrome and Edge: Login form, top menu, first 5 listings' Total Records the same; login footer without Edge = finding |
+
+**Results (UAT-APH, 9 Dec 2:2x PM, UAT changes off):** 006, 007 (part 1), 008 pass; 005 first stopped at the 60 s default test timeout on the 80th URL, given 5 minutes, then pass (57 s). Workbook rows 268 ... 271 written by the normal sync (Pass x4, Automation IDs). Findings: 3 APH "(POST)" screens show the general error page; `JSESSIONID` not HttpOnly; login footer does not list Edge. Not run yet: Fassbayar; XCUT-007 part 2.
+
+**Note:** these runs used plain `npx playwright test`, which replaced the morning's full APH report; the report HTML and evidence were put back from `Downloads/Test_Reports_2026-12-09.zip` (12:04), the XCUT runs saved in `execution-report-uat-aph/reruns/2026-12-09-xcut005-008/`. The morning run's `data/` JSON and dated `Test_Execution_Report_2026-12-09.html` are not in the zip (its results are in the workbook).
+
+**Key code:**
+```ts
+// 005: no cookies at all
+const ctx = await browser.newContext({ ignoreHTTPSErrors: IGNORE_HTTPS_ERRORS, userAgent: HEADLESS_USER_AGENT, baseURL: BASE_URL });
+if (u.post && /\/issue\//.test(landed)) { errorPages.push(`${u.path} -> ${landed}`); return; }   // pass + finding
+// 007 part 2 only with the switch; part 1 result kept
+if (!UAT_CHANGES_ALLOWED && !UAT_PREVIEW) { test.info().annotations.push({ type: 'human-action', ... }); return; }
+// 008
+for (const channel of ['chrome', 'msedge']) { const b = await chromium.launch({ channel, headless: true }); ... }
+```
+
+**How to run / check:**
+```powershell
+$env:ENV_NAME='UAT-APH'; npx playwright test common/tests/crossCutting/securityBrowser.spec.ts --list
+$env:ENV_NAME='UAT-APH'; npx playwright test common/tests/crossCutting/securityBrowser.spec.ts --workers=1
+# only XCUT-005 (Smoke)
+$env:ENV_NAME='UAT-APH'; npx playwright test common/tests/crossCutting/securityBrowser.spec.ts -g "Protected pages redirect"
+```
+
 ### 2026-12-09 14:25: Search Standard on Administrator lists, APH ADM-030..032 / FB ADM-031..033: TC-ADM-031 / 032 / 033
 
 **Why:** asked to go through APH ADM-030 / 031 / 032 and FB ADM-031 / 032 / 033, add the tests to the existing ADM tests,
@@ -337,6 +529,40 @@ on all three; Audit Trail also SR-06: "%" / "_" list 288,765 (FB) / 159,808 (APH
 **How to run / check**
 ```powershell
 $env:WORKBOOK_SYNC='false'; $env:ENV_NAME='UAT-APH'; npx playwright test common/tests/administrator -g "search behaviour"
+```
+
+### 2026-12-09 14:18: Dry run of XCUT-005 ... 008 (security, browsers): read-only scan
+
+**Why:** Kai Wen asked for a dry run of TC-APH-BP-XCUT-005 ... 008 (both sheets have them: FB XCUT-005 ... 008), following the structure map. As for XCUT-001 / 003 / 004 on 1 Dec, the dry run is a read-only scan first; no test is written yet. Nothing was submitted, no file was chosen or uploaded, no toggle clicked. Run on UAT-APH 9 Dec 2:17 PM (first try 2:00 PM stopped at the 15-minute limit: Company Details froze after login, so each check now has its own time limit).
+
+| File / folder | Change |
+|---|---|
+| `explore/scan/securityBrowser.scan.ts` | New: read-only scan. 005 opens the 87 Screen Index URLs with no session; 006 looks for `_csrf` on forms and the session cookie flags; 007 reads the 4 upload screens' file inputs; 008 opens Login + Home + All Companies on Chrome and on Edge |
+| `.gitignore` | Changed: + `/explore/scan/results/securityBrowser-*` (output has real company counts) |
+
+**Results (UAT-APH):**
+
+| Sheet case | Tier | Automation (sheet) | Dry run |
+|---|---|---|---|
+| XCUT-005 Protected pages redirect to login | S | Y | 84 / 87 URLs go to `/auth/login`, no data. 3 POST-only URLs (`/admin/updateDetails`, `/admin/updateCardBrandDetails`, `/admin/updateHostSettingDetails`) show `/issue/generalError` "An error has occurred" (no data, but no redirect) |
+| XCUT-006 CSRF / GET toggles | R | N (manual by choice) | Every POST form checked has a hidden `_csrf`; Company Summary View Details is a GET form. Session cookie `JSESSIONID`: Secure, SameSite=Lax, **not HttpOnly** (finding). Replay / cross-site steps not done (they would change data) |
+| XCUT-007 Uploads reject malicious files | R | Y | Bulk Company Upload, Register New Terminal, Register New Readers, Bulk Mobile User Upload: one `fileData` input each, **no `accept` filter, no type check in the page**: the server is the only check, so the test has to really upload the bad files. Asset pack `APH_System_Portal_Test_Assets_v0.2.zip` not on this PC |
+| XCUT-008 Supported browsers | F | Y | Chrome 158 and Edge 158: Login, Home (7 top menus) and All Companies (Total Records) the same. Login footer lists Chrome, Firefox, IE and Safari, **not Edge** (finding); the suite itself runs on Edge |
+
+**Key code:**
+```ts
+// every check has its own time limit; results saved after each section
+async function step<T>(name: string, fn: () => Promise<T>, ms = 120_000): Promise<T | string>
+// 005: fresh context, no cookies
+const anon = await browser.newContext({ ignoreHTTPSErrors: IGNORE_HTTPS_ERRORS, userAgent: HEADLESS_USER_AGENT, baseURL: BASE_URL });
+// 008: both installed channels
+for (const channel of ['chrome', 'msedge']) { const b = await chromium.launch({ channel, headless: true }); ... }
+```
+
+**How to run / check:**
+```powershell
+$env:ENV_NAME='UAT-APH'; npx playwright test --config explore/scan/scan.config.ts securityBrowser
+# output: explore/scan/results/securityBrowser-uat-aph.json, screenshots test-results/securityBrowser-uat-aph/
 ```
 
 ### 2026-12-09 11:50: Search Standard on Reader Summary, APH + FB RDR-017: TC-RDR-017 (in readers.spec.ts); MU tests: every check its own screenshot
@@ -428,6 +654,57 @@ locally and through Excel Online, read back online (B = TC-COMP-059, T = Pass).
 **How to run / check**
 ```powershell
 $env:ENV_NAME='UAT-APH'; npx playwright test -g "Switch Company search: blank, max length and a valid search"
+```
+
+### 2026-12-09 08:59: APH CMP-122 / CMP-123 duplicate Host Swing Priority (Add a Company, Add a Parent Company, Edit Company): TC-COMP-105 / 106
+
+**Why:** Derrick asked to automate APH TC-APH-BP-CMP-122 (row 124, area 3.3) and TC-APH-BP-CMP-123 (row 125, area 3.7), added by the QA Lead on 9 Dec: a duplicate Host Swing Priority must not be allowed on Add a Company, Add a Parent Company and Edit Company. Sheet tabs checked: Test Data TD-07 / TD-08, Field Registry FR-CMP-S02/S20/S05-029 and S05-072, Validation Rules regex_hostSwingPriority, Open Questions OQ-APH-35 (the check runs only in the browser, and the on-change check can mark the wrong row), Change Log v1.1 9 Dec. Read-only scans on 9 Dec found:
+- APH TD-07 (testcreate888) has one Retail MID only, so CMP-123 creates its own company with two Retail MIDs; TD-07 is not touched.
+- APH Add a Parent Company has no MID section, so step 5 of CMP-122 is recorded as a gap.
+- The live midCompanySettings.js is the same as the 30 Nov copy (Add and Edit share it).
+
+| File / folder | Change |
+|---|---|
+| `common/utils/hostSwing.ts` | New: `HSP_DUP`, `hspRows()` (each shown priority box: row, MID, provider, value, message under it), `setHsp()` (types like a user, so the on-change check runs), `describeHsp()` |
+| `common/pages/AddCompanyFormPage.ts` | Changed: `fillExtraMids(data, firstRow = 1)`, so the first new row can start after the saved MIDs on Edit |
+| `common/tests/allCompanies/addCompanyDuplicates.spec.ts` | Changed: new **TC-COMP-105** (CMP-122, steps 1-5; step 3 creates 1 company); TC-COMP-098 now uses the shared `HSP_DUP` |
+| `common/tests/allCompanies/editCompany.spec.ts` | Changed: new **TC-COMP-106** (CMP-123, set-up + steps 1-4; creates 1 company and edits it) |
+| `common/testdata/sheetTests.ts`, `report-notes/uat-aph/sheet_links.json` (local) | Changed: TC-COMP-105 -> CMP-122 row 124, TC-COMP-106 -> CMP-123 row 125 |
+| `explore/scan/hostSwingScripts.scan.ts`, `explore/scan/parentMidProbe.scan.ts` | New: read-only scans (live page scripts, TD-07 MID rows, the MID section on Add a Parent Company) |
+
+**Key code:**
+```ts
+// after Submit: the message must be under exactly the rows holding the duplicate, and Review & Confirm must not open
+const flagged = (await hspRows(page)).filter((r) => r.error === HSP_DUP).map((r) => r.n);
+await form.fillExtraMids({ ...base, extraMids: [added] }, 2);   // Edit: new row after the 2 saved MIDs
+```
+
+**How to run / check:**
+```bash
+WORKBOOK_SYNC=false ENV_NAME=UAT-APH npx playwright test common/tests/allCompanies/addCompanyDuplicates.spec.ts common/tests/allCompanies/editCompany.spec.ts --grep "duplicate Host Swing Priority is not allowed"
+```
+
+### 2026-12-09 08:47: FB CMP-020 (AEON360 MID: only Superks, DBA / card scheme / CVM hidden): TC-COMP-104 as a human-action case
+
+**Why:** Derrick asked for a test script for TC-FB-BP-CMP-020 (row 41) even though it can't be automated: "whatever need human action we dont have to run the code, just the test case need to be created ... we label it human action we put it under the human action table". Workbook Status = **N/A** for this human-action case (Derrick's call).
+
+| File / folder | Change |
+|---|---|
+| `common/tests/allCompanies/addCompany.spec.ts` | Changed: new **TC-COMP-104**. Runs only where the sheet links it; nothing is executed, it goes straight to the Human Action table with the tester steps |
+| `common/testdata/sheetTests.ts` | Changed: TC-COMP-104 added to the UAT-FASSBAYAR list |
+| `report-notes/uat-fassbayar/sheet_links.json` (local) | Changed: TC-COMP-104 -> TC-FB-BP-CMP-020, row 41 |
+| FassBayar workbook row 41 (Excel Online) | B = TC-COMP-104, T = **N/A**, U = human-action note, W / X / Y set |
+
+**Key code:**
+```ts
+inThisSheet('TC-COMP-104');
+humanAction('Add a Company > MID row: Service Provider = AEON360. Check: ... only Superks can be ticked. Tick Superks > Submit > Confirm ...');
+```
+
+**How to run / check:**
+```bash
+WORKBOOK_SYNC=false ENV_NAME=UAT-FASSBAYAR npx playwright test common/tests/allCompanies/addCompany.spec.ts --grep "AEON360 MID: only Superks"
+# -> 1 skipped, Human action items: 1 (execution-report-uat-fassbayar/test_execution_report.html)
 ```
 
 ### 2026-12-08 16:57: Merge Derrick e732422: Company Logo, duplicates in one form, Pre-auth / NDPS, parent HAR, Search Standard (TC-COMP-086 ... 097)
@@ -1283,6 +1560,79 @@ $env:ENV_NAME='UAT-Fassbayar'; npx playwright test -g "Add a TPA company|MID sta
 
 **How to run / check:** `$env:WORKBOOK_SYNC='false'; npx playwright test common/tests/allCompanies/parentCompany.spec.ts` (216 tests per portal in `--list`)
 
+### 2026-12-03 14:20: docs/workbook-sync.md (how a run reaches the online baseline Excel)
+
+**Why:** Kai Wen asked for a summary and a sequence of the workbook sync to explain it to others, kept in the repo on GitHub `main`.
+
+| File / folder | Change |
+|---|---|
+| `docs/workbook-sync.md` | New: summary, sequence diagram (mermaid, shown by GitHub), failure points and fixes, habits, commands, files |
+| `README.md` | Changed: `docs/` line mentions it |
+
+No code changed.
+
+**How to run / check**
+```powershell
+npm run md -- docs/workbook-sync.md   # open it in the browser (tables + diagram)
+```
+
+### 2026-12-03 11:46: TC-COMP-517..520 (CMP-111 / 112 Edit Parent validation, CMP-115 / 116 parent Suspend / Reinstate form validation)
+
+**Why:** Kai Wen asked to dry run APH CMP-111, 112, 115, 116 and code them with the same settings as CMP-107..109 (Field Registry + Validation Rules decide; mandatory fields follow the portal, differences = finding), in the agreed structure. All four are Tier R on both sheets.
+
+**Dry run** (`explore/scan/parentEditStatusForms.scan.ts`, APH; Edit -> Submit -> Back, Suspend form only opened):
+- CMP-111 Edit Parent (S23), every field blank: Business Name, Short Name, Address, Name, Contact, Email flagged. The sheet's Field IDs also list BRN, Postcode, City, Business Contact (not mandatory on Edit); Address / Contact mandatory but not listed.
+- CMP-112: Business Name, Short Name, BRN, Name, Contact, Email follow their Validation Rules on S23. **Postcode and City have no rule bound to S23** in the sheet (the Edit form accepts "AAAAA" / 50 characters: recorded, not judged). Contact box 12 vs rule 7-8: finding.
+- CMP-115 Suspend form (S26): Reason High Risk / Others, Remarks 250 + counter as in the registry; blank remarks refused by the page.
+- CMP-116 Reinstate form (S27) needs a suspended parent: reached in the test by suspending the suspend test parent first.
+
+**Incident (3 Dec ~11:43, first test run of TC-COMP-519):** the test also submitted remarks of **only spaces**, expected to be refused by the page (its script checks for a non-space character). APH **sent it to the server** (`/company/doUpdateParentCompanyStatus`). Checked straight after (read only): **testingparentcompany1 still Active**, nothing suspended. The test now submits blank remarks only; the spaces case is a finding and is never submitted again.
+
+| File / folder | Change |
+|---|---|
+| `explore/scan/parentEditStatusForms.scan.ts` | New: dry run |
+| `common/tests/allCompanies/parentCompany.spec.ts` | Changed (added): **TC-COMP-517** (CMP-111), **518** (CMP-112), **519** (CMP-115), **520** (CMP-116, UAT changes); helpers `judgeByValidationRules` (TC-COMP-516's loop, now shared with 518), `openEditParent`, `shownTextRows`, `mandatoryDifferences`, `checkStatusForm` |
+| `portals.config.ts` | Changed (added): `parentScreens.edit / suspend / reinstate` (APH S23 / S26 / S27, Fassbayar S17 / S25 / S26), `parentEditMandatoryFieldIds`, `parentEditRequiredErrors` |
+| `report-notes/*/sheet_links.json` | Changed: APH rows 113, 114, 117, 118; Fassbayar 127, 128, 131, 132 |
+| `README.md`, `.gitignore` | Changed: module row; scan output ignored |
+
+Checked on APH (list reporter, sync off): 516 (after the refactor), 517, 518, 519 passed. **520 not run** (suspends a parent; Kai Wen runs with ADM_ALLOW_UAT_CHANGES=true). Fassbayar: skipped "Not verified on" until its parent test data is given. Categories: all Tier R; no `@regression` tag yet (waiting for Kai Wen's OK to add it to `SUITES`).
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-APH'; $env:DEMO='false'; npx playwright test -g "Edit Parent Company Details: mandatory fields|Edit Parent Company Details: field format and length|Parent Suspend Company Access form: field validation" --workers=1
+$env:ENV_NAME='UAT-APH'; $env:DEMO='false'; $env:ADM_ALLOW_UAT_CHANGES='true'; npx playwright test -g "Parent Reinstate Company Access form: field validation" --workers=1 --list
+```
+
+### 2026-12-03 11:11: TC-COMP-514 / 515 / 516 (CMP-107 parent search fields, CMP-108 parent mandatory fields, CMP-109 parent field format and length)
+
+**Why:** Kai Wen asked to dry run APH CMP-107 / 108 / 109 and code them in the agreed structure. The sheet asks for data-driven tests ("loop over the Field IDs and read Max Length / Client Rule / Error Element id / Options from the Field Registry").
+
+**Dry run** (`explore/scan/parentFieldValidation.scan.ts`, APH + Fassbayar, Submit only, nothing created):
+- CMP-107: search hint, Status, Quicklink options as in the registry; `'"<>%`, 51 / 101 characters and a filter request with them: no error page, no rows. Dates = today - 10 years .. today (APH registry has the capture day 19 Nov, Fassbayar `{today ...}`). **Typing into the Date field crashed Chromium (3 of 3)**: read-only checked instead.
+- CMP-108 (both portals the same): an empty Submit flags Business Name, Short Name, Address, Postcode, City, Name, Contact, Email, User ID Prefix; each clears once filled. The sheet's Field IDs also list BRN / Business Contact (not mandatory) and, on APH, MID / Service Provider / Host Swing Priority (MID block not on the parent form); Address / Contact are mandatory but not listed.
+- CMP-109: each portal applies **its own workbook's Validation Rules** (APH Business Name 1-25, City 2-15, Name / User ID Prefix 3-20, Contact 7-8; Fassbayar Business Name 1-50, Name 2-50, Contact 0-12, Address 1-50). Where the box maxlength is longer the maximum is refused.
+
+**Decisions (Kai Wen, 3 Dec):** CMP-108 follow the portal, the Field ID differences as a finding; CMP-109 the Validation Rules sheet decides (maxlength longer than the rule = finding; fields with no rule recorded, not judged).
+
+| File / folder | Change |
+|---|---|
+| `explore/scan/parentFieldValidation.scan.ts` | New: dry run (SCAN_PART summary / add) |
+| `tools/workbook-results/export_field_registry.py` | Changed (added): also exports the **Validation Rules** sheet (rule, regex, applied to, message) |
+| `common/utils/fieldRegistry.ts` | Changed (added): `rules` in the registry, `ruleFor(reg, field, screen)`; the local cache keeps every screen already exported (S02 for TC-COMP-042 + the parent screens) |
+| `common/pages/AddParentCompanyFormPage.ts` | Changed (added): `errorsById`, `errorText` |
+| `portals.config.ts` | Changed (added): `companyScreens.parentScreens`, `parentMandatoryFieldIds`, `parentRequiredErrors` |
+| `common/tests/allCompanies/parentCompany.spec.ts` | Changed (added): **TC-COMP-514** (CMP-107), **515** (CMP-108), **516** (CMP-109), all Tier R |
+| `report-notes/*/sheet_links.json` | Changed: APH rows 109-111, Fassbayar 123-125 |
+| `README.md`, `.gitignore` | Changed: module row; scan output ignored |
+
+Checked: all 3 passed on APH and on Fassbayar (list reporter, workbook sync off). First APH run of 516 failed on my own ordering (defaults compared after filling the form): fixed (defaults checked on the empty form).
+
+**How to run / check** (read only / Submit only)
+```powershell
+$env:ENV_NAME='UAT-APH'; $env:DEMO='false'; npx playwright test -g "Parent Company Summary: search and filter field validation|Add a Parent Company: mandatory fields|Add a Parent Company: field format and length" --workers=1
+```
+
 ### 2026-12-03 11:10: Test Summary counts every test script (418), with an Excluded list
 
 **Why:** the summary showed 389 (tests with a result in each portal's sheet) while the code has 209 tests per portal
@@ -1300,6 +1650,61 @@ reason: KNOWN_REASONS[t.id] ?? (!sheetIds.has(t.id) ? 'Not in this portal\'s she
 ```
 
 **How to run / check:** `$env:SUMMARY_ENVS='UAT-APH,UAT-FASSBAYAR'; npm run report:summary` then open `test_summary.html` (Test cases 418)
+
+### 2026-12-03 09:32: Merge Derrick's 3b48e1b (Parent / child company link and unlink, TC-COMP-080..085), no reporting files
+
+**Why:** Kai Wen asked to merge Derrick's latest `main` (3b48e1b) into TRYOUTII, **excluding anything of the reporting part**, keeping the agreed structure. Kai Wen's tests were moved to TC-COMP-500.. first (ac3e3b9).
+
+**Taken from Derrick:**
+- `common/tests/allCompanies/parentLink.spec.ts` (new, shared): Parent Child Company Link / Link / Unlink. TC-COMP-080 CMP-085 (creates a parent + 2 companies, links them; UAT changes), 081 CMP-086 (read only), 082 CMP-087 (creates, links, unlinks; UAT changes), 083 CMP-110, 084 CMP-113, 085 CMP-114 (read only, TD-09 reference parents)
+- `common/testdata/knownCompanies.ts`: `referenceParentsFor` (TD-09 APH MM / HQ, Fassbayar "parent B" / "HQ HQ BHD"), kept next to Kai Wen's `parentTestData`
+- `common/testdata/sheetTests.ts`: his per-portal list (+080..085)
+- `explore/scan/parentFind / parentLink / parentLinkDom.scan.ts`; his 2 scan-output lines in `.gitignore`
+
+**Not taken / unchanged:** no reporting or workbook-sync file was touched by his commit; `.gitignore` keeps Kai Wen's line instead of his "local only" reporting block (only his 2 scan lines added). `common/reporters`, `tools/`, `scripts/`, `playwright.config.ts`, `base.ts`, `sheetExpected.ts`: identical to before.
+
+**Added:** sheet links for his tests (both portals): 080 CMP-085, 081 CMP-086, 082 CMP-087, 083 CMP-110, 084 CMP-113, 085 CMP-114 (APH rows 90, 91, 92, 112, 115, 116; Fassbayar 101, 102, 103, 126, 129, 130).
+
+**Structure check:** specs only in module folders; no portal branching in `parentLink.spec.ts`; `common/` imports `aph/` / `fassbayar/` only in `common/fixtures/portal.ts`; no duplicate IDs. APH 209 / Fassbayar 209 tests (23 / 22 files); Smoke 27 / 28.
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-APH'; npx playwright test common/tests/allCompanies/parentLink.spec.ts --list   # 080 / 082 need ADM_ALLOW_UAT_CHANGES=true (create data)
+```
+
+### 2026-12-03 09:30: Kai Wen's tests get their own ID block TC-COMP-500.. (were 080..093; Derrick's 3b48e1b uses 080..085)
+
+**Why:** Kai Wen asked to merge Derrick's latest `main` (3b48e1b, Parent / child link tests TC-COMP-080..085). Third clash in a row (Derrick numbers upward). Kai Wen's decision (3 Dec): **own block TC-COMP-500..**, so his upward numbering never reaches it; Kai Wen's next new test = **TC-COMP-514**. Older CHANGELOG entries keep the IDs of their day.
+
+| Old (2 Dec) | New | Test |
+|---|---|---|
+| TC-COMP-080 | **TC-COMP-500** | AmBank (CMP-011) |
+| TC-COMP-081 | **TC-COMP-501** | Hong Leong 2 MIDs (CMP-012) |
+| TC-COMP-082 | **TC-COMP-502** | UOB (CMP-015) |
+| TC-COMP-083 | **TC-COMP-503** | TPA (CMP-016) |
+| TC-COMP-084 | **TC-COMP-504** | CIMB (CMP-018) |
+| TC-COMP-085 | **TC-COMP-505** | MID length (CMP-023) |
+| TC-COMP-086 | **TC-COMP-506** | MID row required (CMP-025) |
+| TC-COMP-087 | **TC-COMP-507** | same MID other provider (CMP-027) |
+| TC-COMP-088 | **TC-COMP-508** | disabled MID (CMP-028) |
+| TC-COMP-089 | **TC-COMP-509** | MID on every host (CMP-101) |
+| TC-COMP-090 | **TC-COMP-510** | Add a Parent Company (CMP-080) |
+| TC-COMP-091 | **TC-COMP-511** | parent field rules (CMP-081) |
+| TC-COMP-092 | **TC-COMP-512** | parent details + edit (CMP-082) |
+| TC-COMP-093 | **TC-COMP-513** | suspend / reinstate a parent (CMP-083) |
+
+| File / folder | Change |
+|---|---|
+| `common/tests/allCompanies/addCompany.spec.ts`, `addCompanyValidation.spec.ts`, `parentCompany.spec.ts` | Changed: test IDs |
+| `common/pages/AddCompanyFormPage.ts`, `common/testdata/knownCompanies.ts`, `explore/scan/parentDetailsActions.scan.ts` | Changed: IDs in comments |
+| `report-notes/uat-aph/sheet_links.json`, `report-notes/uat-fassbayar/sheet_links.json` | Changed: keys |
+| `README.md` | Changed: module rows |
+| (local, not in git) `execution-report-uat-aph/data/last_execution_results.json`, `evidence/TC-COMP-512 / 513` | Renamed so the next workbook sync writes the right rows |
+
+**How to run / check**
+```powershell
+git grep -hoE "id: 'TC-[A-Z]+-[0-9]+" -- common aph fassbayar | sort | uniq -d   # nothing = no duplicate IDs
+```
 
 ### 2026-12-03 02:45: Excel Online sync: 4-hour limit, stale cell reads retried
 
@@ -1341,6 +1746,77 @@ search says "Total Records: 1" but draws no row (083 APH too). 084 both: the sub
 $env:ADM_ALLOW_UAT_CHANGES='true'; npx playwright test common/tests/allCompanies/parentLink.spec.ts
 ```
 
+### 2026-12-02 15:54: Merge Derrick's 79c26dd (Edit Company, Bulk Company Upload, CMP-102) without his report / workbook-sync removal
+
+**Why:** Kai Wen asked to merge Derrick's latest `main` (276a774, 36086ec, 79c26dd), with **nothing of his merged that touches the reporting files**, and the agreed structure kept.
+
+**Taken from Derrick:**
+- `common/tests/allCompanies/editCompany.spec.ts`: Edit Company CMP-061..063, 103, APH 065 / 099, FB 064 (TC-COMP-065..071)
+- `common/tests/allCompanies/bulkUpload.spec.ts` (new) + `common/testdata/bulkCompanyCsv.ts`: Bulk Company Upload CMP-072..078 (TC-COMP-073..079)
+- `common/tests/allCompanies/companySummary.spec.ts`: search / filter validation CMP-102 (TC-COMP-072)
+- `common/testdata/sheetTests.ts` (new): per-portal test list, used by his specs when `sheet_links.json` is not on the PC (here it is, so the links decide)
+- `companyDetails.spec.ts`: `LINKED = sheetTestsFor(ENV_NAME)` (same result here: reads `sheet_links.json`)
+- `portals.config.ts` (his additions), 4 scans in `explore/scan/`, his scan-output lines in `.gitignore`, his CHANGELOG entries (2 Dec 10:36, 11:16)
+
+**Kept as Kai Wen's (his 79c26dd deletes / git-ignores them):** `common/reporters/*`, `tools/report-generator/*`, `tools/workbook-results/*`, `scripts/workbook-sync.js`, `scripts/package-reports.js`, `common/utils/sheetExpected.ts`, `report-notes/*/sheet_links.json`, and the report parts of `playwright.config.ts` / `common/fixtures/base.ts` (his optional-reporter versions not taken). His "local only" ignore block left out of `.gitignore`.
+
+**Added for his tests** (his specs skip a test whose ID is not in this portal's `sheet_links.json`):
+
+| Test | APH | Fassbayar |
+|---|---|---|
+| TC-COMP-065 .. 068 | CMP-061, 062, 063, 103 | same |
+| TC-COMP-069 / 070 | CMP-065 / 099 | - |
+| TC-COMP-071 | - | CMP-064 |
+| TC-COMP-072 | CMP-102 | CMP-102 |
+| TC-COMP-073 .. 075 | CMP-072, 073, 074 | same |
+| TC-COMP-076 | CMP-075 | - |
+| TC-COMP-077 | CMP-076 | CMP-076 |
+| TC-COMP-078 / 079 | - | CMP-077 / 078 |
+
+(065..071 from his last `sheet_links.json`, 36086ec; 072..079 from his spec comments + `sheetTests.ts`; rows looked up in the workbooks.)
+
+**Structure check (after the merge):** specs only in module folders; no portal branching in his new specs; `common/` imports `aph/` / `fassbayar/` only in `common/fixtures/portal.ts`; no duplicate test IDs (Kai Wen's renumbered to 080..093 first). APH 203 / Fassbayar 203 tests (22 / 21 files); Smoke 27 / 28.
+
+**How to run / check**
+```powershell
+npx tsc --noEmit
+$env:ENV_NAME='UAT-APH'; npx playwright test --list --reporter=list
+$env:ENV_NAME='UAT-APH'; npx playwright test common/tests/allCompanies/bulkUpload.spec.ts --list   # his new tests (some CREATE companies)
+```
+
+### 2026-12-02 15:52: Renumber TC-COMP-065..078 to 080..093 before merging Derrick 79c26dd (his 065..079 are published)
+
+**Why:** Kai Wen asked to merge Derrick's latest `main` (276a774, 36086ec, 79c26dd). His published tests use TC-COMP-065..068 and 071..079; Kai Wen's tests used 065..078. As on 1 Dec (043..049 -> 065..071), Kai Wen's are renumbered: +15, same order. Older CHANGELOG entries keep the IDs of their day.
+
+| Old | New |
+|---|---|
+| TC-COMP-065 | TC-COMP-080 |
+| TC-COMP-066 | TC-COMP-081 |
+| TC-COMP-067 | TC-COMP-082 |
+| TC-COMP-068 | TC-COMP-083 |
+| TC-COMP-069 | TC-COMP-084 |
+| TC-COMP-070 | TC-COMP-085 |
+| TC-COMP-071 | TC-COMP-086 |
+| TC-COMP-072 | TC-COMP-087 |
+| TC-COMP-073 | TC-COMP-088 |
+| TC-COMP-074 | TC-COMP-089 |
+| TC-COMP-075 | TC-COMP-090 |
+| TC-COMP-076 | TC-COMP-091 |
+| TC-COMP-077 | TC-COMP-092 |
+| TC-COMP-078 | TC-COMP-093 |
+
+| File / folder | Change |
+|---|---|
+| `common/tests/allCompanies/addCompany.spec.ts`, `addCompanyValidation.spec.ts`, `parentCompany.spec.ts` | Changed: test IDs |
+| `common/pages/AddCompanyFormPage.ts`, `common/testdata/knownCompanies.ts`, `explore/scan/parentDetailsActions.scan.ts` | Changed: IDs in comments |
+| `report-notes/uat-aph/sheet_links.json`, `report-notes/uat-fassbayar/sheet_links.json` | Changed: keys |
+| `README.md` | Changed: module rows |
+
+**How to run / check**
+```powershell
+git grep -hoE "id: 'TC-COMP-[0-9]+" -- common aph fassbayar | sort | uniq -d   # nothing = no duplicate IDs
+```
+
 ### 2026-12-02 15:37: Bulk Company Upload CMP-072..076 (both) + FB Bulk Edit CMP-077 / 078: TC-COMP-073..079
 
 **Why:** APH TC-APH-BP-CMP-072..076 and FB TC-FB-BP-CMP-072, 073, 074, 076, 077, 078 asked for (Bulk upload area);
@@ -1373,6 +1849,47 @@ has errors and cannot be applied until they are fixed. No changes have been made
 $env:ADM_ALLOW_UAT_CHANGES='true'; npx playwright test common/tests/allCompanies/bulkUpload.spec.ts
 ```
 
+### 2026-12-02 15:33: TC-COMP-077 / 078 (CMP-082 parent details + edit, CMP-083 suspend / reinstate a parent)
+
+**Why:** Kai Wen asked to dry run APH CMP-082 / 083 and code them in the agreed structure (asking, not assuming).
+
+**Dry run** (`explore/scan/parentDetailsActions.scan.ts`, APH; nothing saved: Edit to Review then Back, Suspend / Link only opened or Back):
+- Parent Company Details (TD-09 "APH MM 261117160905" / "APH HQ 261117160916"): all S22 labels except **Application Identifier** (FR-CMP-S22-021, not on APH); Activation Date in the header; buttons Link Companies, Edit Company Details, Status History >>.
+- Edit (`/company/editParentCompany`): Business Short Name changed -> Submit (`POST /company/checkItemsAvailabilityEdit`) -> Review shows it.
+- Suspend Company Access (`/company/suspendParentCompany`): Effective Date, Reason High Risk / Others, Remarks 250 + counter; **Submit saves** (Details > Complete, no review).
+- Link Companies: two-sided picker (~980 companies; p.AddOne "Add Selected") -> Submit -> Review -> Confirm. testingparentcompany1 had no linked company; QA HLB Test 0113 / 0114 Active and offered.
+- Filtering Parent Company Summary by Suspended crashed the browser (3 tries): the Reinstate form was not seen; the test reaches it on its own suspended parent (Field Registry S27: Reason "Reinstate", Remarks).
+
+**Decisions (Kai Wen, 2 Dec):** 083 parent = **testingparentcompany1**, link **QA HLB Test 0114** + **QA HLB Test 0113**; 082 may save an edit on a test-created parent; Application Identifier: follow the portal (finding).
+
+| File / folder | Change |
+|---|---|
+| `explore/scan/parentDetailsActions.scan.ts` | New: dry run (SCAN_REFERENCE, SCAN_PARENT, SCAN_LINK, SCAN_LINK_ONLY, SCAN_SKIP_SUSPENDED) |
+| `common/pages/LinkCompaniesPage.ts` | New (extends AddParentCompanyFormPage): expectOpened, availableNames, choose, submitAndConfirm |
+| `common/pages/ParentCompanySummaryPage.ts` | Changed (added): `PARENT_DETAILS_LABELS`, detailsText, detailsLabels, quicklinkMatching |
+| `common/pages/EditParentCompanyPage.ts` | Changed (added): confirmEdit |
+| `common/testdata/knownCompanies.ts` | Changed (added): `parentTestData` (APH) |
+| `portals.config.ts` | Changed (added): `companyScreens.parentDetailsNotShown` (APH Application Identifier) |
+| `common/fixtures/base.ts` | Changed (added): fixture `linkCompaniesPage` |
+| `common/tests/allCompanies/parentCompany.spec.ts` | Changed (added): **TC-COMP-077** (Tier R), **TC-COMP-078** (Tier R); both `requireUatChanges`; Suspend / Reinstate through `ReinstateFormPage.submitWith` |
+| `report-notes/*/sheet_links.json` | Changed: CMP-082 / 083 (APH rows 87 / 88, Fassbayar 98 / 99) |
+| `README.md`, `.gitignore` | Changed: module row; scan output ignored |
+
+Not run (they change UAT data; Kai Wen runs). Fassbayar: skipped "Not verified on UAT-Fassbayar" until its parent test data is given.
+
+**Key code**
+```ts
+requireUatChanges('links 2 companies to the suspend test parent, suspends and reinstates it');
+await link.choose(missing); await link.submitAndConfirm(missing);
+await rf.submitWith('Suspend Company Access', 'High Risk', 'QA baseline parent suspend (CMP-083)');
+```
+
+**How to run / check** (changes UAT data: list first)
+```powershell
+$env:ENV_NAME='UAT-APH'; $env:DEMO='false'; $env:ADM_ALLOW_UAT_CHANGES='true'; npx playwright test -g "Parent Company Details and Edit show|Suspend and reinstate a parent company" --workers=1 --list
+$env:ENV_NAME='UAT-APH'; $env:DEMO='false'; $env:ADM_ALLOW_UAT_CHANGES='true'; npx playwright test -g "Parent Company Details and Edit show|Suspend and reinstate a parent company" --workers=1
+```
+
 ### 2026-12-02 14:33: Company Summary search and filter field validation (CMP-102, both): TC-COMP-072
 
 **Why:** APH TC-APH-BP-CMP-102 and FB TC-FB-BP-CMP-102 asked for, placed with the List & Search tests (CMP-001..006) as
@@ -1399,6 +1916,71 @@ are kept and searched without an error page.
 
 ```powershell
 npx playwright test common/tests/allCompanies/companySummary.spec.ts --grep "search and filter field validation"
+```
+
+### 2026-12-02 14:32: TC-COMP-075 / 076 (CMP-080 Add a Parent Company, CMP-081 parent field rules)
+
+**Why:** Kai Wen asked to dry run APH CMP-080 and CMP-081 and code them in the agreed structure, asking (not assuming) on anything unclear.
+
+**Dry run** (`explore/scan/addParentCompany.scan.ts`, APH and Fassbayar, Submit / Back only, Confirm never clicked):
+- Add a Parent Company (`/company/registerMasterMerchant`): Business + Authoriser details (same ids as Add a Company), Merchant Type radios **Master Merchant** (default) / **HQ Merchant**, no MID section. Fassbayar also has SST, TIN and SSO (optional). Submit asks `POST /company/checkParentMerchantItemsAvailability`.
+- Both types reach Review & Confirm; Review shows the Merchant Type.
+- Add: City 16, Postcode 4 refused ("Please enter valid City / Postcode"); contact box stops at 8; an existing parent name -> "Duplicated. Not Available".
+- **Contact 7 digits is accepted** (Add + Edit, both portals). The first run typed `1234567`, the box's hint value, which the portal treats as empty.
+- Edit Parent (`/company/editParentCompany`, from Parent Company Details > Edit Company Details): **City 16 accepted**; contact box maxlength 12; 9 digits refused on APH, **accepted on Fassbayar**. Reloading the (POSTed) edit page crashed the browser: every run opens it again.
+- Parent Company Summary search -> `/company/searchParent?search=<name>`.
+
+**Decisions (Kai Wen, 2 Dec):** 080 creates both parents, the email (NTF-04, TD-18 mailbox = `ADM_TEST_EMAIL`) is a human-action item; 081 follows the portal with a remark for contact 7, Edit City 16 and Fassbayar Edit contact 9; Edit contact checked by behaviour only (maxlength 12 noted); the Edit runs open the parent 080 created.
+
+| File / folder | Change |
+|---|---|
+| `explore/scan/addParentCompany.scan.ts` | New: dry run (SCAN_STEP inventory / runs / search; SKIP_ADD, SCAN_ONLY) |
+| `common/creation/parentCompanyData.ts` | New: `createParentCompany(merchantType)` (business / authoriser from the Add a Company generator, email `ADM_TEST_EMAIL`) |
+| `common/pages/AddParentCompanyFormPage.ts` | New (extends AddCompanyFormPage): open, fillParent, setField, submitParent (messages or Review), reviewText, backToForm, confirmParent |
+| `common/pages/EditParentCompanyPage.ts` | New (extends AddParentCompanyFormPage): openFromDetails, maxLength |
+| `common/pages/ParentCompanySummaryPage.ts` | Changed (added): `searchParent(name)` |
+| `common/fixtures/base.ts` | Changed (added): fixtures `addParentCompanyFormPage`, `editParentCompanyPage` |
+| `portals.config.ts` | Changed (added): `companyScreens.parentEditContact9` (APH refused, Fassbayar accepted) |
+| `common/tests/allCompanies/parentCompany.spec.ts` | Changed (added): **TC-COMP-075** (Tier S, Smoke, creates 2 parents), **TC-COMP-076** (Tier F, Submit only) |
+| `report-notes/uat-aph/sheet_links.json`, `report-notes/uat-fassbayar/sheet_links.json` | Changed: CMP-080 / 081 (APH rows 85 / 86, Fassbayar 96 / 97) |
+| `README.md`, `.gitignore` | Changed: module row; scan output ignored |
+
+Checked: TC-COMP-076 alone on APH passed (Add runs, 34 s; Edit runs need 075 in the same run). **TC-COMP-075 not run** (creates 2 parent companies; Kai Wen runs).
+
+**Key code**
+```ts
+for (const type of PARENT_MERCHANT_TYPES) { ... await form.fillParent(d); const r = await form.submitParent(); ... await form.confirmParent(name);
+  const row = await pc.searchParent(name); ... expect.soft(await pc.detailsMerchantType()).toBe(type); }
+{ label: 'Contact 9 digits', ..., accepted: PORTAL_PROFILE.companyScreens.parentEditContact9 === 'accepted' }
+```
+
+**How to run / check** (075 creates 2 parent companies)
+```powershell
+$env:ENV_NAME='UAT-APH'; $env:DEMO='false'; npx playwright test -g "Add a Parent Company as|Parent company field rules" --workers=1 --list
+$env:ENV_NAME='UAT-APH'; $env:DEMO='false'; npx playwright test -g "Add a Parent Company as|Parent company field rules" --workers=1
+```
+
+### 2026-12-02 11:35: Workbook sync keeps the SharePoint properties (APH stuck on Sync pending)
+
+**Why:** Kai Wen ("fix and check", 2 Dec): the APH baseline workbook stayed on OneDrive "Sync pending". Cause found: openpyxl drops the workbook's SharePoint document properties (`customXml/` parts) when the sync saves it; SharePoint then rejects every upload ("missing or invalid required properties"). Every APH write since 10:47 had 0 parts (9 before). Derrick had fixed this on 30 Nov; it went out with his sync on 1 Dec (60b9e2e). Only this part comes back: no ledger, no Excel Online, Kai Wen's sync flow and report unchanged.
+
+| File / folder | Change |
+|---|---|
+| `tools/workbook-results/update_workbook.py` | Changed (added, Derrick's code): `read_custom_xml` / `put_custom_xml`; the properties are read before writing and put back into the saved file; a file that already lost them gets them from the last copy seen (`.workbook-ledger/<workbook>.customXml.json`, git-ignored) |
+
+The APH cache was refreshed from the 10:25 copy (the newest that still had the properties) and `npm run workbook:sync` wrote them back: APH file has 9 parts again, results kept.
+
+**Key code**
+```python
+custom_xml = read_custom_xml(a.workbook)           # or the cache when the file has none
+wb.save(tmp)
+put_custom_xml(tmp, custom_xml)   # keep the SharePoint properties, or SharePoint rejects the upload
+```
+
+**How to run / check**
+```powershell
+npm run workbook:sync
+python -c "import zipfile;print(len([n for n in zipfile.ZipFile(r'%USERPROFILE%\Soft Space Sdn Bhd\Mobile POS - Baseline\APH_System_Portal_Baseline_Test_Cases_v1.1.xlsx').namelist() if n.startswith('customXml')]))"   # 9
 ```
 
 ### 2026-12-02 11:16: Edit Company CMP-061, 062, 063, 103 (both), APH 065 / 099, FB 064: TC-COMP-065..071
@@ -1432,6 +2014,54 @@ $env:ADM_ALLOW_UAT_CHANGES='true'; npx playwright test common/tests/allCompanies
 npx playwright test --config explore/scan/scan.config.ts editCompany
 ```
 
+### 2026-12-02 10:55: Add a Company create tests keep a Company Details screenshot (proof of creation)
+
+**Why:** Kai Wen (after the TC-COMP-074 pass, 2 Dec): the only screenshot (`screenshots: 'final'`) shows the read-only Edit Company Details page, which looks like a company not yet submitted. Add one more screenshot on Company Details to prove the expected result.
+
+| File / folder | Change |
+|---|---|
+| `common/tests/allCompanies/addCompany.spec.ts` | Changed (added): `createAndCheckMids` attaches a full-page **Company Details** screenshot (every MID checked) even in `screenshots: 'final'` mode; the final screenshot stays as it was |
+
+Applies to every create test using `createAndCheckMids` (TC-COMP-009 / 014 / 015 / 065-069 / 073 / 074). No framework file changed (BasePage / fixtures untouched); a failed test still gets the red failure screens.
+
+**Key code**
+```ts
+const body = await markedScreenshot(p.companyDetailsPage.page, { caption: `Company Details - ${name}: ${mids.length} MID(s) created` }, true);
+if (body) await test.info().attach(`screen: Company Details - ${name} (${mids.length} MIDs)`, { body, contentType: 'image/png' });
+```
+
+**How to run / check** (creates another company)
+```powershell
+$env:ENV_NAME='UAT-APH'; $env:DEMO='false'; npx playwright test -g "Create one company with a MID on every host" --workers=1
+```
+Evidence: `execution-report-uat-aph/evidence/TC-COMP-074/` = 01 Company Details, 02 Final result.
+
+### 2026-12-02 10:44: TC-COMP-074 (CMP-101 one company, a MID on every host); card-scheme picker retries a missed Enter
+
+**Why:** Kai Wen asked to dry run APH CMP-101 (both sheets, Tier R: one company with a MID on every host) and code it in the agreed structure. Kai Wen OK'd (2 Dec) fixing the shared card-scheme picker, which kept failing on a missed Enter.
+
+**Dry run (APH, `explore/scan/addCompanyAllHosts.scan.ts`, no Confirm), what it found:**
+- The "Add another MID" filler only knew MID 1's host: extra MID rows can now carry their own host.
+- The card-scheme picker (`chooseCardScheme`) retried typing but not the Enter: a missed Enter failed 3 dry runs in a row (MBB AMEX, TPA MyDebit, ...), as it did TC-COMP-070 / 071 on 1 Dec.
+- **Global Payment: ticking IPP clears the card scheme chosen before it** (the filler chooses schemes, then ticks types): MID 8 came to Submit with no scheme -> "Please choose one card scheme".
+- With those fixed, all 12 MIDs reach Review & Confirm with no message; GP Retail and GP IPP may both have VISA + MasterCard (as HM-GP-01). The IPP row has no plan code / tenure fields on APH.
+
+| File / folder | Change |
+|---|---|
+| `explore/scan/addCompanyAllHosts.scan.ts` | New: dry run (SCAN_VARIANT='split' = GP Retail VISA / IPP MasterCard) |
+| `common/creation/hostCompanyData.ts` | Changed (added): optional `host` on an extra MID row; `withExtraMid` checks the MID against that host |
+| `common/pages/AddCompanyFormPage.ts` | Changed: `chooseCardScheme` retries type -> highlight -> Enter -> selected together (never presses Enter again once selected); `fillMid` / `fillExtraMids` choose again a scheme cleared by ticking a payment type; `fillExtraMids`, `verifyReviewExtraMids`, `verifyListedActiveWithAllMids` use each row's own host |
+| `common/tests/allCompanies/addCompany.spec.ts` | Changed (added): **TC-COMP-074**; `createAndCheckMids` checks each MID on Company Details with its own host |
+| `report-notes/uat-aph/sheet_links.json`, `report-notes/uat-fassbayar/sheet_links.json` | Changed: APH row 103, Fassbayar row 117 |
+| `README.md`, `.gitignore` | Changed: module row; scan output ignored |
+
+Existing tests are unchanged in what they check (a row without its own host uses MID 1's; the picker change only adds retries). **Not run with Confirm yet** (creates a company; Kai Wen runs). Fassbayar not dry run (its DBA field is filled by the Fassbayar page as for the other create tests).
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-APH'; $env:DEMO='false'; npx playwright test -g "Create one company with a MID on every host" --workers=1
+```
+
 ### 2026-12-02 10:36: Excel Online sync types values (no clipboard), Area-filter option, recovers from a covered Name Box
 
 **Why:** the full runs of 1-2 Dec could not reach SharePoint: the clipboard is shared with the person using the PC (a
@@ -1458,6 +2088,114 @@ return same(await read(cell), want);                     // read back until two 
 ```powershell
 npm run workbook:sync -- UAT-APH            # local copy + Excel Online (about 30 s per row)
 node tools/workbook-results/excel-online-sync.js --url <workbook link> --emit <rows.json> --clear-area-filter
+```
+
+### 2026-12-02 10:00: TC-COMP-072 (CMP-027 same MID, other provider) and TC-COMP-073 (CMP-028 disabled MID)
+
+**Why:** Kai Wen asked to dry run APH CMP-027 and CMP-028 (both sheets, Tier F) and code them in the agreed structure. Decisions (Kai Wen, 2 Dec): CMP-027 **create once with the known MID** (`existingMids.ts`); CMP-028 **follow the portal**: Review shows "Status : **Disabled**" (the sheet says "Status : Disable").
+
+**Dry run (APH, `explore/scan/addCompanyMidStatus.scan.ts`, no Confirm):** MID 261118112937535 (registered under Global Payment) entered under UOB: the server's check at Submit (`/company/checkItemsAvailability`) answers "success", Review opens; under Global Payment: "Duplicated. Not Available" (uniqueness = MID + service provider). MID Status radios `midStatus{n}` (#midStatusEnable{n} default / #midStatusDisable{n}); MID 2 set to Disable: Review "Status : Disabled", MID 1 "Status : Enabled".
+
+| File / folder | Change |
+|---|---|
+| `explore/scan/addCompanyMidStatus.scan.ts` | New: dry run |
+| `common/creation/hostCompanyData.ts` | Changed (added): optional `status: 'enable' \| 'disable'` on an extra MID row |
+| `common/pages/AddCompanyFormPage.ts` | Changed (added): `fillExtraMids` ticks `#midStatusDisable{n}` when asked; `submitForAvailability()` ('accepted' / 'duplicate' from the server's check) |
+| `common/pages/CompanyDetailsPage.ts` | Changed (added): `openForCompany(businessName)` (a MID number can belong to two companies), `midStatus(mid)` |
+| `common/testdata/existingMids.ts` | Changed (added): `sameMidOtherProviders` (UOB, CIMB, AmBank, Hong Leong, Maybank) |
+| `common/tests/allCompanies/addCompany.spec.ts` | Changed (added): **TC-COMP-072** (tries the providers in order, Confirms under the first one the server accepts, checks list / Company Details / Edit; skips when all are used), **TC-COMP-073** (Hong Leong Retail + Pre Auth / HLB MyDebit, MID 2 Disable; Review "Enabled" / "Disabled"; Company Details MID 1 Active, MID 2 disabled). `createAndCheckMids()` gets an optional `onReview` check |
+| `report-notes/uat-aph/sheet_links.json`, `report-notes/uat-fassbayar/sheet_links.json` | Changed: APH rows 42 / 43, Fassbayar rows 48 / 49 |
+| `README.md`, `.gitignore` | Changed: module row; scan output ignored |
+
+**Not run with Confirm yet** (each creates a company; Kai Wen runs). How Company Details words a disabled MID is not known before the first real run: the test expects "Disable..." or "Inactive" and notes the exact text.
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-APH'; $env:DEMO='false'; npx playwright test -g "Same MID number under a different service provider|MID status Disable saves" --workers=1
+```
+
+### 2026-12-01 17:13: Workbook sync back to Kai Wen's pre-merge version (Derrick's Excel Online / self-healing sync taken out)
+
+**Why:** Kai Wen asked to unmerge the workbook-sync files that the 16:14 merge took from Derrick (`workbook.js`, `update_workbook.py`, `excel-online-sync.js`), matching the report file (`executionReport.ts`), which was already kept as Kai Wen's. Derrick's sync parts were only reachable from his version of the report, so they were never used here.
+
+| File / folder | Change |
+|---|---|
+| `tools/workbook-results/workbook.js` | Back to Kai Wen's pre-merge version (7c245f4) |
+| `tools/workbook-results/update_workbook.py` | Back to Kai Wen's pre-merge version |
+| `tools/workbook-results/excel-online-sync.js` | Removed (Derrick's Excel Online sync) |
+| `scripts/workbook-sync.js` | Back to Kai Wen's pre-merge version: Derrick's version needs functions only his `workbook.js` has (`workbookLedger`, `excelOnlineOn`, `syncThroughExcelOnline`), so `npm run workbook:sync` / `workbook:check` would have failed |
+| `package.json`, `.env.example` | Back to pre-merge: Derrick's `workbook:excel-login` command and Excel Online settings removed |
+| `.gitignore` | Unchanged (Derrick's ignore lines for his scans / `.workbook-ledger/` are harmless) |
+
+Everything else from Derrick's 42b1f3e stays (tests, pages, config, scans). `common/reporters/executionReport.ts`, `common/utils/sheetExpected.ts` and `common/utils/fieldRegistry.ts` only use functions the old `workbook.js` exports. Checked: typecheck clean; `npm run workbook:check` works ("Ready: results will sync after each run").
+
+**How to run / check**
+```powershell
+npm run workbook:check
+```
+
+### 2026-12-01 16:14: Merged Derrick's 42b1f3e (Add a Company settings, Company Details actions, Excel Online sync); report kept as Kai Wen's; Kai Wen's TC-COMP-043..049 -> 065..071
+
+**Why:** Kai Wen asked to merge Derrick's latest main (867527f self-healing workbook sync, b940713 merge of Kai Wen's efb829f, 42b1f3e Add a Company settings / Company Details actions / Excel Online sync) into TRYOUTII, **except the report format**: Kai Wen's report files stay as they are, and the agreed structure is kept.
+
+| File / folder | Change |
+|---|---|
+| Derrick's files | Taken: `companyDetails.spec.ts` (TC-COMP-046..059: toggles, SSO, audit, API auth, Mobile App / Fasstap settings, quick actions, Switch Company, Status History), `addCompanyValidation.spec.ts` (TC-COMP-043..045, 060..064: Fassbayar MCC / references / rental / remark, settings at creation, FacePay rule, audit), `companySummary.spec.ts`, `knownCompanies.ts`, `portals.config.ts` (`companyValidation`, `companyDetailsCases`, `companySettings`, FB `csvInjectionCheck`), `excel-online-sync.js`, `update_workbook.py`, `workbook.js`, `workbook-sync.js`, `package.json`, `.env.example`, 4 new read-only scans |
+| `common/reporters/executionReport.ts` | **Kai Wen's version kept** (Kai Wen 1 Dec: keep the report as mine). Derrick's 3 hooks there are NOT taken: `--fresh --ledger --emit` workbook options, the optional Excel Online step, and the guard that skips the single-file report when the screenshots are too big. His sync files still work with this report (the new options are optional; the functions it uses are still exported) |
+| Kai Wen's tests | **Renumbered before the merge** (Derrick's 043..064 are published): TC-COMP-043 -> 065 (CMP-011 AmBank), 044 -> 066 (CMP-012 Hong Leong), 045 -> 067 (CMP-015 UOB), 046 -> 068 (CMP-016 TPA), 047 -> 069 (CMP-018 CIMB), 048 -> 070 (CMP-023), 049 -> 071 (CMP-025). TC-COMP-042 (CMP-007) unchanged. The older entries below keep the old numbers |
+| `portals.config.ts` | Conflicts: both sides kept (Kai Wen's `crossCutting` + Derrick's `companyValidation` / `companyDetailsCases` / `companySettings`; Derrick's Fassbayar `companySummary` line) |
+| `addCompanyValidation.spec.ts` | Conflict: both imports; one duplicate `NewHostCompany` import removed |
+| `report-notes/*/sheet_links.json` | Merged as data: all of Derrick's links + Kai Wen's TC-COMP-042, 065..071, TC-XCUT-001 / 003 / 004; no key mapped differently |
+| `README.md`, `CHANGELOG.md` | Both sides kept (changes newest first) |
+| Stash | Kai Wen's folder had uncommitted changes to `executionReport.ts`, `workbook-sync.js`, `update_workbook.py`, `workbook.js` and a new `write_open_workbook.ps1` (not Kai Wen's / Derrick's committed versions): saved as `stash@{0}`, not merged. Bring back: `git stash show -p stash@{0}` / `git stash pop` |
+
+**Checked:** typecheck clean; specs only in module folders (+ `common/tests/crossCutting/`, `aph/tests/`, `fassbayar/tests/`); no portal branching in shared tests; `common/` imports `aph/` / `fassbayar/` only in `fixtures/portal.ts`; no duplicate test IDs; `.env` not tracked. APH 181 tests, Fassbayar 181.
+
+**How to run / check**
+```powershell
+npx tsc --noEmit -p .
+$env:ENV_NAME='UAT-APH'; npx playwright test --list
+```
+
+### 2026-12-01 15:59: TC-COMP-048 (CMP-023 MID length) and TC-COMP-049 (CMP-025 MID row required fields)
+
+**Why:** Kai Wen asked to dry run APH CMP-023 and CMP-025 (both sheets, Tier R) and code them in the agreed structure, asking what is unclear. Decision (Kai Wen, 1 Dec, checked with the manager; Fassbayar the same): CMP-025 Run 1 shows **"Invalid payment type"**, the sheet says "Please choose one payment type": the **portal is correct**, with a remark.
+
+**Dry run (APH, `explore/scan/addCompanyMidRules.scan.ts`, no Confirm):** Maybank AMEX 9 / 11 / 15 digits, Maybank Retail 10 digits, UOB Retail 14 digits, 15 characters with a letter: all "Please enter valid MID" (AMEX 15 digits only at Submit), Review not opened. 16 digits: the box keeps 15 (maxlength). AMEX 10 digits (valid control) reaches Review. No payment type: "Invalid payment type"; Retail without card scheme: "Please choose one card scheme"; Host Swing Priority blank (APH): "Please enter valid priority".
+
+| File / folder | Change |
+|---|---|
+| `explore/scan/addCompanyMidRules.scan.ts` | New: dry run (SCAN_ONLY='...' repeats chosen runs) |
+| `common/tests/allCompanies/addCompanyValidation.spec.ts` | Changed (added): describe "Add a Company - MID row rules (shared)": **TC-COMP-048** (6 rejected MIDs + 16 digits kept to 15; 10-minute timeout), **TC-COMP-049** (3 runs; Run 3 only where `form.hostSwingPriorityRequired`, i.e. APH; finding remarks the sheet wording); helpers `freshCompany()` (fresh /company/register each run), `expectRefused()` |
+| `report-notes/uat-aph/sheet_links.json`, `report-notes/uat-fassbayar/sheet_links.json` | Changed: APH rows 39 / 40, Fassbayar rows 44 / 46 |
+| `README.md`, `.gitignore` | Changed: module row; scan output ignored |
+
+**Run (APH 1 Dec):** TC-COMP-049 **pass** (finding: the "Invalid payment type" remark). TC-COMP-048 first hit the 4-minute default, then a 60 s page load; with a 10-minute limit and a lighter page load it **passes** (6.7 min). Gap: "the server also rejects them" cannot be reached from the screen (the form refuses first).
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-APH'; npx playwright test -g "MID length: 15 digits|MID row requires a payment type" --workers=1
+```
+
+### 2026-12-01 15:07: TC-COMP-045 / 046 / 047: Add a Company with UOB, TPA, CIMB (CMP-015 / 016 / 018)
+
+**Why:** Kai Wen asked to dry run APH CMP-015, 016, 018 (Tier R, area 3.3), ask what is unclear, then code them in the agreed structure. Decisions (Kai Wen, 1 Dec): TPA card scheme **TPA MyDebit** (the Host Matrix / an older TPA company use "MyDebit, JCB"); TPA, Pre Auth and Cash Out on **one MID**; CIMB card schemes **CIMB VISA + CIMB Mastercard**.
+
+**Dry run (APH, no Confirm, `explore/scan/addCompanyUobTpaCimb.scan.ts`):** UOB and CIMB allow Retail only (everything else disabled); TPA allows TPA, Cash Out and Pre Auth together (others disabled). All three reached Review & Confirm with no form messages. Review / Company Details write "CashOut" and "PreAuth" without a space; a TPA MID has no Host Swing Priority (checked read only on the existing TPA company 800019000000004).
+
+| File / folder | Change |
+|---|---|
+| `explore/scan/addCompanyUobTpaCimb.scan.ts` | New: dry run (payment-type probe per host + fill, Submit, Review, Back) |
+| `common/tests/allCompanies/addCompany.spec.ts` | Changed (added): **TC-COMP-045** UOB Retail (UOB VISA / UOB Mastercard), **TC-COMP-046** TPA + Pre Auth + Cash Out on one MID (TPA MyDebit), **TC-COMP-047** CIMB Retail (CIMB VISA / CIMB Mastercard); all via `createAndCheckMids()` |
+| `common/pages/CompanyDetailsPage.ts` | Changed: the payment-type label check ignores spaces ("Cash Out" = "CashOut") |
+| `report-notes/uat-aph/sheet_links.json`, `report-notes/uat-fassbayar/sheet_links.json` | Changed: APH rows 35 / 36 / 37, Fassbayar rows 36 / 37 / 39 |
+| `README.md`, `.gitignore` | Changed: module row; scan output ignored |
+
+**Not run with Confirm yet** (each creates a company; Kai Wen runs). Typecheck clean.
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-APH'; $env:DEMO='false'; npx playwright test -g "Add a UOB company|Add a TPA company|Add a CIMB company" --workers=1
 ```
 
 ### 2026-12-01 14:59: Add a Company settings CMP-041..044 (TC-COMP-061..064), FB CMP-050/052/053 linked; Excel Online paste verified
@@ -1509,6 +2247,103 @@ npx playwright test --config explore/scan/scan.config.ts addCompanySettings
 npm run workbook:sync -- UAT-APH
 ```
 
+### 2026-12-01 14:39: Company Details writes the Pre Auth payment type as "PreAuth" (TC-COMP-044)
+
+**Why:** Kai Wen's 14:35 run of TC-COMP-044 created the Hong Leong company (MIDs 261201143537358 Retail, 261201143537868 Pre Auth) and failed only on the label: Company Details shows "Payment Type : PreAuth", the test expected "Pre Auth". Kai Wen's own company 261201150000001 shows "PreAuth" too (Review writes it the same way).
+
+| File / folder | Change |
+|---|---|
+| `common/pages/CompanyDetailsPage.ts` | Fixed: `PAYMENT_TYPE_LABELS.preAuth` = "PreAuth" (only used by `verifyMid`) |
+
+**Checked (read only, temporary script deleted):** TC-COMP-044's after-creation checks (`verifyMid` on Company Details, `verifyMidRow` on Edit Company Details, card schemes and payment types of both MIDs) all pass on Kai Wen's company 261201150000001 and on the company the 14:35 run created. To rerun TC-COMP-044 (creates a new company).
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-APH'; $env:DEMO='false'; npx playwright test -g "Add a Hong Leong Bank company" --workers=1
+```
+
+### 2026-12-01 14:33: TC-COMP-044 (CMP-012): 2 Hong Leong MIDs, Pre Auth with HLB MyDebit; form messages fail the Submit step
+
+**Why:** Kai Wen's run of TC-COMP-044 (14:00) failed with an empty Review & Confirm. A read-only probe and Kai Wen's own try showed why: the 3-MID data repeated HLB VISA / HLB MASTERCARD on the Pre Auth MID and the form refused it with **"Duplicate card scheme in form"** (a card scheme may not repeat across MIDs). Kai Wen: CMP-012 is **2 MIDs**; the company Kai Wen made by hand (MID 261201150000001) shows the meaning: MID 1 Retail (HLB VISA, HLB MASTERCARD), MID 2 **Pre Auth with card scheme HLB MyDebit** (the sheet's "MyDebit + Pre Auth"), Pre-auth Type CNP. This replaces the 13:57 3-MID version.
+
+| File / folder | Change |
+|---|---|
+| `common/tests/allCompanies/addCompany.spec.ts` | Changed: TC-COMP-044 = 2 MIDs (Retail; Pre Auth + HLB MyDebit), title "Add a Hong Leong Bank company: Retail MID and a Pre Auth MID with HLB MyDebit"; `createAndCheckMids()` now fails right after Submit when the form shows a message ("Duplicate card scheme in form", "Please choose one ...", ...) instead of on an empty Review (helps TC-COMP-009 / 014 / 015 / 043 too); `expect` imported |
+| `explore/scan/addCompanyAmbHlb.scan.ts` | Changed: the HLB dry run uses the same 2 MIDs |
+| `README.md` | Changed: module row |
+
+**Dry run (APH 1 Dec, no Confirm):** Review shows MID 1 "HLB VISA, HLB MASTERCARD, Retail" and MID 2 "HLB MyDebit, PreAuth, Pre-auth Type : Card Not Present Completion"; no form messages. Not run with Confirm yet (creates a company; Kai Wen runs).
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-APH'; $env:DEMO='false'; npx playwright test -g "Add a Hong Leong Bank company" --workers=1
+```
+
+### 2026-12-01 13:57: TC-COMP-043 (CMP-011 AmBank) and TC-COMP-044 (CMP-012 Hong Leong Bank) Add a Company
+
+**Why:** after the 13:55 dry run Kai Wen chose to **follow the portal** for CMP-012: on a Hong Leong MID, Retail, MyDebit and Pre Auth exclude each other, so the sheet's "MyDebit + Pre Auth on one MID" becomes two MIDs (as the Fassbayar Host Matrix has it). CMP-011 AmBank as the sheet says.
+
+| File / folder | Change |
+|---|---|
+| `common/tests/allCompanies/addCompany.spec.ts` | Changed (added): **TC-COMP-043** (CMP-011, Tier R): AmBank, one MID Retail + MyDebit, AmBank VISA / Mastercard. **TC-COMP-044** (CMP-012, Tier R): Hong Leong Bank, 3 MIDs: Retail (HLB VISA / HLB MASTERCARD), MyDebit (HLB MyDebit), Pre Auth (HLB VISA / HLB MASTERCARD); finding notes the decision. Both use `createAndCheckMids()` like TC-COMP-014 / 015 (fill, Review, **Confirm creates the company**, listed Active with every MID, Company Details, Edit read only) |
+| `report-notes/uat-aph/sheet_links.json`, `report-notes/uat-fassbayar/sheet_links.json` | Changed: APH rows 31 / 32, Fassbayar rows 32 / 33 |
+| `README.md` | Changed: module row |
+
+**Key code**
+```ts
+const data = withExtraMid(withExtraMid(retail, { cardSchemes: ['HLB MyDebit'], paymentTypes: ['myDebit'] }),
+  { cardSchemes: ['HLB VISA', 'HLB MASTERCARD'], paymentTypes: ['preAuth'] });
+await createAndCheckMids(data, host!, { addCompanyFormPage, companyDetailsPage, editCompanyPage });
+```
+
+**Not run yet** (they create real companies; Kai Wen runs them). Typecheck clean. Counts: APH / Fassbayar 154 tests.
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-APH'; $env:DEMO='false'; npx playwright test -g "Add an AmBank company|Add a Hong Leong Bank company" --workers=1
+```
+
+### 2026-12-01 13:55: Dry run of CMP-011 (AmBank) and CMP-012 (Hong Leong Bank) Add a Company, no Confirm
+
+**Why:** Kai Wen asked to dry run baseline CMP-011 and CMP-012 (both sheets, Tier R) like CMP-009 (TC-COMP-009, Aeon Credit), keeping the structure. Nothing coded yet.
+
+| File / folder | Change |
+|---|---|
+| `explore/scan/addCompanyAmbHlb.scan.ts` | New: same page objects / data helpers as TC-COMP-009 (`createCompanyForHost`, `withExtraMid`, `fillCompany`, `fillExtraMids`); reads each MID row (ticked / disabled payment types, card schemes), Submits, reads Review & Confirm, then Back. **Confirm never clicked** |
+| `.gitignore` | Changed: scan output ignored |
+
+**Found (1 Dec, APH and Fassbayar the same):**
+- **CMP-011 AmBank (HM-AMB-01):** works to Review & Confirm. Retail ticks MyDebit too; every other payment type disabled. Review: "Card Scheme : AmBank VISA, AmBank Mastercard, Payment Type : Retail & MyDebit" (Fassbayar adds DBA).
+- **CMP-012 Hong Leong Bank:** MID 1 Retail (HLB VISA / HLB MASTERCARD) fine. MID 2 "MyDebit + Pre Auth" (APH HM-HLB-02) **cannot be entered**: on an HLB MID, Retail, MyDebit and Pre Auth exclude each other (ticking one disables the other two; probe with a temporary script, deleted). The Fassbayar Host Matrix already splits them ("One MID per payment type": HM-HLB-03 MyDebit, HM-HLB-04 PreAuth). Waiting for Kai Wen: follow the portal (separate MyDebit and Pre Auth MIDs) or keep the sheet.
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-APH'; npx playwright test --config explore/scan/scan.config.ts addCompanyAmbHlb
+```
+
+### 2026-12-01 11:45: TC-COMP-042 (CMP-007): Card Scheme default follows the portal (Kai Wen's decision)
+
+**Why:** Kai Wen, 1 Dec: on the APH Add a Company form the portal is right: Service Provider defaults to Aeon Credit and no Card Scheme is pre-selected. The Field Registry row FR-CMP-S02-005 says default "VISA", which made TC-COMP-042 fail.
+
+| File / folder | Change |
+|---|---|
+| `portals.config.ts` | Changed (added): `CompanyScreenRules.registryDecisions` (per Field ID: replaced registry values + reason). APH: FR-CMP-S02-005 `default: ''`; Fassbayar: none |
+| `common/utils/fieldRegistry.ts` | Changed (added): `withDecisions(rows, decisions)` |
+| `common/tests/allCompanies/addCompanyValidation.spec.ts` | Changed: TC-COMP-042 applies the portal's decisions and notes each one as a finding ("Portal correct (decision): ...") |
+
+**Key code**
+```ts
+registryDecisions: { 'FR-CMP-S02-005': { default: '', why: 'the sheet says default "VISA"; Kai Wen 1 Dec 2026: the portal is correct ...' } }
+const decided = withDecisions(formRows(reg!.rows), PORTAL_PROFILE.companyScreens.registryDecisions);
+```
+
+**Run (APH 1 Dec):** TC-COMP-042 **pass** (92 rows; finding: the Card Scheme decision). Workbook CMP-007 Pass. Fassbayar unchanged (fails on the MCC garbled dash).
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-APH'; npx playwright test -g "Add a Company form shows every section" --workers=1
+```
+
 ### 2026-12-01 11:41: Excel Online sync (reaches SharePoint while a colleague has the workbook open); FB MCC test renumbered TC-COMP-060
 **Why**: the APH results of 1 Dec sat on this PC for over an hour: Kai Wen had the APH workbook open in Excel and kept
 saving it, so OneDrive's whole-file upload stayed "Sync pending" or was overwritten by his saves (FassBayar, which nobody
@@ -1534,6 +2369,48 @@ Earlier the same row-by-row method wrote APH rows 54-66 while Kai Wen had the wo
 **How to run / check**: `npm run workbook:excel-login -- UAT-APH` (once), then runs / `npm run workbook:sync` use it;
 `npm run workbook:check` shows "Excel Online sync: on"; off: remove `WORKBOOK_EXCEL_ONLINE=true` from .env.
 
+### 2026-12-01 11:28: TC-COMP-042 (CMP-007): Add a Company form vs the workbook's Field Registry (data-driven)
+
+**Why:** Kai Wen asked to dry run baseline CMP-007 (both sheets, row 28, Tier S Smoke: "Add a Company form shows every section, field label, hint and default as in the Field Registry", Automation note "Data-driven from Field Registry") and automate it. The two sheets have different registries (APH 141 rows, Fassbayar 148), so the test reads each portal's own registry instead of a hand-typed list.
+
+| File / folder | Change |
+|---|---|
+| `tools/workbook-results/export_field_registry.py` | New: exports Field Registry rows of given screens + the Option Lists from the workbook to `report-notes/<env>/field_registry.json` (read-only; reads a temporary copy when the workbook is locked) |
+| `common/utils/fieldRegistry.ts` | New: `fieldRegistry(screen)` (re-exports when the workbook is newer, like `sheetExpected.ts`), `formRows()` (step-1 rows only), `checkFormAgainstRegistry()` (texts, elements, maxlength, defaults, options, hints, read-only) |
+| `common/tests/allCompanies/addCompanyValidation.spec.ts` | Changed (added): **TC-COMP-042**, suite smoke |
+| `explore/scan/addCompanyRegistry.scan.ts` | New: read-only dry run with the same code |
+| `report-notes/uat-aph/sheet_links.json`, `report-notes/uat-fassbayar/sheet_links.json` | Changed: TC-COMP-042 -> CMP-007 row 28 |
+| `.gitignore` | Changed: `report-notes/*/field_registry.json` stays LOCAL (sheet text, public repo), scan output |
+| `README.md` | Changed: Add a Company row |
+
+**Rules of the check** (both portals): rows of the Review & Confirm step / confirm-page value elements / validation messages are left to CMP-008 and CMP-031..034; a label of a part shown only after a tick (SSO identifier, API Client ID / Secret, CVM Limit) counts when it is in the page; a sheet list ending in "…" (MCC sample, Fassbayar hours) is compared up to the "…"; a hint with a number ("Max characters: 500 remaining") is compared without the number (counter box).
+
+**Run (1 Dec):** APH 92 form rows: **fail on 1**: FR-CMP-S02-005 Card Scheme default "VISA" (nothing selected on the portal). Fassbayar 106 form rows: **fail on 1**: FR-CMP-S02-073 MCC options: the portal shows a garbled dash "ÔÇô" where the sheet has "–" (e.g. "1520 - General Contractors ÔÇô Residential..."). Workbook rows written (Automation ID + Fail). APH / Fassbayar 152 tests (Smoke 26 / 27).
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-APH'; npx playwright test -g "Add a Company form shows every section" --workers=1
+$env:ENV_NAME='UAT-APH'; npx playwright test --config explore/scan/scan.config.ts addCompanyRegistry   # dry run, prints every mismatch
+```
+
+### 2026-12-01 10:53: CMP-105 (TC-COMP-026) runs on test_automation_suspended; CMP-069 dry run of a suspended-authoriser login
+
+**Why:** Kai Wen gave an APH account with a suspended authoriser for CMP-069: **test_automation_suspended, MID 202611391011231**. Checked read only: company ACTIVE, authoriser **6243532464776001 Suspended** ("Reinstate Authoriser" shown). Kai Wen: use it for CMP-105 too ("sure for cmp105"); CMP-069 Kai Wen tries by hand.
+
+| File / folder | Change |
+|---|---|
+| `common/testdata/knownCompanies.ts` | Changed: `reinstateAuthoriserCompanies` APH = test_automation_suspended (parent false), was testingparentcompany (authoriser never suspended) |
+| `common/tests/allCompanies/companyStatusForms.spec.ts` | Changed: TC-COMP-032 (CMP-069) tester steps name the account and the dry-run result |
+
+**CMP-069 dry run (1 Dec, Kai Wen OK, temporary script deleted):** one login on the APH login page (`/auth/login`, "System Portal Login") as 6243532464776001 with a dummy password, and one as a User ID that does not exist: both answer **"Invalid User Name or Password"** (`?error=badCredentials`). The page cannot tell suspended from wrong password / unknown user, and it is the bank users' System Portal login (no merchant path on 35190: /merchant, /mp ... -> 404). So CMP-069 stays human action until the Merchant Portal address (+ the authoriser's password) is known.
+
+**Run (APH 1 Dec):** TC-COMP-026 **pass** (blank remarks rejected, authoriser stays suspended; finding: spaces-only remarks pass the page check). Workbook CMP-105 Pass.
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-APH'; npx playwright test -g "Reinstate Authoriser form: field validation" --workers=1
+```
+
 ### 2026-12-01 10:05: Company Details CMP-046..058 (both portals) + FB CMP-117: TC-COMP-046..059
 **Why**: request to automate APH rows 55-66 (TC-APH-BP-CMP-046..058, under CMP-045 = TC-COMP-010) and FB rows 66, 67, 69,
 72-76, 122, 133 (TC-FB-BP-CMP-046, 047, 051, 054..058, 106, 117) after reading every tab and scanning Company Details on
@@ -1558,6 +2435,60 @@ CMP-045 (TC-COMP-010) re-run: still Fail (APH Retrigger button missing; FB MID-b
 
 **How to run / check**: `$env:ENV_NAME='UAT-APH'; $env:DEMO='false'; npx playwright test companyDetails` (and UAT-FASSBAYAR);
 save steps: `ADM_ALLOW_UAT_CHANGES=true` in .env (TD-07 only, restored).
+
+### 2026-12-01 09:53: TC-XCUT-001 / 003 / 004 (pagination, page titles, navigation) in new common/tests/crossCutting/
+
+**Why:** after the 09:32 dry run Kai Wen chose a new folder `common/tests/crossCutting/` for the sheet's XCUT cases (shared by both portals, not one menu module). Fassbayar UAT is back (200), so the scan was also run on Fassbayar before coding.
+
+| TC | Baseline | Tier | What |
+|---|---|---|---|
+| TC-XCUT-001 | XCUT-001 | R (Regression) | Each listing in `crossCutting.listings`: 15 rows a page, "Page x of y" = ceil(Total Records / 15), page 2, back to 1, last number; Total Records unchanged. Grouped listings (Card Brand Settings: 1 brand = 3 records) skip the row count |
+| TC-XCUT-003 | XCUT-003 | R (Regression) | Every screen opened from the top menu, left panels, Home Quicklinks and the URL-only screens: browser title = "{screen title on the page} \| Soft Space" |
+| TC-XCUT-004 | XCUT-004 | F (Full) | Every top-menu / left-panel / Home Quicklink opens a screen (no `/issue/` page, no error message); URL-only screens listed as findings (OQ-APH-09) |
+
+| File / folder | Change |
+|---|---|
+| `common/tests/crossCutting/listingBehaviour.spec.ts` | New folder + spec, tag `@cross-cutting` |
+| `common/pages/AdministratorPage.ts` | Changed (added only): `pager`, `recordCount()`, `pageOf()` (#pageInfo, same as `allRowCells`), `goToPage(n)`, `leftPanelLinks()` |
+| `portals.config.ts` | Changed (added): `CrossCuttingRules` + `crossCutting` per portal (listings, `grouped`, `urlOnly`) |
+| `report-notes/uat-aph/sheet_links.json`, `report-notes/uat-fassbayar/sheet_links.json` | Changed: TC-XCUT-001 / 003 / 004 (APH rows 249 / 251 / 252, Fassbayar 279 / 281 / 282) |
+| `README.md` | Changed: tree + module row |
+
+**Key code**
+```ts
+expect.soft(await adm.pageOf()).toEqual({ page: 1, pages: Math.ceil(total / 15) });
+await adm.goToPage(pages);                                        // last number in div#pagination
+expect.soft(titleOf(await page.title())).toBe(`${heading} | Soft Space`);   // heading = .barPaddTitle
+```
+
+**Run (1 Dec):**
+- APH 09:4x: **001 pass**, **003 fail** (titles: Parent Company Summary + Parent Child Company Link "All Companies", Add a Parent Company "Add a Company", Add a Plan Code page titled "Add IPP Plan code & Term", All Fasstap "All Readers"), **004 pass** (findings: 4 URL-only screens).
+- Fassbayar 09:5x: **001 fail** and **004 fail** only on **Terminal Summary** (`/terminal` -> `/issue/generalError` "An error has occurred", Internal Error); **003 fail** (same parent / Fasstap titles, Remove Company Logo "N/A", +3 more in the report).
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-APH'; npx playwright test --grep "@cross-cutting"
+$env:ENV_NAME='UAT-FASSBAYAR'; npx playwright test --grep "@cross-cutting"
+```
+
+### 2026-12-01 09:32: Dry run of XCUT-001 / 003 / 004 (pagination, page titles, navigation): read-only scan
+
+**Why:** Kai Wen asked to dry run TC-APH-BP-XCUT-001, 003, 004 once (XCUT-002 is already TC-CS-006) and check whether they fit the framework and the agreed structure. Nothing coded yet. Both sheets have XCUT-001..004 (APH rows 249-252; Tier R, R, F for 001 / 003 / 004).
+
+| File / folder | Change |
+|---|---|
+| `explore/scan/crossCutting.scan.ts` | New: read-only scan. Walks the top menu (`#topNavi`), Home Quicklinks (`.quicklinkBox`) and left panels (`#leftPanel`) with GET links only (never logout / suspend / void / settle / export ...), reads each page title, and pages through 13 listings (page 2 and the last page link) |
+| `.gitignore` | Changed: scan output ignored |
+
+**Found (APH, 1 Dec):**
+- **XCUT-001 pagination:** 15 rows per page; pager `div#pagination` = numbered links "1 2 3 4 5 ... N" (no Next / Previous / Last buttons; the last number is the last page); page links are GET `?page=n`; "Total Records: n" and "Page x of y" shown and consistent on 11 listings (All Companies 946 / 64 pages, Parent 67 / 5, Mobile Users 1741 / 117, Terminals 103 / 7, Readers 354 / 24, All Fasstap 20 / 2, Bank Users 96 / 7, Error Log 293100 / 19540, Audit Trail 19404 / 1294, Plan Code 19 / 2, Card Brand 27 / 2). Transactions and Credit Settlements show no rows until searched.
+- **XCUT-003 titles:** 26 pages reached from the UI, titles "{name} | Soft Space". Known mismatches confirmed (OQ-APH-06): Parent Company Summary and Parent Child Company Link read "All Companies", Add a Parent Company reads "Add a Company". List pages use the short name ("All Companies", not "All Companies (Company Summary)").
+- **XCUT-004 navigation:** menu + Home + left panels reach every top-level list / add / report screen (26). The other Screen Index screens are reached from a row Quicklink or a details button (details, edit, suspend, pop-ups), or are URL-only as the sheet says (OQ-APH-09: Bulk Mobile User Upload, Replace Readers, Readers Replacement Report, All Fasstap).
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-APH'; npx playwright test --config explore/scan/scan.config.ts crossCutting
+```
 
 ### 2026-12-01 00:25: FassBayar Add a Company field validation CMP-032..040: per-portal rules, TC-COMP-042..045
 **Why**: request to analyse FB sheet rows 53-61 (TC-FB-BP-CMP-032..040) with every tab, scan the FB form and automate them in
@@ -3400,6 +4331,25 @@ $env:ENV_NAME='UAT-Fassbayar'; npx playwright test common/tests/allCompanies/com
 ```
 Checked: `tsc --noEmit` OK; `--list` = 3 Company Summary tests on both portals.
 
+### 2026-11-24 12:00: Pushed to GitHub on branch readers-admin-report-highlights; local scan results ignored
+**Why:** Request: push the code to the repo (public). Committed on a new branch (not straight onto `main`);
+merge it on GitHub with a pull request. Before the commit every file was checked for passwords, the test
+mailbox, personal email and the Windows user name (none found). The read-only scan outputs of the portal
+(account names, MIDs) stay local.
+
+| File / folder | Change |
+|---|---|
+| `.gitignore` | Changed: `/explore/scan/results/readers-*.json`, `/explore/scan/results/readerUpload-*.json`, `__pycache__/` |
+
+**Key code**
+```
+/explore/scan/results/readers-*.json
+/explore/scan/results/readerUpload-*.json
+__pycache__/
+```
+
+**How to run / check**: `git status` (no scan results, no __pycache__); GitHub: branch `readers-admin-report-highlights` -> Compare & pull request -> Merge.
+
 ### 2026-11-24 11:48: Company Summary: page check (TC-COMP-007) and search by MID / name / authoriser (TC-COMP-008)
 **Why:** Request (Kai Wen): automate baseline cases **TC-APH-BP-CMP-001** and **TC-APH-BP-CMP-002**
 (All Companies > Company Summary, Tier **S**), the same cases as TC-FB-BP-CMP-001 / 002, following the agreed
@@ -3437,25 +4387,6 @@ $env:ENV_NAME='UAT-Fassbayar'; npx playwright test common/tests/allCompanies/com
 npm run test:aph:smoke     # Smoke now: APH 10, Fassbayar 11
 ```
 Checked: `tsc --noEmit` OK; `--list` shows the 3 Company Summary tests on both portals.
-
-### 2026-11-24 12:00: Pushed to GitHub on branch readers-admin-report-highlights; local scan results ignored
-**Why:** Request: push the code to the repo (public). Committed on a new branch (not straight onto `main`);
-merge it on GitHub with a pull request. Before the commit every file was checked for passwords, the test
-mailbox, personal email and the Windows user name (none found). The read-only scan outputs of the portal
-(account names, MIDs) stay local.
-
-| File / folder | Change |
-|---|---|
-| `.gitignore` | Changed: `/explore/scan/results/readers-*.json`, `/explore/scan/results/readerUpload-*.json`, `__pycache__/` |
-
-**Key code**
-```
-/explore/scan/results/readers-*.json
-/explore/scan/results/readerUpload-*.json
-__pycache__/
-```
-
-**How to run / check**: `git status` (no scan results, no __pycache__); GitHub: branch `readers-admin-report-highlights` -> Compare & pull request -> Merge.
 
 ### 2026-11-24 11:25: Report: failed screens highlighted red in the screenshot flow; "starts failing here"
 **Why:** Request: keep the screen-by-screen flow, but make it obvious in the report on which screen a test
@@ -4892,30 +5823,6 @@ start test_summary.html         # "Open full report" button
 
 ---
 
-### 2026-11-19: APH test transaction is now Settled (TC-TRX-001)
-
-**Why:** the APH transaction `10029595181126001164` changed from **Approved** to **Settled** on UAT
-(its batch was settled), so TC-TRX-001 would fail on APH while expecting Approved.
-
-| File / folder | Change |
-|---|---|
-| `common/testdata/knownTransactions.ts` | Changed: `UAT-APH` status `Approved` -> `Settled` (Fassbayar unchanged at the time; Settled from 14:25) |
-
-No test or page code changed: TC-TRX-001 reads the expected status from this file and checks it in the
-search result's **Status** column and as **Payment Status** on Transaction Details.
-
-**Key code**
-```ts
-'UAT-APH': { trxId: '10029595181126001164', status: 'Settled', ... }
-```
-
-**How to run / check**
-```powershell
-$env:ENV_NAME='UAT-APH'; npx playwright test --grep "@transaction-summary"
-```
-
----
-
 ### 2026-11-19 10:52: Reporting and skipping from Derrick
 
 **Why:** merge Derrick's commit `99f06a2` (19 Nov 10:23) so the reports explain skips and limits by
@@ -4998,6 +5905,30 @@ clicks, realistic data. Backup before: `system-portal-automation(TryOut)-backup-
 **How to run / check**
 ```powershell
 npx playwright test common/tests/addCompanyCardScheme.spec.ts common/tests/addCompanyValidation.spec.ts   # creates nothing
+```
+
+---
+
+### 2026-11-19: APH test transaction is now Settled (TC-TRX-001)
+
+**Why:** the APH transaction `10029595181126001164` changed from **Approved** to **Settled** on UAT
+(its batch was settled), so TC-TRX-001 would fail on APH while expecting Approved.
+
+| File / folder | Change |
+|---|---|
+| `common/testdata/knownTransactions.ts` | Changed: `UAT-APH` status `Approved` -> `Settled` (Fassbayar unchanged at the time; Settled from 14:25) |
+
+No test or page code changed: TC-TRX-001 reads the expected status from this file and checks it in the
+search result's **Status** column and as **Payment Status** on Transaction Details.
+
+**Key code**
+```ts
+'UAT-APH': { trxId: '10029595181126001164', status: 'Settled', ... }
+```
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-APH'; npx playwright test --grep "@transaction-summary"
 ```
 
 ---
