@@ -1,7 +1,8 @@
 import { test, expect } from '../../fixtures/base';
 import { testCase } from '../../utils/testCase';
 import { loginAs } from '../../flows/loginFlow';
-import { ENV_NAME } from '../../../portals.config';
+import { ENV_NAME, PORTAL_PROFILE } from '../../../portals.config';
+import { sheetTestsFor } from '../../testdata/sheetTests';
 import { checkFormAgainstRegistry, fieldRegistry } from '../../utils/fieldRegistry';
 import { pdfTexts, receiptIdsFor, receiptRegistry } from '../../utils/receiptRegistry';
 import { humanAction, requireUatChanges, stopBeforeSaving, UAT_CHANGES_ALLOWED } from '../../utils/uatChanges';
@@ -18,6 +19,9 @@ import type { TransactionDetailsPage } from '../../pages/TransactionDetailsPage'
 // Run only this submodule:  npx playwright test --grep @transaction-details
 
 const MODULE = 'Manage Transactions';
+// Tests that only one portal's sheet has (Kai Wen, 10 Dec 2026: Fassbayar TXN-016 / 017): skip on the other portal
+const LINKED = sheetTestsFor(ENV_NAME);
+const inThisSheet = (id: string) => test.skip(!LINKED.has(id), `Applicable for the other portal only: ${id} is not linked to a case of the ${PORTAL_PROFILE.name} sheet`);
 const NO_SALE = `Human action required: no transaction today or yesterday on ${ENV_NAME} (sheet TD-16: an approved card sale)`;
 const ARCHIVED = 'Human action required: the transaction is archived; its details can only be viewed in the archive hours';
 
@@ -374,7 +378,31 @@ test.describe('Manage Transactions > Transaction Details', { tag: '@transaction-
   test(
     'Void with host decline or timeout leaves the sale unchanged',
     testCase({ id: 'TC-TRX-017', module: MODULE, priority: 'Medium' }),
-    async () => { humanAction('void while the TD-17 host simulator declines / times out: failure message, sale not Voided (sheet: HAR)'); }
+    async () => { humanAction('void while the TD-17 host simulator declines / times out: failure message, sale not Voided (sheet TXN-020: HAR, N/A in the sheet)'); }
+  );
+
+  // Fassbayar sheet TXN-016 (Tier R, HAR, Feature 016; Kai Wen 10 Dec 2026: keep N/A in the sheet, listed as Human action
+  // in the report): voiding a sale that earned AEON360 / Superks points withdraws the points once; checked in the partner
+  // log / points balance, which this framework cannot see. Needs an AEON360 sale with points (device) and a void (UAT changes).
+  test(
+    'Portal void withdraws AEON360 points',
+    testCase({ id: 'TC-TRX-020', module: MODULE, priority: 'Medium' }),
+    async () => {
+      inThisSheet('TC-TRX-020');
+      humanAction('AEON360 sale that earned Superks points (device), void it from the portal, then check the partner log / points balance: points withdrawn once; a failed withdrawal does not block the void (sheet TXN-016: HAR, N/A in the sheet)');
+    }
+  );
+
+  // Fassbayar sheet TXN-017 (Tier F, HAR, SCR-CMP-S18 pop-ups; Kai Wen 10 Dec 2026: keep N/A, listed as Human action):
+  // the company's Bypass Confirm Void / Bypass Void settings change the void steps on the merchant side (device / Merchant
+  // Portal), and switching them changes a company's settings: a tester's job.
+  test(
+    'Bypass Confirm Void / Bypass Void settings change the void steps',
+    testCase({ id: 'TC-TRX-021', module: MODULE, priority: 'Low' }),
+    async () => {
+      inThisSheet('TC-TRX-021');
+      humanAction('void with Bypass Confirm Void / Bypass Void off, then on (company settings): the extra confirmation / login step shows only when bypass is off; merchant-side void flow (sheet TXN-017: HAR, N/A in the sheet)');
+    }
   );
 });
 

@@ -72,6 +72,7 @@ export const SHEET_TESTS: Record<string, string[]> = {
     'TC-TRX-004', 'TC-TRX-005', 'TC-TRX-006', 'TC-TRX-007', 'TC-TRX-008', 'TC-TRX-009', 'TC-TRX-010', 'TC-TRX-011',
     'TC-TRX-012', 'TC-TRX-013', 'TC-TRX-014', 'TC-TRX-015', 'TC-TRX-016', 'TC-TRX-017', 'TC-XCUT-005', 'TC-XCUT-006',
     'TC-XCUT-007', 'TC-XCUT-008',
+    'TC-TRX-018', 'TC-TRX-019', 'TC-BILL-002', 'TC-TRX-020', 'TC-TRX-021',
   ],
 };
 

@@ -7,6 +7,7 @@ import { ConsolePage } from '../pages/ConsolePage';
 import { HomePage } from '../pages/HomePage';
 import { CompanySummaryPage } from '../pages/CompanySummaryPage';
 import { TransactionSummaryPage } from '../pages/TransactionSummaryPage';
+import { BillingReportPage } from '../pages/BillingReportPage';
 import { TransactionDetailsPage } from '../pages/TransactionDetailsPage';
 import { CreditSettlementPage } from '../pages/CreditSettlementPage';
 import { AdministratorPage } from '../pages/AdministratorPage';
@@ -51,6 +52,7 @@ type SharedPages = {
   homePage: HomePage;
   companySummaryPage: CompanySummaryPage;
   transactionSummaryPage: TransactionSummaryPage;
+  billingReportPage: BillingReportPage;               // Manage Transactions > Reporting (Kai Wen 10 Dec 2026)
   transactionDetailsPage: TransactionDetailsPage;
   creditSettlementPage: CreditSettlementPage;
   administratorPage: AdministratorPage;
@@ -83,6 +85,7 @@ export const test = base.extend<SharedPages & AutoFixtures>({
   homePage: async ({ page }, use) => { await use(new HomePage(page)); },
   companySummaryPage: async ({ page }, use) => { await use(new CompanySummaryPage(page)); },
   transactionSummaryPage: async ({ page }, use) => { await use(new TransactionSummaryPage(page)); },
+  billingReportPage: async ({ page }, use) => { await use(new BillingReportPage(page)); },
   transactionDetailsPage: async ({ page }, use) => { await use(new TransactionDetailsPage(page)); },
   creditSettlementPage: async ({ page }, use) => { await use(new CreditSettlementPage(page)); },
   administratorPage: async ({ page }, use) => { await use(new AdministratorPage(page)); },

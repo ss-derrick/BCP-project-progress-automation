@@ -112,3 +112,6 @@ __pycache__/
 /explore/scan/results/terminalRegister-*
 # Derrick 10 Dec 2026: TRM test companies created by the automation (MIDs per host group)
 /.cache/
+# Kai Wen 10 Dec 2026: FB TXN-007 / 018 / 022 / 015 dry run (real Transaction IDs)
+/explore/scan/results/txnFbCases-*
+/explore/scan/results/voidableQr-*

@@ -33,6 +33,10 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-12-10 07:22: Pulled Kai Wen e8d2619 (FB TXN-007 / 015..018 / 022: TC-TRX-018..021, TC-BILL-002) without the workbook-sync files](#2026-12-10-0722-pulled-kai-wen-e8d2619-fb-txn-007--015018--022-tc-trx-018021-tc-bill-002-without-the-workbook-sync-files)
+- [2026-12-10 14:53: Merge Derrick f96725b: Fasstap FTP-001..007 (Fassbayar), Register New Terminal + Terminal Summary actions TRM-003..038 (both portals)](#2026-12-10-1453-merge-derrick-f96725b-fasstap-ftp-001007-fassbayar-register-new-terminal--terminal-summary-actions-trm-003038-both-portals)
+- [2026-12-10 10:00: TC-TRX-020 / 021 (Fassbayar TXN-016 / 017) listed as Human action; TXN-007 / 018 / 022 results online; no voidable QR sale for TXN-015](#2026-12-10-1000-tc-trx-020--021-fassbayar-txn-016--017-listed-as-human-action-txn-007--018--022-results-online-no-voidable-qr-sale-for-txn-015)
+- [2026-12-10 09:48: Fassbayar TXN-007 / 018 / 022: TC-TRX-018, TC-TRX-019, TC-BILL-002 (dry run + run); HAR TXN-016 / 017 / 020 set N/A](#2026-12-10-0948-fassbayar-txn-007--018--022-tc-trx-018-tc-trx-019-tc-bill-002-dry-run--run-har-txn-016--017--020-set-na)
 - [2026-12-10 06:10: TRM tests corrected after the first runs (HLB MIDs, TIDTYPE files, MBB plan codes, waits); results synced](#2026-12-10-0610-trm-tests-corrected-after-the-first-runs-hlb-mids-tidtype-files-mbb-plan-codes-waits-results-synced)
 - [2026-12-10 03:32: APH + FB TRM-003 .. 038 (Register New Terminal, host matrix, delete, status, export, field validation, search): TC-TRM-003..038](#2026-12-10-0332-aph--fb-trm-003--038-register-new-terminal-host-matrix-delete-status-export-field-validation-search-tc-trm-003038)
 - [2026-12-10 02:13: Test Execution Report: a caption with </script> no longer runs as script (alert "1" pop-up)](#2026-12-10-0213-test-execution-report-a-caption-with-script-no-longer-runs-as-script-alert-1-pop-up)
@@ -249,6 +253,148 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-11-18: Structure built: one codebase, two portals](#2026-11-18-structure-built-one-codebase-two-portals)
 
 ---
+
+### 2026-12-10 07:22: Pulled Kai Wen e8d2619 (FB TXN-007 / 015..018 / 022: TC-TRX-018..021, TC-BILL-002) without the workbook-sync files
+
+**Why:** Derrick asked to pull Kai Wen's latest main and merge it, keeping every test case (the summary showed 639) and the local workbook auto-sync untouched.
+
+| File | Change |
+|---|---|
+| merge commit | New from Kai Wen: `common/pages/BillingReportPage.ts`, `manageTransactions/billingReport.spec.ts` (TC-BILL-002), TC-TRX-018 .. 021 in the transaction specs, `billPaymentReport.spec.ts` update, `portals.config.ts` additions, scans txnFbCases / voidableQr, his CHANGELOG entries (he had already merged Derrick's f96725b) |
+| `.gitignore` | Kept ours (sync / report files stay local only), plus his 2 scan-results lines |
+| `common/testdata/sheetTests.ts` | Both sides |
+| `report-notes/uat-fassbayar/sheet_links.json` (local) | Not tracked. His 5 new links added (TC-TRX-018 -> TXN-007 r231, TC-TRX-019 -> TXN-018 r242, TC-TRX-020 -> TXN-016 r240, TC-TRX-021 -> TXN-017 r241, TC-BILL-002 -> TXN-022 r246), all matching the online workbook |
+| not changed | every local-only sync / report file: byte-identical to the backup taken before the merge; `base.ts` keeps the optional sheetExpected loader |
+
+**Test count (playwright --list, test IDs):** APH 317 -> 321, FassBayar 317 -> 322. None lost.
+
+**How to run / check:**
+```bash
+npx tsc --noEmit
+npm run workbook:check   # Ready, Excel Online sync on
+```
+
+### 2026-12-10 14:53: Merge Derrick f96725b: Fasstap FTP-001..007 (Fassbayar), Register New Terminal + Terminal Summary actions TRM-003..038 (both portals)
+
+**Why:** Kai Wen 10 Dec: Derrick pushed his latest code to GitHub main (f96725b, on top of his merge fd4d535 of our
+b9271c3); merge it into TRYOUTII without changing the agreed structure (structure map, section 2). Only his own new
+work was taken: `git diff fd4d535 f96725b`, applied on top of our 10 Dec work. Committed with it and pushed to Kai Wen's private `main` (10 Dec, Kai Wen's request; no `.env`, no `test_summary.zip`, no `reports/`).
+Left out, as in every earlier merge: his `reports/` folder (3 new 10 Dec HTML reports), his CHANGELOG edit, and
+fd4d535 (his removal of the report / workbook-sync files). Structure check: all new tests in existing module folders
+of `common/tests/` (Terminal Summary is in the Manage Mobile Users menu, Fasstap in Manage Readers), pages /
+testdata / utils flat, portal differences only in `portals.config.ts` (`terminals.register`), no test branches on
+the portal (`inThisSheet()` skips by the sheet links). Backup before the merge: git ref
+`refs/backup/before-derrick-f96725b-2026-12-10` (snapshot of the uncommitted tracked files) + untracked files in
+`../TRYOUTII-backup-2026-12-10-before-f96725b/`.
+
+| File / folder | Change |
+|---|---|
+| `common/tests/manageMobileUsers/terminalRegister.spec.ts` | New (Derrick): TC-TRM-003 ... 016, 019 ... 021, 029 ... 036 Register New Terminal CSV upload (template, valid CSV, file / row errors, host matrix, MUID, MBB IPP). **Creates** companies / TIDs only with `ADM_ALLOW_UAT_CHANGES=true`; 034 / 035 / 036 can end as Human action |
+| `common/tests/manageMobileUsers/terminalActions.spec.ts` | New (Derrick): TC-TRM-022 / 023 Delete (**022 deletes an Available TID**), 025 status, 027 Sync History (APH), 028 Export, 037 / 038 search validation |
+| `common/tests/manageReaders/fasstap.spec.ts` | New (Derrick): TC-FTP-001 ... 007 Fasstap Summary / Details (Fassbayar sheet only); read-only except FTP-004 (suspends + reinstates a TD-07 mobile user, only when TD-07 has a Fasstap device); FTP-005 Human action |
+| `common/pages/FasstapPage.ts`, `common/pages/TerminalRegisterPage.ts` | New (Derrick) |
+| `common/testdata/terminalCompanies.ts`, `common/utils/terminalFlows.ts` | New (Derrick): test companies per host group, cached in the git-ignored `.cache/` |
+| `common/fixtures/base.ts` | Changed (added): `fasstapPage`, `terminalRegisterPage` fixtures |
+| `portals.config.ts` | Changed (added): `TerminalRules.register` (template columns, TIDTYPE spelling, expected row messages per portal) |
+| `common/testdata/sheetTests.ts` | His list (+ TRM-003..038, FTP-001..007) with our TC-TRX-018 / 019 / 020 / 021, TC-BILL-002 kept |
+| `.gitignore` | + his `fasstap-*`, `terminalRegister-*` scan results and `/.cache/` |
+| `explore/scan/fasstap*.scan.ts`, `terminalRegister.scan.ts`, `terminalSummaryProbe.scan.ts` | New (Derrick): read-only dry-run scans |
+| `report-notes/uat-aph/sheet_links.json` (local) | + 27 links: TC-TRM-003..016, 019..023, 025, 027..031, 037, 038 -> APH TRM rows 156 ... 182 (read from the synced workbook). Needed: `sheetTestsFor()` reads this file first |
+| `report-notes/uat-fassbayar/sheet_links.json` (local) | + 40 links: TC-FTP-001..007 -> rows 218 ... 224, TC-TRM-003..023, 025, 028..038 -> rows 168 ... 200 |
+
+**Key code**
+```ts
+// terminalRegister.spec.ts (Derrick): portal differences come from portals.config.ts, never a branch in the test
+const REG = () => PORTAL_PROFILE.terminals.register;   // APH TID;MID;HOST;TIDTYPE;LEVEL - Fassbayar ...;TENURE;MUID
+```
+
+**How to run / check**
+```powershell
+npx tsc --noEmit -p .        # clean, 10 Dec 14:53; no duplicate test IDs
+# one module at a time, through the rerun script (UAT changes off unless RERUN_UAT_CHANGES is set):
+bash ~/Downloads/TRYOUTII-session-2026-12-08/rerun.sh UAT-Fassbayar ftp TC-FTP-001 TC-FTP-002 TC-FTP-003
+```
+
+### 2026-12-10 10:00: TC-TRX-020 / 021 (Fassbayar TXN-016 / 017) listed as Human action; TXN-007 / 018 / 022 results online; no voidable QR sale for TXN-015
+
+**Why:** Kai Wen 10 Dec (answers to the 09:48 questions): 1. OK to void for TXN-015; 2. type the TXN-007 / 018 / 022
+results into the online workbook; 3. keep TXN-016 / 017 N/A and comment them in the report as Human action required.
+
+| File / folder | Change |
+|---|---|
+| `common/tests/manageTransactions/transactionDetails.spec.ts` | + TC-TRX-020 (FB TXN-016, AEON360 points) and TC-TRX-021 (FB TXN-017, Bypass Confirm Void / Bypass Void): `humanAction(...)`, Fassbayar sheet only (`inThisSheet`); TC-TRX-017 comment now names TXN-020 + "N/A in the sheet" |
+| `common/testdata/sheetTests.ts` | + TC-TRX-020, TC-TRX-021 (UAT-FASSBAYAR) |
+| `report-notes/uat-fassbayar/sheet_links.json` (local) | + TRX-020 -> TXN-016 (240), TRX-021 -> TXN-017 (241) |
+| `explore/scan/voidableQr.scan.ts` | New: read-only, lists QR sales of the last 7 days that could still be voided |
+| `.gitignore` | + `/explore/scan/results/voidableQr-*` |
+| Online Fassbayar workbook | Rows 231 / 242 / 246: Automation ID, **Pass**, Actual Result, Tester, Execution Date 2026-12-10; B240 / B241 = TC-TRX-020 / 021 (Status stays N/A) |
+
+**TXN-015 (TC-TRX-014) not voided:** `voidableQr.scan.ts` (09:58): last 7 days on Fassbayar = Settled (QR) 38, Voided (QR) 3,
+Settled (Retail) 13, Voided (Retail) 7, Reversed (Retail) 1: no unsettled QR sale, and a settled sale shows no
+"Void Payment Now". Needs a new DuitNow / Fasspay QR sale (device, sheet TD-16c) named in `.env`
+`UAT_FASSBAYAR_VOID_QR_TRX_ID`, then a run with `ADM_ALLOW_UAT_CHANGES=true` (Kai Wen's OK given 10 Dec).
+
+**Workbook note:** typing into the Name Box while it still held the old address created a defined name
+(`B244T242`); deleted at once in Name Manager (the workbook had no names before), Find showed no stray text.
+
+**Key code:**
+```ts
+inThisSheet('TC-TRX-020');
+humanAction('AEON360 sale that earned Superks points (device), void it from the portal, then check the partner log ...');
+```
+
+**How to run / check:**
+```bash
+bash ~/Downloads/TRYOUTII-session-2026-12-08/rerun.sh UAT-FASSBAYAR txn-har TC-TRX-017 TC-TRX-020 TC-TRX-021
+# 10 Dec: 3 skipped, all 3 in the report's Human Action table (execution-report-uat-fassbayar/reruns/2026-12-10-txn-har/)
+$env:ENV_NAME='UAT-FASSBAYAR'; npx playwright test --config explore/scan/scan.config.ts voidableQr
+```
+
+### 2026-12-10 09:48: Fassbayar TXN-007 / 018 / 022: TC-TRX-018, TC-TRX-019, TC-BILL-002 (dry run + run); HAR TXN-016 / 017 / 020 set N/A
+
+**Why:** Kai Wen 10 Dec: dry run the Fassbayar cases not done yet (TXN-007, 015, 016, 017, 018, 020, 022); HAR cases
+-> N/A in the sheet. Read-only dry run first (`explore/scan/txnFbCases.scan.ts`), then tests in the structure-map places.
+Nothing voided, saved or confirmed.
+
+| Case (FB sheet row) | Tier | Result |
+|---|---|---|
+| TXN-007 (231) Scheme Ref Id shown, not a search criterion | Regression | New **TC-TRX-018**: Pass |
+| TXN-015 (239) Void a QR wallet sale | Regression | TC-TRX-014 (exists): skipped, Human action (void needs an OK + QR sale in `.env`; no Maybank / WeChat / ShopeePay QR sale) |
+| TXN-016 (240) Portal void withdraws AEON360 points | Regression | HAR -> **N/A** online |
+| TXN-017 (241) Bypass Confirm Void / Bypass Void | Full | HAR -> **N/A** online |
+| TXN-018 (242) Reporting (billing) | Regression | New **TC-TRX-019**: Pass ("There is no billing report") |
+| TXN-020 (244) Void with host decline / timeout | Full | HAR (TC-TRX-017 humanAction) -> **N/A** online |
+| TXN-022 (246) Bill Payment Report field validation | Regression | New **TC-BILL-002**: Pass |
+
+| File / folder | Change |
+|---|---|
+| `explore/scan/txnFbCases.scan.ts` | New: read-only dry run (output `explore/scan/results/txnFbCases-*`, git-ignored) |
+| `common/tests/manageTransactions/transactionSummary.spec.ts` | + TC-TRX-018 (FB sheet only, `inThisSheet`) |
+| `common/pages/BillingReportPage.ts` | New: Manage Transactions > Reporting (`/transaction/billingReport`), shared page |
+| `common/tests/manageTransactions/billingReport.spec.ts` | New: TC-TRX-019 (FB sheet only) |
+| `common/fixtures/base.ts` | + `billingReportPage` fixture (add only) |
+| `fassbayar/tests/manageTransactions/billPaymentReport.spec.ts` | + TC-BILL-002, data-driven from Field Registry SCR-TXN-S05 |
+| `common/testdata/sheetTests.ts` | + TC-TRX-018, TC-TRX-019, TC-BILL-002 (UAT-FASSBAYAR) |
+| `report-notes/uat-fassbayar/sheet_links.json` (local) | + TRX-018 -> TXN-007 (231), TRX-019 -> TXN-018 (242), BILL-002 -> TXN-022 (246) |
+| `.gitignore` | + `/explore/scan/results/txnFbCases-*` |
+
+**Findings (dry run):** Scheme Ref Id search gives "No record found" (as expected); the CSV has the "Scheme Ref Id" column
+but Export to CSV after picking 09 Dec held only today's rows (noted in TC-TRX-018, not failed). Bill Payment Report:
+Business Name / MID have no maxlength (take 256+), `' " < > %` give no error page; % lists every record of the period.
+First run: 3 test-side fixes (title white space, collapsed details sections -> `textContent`, `fill` for 256 characters).
+
+**Key code:**
+```ts
+expect.soft(await trx.rows.count(), `search "${ref}": rows listed`).toBe(0);            // TXN-007
+expect.soft(empty || reports > 0, `billing reports listed or "${emptyText}"`).toBe(true); // TXN-018
+const bad = await checkFormAgainstRegistry(content, reg!, rows);                          // TXN-022
+```
+
+**How to run / check:**
+```bash
+bash ~/Downloads/TRYOUTII-session-2026-12-08/rerun.sh UAT-FASSBAYAR txn TC-TRX-018 TC-TRX-019 TC-BILL-002
+# rerun 10 Dec: execution-report-uat-fassbayar/reruns/2026-12-10-txn-dryrun2/ (3 passed)
+```
 
 ### 2026-12-10 06:10: TRM tests corrected after the first runs (HLB MIDs, TIDTYPE files, MBB plan codes, waits); results synced
 
