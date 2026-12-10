@@ -246,6 +246,8 @@ his 21 code files are byte-for-byte his main (line endings aside). Backup of our
 | `report-notes/uat-fassbayar/sheet_links.json` (local) | + his 16 links: ADM-031..033 (291-293), COMP-014 -> CMP-013 (34), 015 -> CMP-019 (40), 069 -> CMP-065 (82), 070 -> CMP-099 (115), 099 -> CMP-017 (38), 100 -> CMP-010 (31), 101 -> CMP-021 (42), 102 -> CMP-022 (43), 103 -> CMP-024 (45), 104 -> CMP-020 (41), MU-030 / 031 (164 / 165), RDR-017 (217); sheet ids / rows read from the synced workbooks |
 | `.gitignore` | + his `/explore/scan/results/hostSwingDuplicate-*` (his "local only" block for the report files NOT taken) |
 
+**Committed and pushed (10 Dec, Kai Wen's request):** `b96d970` on `main`, pushed to the private `kaiwen/main` (fast-forward from 8c827f1), with the 9 Dec TRM / XCUT work; `.env` and `test_summary.zip` not included.
+
 **Not run** (no UAT run asked). His new Add / Edit Company tests CREATE companies or press Submit / Confirm (TC-COMP-099,
 100, 101, 103, 104, 105, 106); read only: TC-COMP-102, MU-030 / 031, RDR-017, ADM-031..033: run them only with an explicit OK, one portal at a time.
 
