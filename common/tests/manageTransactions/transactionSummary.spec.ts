@@ -6,6 +6,7 @@ import { knownTransactionFor } from '../../testdata/knownTransactions';
 import { checkFormAgainstRegistry, fieldRegistry } from '../../utils/fieldRegistry';
 import { portalDaysAgo, portalToday } from '../../utils/portalDate';
 import { runSearchStandard } from '../../utils/searchStandard';
+import { sheetTestsFor } from '../../testdata/sheetTests';
 
 // TXN-021: special characters typed in the search box (as TC-COMP-514)
 const SPECIALS = `'"<>%`;
@@ -18,6 +19,9 @@ const SPECIALS = `'"<>%`;
 // Run only this submodule:  npx playwright test --grep @transaction-summary
 
 const MODULE = 'Manage Transactions';
+// Tests that only one portal's sheet has (Kai Wen, 10 Dec 2026: Fassbayar TXN-007): skip on the other portal
+const LINKED = sheetTestsFor(ENV_NAME);
+const inThisSheet = (id: string) => test.skip(!LINKED.has(id), `Applicable for the other portal only: ${id} is not linked to a case of the ${PORTAL_PROFILE.name} sheet`);
 
 test.describe('Manage Transactions > Transaction Summary', { tag: '@transaction-summary' }, () => {
 
@@ -347,6 +351,68 @@ test.describe('Manage Transactions > Transaction Summary', { tag: '@transaction-
         `Search Standard: ${checks.length - diffs.length}/${checks.length} rules as the sheet; portal works as exact match. ` +
         checks.map((c) => `${c.ok ? 'OK' : 'DIFF'} ${c.rule} ${c.value}: expected ${c.expected}, portal ${c.actual}`).join('; ') });
       expect(checks.filter((c) => c.actual === 'ERROR PAGE').map((c) => `${c.rule} ${c.value}`), 'searches that end on an error page').toEqual([]);
+    }
+  );
+
+  // Fassbayar sheet TXN-007 (Tier R, Positive, SSR-330; Kai Wen 10 Dec 2026, dry run explore/scan/txnFbCases.scan.ts):
+  // the listing's "Scheme Ref Id" column and the details label show the value; the CSV export has the column; the
+  // search box searches by Transaction ID only, so the Scheme Ref Id gives "No record found" (QA Lead 9 Dec), and the
+  // filter form has no Scheme Ref Id filter. Test data: the newest sale with a Scheme Ref Id (QR sales have one) of
+  // the last 14 days. Read-only (Export to CSV downloads the day's list).
+  test(
+    'Scheme Ref Id is shown but is not a search criterion (SSR-330)',
+    testCase({ id: 'TC-TRX-018', module: MODULE, priority: 'Medium' }),
+    async ({ transactionSummaryPage: trx, transactionDetailsPage: details }) => {
+      inThisSheet('TC-TRX-018');
+      test.setTimeout(6 * 60_000);
+      const idOf = (r: Record<string, string>) => (r[Object.keys(r).find((h) => h.startsWith('Transaction ID')) ?? ''] ?? '').split(/\s+/)[0];
+      let sale: Record<string, string> | undefined;
+      let day = new Date();
+
+      await test.step('1. Find a sale with a Scheme Ref Id in the listing (newest first, last 14 days)', async () => {
+        expect.soft(await trx.headers(), 'listing columns').toContain('Scheme Ref Id');
+        for (let d = 0; d < 14 && !sale; d++) {
+          day = new Date(Date.now() - d * 86_400_000);
+          await trx.searchDate(day);
+          for (const r of await trx.rows.all()) {
+            const row = await trx.readRow(r);
+            const ref = (row['Scheme Ref Id'] ?? '').trim();
+            if (ref && ref !== '-') { sale = row; break; }
+          }
+        }
+        test.skip(!sale, 'Human action required: no sale with a Scheme Ref Id in the last 14 days (make a QR sale, sheet TD-16c)');
+        test.info().annotations.push({ type: 'test data', description: `Sale ${idOf(sale!)} of ${sale!['Date/ Time'] ?? ''}, Scheme Ref Id ${sale!['Scheme Ref Id']}` });
+        await trx.captureScreen(`Listing: Scheme Ref Id ${sale!['Scheme Ref Id']} of ${idOf(sale!)}`);
+      });
+      const trxId = idOf(sale!);
+      const ref = sale!['Scheme Ref Id'].trim();
+
+      await test.step('2. Scheme Ref Id in the Transaction ID search box: "No record found" (search is by Transaction ID only)', async () => {
+        await trx.searchRaw(ref);
+        expect.soft(await trx.isErrorPage(), 'no error page').toBe(false);
+        expect.soft(await trx.rows.count(), `search "${ref}": rows listed`).toBe(0);
+        expect.soft(await trx.content.innerText(), 'message').toMatch(/No record found/i);
+        await trx.captureScreen(`Search by Scheme Ref Id ${ref}: no record`);
+        expect.soft((await trx.otherFilters()).filter((f) => /scheme/i.test(f)), 'a Scheme Ref Id filter').toEqual([]);
+      });
+
+      await test.step(`3. Details of ${trxId}: label "Scheme Ref Id" with the value`, async () => {
+        expect(await trx.openDetailsOf(trxId), `details of ${trxId} open`).toBe('details');
+        // the sections are collapsed (innerText hides them, run 10 Dec): read the label from the page source text
+        expect.soft((await details.content.textContent()) ?? '', 'details label').toMatch(/Scheme Ref Id/);
+        expect.soft((await details.values(['Scheme Ref Id']))['Scheme Ref Id'] ?? '', 'details value').toContain(ref);
+        await details.captureScreen(`Details of ${trxId}: Scheme Ref Id ${ref}`);
+      });
+
+      await test.step('4. Export to CSV of that day: the file has a "Scheme Ref Id" column', async () => {
+        await trx.page.goto('/transaction/list', { waitUntil: 'load' });
+        await trx.searchDate(day);
+        const csv = await trx.exportCsv();
+        const header = csv.text.split(/\r?\n/)[0];
+        expect.soft(header, `${csv.file} header`).toMatch(/"?Scheme Ref Id"?/);
+        // dry run 10 Dec: the file held only today's rows, not the picked day's: noted, not failed (sheet asks for the column)
+        if (!csv.text.includes(ref)) test.info().annotations.push({ type: 'finding', description: `Export to CSV after picking ${day.toDateString()}: ${csv.file} does not hold sale ${trxId} (Scheme Ref Id ${ref}); ${csv.text.split(/\r?\n/).filter(Boolean).length - 1} data row(s)` });
+      });
     }
   );
 });

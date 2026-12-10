@@ -233,6 +233,14 @@ export interface TerminalRules {
   statuses: string[];                // Status filter options (sheet: Select One / Active / Available / Deleted)
   columns: string[];                 // listing columns, in order
   syncHistory: boolean;              // "Fassbayar Sync History" column with "View Sync History >>" (APH, SSR-496)
+  // Register New Terminal CSV (TRM-003 .. 036, scan 10 Dec 2026, explore/scan/terminalRegister.scan.ts)
+  register: {
+    header: string[];                // columns of the portal's template, in order (a row's values are written by name)
+    defaults: Record<string, string>;// value of a column a row leaves out (APH LEVEL = Primary: required since SSR-496)
+    sheetHeader: string;             // the header the sheet expects (TRM-003 / Screen Index)
+    types: Record<string, string>;   // TIDTYPE spelling of the portal's template (Pre Auth / PreAuth ...)
+    expect: Record<string, RegExp>;  // this sheet's expected row messages, by rule (TRM-005 .. 035)
+  };
 }
 
 export interface MobileUserRules {
@@ -498,7 +506,18 @@ export const portals: Record<Portal, PortalProfile> = {
     },
     terminals: {   // Terminal Summary, APH sheet TRM-001 / 002 (dry run 9 Dec 2026)
       screen: 'SCR-TRM-S01', statuses: ['Select One', 'Active', 'Available', 'Deleted'],
-      columns: ['TID', 'Status', 'Mobile User ID', 'MID(Business Name)', 'Created Date', 'Quicklink', 'Fassbayar Sync History'], syncHistory: true
+      columns: ['TID', 'Status', 'Mobile User ID', 'MID(Business Name)', 'Created Date', 'Quicklink', 'Fassbayar Sync History'], syncHistory: true,
+      register: {   // template TID;MID;HOST;TIDTYPE;LEVEL - LEVEL (Primary / Secondary) is required (SSR-496); no TENURE / MUID column
+        header: ['TID', 'MID', 'HOST', 'TIDTYPE', 'LEVEL'], defaults: { LEVEL: 'Primary' }, sheetHeader: 'TID;MID;HOST;TIDTYPE',
+        types: { retail: 'Retail', qr: 'QR', member: 'Member Info', myDebit: 'MyDebit', preAuth: 'PreAuth', cashOut: 'CashOut', tpa: 'TPA', upi: 'UPI', amex: 'AMEX', fasspay: 'Fasspay Wallet', duitNowStatic: 'DuitNow Static QR', superks: 'Superks' },
+        expect: {   // APH sheet TRM-005 .. 031 (APH code texts)
+          fileError: /Please upload a valid CSV|invalid|not a valid|format/i, invalidMid: /Invalid MID/i, notRegistered: /Company not registered/i,
+          invalidHost: /Invalid Service Provider/i, invalidTid: /Invalid TID/i, duplicateDb: /Duplicat/i, duplicateCsv: /Duplicated TID in CSV/i,
+          invalidType: /TID type is invalid/i, unknownPlan: /Unregistered IPP Plan Code\s*:\s*IPP999/i, noApproved: /No Approved Terminal/i,
+          cimbType: /TID type must be Retail only/i, ambPair: /No TID pair found or Prefix TID registered is wrong/i, ambType: /TID type must be Retail & MyDebit only/i,
+          unmatchedType: /Unmatched TID type/i, superksHost: /./, tenure: /./
+        }
+      }
     },
     home: {
       dailySnapshot: false, headerCases: true, quicklinkCase: true, quicklinkId: 'TC-HOME-002',   // APH sheet: HOME-003..005
@@ -755,7 +774,23 @@ export const portals: Record<Portal, PortalProfile> = {
     },
     terminals: {   // Terminal Summary, Fassbayar sheet TRM-001 / 002 (no Sync History column in the sheet)
       screen: 'SCR-TRM-S01', statuses: ['Select One', 'Active', 'Available', 'Deleted'],
-      columns: ['TID', 'Status', 'Mobile User ID', 'MID(Business Name)', 'Created Date', 'Quicklink'], syncHistory: false
+      columns: ['TID', 'Status', 'Mobile User ID', 'MID(Business Name)', 'Created Date', 'Quicklink'], syncHistory: false,
+      register: {   // template TID;MID;HOST;TIDTYPE;TENURE;MUID (MUID: MBB only)
+        header: ['TID', 'MID', 'HOST', 'TIDTYPE', 'TENURE', 'MUID'], defaults: {}, sheetHeader: 'TID;MID;HOST;TIDTYPE;TENURE;MUID',
+        types: { retail: 'Retail', qr: 'QR', member: 'Member Info', myDebit: 'MyDebit', preAuth: 'Pre Auth', cashOut: 'Cash Out', tpa: 'TPA', upi: 'UPI', amex: 'AMEX', fasspay: 'Fasspay Wallet', duitNowStatic: 'DuitNow Static QR', superks: 'Superks' },
+        expect: {   // FassBayar sheet TRM-005 .. 035 (texts the sheet gives; "rejected" without a text = any row error)
+          fileError: /Please upload a valid CSV|invalid|not a valid|format/i, invalidMid: /Invalid MID/i, notRegistered: /Company not registered/i,
+          invalidHost: /Invalid Service Provider/i, invalidTid: /Invalid TID/i, duplicateDb: /Duplicat/i, duplicateCsv: /Duplicated TID in CSV/i,
+          invalidType: /./, unknownPlan: /Unregistered IPP Plan Code\s*:\s*IPP999/i, noApproved: /No Approved Terminal/i,
+          cimbType: /./, ambPair: /No TID pair found or Prefix TID registered is wrong/i, ambType: /TID type must be Retail & MyDebit only/i,
+          unmatchedType: /Unmatched TID type/i, superksHost: /./, tenure: /./,
+          muidNotMbb: /MUID is only applicable for MBB service provider/i, muidUnknown: /Mobile user not found for MUID/i,
+          muidInactive: /Mobile user is not active for MUID/i, muidOtherCompany: /Mobile user does not belong to the same company as MID/i,
+          dupMbbRow: /Duplicate MBB row: same TID, MID, TIDTYPE and TENURE combination found in this file/i,
+          dupMbbIpp: /Duplicate MBB IPP row: same MUID, MID, plan code and TENURE combination found in this file/i,
+          mbbIppExists: /already has an MBB IPP terminal with plan code IPP006 and TENURE 6 under this merchant/i
+        }
+      }
     },
     home: {
       dailySnapshot: true, headerCases: false, quicklinkCase: true, quicklinkId: 'TC-HOME-006',   // Fassbayar sheet: HOME-001..003

@@ -7,6 +7,7 @@ import { ConsolePage } from '../pages/ConsolePage';
 import { HomePage } from '../pages/HomePage';
 import { CompanySummaryPage } from '../pages/CompanySummaryPage';
 import { TransactionSummaryPage } from '../pages/TransactionSummaryPage';
+import { BillingReportPage } from '../pages/BillingReportPage';
 import { TransactionDetailsPage } from '../pages/TransactionDetailsPage';
 import { CreditSettlementPage } from '../pages/CreditSettlementPage';
 import { AdministratorPage } from '../pages/AdministratorPage';
@@ -19,6 +20,8 @@ import { EditParentCompanyPage } from '../pages/EditParentCompanyPage';
 import { LinkCompaniesPage } from '../pages/LinkCompaniesPage';
 import { MobileUsersPage } from '../pages/MobileUsersPage';
 import { TerminalsPage } from '../pages/TerminalsPage';
+import { FasstapPage } from '../pages/FasstapPage';
+import { TerminalRegisterPage } from '../pages/TerminalRegisterPage';
 import { ReinstateFormPage } from '../pages/ReinstateFormPage';
 import { MobileAppSettingsPage } from '../pages/MobileAppSettingsPage';
 import { cssMarks, failureCardShot } from '../utils/screenMarks';
@@ -41,6 +44,7 @@ type SharedPages = {
   homePage: HomePage;
   companySummaryPage: CompanySummaryPage;
   transactionSummaryPage: TransactionSummaryPage;
+  billingReportPage: BillingReportPage;               // Manage Transactions > Reporting (Kai Wen 10 Dec 2026)
   transactionDetailsPage: TransactionDetailsPage;
   creditSettlementPage: CreditSettlementPage;
   administratorPage: AdministratorPage;
@@ -53,6 +57,8 @@ type SharedPages = {
   linkCompaniesPage: LinkCompaniesPage;
   mobileUsersPage: MobileUsersPage;
   terminalsPage: TerminalsPage;
+  fasstapPage: FasstapPage;
+  terminalRegisterPage: TerminalRegisterPage;
   reinstateFormPage: ReinstateFormPage;
   mobileAppSettingsPage: MobileAppSettingsPage;
 };
@@ -71,6 +77,7 @@ export const test = base.extend<SharedPages & AutoFixtures>({
   homePage: async ({ page }, use) => { await use(new HomePage(page)); },
   companySummaryPage: async ({ page }, use) => { await use(new CompanySummaryPage(page)); },
   transactionSummaryPage: async ({ page }, use) => { await use(new TransactionSummaryPage(page)); },
+  billingReportPage: async ({ page }, use) => { await use(new BillingReportPage(page)); },
   transactionDetailsPage: async ({ page }, use) => { await use(new TransactionDetailsPage(page)); },
   creditSettlementPage: async ({ page }, use) => { await use(new CreditSettlementPage(page)); },
   administratorPage: async ({ page }, use) => { await use(new AdministratorPage(page)); },
@@ -83,6 +90,8 @@ export const test = base.extend<SharedPages & AutoFixtures>({
   linkCompaniesPage: async ({ page }, use) => { await use(new LinkCompaniesPage(page)); },
   mobileUsersPage: async ({ page }, use) => { await use(new MobileUsersPage(page)); },
   terminalsPage: async ({ page }, use) => { await use(new TerminalsPage(page)); },
+  fasstapPage: async ({ page }, use) => { await use(new FasstapPage(page)); },
+  terminalRegisterPage: async ({ page }, use) => { await use(new TerminalRegisterPage(page)); },
   reinstateFormPage: async ({ page }, use) => { await use(new ReinstateFormPage(page)); },
   mobileAppSettingsPage: async ({ page }, use) => { await use(new MobileAppSettingsPage(page)); },
 
