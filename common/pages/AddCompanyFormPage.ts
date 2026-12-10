@@ -450,9 +450,10 @@ export class AddCompanyFormPage extends BasePage {
 
   // Rows 1, 2, ... of data.extraMids (row 0 = fillCompany). After choosing the host, and before ticking
   // anything, only the host's payment types may be enabled ("not allowed for the host are disabled").
-  async fillExtraMids(data: NewHostCompany): Promise<void> {
+  // firstRow: row number of the first extra MID (Edit Company with k saved MIDs: k; APH CMP-123, 9 Dec 2026)
+  async fillExtraMids(data: NewHostCompany, firstRow = 1): Promise<void> {
     for (const [i, extra] of (data.extraMids ?? []).entries()) {
-      const n = i + 1, row = this.midRow(n);
+      const n = i + firstRow, row = this.midRow(n);
       if (!(await row.count())) {
         await this.scrollToElement(this.addAnotherMidLink);
         await this.addAnotherMidLink.click();

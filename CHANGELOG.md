@@ -33,6 +33,12 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-12-09 17:25: Merge Derrick 11f3787: APH CMP-122/123 Host Swing Priority, FB CMP-010..024, MU / RDR / ADM Search Standard (TC-COMP-099..106, MU-030/031, RDR-017, ADM-031..033)](#-2026-12-09-1725-merge-derrick-11f3787-aph-cmp-122123-host-swing-priority-fb-cmp-010024-mu--rdr--adm-search-standard-tc-comp-099106-mu-030031-rdr-017-adm-031033)
+- [2026-12-09 16:29: TC-TRM-001 / 002 Terminal Summary (page, searches) in common/tests/manageMobileUsers/](#2026-12-09-1629-tc-trm-001--002-terminal-summary-page-searches-in-commontestsmanagemobileusers)
+- [2026-12-09 16:01: Fassbayar dry run + run of XCUT-005 ... 007; security scan uses each sheet's URLs](#2026-12-09-1601-fassbayar-dry-run--run-of-xcut-005--007-security-scan-uses-each-sheets-urls)
+- [2026-12-09 15:50: Dry run of CMP-122 / CMP-123 (duplicate Host Swing Priority): read-only scan](#2026-12-09-1550-dry-run-of-cmp-122--cmp-123-duplicate-host-swing-priority-read-only-scan)
+- [2026-12-09 14:28: TC-XCUT-005 ... 008 (protected pages, CSRF, bad uploads, Chrome / Edge) in common/tests/crossCutting/](#2026-12-09-1428-tc-xcut-005--008-protected-pages-csrf-bad-uploads-chrome--edge-in-commontestscrosscutting)
+- [2026-12-09 14:18: Dry run of XCUT-005 ... 008 (security, browsers): read-only scan](#2026-12-09-1418-dry-run-of-xcut-005--008-security-browsers-read-only-scan)
 - [2026-12-08 16:57: Merge Derrick e732422: Company Logo, duplicates in one form, Pre-auth / NDPS, parent HAR, Search Standard (TC-COMP-086 ... 097)](#2026-12-08-1657-merge-derrick-e732422-company-logo-duplicates-in-one-form-pre-auth--ndps-parent-har-search-standard-tc-comp-086--097)
 - [2026-12-08 16:30: New companies, parent companies and bulk uploads use the team mailbox softspace.automation@gmail.com](#2026-12-08-1630-new-companies-parent-companies-and-bulk-uploads-use-the-team-mailbox-softspaceautomationgmailcom)
 - [2026-12-08 16:25: TC-TRX-017 (sheet TXN-020, HAR) + dry run of TC-TRX-001, TC-CS-001 ... 005, 008](#2026-12-08-1625-tc-trx-017-sheet-txn-020-har--dry-run-of-tc-trx-001-tc-cs-001--005-008)
@@ -213,6 +219,228 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-11-18 14:25: New module: Company Summary](#2026-11-18-1425-new-module-company-summary)
 
 ---
+
+### 2026-12-09 17:25: Merge Derrick 11f3787: APH CMP-122/123 Host Swing Priority, FB CMP-010..024, MU / RDR / ADM Search Standard (TC-COMP-099..106, MU-030/031, RDR-017, ADM-031..033)
+
+**Why:** Kai Wen 9 Dec: Derrick pushed his latest code to GitHub main (11f3787, with 3a0158b and his merge dce5335 of our
+8c827f1); merge it into TRYOUTII without changing the agreed structure (structure map). Done in a scratch git worktree
+first (`git merge --no-commit origin/main` + our uncommitted work on top), checked, then copied in. Nothing committed.
+Left out, as in every earlier merge: his removal of the report / workbook-sync files (reporters, tools/, scripts,
+sheet_links, sheetExpected, docs/workbook-sync.md) and his edits that make them optional (`playwright.config.ts`,
+`base.ts`, `fieldRegistry.ts`, `receiptRegistry.ts`, `package.json` workbook:excel-login), his `reports/` folder
+(new top-level folder) and his CHANGELOG / README / .env.example edits. No test-ID clash (269 ids, `uniq -d` empty);
+his 21 code files are byte-for-byte his main (line endings aside). Backup of our uncommitted files before the merge:
+`%TEMP%/claude/.../scratchpad/tryoutii-uncommitted-before-derrick-11f3787/` (+ `uncommitted.patch`).
+
+| File / folder | Change |
+|---|---|
+| `common/tests/allCompanies/addCompany.spec.ts`, `addCompanyValidation.spec.ts`, `addCompanyDuplicates.spec.ts`, `editCompany.spec.ts`, `companyDetails.spec.ts`, `searchStandard.spec.ts` | His: TC-COMP-014 / 015 extended (FB CMP-013 / 019), new TC-COMP-099..104 (FB CMP-010 / 017 / 020..024), TC-COMP-105 / 106 (APH CMP-122 / 123 duplicate Host Swing Priority), TC-COMP-059 + APH CMP-117 |
+| `common/tests/manageMobileUsers/mobileUserSearch.spec.ts` | New (his): TC-MU-030 / 031 Search Standard |
+| `common/tests/manageReaders/readers.spec.ts` | His: + TC-RDR-017 Search Standard |
+| `common/tests/administrator/bankUsers.spec.ts`, `logs.spec.ts`, `planCodes.spec.ts` | His: + TC-ADM-031 / 032 / 033 Search Standard |
+| `common/pages/AddCompanyFormPage.ts`, `CompanyDetailsPage.ts` | His changes (PAYMENT_TYPE_LABELS + DuitNow Static QR, Superks, NDPS Wallet; form helpers) |
+| `common/utils/hostSwing.ts`, `common/utils/searchStandardListing.ts` | New (his): Host Swing helpers; shared Search Standard runner |
+| `explore/scan/hostSwingDuplicate`, `hostSwingScripts`, `muSearchBox`, `parentMidProbe`, `readerTotals` `.scan.ts` | New (his): read-only scans |
+| `common/testdata/sheetTests.ts` | His lists + our TC-XCUT-005..008, TC-TRM-001 / 002 |
+| `report-notes/uat-aph/sheet_links.json` (local) | + his 9 links: ADM-031..033 -> APH ADM-030..032 (261-263), COMP-059 -> CMP-117 (119), COMP-105 / 106 -> CMP-122 / 123 (124 / 125, his rows: not in our synced copy yet), MU-030 / 031 (152 / 153), RDR-017 (199). Needed: `sheetTestsFor()` reads this file first, without them his tests skip as "other portal only" |
+| `report-notes/uat-fassbayar/sheet_links.json` (local) | + his 16 links: ADM-031..033 (291-293), COMP-014 -> CMP-013 (34), 015 -> CMP-019 (40), 069 -> CMP-065 (82), 070 -> CMP-099 (115), 099 -> CMP-017 (38), 100 -> CMP-010 (31), 101 -> CMP-021 (42), 102 -> CMP-022 (43), 103 -> CMP-024 (45), 104 -> CMP-020 (41), MU-030 / 031 (164 / 165), RDR-017 (217); sheet ids / rows read from the synced workbooks |
+| `.gitignore` | + his `/explore/scan/results/hostSwingDuplicate-*` (his "local only" block for the report files NOT taken) |
+
+**Not run** (no UAT run asked). His new Add / Edit Company tests CREATE companies or press Submit / Confirm (TC-COMP-099,
+100, 101, 103, 104, 105, 106); read only: TC-COMP-102, MU-030 / 031, RDR-017, ADM-031..033: run them only with an explicit OK, one portal at a time.
+
+**How to run / check**
+```powershell
+npx tsc --noEmit
+git diff --name-only 8c827f1 origin/main      # his changed files
+# list only (inside the rerun script, never a bare --list):  Downloads/TRYOUTII-session-2026-12-08/rerun.sh
+```
+
+### 2026-12-09 16:29: TC-TRM-001 / 002 Terminal Summary (page, searches) in common/tests/manageMobileUsers/
+
+**Why:** Kai Wen asked to dry run baseline **TRM-001 / TRM-002** (APH TC-APH-BP-TRM-001 / 002, rows 154-155; also in the Fassbayar sheet, TC-FB-BP-TRM-001 / 002, rows 166-167) on APH, then code them following the structure map. Dry run first with a read-only scan (4:22 PM), then one shared test file. Terminal Summary is under the Manage Mobile Users menu, so the spec goes in `common/tests/manageMobileUsers/`; the only portal difference (APH's Fassbayar Sync History column) is in `portals.config.ts`.
+
+| File / folder | Change |
+|---|---|
+| `explore/scan/terminals.scan.ts` | New: read-only dry run (page elements, Delete / Export / Sync History links read only, 5 searches) |
+| `common/pages/TerminalsPage.ts` | New: Terminal Summary page (extends `AdministratorPage`, menu `/mobileUser`): `open()`, `readRows()`, `filterBy()`, `searchTid()`, Delete / Sync History / Export locators. No method clicks Delete |
+| `common/tests/manageMobileUsers/terminals.spec.ts` | New: **TC-TRM-001** (Smoke) page vs Field Registry SCR-TRM-S01 + sheet Expected Result; **TC-TRM-002** (Smoke) searches by full TID, MID, Mobile User ID, Status = Available, Created Date range (values taken from the listing at run time) |
+| `portals.config.ts` | Added only: `TerminalRules` + `terminals` per portal (screen, statuses, columns, `syncHistory`: APH true) |
+| `common/fixtures/base.ts` | Added only: `terminalsPage` fixture |
+| `common/testdata/sheetTests.ts`, `report-notes/<env>/sheet_links.json` | TC-TRM-001 / 002 linked to both sheets' TRM-001 / 002 |
+| `.gitignore` | `/explore/scan/results/terminals-*` (real TIDs / MIDs) |
+
+**Dry run (UAT-APH, 9 Dec 4:22 PM):** All Terminals (`/terminal` -> `/terminal/list`), title "All Terminals \| Soft Space"; search box `#search` hint "Terminal ID" (TID only: a MID there finds nothing); filters `mid`, `muid`, `status` (Select One / Active / Available / Deleted), `from` / `to` read-only pickers, default 09 Sep 2026 - 09 Dec 2026 (today - 3 months); columns TID, Status, Mobile User ID, MID(Business Name), Created Date, Quicklink, Fassbayar Sync History; 103 terminals. Quicklink = Delete link `deleteItem?item=<id>` (none on Active terminals: "-"); "View Sync History >>" pop-up on every row; Export to CSV link `export`. Searches: TID 10029660 -> 2 rows (same TID on two companies), MID filter 1, Mobile User ID 3, Available 24 (all Available), 25 Nov 2026 -> 3 (all that day).
+
+**Run (rerun script, UAT-APH):** 4:27 PM both **pass**; TRM-001 again 4:28 PM after the Field Registry cache was filled (see note) **pass**. Finding: rows show status **"Active(New)"**, which the Status filter does not offer.
+
+**Follow-up 9 Dec 4:40 - 5:05 PM:** (1) read-only scan of all 103 APH terminals (scan now also reads every page and the Active filter): 70 Active(New), 9 Active, 24 Available; the Active filter returns 79 = both kinds; only Active(New) rows have a Delete link; Active(New) is in neither sheet. Finding text in the spec made exact. (2) Fassbayar via the rerun script 4:34 PM: TC-TRM-001 / 002 **fail**: Terminal Summary opens `/issue/generalError` "An error has occurred." (same as XCUT-001 / 004 on 1 Dec). (3) Results typed into both online workbooks (Excel Online): APH rows 156-157 Pass, Fassbayar rows 166-167 Fail (Automation ID, Status, Actual Result, Tester, Execution Date; Build left empty). (4) New read-only scan `explore/scan/terminalsError.scan.ts` (Fassbayar, 4:57 - 5:10 PM): `/terminal` -> 302 `/terminal/list` -> 302 `/issue/generalError` whenever the list holds the **Active** terminal created **23 Nov 2026**: TID 11111116, mobile user bnpldevtest1, MID 123131243243243-FP (Testing Solutions Sdn Bhd 123123). Available / Deleted lists, the last 7 days and every other single day load; Mobile User ID filter bnpldevtest1 alone fails. `.gitignore`: `/explore/scan/results/terminalsError-*`. (5) `explore/scan/terminalsErrorDemo.scan.ts` (5:07 PM): the same steps slowly in a visible browser with a yellow step banner and a screenshot per step (`test-results/scan/terminalsErrorDemo-uat-fassbayar/01..09.png`); run with `--headed`. Reproduced again 5:07 PM as automationfb.
+
+**Notes:**
+- Under the rerun script (`WORKBOOK_SYNC=false`) `fieldRegistry()` cannot find the workbook, so a screen not yet in `report-notes/<env>/field_registry.json` is skipped. SCR-TRM-S01 was exported into both caches by hand (`export_field_registry.py`, git-ignored files).
+- A plain `npx playwright test --list` rewrites `execution-report-uat-aph/test_execution_report.html` and `test_summary.html` (4:26 PM); both were put back from `Downloads/Test_Reports_2026-12-09.zip`. Use the rerun script, whose `--list` is inside its backup / restore.
+
+**Key code:**
+```ts
+// portals.config.ts (APH; Fassbayar the same without the last column, syncHistory: false)
+terminals: { screen: 'SCR-TRM-S01', statuses: ['Select One', 'Active', 'Available', 'Deleted'],
+  columns: ['TID', 'Status', 'Mobile User ID', 'MID(Business Name)', 'Created Date', 'Quicklink', 'Fassbayar Sync History'], syncHistory: true }
+// terminals.spec.ts: every row of a search must match, five columns filled
+expectOnly(await resultRows(t, 'MID filter'), `MID ${known.mid}`, (r) => r.mid === known.mid);
+```
+
+**How to run / check:**
+```powershell
+$env:ENV_NAME='UAT-APH'; npx playwright test --config explore/scan/scan.config.ts terminals
+```
+```bash
+bash Downloads/TRYOUTII-session-2026-12-08/rerun.sh UAT-APH trm001-002 TC-TRM-001 TC-TRM-002
+```
+
+### 2026-12-09 16:01: Fassbayar dry run + run of XCUT-005 ... 007; security scan uses each sheet's URLs
+
+**Why:** Kai Wen asked to check TC-FB-BP-XCUT-005, 006 and 007 on Fassbayar, dry run first, following the structure map. The tests already exist (shared `common/tests/crossCutting/securityBrowser.spec.ts`, 9 Dec 2:28 PM), so nothing new is coded: the read-only scan was made portal-neutral (its URL lists were the APH sheet's) and run on UAT-FASSBAYAR, then the three tests were run through the rerun script (workbook sync off; full Fassbayar run of 9 Dec 12:03 kept; the script's stale 7 Dec backup was replaced first).
+
+| File / folder | Change |
+|---|---|
+| `explore/scan/securityBrowser.scan.ts` | Changed: 005 URLs = `screenIndexUrls()` of the environment (was the APH list hard-coded); 007 screens = `PORTAL_PROFILE.crossCutting.uploadScreens` + optional `XCUT007_EXTRA_UPLOADS` (comma-separated). Nothing else changed |
+| `execution-report-uat-fassbayar/reruns/2026-12-09-xcut005-007/` | New (git-ignored): the run's report and evidence |
+
+**Results (UAT-FASSBAYAR, 9 Dec 3:58 ... 4:01 PM):**
+
+| Sheet case | Scan | Test |
+|---|---|---|
+| FB XCUT-005 Protected pages redirect to login (S) | 59 / 59 Screen Index URLs land on `/auth/login`, no data (no `/issue/generalError` as on APH) | TC-XCUT-005 **pass** |
+| FB XCUT-006 CSRF / GET toggles (R, sheet manual) | `_csrf` on every POST form; JSESSIONID Secure, SameSite=Lax, **not HttpOnly** (as APH) | TC-XCUT-006 **pass** + finding; replay / cross-site = Human Action |
+| FB XCUT-007 Uploads reject malicious files (R) | Bulk Company Upload (Create), Register New Terminal, Register New Readers: no `accept` filter, server check only. Upload Company Logo (SCR-CMP-S09, in the FB sheet): `accept="image/bmp, image/jpeg, image/png, image/gif, image/svg"`, "Only allowed to upload JPEG and PNG format" | TC-XCUT-007 **pass** (part 1: .exe / .jsp / .html refused with "Please upload a valid CSV" on the 3 CSV screens); part 2 (disguised .csv) not run (no ADM_ALLOW_UAT_CHANGES); logo screen not in the test (gap: TC-COMP-087) |
+
+**Key code:**
+```ts
+const SCREEN_URLS = screenIndexUrls().map((s) => s.path);
+const UPLOAD_URLS = [...PORTAL_PROFILE.crossCutting.uploadScreens.map((u) => u.path),
+  ...(process.env.XCUT007_EXTRA_UPLOADS ?? '').split(',').map((u) => u.trim()).filter(Boolean)];
+```
+
+**How to run / check:**
+```powershell
+$env:ENV_NAME='UAT-FASSBAYAR'; $env:XCUT007_EXTRA_UPLOADS='/company/uploadCompanyLogo'; npx playwright test --config explore/scan/scan.config.ts securityBrowser
+```
+```bash
+bash Downloads/TRYOUTII-session-2026-12-08/rerun.sh UAT-FASSBAYAR xcut005-007 TC-XCUT-005 TC-XCUT-006 TC-XCUT-007
+```
+
+### 2026-12-09 15:50: Dry run of CMP-122 / CMP-123 (duplicate Host Swing Priority): read-only scan
+
+**Why:** Kai Wen asked to study and dry run TC-APH-BP-CMP-122 (Add a Company / Add a Parent Company: duplicate Host Swing Priority refused) and TC-APH-BP-CMP-123 (Edit Company Details: duplicate refused, existing and new MIDs), both added by the QA Lead on 9 Dec, before coding them, following the structure map. Read-only scan on UAT-APH 9 Dec 3:05 PM ... 3:48 PM: Submit only, **Confirm never clicked**, nothing created or saved. Only on the APH sheet (Fassbayar has no Host Swing Priority).
+
+| File / folder | Change |
+|---|---|
+| `explore/scan/hostSwingPriority.scan.ts` | New: read-only scan. A: Add a Company, a fresh form per case (GP + HLB + UOB Retail rows): priorities 1/1, 1/2/2, 2/1/2, 1/2/3, Retail + TPA, Retail + Aeon Credit Member Info, each Submitted once. B: Add a Parent Company fields. C: Edit Company Details of TD-07: existing priorities, a new MID row ("Add another MID") with a used priority, then an unused one. `HSP_ONLY=edit` runs C only |
+| `.gitignore` | Changed: + `/explore/scan/results/hostSwingPriority-*` |
+
+**Results (UAT-APH):**
+
+| Sheet step | Dry run |
+|---|---|
+| CMP-122 step 1: 2 Retail rows 1 / 1 | "Duplicate Host Swing Priority in form" under **both** rows as soon as the value is typed, but **Submit clears it and Review & Confirm opens** (Confirm button ready). Expected: stays on step 1. Would fail |
+| CMP-122 step 2: 1 / 2 / 2 | On-change message under **row 1 only** (holds the 1, not a duplicate); 2 / 1 / 2: under **row 2 only**. The rows holding the duplicate are not marked (sheet's Automation Notes warned of this). Submit again opens the review |
+| CMP-122 step 3: 1 / 2 / 3 | No message, review opens (not confirmed) |
+| CMP-122 step 4: Retail + TPA / Member Info row | Priority box hidden on the TPA and Member Info rows, no duplicate message |
+| CMP-122 step 5: Add a Parent Company | The form has `mid` / `serviceProvider` / `hostSwingPriority` fields but they are **hidden**, and there is no "Add another MID": no MID can be entered, so a duplicate cannot happen there |
+| CMP-123 precondition | TD-07 testcreate888 has **one** MID (202610011060002, priority 1). Steps 1 and 4 need 2 Retail MIDs |
+| CMP-123 step 2: new MID row with a used priority | Submit **refused**: "Duplicate Host Swing Priority in form" under the existing row and the new row, review does not open (only messages on the form). Same row with priority 2: review opens. Edit blocks correctly; Add does not |
+
+**Key code:**
+```ts
+// every case on a fresh /company/register form: Submit slides to the review when it is not refused
+const runCase = (label, shot, priorities, extra?) => step(label, async () => { ... form.fillCompany(d); form.fillExtraMids(d); ... return submitAndRecord(page, shot); });
+// Edit Company new row: the hidden card scheme <select> (page JS errors on a scripted change)
+await page.locator(`#step1 select[name="cardScheme${n}"]`).selectOption({ label: 'VISA' }, { force: true });
+```
+
+**How to run / check:**
+```powershell
+$env:ENV_NAME='UAT-APH'; npx playwright test --config explore/scan/scan.config.ts hostSwingPriority
+$env:HSP_ONLY='edit'   # Edit Company part only
+```
+
+### 2026-12-09 14:28: TC-XCUT-005 ... 008 (protected pages, CSRF, bad uploads, Chrome / Edge) in common/tests/crossCutting/
+
+**Why:** After the dry run (entry 14:18) Kai Wen decided: XCUT-005 "(POST)" screens that show the general error page with no data = pass + finding; XCUT-006 automate the read-only part, replay / cross-site stay a Human Action; XCUT-007 build our own bad files, real uploads only with `ADM_ALLOW_UAT_CHANGES=true`, never Confirm; XCUT-008 one test on Chrome and Edge, no `playwright.config.ts` change. Shared screens on both portals, so the tests go in `common/tests/crossCutting/` (structure map); per-portal data in `portals.config.ts` / `common/testdata/`.
+
+| File / folder | Change |
+|---|---|
+| `common/tests/crossCutting/securityBrowser.spec.ts` | New: TC-XCUT-005 (Tier S, `@smoke`), 006 (R), 007 (R), 008 (F), tag `@cross-cutting` |
+| `common/testdata/screenIndexUrls.ts` | New: each sheet's Screen Index URLs (APH 86, FassBayar 60), `post` flag for "(POST)" screens |
+| `common/testdata/maliciousUploads.ts` | New: harmless stand-ins: `.exe` / `.jsp` / `.html` (refused by name when chosen) and a program renamed `.csv` + a CSV with `=cmd` / `@SUM` formulas (server check) |
+| `portals.config.ts` | Changed (added only): `CrossCuttingRules.uploadScreens`; APH 4 screens (CMP-S03, TRM-S02, RDR-S07, MU-S13), Fassbayar 3 (CMP-S03, TRM-S02, RDR-S02; logo upload = TC-COMP-087) |
+| `common/testdata/sheetTests.ts` | Changed: + TC-XCUT-005 ... 008 on both portals |
+| `report-notes/uat-aph/sheet_links.json`, `report-notes/uat-fassbayar/sheet_links.json` | Changed: + TC-XCUT-005 ... 008 (APH rows 268 ... 271, Fassbayar 298 ... 301) |
+| `README.md` | Changed: cross-cutting row lists the new tests |
+
+| Test | Sheet | Category | What it checks |
+|---|---|---|---|
+| TC-XCUT-005 | XCUT-005 | S (Smoke) | No session (fresh context): every Screen Index URL lands on Login and shows no signed-in screen; "(POST)" screens on `/issue/generalError` = finding |
+| TC-XCUT-006 | XCUT-006 | R (Regression) | Logged in: every POST form on 5 screens has a `_csrf` value, no state-changing GET form; session cookie Secure + SameSite not None; not HttpOnly = finding. Replay / cross-site = Human Action card |
+| TC-XCUT-007 | XCUT-007 | R (Regression) | Part 1 (read-only): `.exe` / `.jsp` / `.html` chosen on each upload screen -> "Please upload a valid CSV", Upload never clicked. Part 2 (only `ADM_ALLOW_UAT_CHANGES=true`): disguised `.csv` files uploaded -> rejected, nothing approved; later Submit / Confirm never clicked; without the switch: Human Action note, test keeps part 1's result |
+| TC-XCUT-008 | XCUT-008 | F (Full) | Chrome and Edge: Login form, top menu, first 5 listings' Total Records the same; login footer without Edge = finding |
+
+**Results (UAT-APH, 9 Dec 2:2x PM, UAT changes off):** 006, 007 (part 1), 008 pass; 005 first stopped at the 60 s default test timeout on the 80th URL, given 5 minutes, then pass (57 s). Workbook rows 268 ... 271 written by the normal sync (Pass x4, Automation IDs). Findings: 3 APH "(POST)" screens show the general error page; `JSESSIONID` not HttpOnly; login footer does not list Edge. Not run yet: Fassbayar; XCUT-007 part 2.
+
+**Note:** these runs used plain `npx playwright test`, which replaced the morning's full APH report; the report HTML and evidence were put back from `Downloads/Test_Reports_2026-12-09.zip` (12:04), the XCUT runs saved in `execution-report-uat-aph/reruns/2026-12-09-xcut005-008/`. The morning run's `data/` JSON and dated `Test_Execution_Report_2026-12-09.html` are not in the zip (its results are in the workbook).
+
+**Key code:**
+```ts
+// 005: no cookies at all
+const ctx = await browser.newContext({ ignoreHTTPSErrors: IGNORE_HTTPS_ERRORS, userAgent: HEADLESS_USER_AGENT, baseURL: BASE_URL });
+if (u.post && /\/issue\//.test(landed)) { errorPages.push(`${u.path} -> ${landed}`); return; }   // pass + finding
+// 007 part 2 only with the switch; part 1 result kept
+if (!UAT_CHANGES_ALLOWED && !UAT_PREVIEW) { test.info().annotations.push({ type: 'human-action', ... }); return; }
+// 008
+for (const channel of ['chrome', 'msedge']) { const b = await chromium.launch({ channel, headless: true }); ... }
+```
+
+**How to run / check:**
+```powershell
+$env:ENV_NAME='UAT-APH'; npx playwright test common/tests/crossCutting/securityBrowser.spec.ts --list
+$env:ENV_NAME='UAT-APH'; npx playwright test common/tests/crossCutting/securityBrowser.spec.ts --workers=1
+# only XCUT-005 (Smoke)
+$env:ENV_NAME='UAT-APH'; npx playwright test common/tests/crossCutting/securityBrowser.spec.ts -g "Protected pages redirect"
+```
+
+### 2026-12-09 14:18: Dry run of XCUT-005 ... 008 (security, browsers): read-only scan
+
+**Why:** Kai Wen asked for a dry run of TC-APH-BP-XCUT-005 ... 008 (both sheets have them: FB XCUT-005 ... 008), following the structure map. As for XCUT-001 / 003 / 004 on 1 Dec, the dry run is a read-only scan first; no test is written yet. Nothing was submitted, no file was chosen or uploaded, no toggle clicked. Run on UAT-APH 9 Dec 2:17 PM (first try 2:00 PM stopped at the 15-minute limit: Company Details froze after login, so each check now has its own time limit).
+
+| File / folder | Change |
+|---|---|
+| `explore/scan/securityBrowser.scan.ts` | New: read-only scan. 005 opens the 87 Screen Index URLs with no session; 006 looks for `_csrf` on forms and the session cookie flags; 007 reads the 4 upload screens' file inputs; 008 opens Login + Home + All Companies on Chrome and on Edge |
+| `.gitignore` | Changed: + `/explore/scan/results/securityBrowser-*` (output has real company counts) |
+
+**Results (UAT-APH):**
+
+| Sheet case | Tier | Automation (sheet) | Dry run |
+|---|---|---|---|
+| XCUT-005 Protected pages redirect to login | S | Y | 84 / 87 URLs go to `/auth/login`, no data. 3 POST-only URLs (`/admin/updateDetails`, `/admin/updateCardBrandDetails`, `/admin/updateHostSettingDetails`) show `/issue/generalError` "An error has occurred" (no data, but no redirect) |
+| XCUT-006 CSRF / GET toggles | R | N (manual by choice) | Every POST form checked has a hidden `_csrf`; Company Summary View Details is a GET form. Session cookie `JSESSIONID`: Secure, SameSite=Lax, **not HttpOnly** (finding). Replay / cross-site steps not done (they would change data) |
+| XCUT-007 Uploads reject malicious files | R | Y | Bulk Company Upload, Register New Terminal, Register New Readers, Bulk Mobile User Upload: one `fileData` input each, **no `accept` filter, no type check in the page**: the server is the only check, so the test has to really upload the bad files. Asset pack `APH_System_Portal_Test_Assets_v0.2.zip` not on this PC |
+| XCUT-008 Supported browsers | F | Y | Chrome 158 and Edge 158: Login, Home (7 top menus) and All Companies (Total Records) the same. Login footer lists Chrome, Firefox, IE and Safari, **not Edge** (finding); the suite itself runs on Edge |
+
+**Key code:**
+```ts
+// every check has its own time limit; results saved after each section
+async function step<T>(name: string, fn: () => Promise<T>, ms = 120_000): Promise<T | string>
+// 005: fresh context, no cookies
+const anon = await browser.newContext({ ignoreHTTPSErrors: IGNORE_HTTPS_ERRORS, userAgent: HEADLESS_USER_AGENT, baseURL: BASE_URL });
+// 008: both installed channels
+for (const channel of ['chrome', 'msedge']) { const b = await chromium.launch({ channel, headless: true }); ... }
+```
+
+**How to run / check:**
+```powershell
+$env:ENV_NAME='UAT-APH'; npx playwright test --config explore/scan/scan.config.ts securityBrowser
+# output: explore/scan/results/securityBrowser-uat-aph.json, screenshots test-results/securityBrowser-uat-aph/
+```
 
 ### 2026-12-08 16:57: Merge Derrick e732422: Company Logo, duplicates in one form, Pre-auth / NDPS, parent HAR, Search Standard (TC-COMP-086 ... 097)
 

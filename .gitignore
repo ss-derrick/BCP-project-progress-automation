@@ -91,3 +91,11 @@ __pycache__/
 /explore/scan/results/ndpsPreAuth-*
 /explore/scan/results/preAuthDetails-*
 /explore/scan/results/searchStandard-*
+/explore/scan/results/hostSwingDuplicate-*
+# Kai Wen 9 Dec 2026: XCUT-005 ... 008 dry run
+/explore/scan/results/securityBrowser-*
+# Kai Wen 9 Dec 2026: CMP-122 / CMP-123 dry run
+/explore/scan/results/hostSwingPriority-*
+# Kai Wen 9 Dec 2026: TRM-001 / TRM-002 dry run (real TIDs / MIDs)
+/explore/scan/results/terminals-*
+/explore/scan/results/terminalsError-*

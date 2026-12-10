@@ -1,5 +1,6 @@
 import { test, expect } from '../../fixtures/portal';
 import { testCase } from '../../utils/testCase';
+import { sheetTestsFor } from '../../testdata/sheetTests';
 import { loginAs } from '../../flows/loginFlow';
 import { hostsFor, ENV_NAME, PORTAL_PROFILE, Credentials } from '../../../portals.config';
 import { portalDate } from '../../pages/AdministratorPage';
@@ -1142,6 +1143,117 @@ test.describe('Add a Company - MID row rules (shared)', () => {
         });
       } else {
         test.info().annotations.push({ type: 'info', description: 'Run 3 (Host Swing Priority) is APH only: this portal has no Host Swing Priority field' });
+      }
+    }
+  );
+});
+
+// ---------- Fassbayar sheet cases added 9 Dec 2026 (CMP-021 AEON360 / Superks, CMP-024 NDPS MID length) ----------
+// Page script midCompanySettings.js (9 Dec 2026): AEON360 rows can tick Superks only (every other payment type locked);
+// any other provider shows Superks but not tickable. NDPS MIDs use regex_mid_ndps (6-15 digits), message "Please enter valid MID".
+const LINKED_FB = sheetTestsFor(ENV_NAME);
+const inThisSheetFb = (id: string) => test.skip(!LINKED_FB.has(id), `Applicable for the other portal only: ${id} is not linked to a case of the ${PORTAL_PROFILE.name} sheet`);
+const reviewOpen = (form: AddCompanyFormPage) => form.confirmButton.evaluate((el) => {
+  const r = el.getBoundingClientRect(); return r.width > 0 && r.left >= 0 && r.right <= window.innerWidth + 1;
+}).catch(() => false);
+// Submit, wait for the review or the form's messages (the availability check can take ~30 s)
+async function submitRead(form: AddCompanyFormPage): Promise<{ review: boolean; messages: string[] }> {
+  await form.submitButton.scrollIntoViewIfNeeded();
+  await form.submitButton.click();
+  let review = false; let messages: string[] = [];
+  for (let k = 0; k < 60 && !review; k++) {
+    await form.page.waitForTimeout(1000);
+    review = await reviewOpen(form);
+    messages = await form.visibleMessages();
+    if (k > 4 && messages.length) break;
+  }
+  return { review, messages };
+}
+async function shotFb(form: AddCompanyFormPage, caption: string, failures: string[] = []): Promise<void> {
+  const body = await markedScreenshot(form.page, { caption: `${caption} | page: Add a Company (${new URL(form.page.url()).pathname})`, failures });
+  if (body) await test.info().attach(`screen: ${failures.length ? 'FAILED - ' : ''}${caption}`.slice(0, 200), { body, contentType: 'image/jpeg' });
+}
+
+test.describe('Add a Company - AEON360 / Superks and NDPS MID (Fassbayar sheet)', () => {
+
+  // Baseline TC-FB-BP-CMP-021 (Tier R, area 3.14 AEON360 / Superks, HM-A360-01 / HM-UOB-01): both runs refused, nothing saved;
+  // the server enforces the rule even if the form is bypassed. Run 2 forces the locked Superks box on a UOB MID (the bypass);
+  // when the form lets it through, Confirm is clicked to see the SERVER's answer (!! a company is created if the server accepts).
+  test(
+    'AEON360 MID without Superks, and Superks on another provider, are refused',
+    testCase({ id: 'TC-COMP-101', module: 'Add a Company', priority: 'Medium' }),
+    async ({ loginPage, consolePage, addCompanyFormPage: form }) => {
+      inThisSheetFb('TC-COMP-101');
+      test.skip(!hostsFor().some((h) => h.code === 'AEON360') || !hostsFor().some((h) => h.code === 'UOB'), `AEON360 / UOB not hosts of ${ENV_NAME}`);
+      test.setTimeout(10 * 60_000);
+      await loginAs({ loginPage, consolePage });
+
+      await test.step('Run 1: AEON360 MID with nothing ticked > Submit: refused, nothing saved', async () => {
+        await freshCompany(form, 'AEON360', { paymentTypes: [], cardSchemes: [] });
+        const superks = form.midRow(0).locator('[name="superksCheckbox0"]');
+        const offered = { superksEnabled: await superks.isEnabled().catch(() => false), superksTicked: await superks.isChecked().catch(() => false) };
+        const { review, messages } = await submitRead(form);
+        await shotFb(form, `Run 1: AEON360, nothing ticked (Superks ${offered.superksEnabled ? 'tickable' : 'NOT tickable'}) > Submit: ${review ? 'REVIEW OPENED' : `refused - ${messages.join(' / ') || 'no message'}`}`,
+          review ? ['AEON360 MID with no payment type: Review & Confirm opened (expected refused)'] : []);
+        expect.soft(offered.superksEnabled, 'AEON360: Superks can be ticked').toBe(true);
+        expect.soft(review, 'Run 1: refused (Review & Confirm must not open)').toBe(false);
+        test.info().annotations.push({ type: 'info', description: `Run 1 messages: ${messages.join(' / ') || 'none'}` });
+        if (review) await form.backButton.click().catch(() => {});
+      });
+
+      await test.step('Run 2: UOB MID with Superks ticked (box forced: the form bypassed) > Submit: refused; if the form lets it through, Confirm: the server refuses', async () => {
+        const data = await freshCompany(form, 'UOB', { paymentTypes: [], cardSchemes: [] });
+        const superks = form.midRow(0).locator('[name="superksCheckbox0"]');
+        const lockedForUob = await superks.isDisabled().catch(() => true);
+        await superks.evaluate((el) => { const c = el as HTMLInputElement; c.disabled = false; c.checked = true; c.dispatchEvent(new Event('change', { bubbles: true })); });
+        await shotFb(form, `Run 2: UOB MID, Superks ${lockedForUob ? 'locked on the form - forced ticked (bypass)' : 'TICKABLE for UOB'}`, lockedForUob ? [] : ['Superks can be ticked for a UOB MID']);
+        expect.soft(lockedForUob, 'UOB: Superks is not tickable on the form').toBe(true);
+        const { review, messages } = await submitRead(form);
+        if (!review) {
+          await shotFb(form, `Run 2 > Submit: refused on the form - ${messages.join(' / ') || 'no message'}`);
+          test.info().annotations.push({ type: 'info', description: `Run 2 refused on the form: ${messages.join(' / ') || 'no message'}` });
+          return;
+        }
+        await shotFb(form, 'Run 2 > Submit: Review & Confirm opened (the form let the forced Superks through) > Confirm: the server must refuse');
+        await form.confirmButton.click();
+        await form.page.waitForLoadState('load'); await form.page.waitForTimeout(3000);
+        const after = (await form.page.locator('#rightMainContent').innerText().catch(() => '')).replace(/\s+/g, ' ');
+        await form.page.goto(`/company/search?search=${encodeURIComponent(data.business.businessName)}`, { waitUntil: 'load' });
+        const saved = (await form.page.locator('#dataRow tr.dataListMid').filter({ hasText: data.business.businessName }).count()) > 0;
+        await shotFb(form, `Run 2 > Confirm: ${saved ? `SAVED - ${data.business.businessName} is listed` : 'not saved'} (page after Confirm: "${after.slice(0, 120)}")`,
+          saved ? [`the server saved a UOB MID with Superks: ${data.business.businessName} (MID ${data.mid}) is on All Companies`] : []);
+        expect.soft(saved, 'Run 2: the server refuses a UOB MID with Superks (nothing saved)').toBe(false);
+      });
+    }
+  );
+
+  // Baseline TC-FB-BP-CMP-024 (Tier R, Boundary, HM-NDPS-01): NDPS MID - 6 and 15 digits accepted; 5, 16 digits and
+  // alphanumeric rejected with the MID error. Submit only: Confirm is never clicked, nothing is saved.
+  test(
+    'NDPS MID accepts 6–15 digits',
+    testCase({ id: 'TC-COMP-103', module: 'Add a Company', priority: 'Medium' }),
+    async ({ loginPage, consolePage, addCompanyFormPage: form }) => {
+      inThisSheetFb('TC-COMP-103');
+      test.skip(!hostsFor().some((h) => h.code === 'NDPS'), `NDPS is not a host of ${ENV_NAME}`);
+      test.setTimeout(10 * 60_000);
+      await loginAs({ loginPage, consolePage });
+      const stamp = `${Date.now()}`.slice(-15).padStart(15, '6');
+      const runs: [string, string, boolean][] = [
+        ['5 digits', stamp.slice(0, 5), false], ['6 digits', stamp.slice(0, 6), true], ['15 digits', stamp, true],
+        ['16 digits', `${stamp}7`, false], ['with a letter', `${stamp.slice(0, 7)}A`, false]
+      ];
+      for (const [label, mid, ok] of runs) {
+        await test.step(`NDPS MID ${label} (${mid}): ${ok ? 'accepted - no MID error' : `rejected - "${MID_ERROR}"`}`, async () => {
+          await freshCompany(form, 'NDPS', { mid, paymentTypes: ['ndpsQr'], cardSchemes: [] });
+          const kept = await form.midRow(0).locator('[name="mid0"]').inputValue();
+          const { review, messages } = await submitRead(form);
+          const midError = messages.includes(MID_ERROR);
+          const right = ok ? !midError : midError || kept.length !== mid.length;
+          const got = `${midError ? `"${MID_ERROR}"` : 'no MID error'}${kept.length !== mid.length ? `; the box kept ${kept.length} of ${mid.length} characters ("${kept}")` : ''}${review ? '; Review & Confirm opened (not confirmed)' : ''}`;
+          await shotFb(form, `NDPS MID ${label} "${mid}" > Submit: ${got}`, right ? [] : [`NDPS MID ${label}: expected ${ok ? 'no MID error (accepted)' : `"${MID_ERROR}" (rejected)`}, portal: ${got}`]);
+          expect.soft(right, `NDPS MID ${label}: ${ok ? 'accepted' : 'rejected'} (portal: ${got})`).toBe(true);
+          if (review) await form.backButton.click().catch(() => {});   // never Confirm
+        });
       }
     }
   );

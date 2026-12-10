@@ -10,6 +10,8 @@ import type { CompanyDetailsPage } from '../../pages/CompanyDetailsPage';
 import type { EditCompanyPage } from '../../pages/EditCompanyPage';
 import { existingMidFor, sameMidOtherProviders } from '../../testdata/existingMids';
 import { markedScreenshot } from '../../utils/screenMarks';
+import { sheetTestsFor } from '../../testdata/sheetTests';
+import { humanAction } from '../../utils/uatChanges';
 
 // SHARED: runs on every portal (APH + Fassbayar) from this one file.
 // The portal (ENV_NAME) decides the host profile, the form rules and the
@@ -18,6 +20,9 @@ import { markedScreenshot } from '../../utils/screenMarks';
 // Dry run without Confirm: explore/scan/addCompanyGp.scan.ts
 
 const HOST_CODE = 'GP';   // Global Payment = the sample host
+// a case runs only on the portal whose sheet links it (Fassbayar-only cases added 9 Dec 2026)
+const LINKED = sheetTestsFor(ENV_NAME);
+const inThisSheet = (id: string) => test.skip(!LINKED.has(id), `Applicable for the other portal only: ${id} is not linked to a case of the ${PORTAL_PROFILE.name} sheet`);
 const ACS_CODE = 'ACS';   // Aeon Credit (TC-COMP-009)
 const MBB_CODE = 'MBB';   // Maybank (TC-COMP-014)
 const FP_CODE = 'FP';     // Fasspay QR Host (TC-COMP-015)
@@ -231,23 +236,27 @@ test.describe('Add a Company (shared)', () => {
   // Baseline TC-APH-BP-CMP-013 (Tier S, area 3.3). Host Matrix HM-MBB-01 (Retail, 15 digits) + HM-MBB-02 (AMEX on its own
   // MID, exactly 10 digits: regex_mid_mbb_amex). On one row the form allows Retail OR AMEX, not both. !! CREATES a company.
   // "AMEX MID stored with 10 digits": the AMEX MID is found as entered (10 digits) on the list, Company Details and Edit.
-  // Fassbayar's CMP-013 adds a 3rd IPP MID (plan code + tenure not given yet): not linked to the Fassbayar sheet.
+  // Fassbayar's CMP-013 adds a 3rd MID: Maybank IPP (HM-MBB-03, MBB VISA / MBB Mastercard), added when the portal's
+  // Maybank profile offers IPP (Fassbayar, portals.config.ts; APH has no Maybank IPP) - linked to FB CMP-013 (9 Dec 2026).
+  // The form has no plan code / tenure on the MID row (as Global Payment IPP in TC-COMP-509).
   test(
     'Add a Maybank company: Retail MID (15 digits) and AMEX MID (10 digits)',
     testCase({
       id: 'TC-COMP-014', module: 'Add a Company', priority: 'High', suite: ['smoke'],
       screenshots: 'final',   // area 3.3 Add a Company - MID & host: final result screenshot only
       gaps: [{
-        description: 'Fassbayar CMP-013 also adds an IPP MID (HM-MBB-03, plan code + tenure); not added until the plan code / tenure are given.',
-        impact: 'On Fassbayar the IPP MID of a Maybank company is not covered.'
+        description: 'The IPP MID (Fassbayar, HM-MBB-03) is added without a plan code / tenure: the Add a Company MID row has no such fields (plan codes are set up under Administrator).',
+        impact: 'IPP plan set-up for the Maybank MID is not covered here.'
       }]
     }),
     async ({ loginPage, consolePage, homePage, addCompanyFormPage, companyDetailsPage, editCompanyPage }) => {
       const host = hostsFor().find((h) => h.code === MBB_CODE);
       test.skip(!host, `${MBB_CODE} is not a host of ${ENV_NAME} (portals.config.ts)`);
       const retail: NewHostCompany = { ...createCompanyForHost(host!), cardSchemes: MBB_RETAIL_SCHEMES, paymentTypes: ['retail'] };
-      const data = withExtraMid(retail,
+      let data = withExtraMid(retail,
         { mid: tenDigitMid(retail), midPattern: MAYBANK_AMEX_MID, cardSchemes: [MBB_AMEX_SCHEME], paymentTypes: ['amex'] });
+      // Fassbayar CMP-013 row 3: Maybank IPP (HM-MBB-03) where the portal's Maybank offers IPP
+      if (host!.paymentTypes.includes('ipp')) data = withExtraMid(data, { cardSchemes: ['MBB VISA', 'MBB Mastercard'], paymentTypes: ['ipp'] });
 
       await loginAs({ loginPage, consolePage });
       await test.step('Open All Companies > Add a Company', async () => {
@@ -260,7 +269,8 @@ test.describe('Add a Company (shared)', () => {
 
   // Baseline TC-APH-BP-CMP-019 (Tier S, area 3.3). Host Matrix HM-FP-01: Fasspay Wallet + chosen QR schemes, no card
   // scheme. QR schemes are not shown on Company Details: checked on Edit Company Details. !! CREATES a company.
-  // Fassbayar's CMP-019 adds DuitNow Static QR: not linked to the Fassbayar sheet yet.
+  // Fassbayar's CMP-019 adds DuitNow Static QR: ticked when the portal's Fasspay QR Host offers it (Fassbayar,
+  // portals.config.ts) - linked to FB CMP-019 (9 Dec 2026).
   test(
     'Add a Fasspay QR Host company: Fasspay Wallet with 4 QR schemes',
     testCase({
@@ -274,7 +284,8 @@ test.describe('Add a Company (shared)', () => {
     async ({ loginPage, consolePage, homePage, addCompanyFormPage, companyDetailsPage, editCompanyPage }) => {
       const host = hostsFor().find((h) => h.code === FP_CODE);
       test.skip(!host, `${FP_CODE} is not a host of ${ENV_NAME} (portals.config.ts)`);
-      const data: NewHostCompany = { ...createCompanyForHost(host!), cardSchemes: [], paymentTypes: ['fasspayWallet'], qrSchemes: FP_QR_SCHEMES };
+      const data: NewHostCompany = { ...createCompanyForHost(host!), cardSchemes: [], qrSchemes: FP_QR_SCHEMES,
+        paymentTypes: host!.paymentTypes.includes('duitNowQRStatic') ? ['fasspayWallet', 'duitNowQRStatic'] : ['fasspayWallet'] };
 
       await loginAs({ loginPage, consolePage });
       await test.step('Open All Companies > Add a Company', async () => {
@@ -521,6 +532,105 @@ test.describe('Add a Company (shared)', () => {
         await addCompanyFormPage.open();
       });
       await createAndCheckMids(data, h('ACS'), { addCompanyFormPage, companyDetailsPage, editCompanyPage });
+    }
+  );
+
+  // ---------- Fassbayar sheet cases added 9 Dec 2026 (CMP-010, CMP-017, CMP-022): run only where the sheet links them ----------
+
+  // Baseline TC-FB-BP-CMP-017 (Tier R, area 3.3, FassBayar only: OCBC is not an APH host). Host Matrix HM-OCBC-01: Retail,
+  // card schemes OCBC VISA / OCBC Mastercard. !! CREATES a company.
+  test(
+    'Add an OCBC company: Retail only',
+    testCase({ id: 'TC-COMP-099', module: 'Add a Company', priority: 'Medium', screenshots: 'final' }),
+    async ({ loginPage, consolePage, homePage, addCompanyFormPage, companyDetailsPage, editCompanyPage }) => {
+      inThisSheet('TC-COMP-099');
+      const host = hostsFor().find((h) => h.code === 'OCBC');
+      test.skip(!host, `OCBC is not a host of ${ENV_NAME} (portals.config.ts)`);
+      const data: NewHostCompany = { ...createCompanyForHost(host!), cardSchemes: ['OCBC VISA', 'OCBC Mastercard'], paymentTypes: ['retail'] };   // HM-OCBC-01
+      await loginAs({ loginPage, consolePage });
+      await test.step('Open All Companies > Add a Company', async () => {
+        await homePage.openAllCompanies();
+        await addCompanyFormPage.open();
+      });
+      await createAndCheckMids(data, host!, { addCompanyFormPage, companyDetailsPage, editCompanyPage });
+    }
+  );
+
+  // Baseline TC-FB-BP-CMP-010 (Tier R, area 3.3): the first MID row can be IPP or QR - QA Lead 22 Nov: neither portal enforces a
+  // Retail primary MID, so both companies save with no "Primary MID must be Retail" message. Run 1: first row Maybank IPP only
+  // (HM-MBB-03); Run 2: first row Aeon Credit QR only. Page script 9 Dec 2026 (midCompanySettings.js): "Primary MID must be a
+  // retail MID only" is commented out, but "IPP cannot be a primary MID" (row 1 IPP without Retail) is ACTIVE.
+  // !! CREATES up to 2 companies (each run that the form accepts).
+  test(
+    'First MID row can be IPP or QR (no primary-Retail rule)',
+    testCase({ id: 'TC-COMP-100', module: 'Add a Company', priority: 'Medium' }),
+    async ({ loginPage, consolePage, homePage, addCompanyFormPage: form, companyDetailsPage }) => {
+      inThisSheet('TC-COMP-100');
+      test.setTimeout(15 * 60_000);
+      const MBB = hostsFor().find((h) => h.code === MBB_CODE);
+      const ACS = hostsFor().find((h) => h.code === ACS_CODE);
+      test.skip(!MBB || !ACS, `Maybank / Aeon Credit not hosts of ${ENV_NAME}`);
+      const PRIMARY = /Primary MID|IPP cannot be a primary/i;
+      const runs: { name: string; data: NewHostCompany }[] = [
+        { name: 'Run 1: first MID row = Maybank IPP only (HM-MBB-03)', data: { ...createCompanyForHost(MBB!), cardSchemes: ['MBB VISA', 'MBB Mastercard'], paymentTypes: ['ipp'] } },
+        { name: 'Run 2: first MID row = Aeon Credit QR only', data: { ...createCompanyForHost(ACS!), cardSchemes: [], paymentTypes: ['qr'] } }
+      ];
+      await loginAs({ loginPage, consolePage });
+      await homePage.openAllCompanies();
+      for (const run of runs) {
+        await test.step(`${run.name} > Submit > Confirm: the company saves, no primary-MID message`, async () => {
+          await form.page.goto('/company/register', { waitUntil: 'domcontentloaded', timeout: 90_000 });
+          await form.open();
+          await form.fillCompany(run.data);
+          await form.submitButton.scrollIntoViewIfNeeded();
+          await form.submitButton.click();
+          // the review slides in, or the form shows its messages (the availability check can take ~30 s)
+          let review = false; let messages: string[] = [];
+          for (let k = 0; k < 60 && !review; k++) {
+            await form.page.waitForTimeout(1000);
+            review = await form.confirmButton.evaluate((el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.left >= 0 && r.right <= window.innerWidth + 1; }).catch(() => false);
+            messages = await form.visibleMessages();
+            if (k > 4 && messages.length) break;
+          }
+          const primary = messages.filter((m) => PRIMARY.test(m));
+          const problems = [
+            ...(primary.length ? [`expected no primary-MID rule (QA Lead 22 Nov), portal showed "${primary.join('", "')}" on MID row 1`] : []),
+            ...(!review ? [`Review & Confirm did not open${messages.length ? ` (messages: ${messages.join(' / ')})` : ''}: the company cannot be saved`] : [])
+          ];
+          const body = await markedScreenshot(form.page, { caption: `${run.name} > Submit: ${review ? 'Review & Confirm opened' : `refused - ${messages.join(' / ') || 'no message'}`} | page: Add a Company (${new URL(form.page.url()).pathname})`, failures: problems });
+          if (body) await test.info().attach(`screen: ${problems.length ? 'FAILED - ' : ''}${run.name} > Submit`, { body, contentType: 'image/jpeg' });
+          expect.soft(primary, `${run.name}: no primary-MID message`).toEqual([]);
+          expect.soft(review, `${run.name}: Review & Confirm opens (the company can be saved)`).toBe(true);
+          if (!review) return;
+          await form.confirm();
+          await form.verifyListedActiveWithAllMids(run.data);
+          await companyDetailsPage.openForCompany(run.data.business.businessName);
+          await companyDetailsPage.verifyMid(run.data.host, run.data);
+          test.info().annotations.push({ type: 'info', description: `${run.name}: created ${run.data.business.businessName} (MID ${run.data.mid})` });
+        });
+      }
+    }
+  );
+
+  // Baseline TC-FB-BP-CMP-022 (area 3.14 AEON360 / Superks): sheet Automation N - "Needs partner log access" (the INSERT /
+  // UPDATE request sent to the Superks partner after create / edit). Listed for a tester, never run.
+  test(
+    'AEON360 MID is registered with the Superks partner after save',
+    testCase({ id: 'TC-COMP-102', module: 'Add a Company', priority: 'Low' }),
+    async () => {
+      inThisSheet('TC-COMP-102');
+      humanAction('sheet Automation N: create an AEON360 company, edit and save it again, then check the Superks partner request log (INSERT {action, mid, serviceProvider, merchantName = Business Name, status ACTIVE}; UPDATE with updated:true; a failed partner call still saves the company and lists the MID) - needs partner log access');
+    }
+  );
+
+  // Baseline TC-FB-BP-CMP-020 (Tier S, area 3.14 AEON360 / Superks, HM-A360-01, feature 016): human action - not run by the
+  // automation (Derrick 9 Dec 2026: cases needing human action are created but not run; listed in the Human Action table).
+  test(
+    'AEON360 MID: only Superks can be ticked; DBA, card scheme and CVM limit are hidden',
+    testCase({ id: 'TC-COMP-104', module: 'Add a Company', priority: 'High' }),
+    async () => {
+      inThisSheet('TC-COMP-104');
+      humanAction('Add a Company > MID row: Service Provider = AEON360. Check: every card and QR payment type stays visible but unticked and disabled; DBA, Card Scheme and CVM Limit are hidden; only Superks can be ticked. Tick Superks > Submit > Confirm: the company saves, and Company Details shows the MID with Payment Type Superks only, an empty DBA and no card brands (HM-A360-01)');
     }
   );
 });
