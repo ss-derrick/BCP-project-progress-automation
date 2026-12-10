@@ -106,3 +106,9 @@ __pycache__/
 # Kai Wen 9 Dec 2026: TRM-001 / TRM-002 dry run (real TIDs / MIDs)
 /explore/scan/results/terminals-*
 /explore/scan/results/terminalsError-*
+# Derrick 10 Dec 2026: FTP-001 .. 007 dry run (real MIDs / device UUIDs)
+/explore/scan/results/fasstap-*
+# Derrick 10 Dec 2026: TRM-003 .. 038 dry run (real TIDs / MIDs)
+/explore/scan/results/terminalRegister-*
+# Derrick 10 Dec 2026: TRM test companies created by the automation (MIDs per host group)
+/.cache/

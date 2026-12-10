@@ -19,6 +19,8 @@ import { EditParentCompanyPage } from '../pages/EditParentCompanyPage';
 import { LinkCompaniesPage } from '../pages/LinkCompaniesPage';
 import { MobileUsersPage } from '../pages/MobileUsersPage';
 import { TerminalsPage } from '../pages/TerminalsPage';
+import { FasstapPage } from '../pages/FasstapPage';
+import { TerminalRegisterPage } from '../pages/TerminalRegisterPage';
 import { ReinstateFormPage } from '../pages/ReinstateFormPage';
 import { MobileAppSettingsPage } from '../pages/MobileAppSettingsPage';
 import { cssMarks, failureCardShot } from '../utils/screenMarks';
@@ -61,6 +63,8 @@ type SharedPages = {
   linkCompaniesPage: LinkCompaniesPage;
   mobileUsersPage: MobileUsersPage;
   terminalsPage: TerminalsPage;
+  fasstapPage: FasstapPage;
+  terminalRegisterPage: TerminalRegisterPage;
   reinstateFormPage: ReinstateFormPage;
   mobileAppSettingsPage: MobileAppSettingsPage;
 };
@@ -91,6 +95,8 @@ export const test = base.extend<SharedPages & AutoFixtures>({
   linkCompaniesPage: async ({ page }, use) => { await use(new LinkCompaniesPage(page)); },
   mobileUsersPage: async ({ page }, use) => { await use(new MobileUsersPage(page)); },
   terminalsPage: async ({ page }, use) => { await use(new TerminalsPage(page)); },
+  fasstapPage: async ({ page }, use) => { await use(new FasstapPage(page)); },
+  terminalRegisterPage: async ({ page }, use) => { await use(new TerminalRegisterPage(page)); },
   reinstateFormPage: async ({ page }, use) => { await use(new ReinstateFormPage(page)); },
   mobileAppSettingsPage: async ({ page }, use) => { await use(new MobileAppSettingsPage(page)); },
 

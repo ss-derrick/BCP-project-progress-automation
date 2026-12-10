@@ -33,6 +33,10 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-12-10 06:10: TRM tests corrected after the first runs (HLB MIDs, TIDTYPE files, MBB plan codes, waits); results synced](#2026-12-10-0610-trm-tests-corrected-after-the-first-runs-hlb-mids-tidtype-files-mbb-plan-codes-waits-results-synced)
+- [2026-12-10 03:32: APH + FB TRM-003 .. 038 (Register New Terminal, host matrix, delete, status, export, field validation, search): TC-TRM-003..038](#2026-12-10-0332-aph--fb-trm-003--038-register-new-terminal-host-matrix-delete-status-export-field-validation-search-tc-trm-003038)
+- [2026-12-10 02:13: Test Execution Report: a caption with </script> no longer runs as script (alert "1" pop-up)](#2026-12-10-0213-test-execution-report-a-caption-with-script-no-longer-runs-as-script-alert-1-pop-up)
+- [2026-12-10 01:54: FB FTP-001 .. 007 Fasstap Summary / Details: TC-FTP-001..007, FasstapPage](#2026-12-10-0154-fb-ftp-001--007-fasstap-summary--details-tc-ftp-001007-fasstappage)
 - [2026-12-10 01:28: Pulled Kai Wen b9271c3 (TRM-001 / 002 Terminal Summary, XCUT-005..008 security / browsers) without the workbook-sync files](#2026-12-10-0128-pulled-kai-wen-b9271c3-trm-001--002-terminal-summary-xcut-005008-security--browsers-without-the-workbook-sync-files)
 - [2026-12-09 17:25: Merge Derrick 11f3787: APH CMP-122/123 Host Swing Priority, FB CMP-010..024, MU / RDR / ADM Search Standard (TC-COMP-099..106, MU-030/031, RDR-017, ADM-031..033)](#-2026-12-09-1725-merge-derrick-11f3787-aph-cmp-122123-host-swing-priority-fb-cmp-010024-mu--rdr--adm-search-standard-tc-comp-099106-mu-030031-rdr-017-adm-031033)
 - [2026-12-09 16:31: ADM_ALLOW_UAT_CHANGES=true turned on in local .env](#2026-12-09-1631-adm_allow_uat_changestrue-turned-on-in-local-env)
@@ -245,6 +249,93 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-11-18: Structure built: one codebase, two portals](#2026-11-18-structure-built-one-codebase-two-portals)
 
 ---
+
+### 2026-12-10 06:10: TRM tests corrected after the first runs (HLB MIDs, TIDTYPE files, MBB plan codes, waits); results synced
+
+**Why:** The first TRM runs showed several faults in the tests, which are fixed here. Two runs had also been run in parallel and wiped each other's `test-results/` folder, and others were cut short by "Auto Logged Out" when another session logged in with the same account. Clean runs: APH 13:31 and FassBayar 13:55. Results were synced to APH rows 158-184 and FassBayar rows 168-200.
+
+| File | Change |
+|---|---|
+| `common/testdata/terminalCompanies.ts` | HLB: one MID per payment type on both portals (the APH form will not tick MyDebit + Pre Auth on one row). NDPS: Retail + VISA / MasterCard (NDPS Wallet alone gave the portal error page on save). AEON360: a DBA is given (required on the FassBayar form). `groupAvailable()`: an IPP role needs that host's IPP on the portal |
+| `common/utils/terminalFlows.ts` | Rows can be `optional` (left out with a finding when their set-up company cannot be made). `findTerminal()` uses the filter list `/terminal/list?mid=` (the menu page / TID search once gave a General Error page on FassBayar). `newMobileUser()` waits up to 30 s for Review & Confirm |
+| `common/tests/manageMobileUsers/terminalRegister.spec.ts` | TRM-009: the letter row moved to its own FassBayar-only test. TRM-012: each bad TIDTYPE in its own file (APH rejects the whole file, "Invalid CSV format.", which the sheet allows). TRM-013: MBB IPP MID where present. TRM-034 / 035: check the MBB IPP plan codes first; if they are missing, go to Human Action (test data). Host-matrix cases: a set-up company that cannot be made goes to Human Action. No serial mode |
+| `common/tests/manageMobileUsers/terminalActions.spec.ts` | `openSummary()` notes a General Error page from the menu and carries on from the list URL. TRM-022: Submit clicked from script (an overlay blocked it). TRM-027: columns read from the pop-up text. TRM-037: boxes filled in one go; the portal date format "10 Sep 2026" |
+
+**How to run / check:** run the APH and FassBayar commands ONE AFTER THE OTHER, never in parallel (they share `test-results/`).
+
+### 2026-12-10 03:32: APH + FB TRM-003 .. 038 (Register New Terminal, host matrix, delete, status, export, field validation, search): TC-TRM-003..038
+
+**Why:** Derrick asked to automate the TRM cases of both sheets: APH TRM-003 .. 016, 019 .. 023, 025, 027 .. 031, 037, 038 and FassBayar TRM-003 .. 023, 025, 028 .. 038. Sheet tabs checked: Test Data (TD-10, TD-12 = the TRM_* files in APH_System_Portal_Test_Assets_v0.2.zip, not on this PC), Host Matrix (both), Field Registry SCR-TRM-S01 / S02 / S03, Search Standard (TRM-038: Terminal ID, Partial, TD-10), Validation Rules (regex_tenure), Open Questions OQ-APH-11 (delete only when Available), OQ-FB-18 (AMB pair text; FassBayar's only type-vs-host rule is Superks on AEON360). Read-only scan on 10 Dec (Upload only, never registered):
+- **APH:** template `TID;MID;HOST;TIDTYPE;LEVEL`. LEVEL (Primary / Secondary) is required, "LEVEL is required - must be Primary or Secondary"; there is no TENURE column. An Active TID shows a Delete link.
+- **FassBayar:** template `TID;MID;HOST;TIDTYPE;TENURE;MUID`.
+- **Both:** the result shows Found / Approved / Rejected and a "Reason" table. When nothing is approved, there is no register button.
+
+| File / folder | Change |
+|---|---|
+| `portals.config.ts` | Changed: `terminals.register` per portal: template header, defaults (APH LEVEL = Primary), the sheet's expected header, TIDTYPE spellings (APH PreAuth / FassBayar Pre Auth ...), and this sheet's expected row messages |
+| `common/pages/TerminalRegisterPage.ts` | New: open, template download, `upload()` (writes the file, reads Found / Approved / Rejected + reasons, alert = file error), `register()`; `terminalCsv()` writes rows in the template layout |
+| `common/testdata/terminalCompanies.ts` | New: the automation's own TRM test companies, one small company per host group (ACS, AMB, HLB, MBB, GP, UOB, TPA, CIMB, FP; FassBayar also OCBC, NDPS 6-digit, AEON360), created on first use and cached in `.cache/trm-companies-<env>.json` |
+| `common/utils/terminalFlows.ts` | New: `uploadAndCheck()` (each row approved / rejected with the expected message, marked screenshot, optional register + Terminal Summary check), `registerAvailable()`, `newMobileUser()`, `findTerminal()`, small `.cache` store |
+| `common/tests/manageMobileUsers/terminalRegister.spec.ts` | New: TC-TRM-003 .. 021, 029 .. 036 (TC-TRM-036 = Human Action, sheet Automation N) |
+| `common/tests/manageMobileUsers/terminalActions.spec.ts` | New: TC-TRM-022, 023 (only the automation's own Active TID is used for the direct delete request), 025, 027 (APH), 028, 037, 038 |
+| `common/fixtures/base.ts` | Changed: `terminalRegisterPage` fixture |
+| `common/testdata/sheetTests.ts`, `report-notes/*/sheet_links.json` (local) | Changed: TC-TRM-0nn -> TC-APH-BP-TRM-0nn rows 158-184, TC-FB-BP-TRM-0nn rows 168-200 |
+| `explore/scan/terminalRegister.scan.ts`, `.gitignore` | New: read-only scan; its results and `/.cache/` ignored |
+
+**Key code:**
+```ts
+await uploadAndCheck({ reg, form, terminals }, 'TRM-016 run 2: Retail 1972xxxx without its MyDebit pair',
+  [{ tid: `1972${b}`, role: 'AMB', type: T('retail'), expect: E('ambPair') }]);
+```
+
+**How to run / check:**
+```bash
+WORKBOOK_SYNC=false ENV_NAME=UAT-APH npx playwright test common/tests/manageMobileUsers/terminalRegister.spec.ts common/tests/manageMobileUsers/terminalActions.spec.ts
+WORKBOOK_SYNC=false ENV_NAME=UAT-FASSBAYAR npx playwright test common/tests/manageMobileUsers/terminalRegister.spec.ts common/tests/manageMobileUsers/terminalActions.spec.ts
+```
+
+### 2026-12-10 02:13: Test Execution Report: a caption with </script> no longer runs as script (alert "1" pop-up)
+
+**Why:** Derrick: the FassBayar report kept showing a "This page says 1" pop-up. TC-FTP-006 types `<script>alert(1)</script>` into the Fasstap search boxes (special-character check), and its screenshot captions were placed in the report's screenshot JSON inside a `<script>` block. The `</script>` in a caption closed that block, and the browser then ran the payload. The escape meant to stop this did nothing: in TypeScript `'\u003c'` is the `<` character itself.
+
+| File | Change |
+|---|---|
+| `common/reporters/executionReport.ts` (local only) | Changed: `.replace(/</g, '\\u003c')`, so `<` is written as the 6 characters `\u003c` (JSON reads them back as `<`) |
+| `execution-report-uat-fassbayar/` | Rebuilt from the last run (no tests re-run). The 3 captions are now stored escaped and nothing runs |
+
+**How to run / check:**
+```bash
+WORKBOOK_SYNC=false ENV_NAME=UAT-FASSBAYAR npx playwright test --grep NO_SUCH_TEST   # rebuilds the report from the last run
+grep -c "<script>alert(1)" execution-report-uat-fassbayar/test_execution_report.html   # 0
+```
+
+### 2026-12-10 01:54: FB FTP-001 .. 007 Fasstap Summary / Details: TC-FTP-001..007, FasstapPage
+
+**Why:** Derrick asked to automate FassBayar FTP-001 to FTP-007 (rows 218-224). Sheet tabs checked: Screen Index SCR-FTP-S01 / S02, Field Registry FR-FTP-S01-001..013 and S02-001..008, Search Standard (FTP-007 row: MID / Business Name, Partial, TD-07), Test Data TD-01 / TD-07, Open Questions OQ-FB-08 (titles "All Readers" / "Reader Details"), OQ-FB-27 (Terminated shows "Suspended Date"; Fasstap status = billing status, independent of the mobile user), Coverage Map, Change Log. The APH sheet has no FTP cases. A read-only scan on 10 Dec found:
+- 262 devices: 245 Active, 5 Suspended, 12 Terminated.
+- Two search forms: `/fasstap/search?search=` and `/fasstap/list?uuid=&muid=&status=`.
+- The MID / Business Name box has a pre-filled value, not a placeholder.
+- Export to CSV is `<a href="export">`.
+- **TD-07 has no Fasstap device.**
+
+| File / folder | Change |
+|---|---|
+| `common/pages/FasstapPage.ts` | New: open via Manage Readers > Quicklinks, `searchMid`, `filterBy`, `rowsData`, `result`, `exportFasstapCsv` (download + parse), `openDetailsOf` |
+| `common/fixtures/base.ts` | Changed: `fasstapPage` fixture |
+| `common/tests/manageReaders/fasstap.spec.ts` | New: TC-FTP-001 (Smoke) .. 007. Read-only except TC-FTP-004. TC-FTP-004: runs its 4 steps (suspend / reinstate a TD-07 mobile user) only when TD-07 has an Active Fasstap device; otherwise it goes to the Human Action table. TC-FTP-005: Human Action (sheet HAR). TC-FTP-007: shared Search Standard runner, known record TD-06 because TD-07 has no device |
+| `common/testdata/sheetTests.ts`, `report-notes/uat-fassbayar/sheet_links.json` (local) | Changed: TC-FTP-00n -> TC-FB-BP-FTP-00n, rows 218-224 |
+| `explore/scan/fasstap.scan.ts`, `.gitignore` | New: read-only scan; its results (real MIDs / device UUIDs) ignored |
+
+**Key code:**
+```ts
+await ft.filterBy({ status: 'Suspended' });
+const csv = await ft.exportFasstapCsv();   // CSV rows must equal the screen's Total Records
+```
+
+**How to run / check:**
+```bash
+WORKBOOK_SYNC=false ENV_NAME=UAT-FASSBAYAR npx playwright test common/tests/manageReaders/fasstap.spec.ts
+```
 
 ### 2026-12-10 01:28: Pulled Kai Wen b9271c3 (TRM-001 / 002 Terminal Summary, XCUT-005..008 security / browsers) without the workbook-sync files
 
