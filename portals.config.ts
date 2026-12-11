@@ -32,9 +32,13 @@ try {
 // turned into "_": UAT-APH -> UAT_APH_URL / _USERNAME / _PASSWORD
 export type Portal = 'aph' | 'fassbayar';
 
-export const environments: Record<string, { portal: Portal }> = {
-  'UAT-APH':       { portal: 'aph' },
-  'UAT-FASSBAYAR': { portal: 'fassbayar' }
+// browser = which browser this environment's tests run in (edge | chrome | chromium | firefox | webkit).
+//   BROWSER=<name> (terminal) or <ENV>_BROWSER in .env wins for one run. CI: edge / chrome -> bundled Chromium.
+export type BrowserName = 'edge' | 'chrome' | 'chromium' | 'firefox' | 'webkit';
+
+export const environments: Record<string, { portal: Portal; browser?: BrowserName }> = {
+  'UAT-APH':       { portal: 'aph',       browser: 'edge' },
+  'UAT-FASSBAYAR': { portal: 'fassbayar', browser: 'firefox' }
 };
 
 // ==========================================
@@ -843,6 +847,10 @@ const envValue = (name: string): string | undefined => process.env[`${ENV_KEY}_$
 // Portal address. BASE_URL (if set) wins over the environment's own URL.
 export const BASE_URL =
   process.env.BASE_URL ?? envValue('URL') ?? 'https://10.0.1.30:35190';
+
+// Browser of this run (see environments above): BROWSER > <ENV>_BROWSER > the environment's browser > edge
+export const BROWSER: BrowserName =
+  ((process.env.BROWSER ?? envValue('BROWSER') ?? envEntry?.browser ?? 'edge').toLowerCase() as BrowserName);
 
 // Both portals use a self-signed HTTPS certificate on an IP address
 export const IGNORE_HTTPS_ERRORS =

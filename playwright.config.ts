@@ -14,7 +14,8 @@ import {
   IGNORE_HTTPS_ERRORS,
   SYSTEM_LABEL,
   Timeouts,
-  PORTAL
+  PORTAL,
+  BROWSER
 } from './portals.config';
 
 // Run modes (see portals.config.ts):
@@ -32,6 +33,16 @@ const envFolder = folderOf(ENV_NAME);
 const reportFolderOf = (env: string) =>
   MOBILE_MODE ? `execution-report-mobile-${folderOf(env)}` : `execution-report-${folderOf(env)}`;
 const reportDir = process.env.REPORT_DIR ?? reportFolderOf(ENV_NAME);
+
+// Browser (portals.config environments: APH = Edge, FassBayar = Firefox; BROWSER=<name> wins)
+//   edge / chrome = the installed browser (bundled Chromium on CI); chromium / firefox / webkit = Playwright's own
+const isChromium = ['edge', 'chrome', 'chromium'].includes(BROWSER);
+const browserName = isChromium ? 'chromium' : (BROWSER as 'firefox' | 'webkit');
+const channel = process.env.CI ? undefined : BROWSER === 'edge' ? 'msedge' : BROWSER === 'chrome' ? 'chrome' : undefined;
+
+// Own results folders per environment, so APH and FassBayar can run AT THE SAME TIME
+// (one shared test-results/ folder was wiped by whichever run started second)
+const resultsDir = process.env.RESULTS_DIR ?? `test-results-${envFolder}`;
 
 // Which portals test_summary.html shows:
 //   default                      -> only the environment of THIS run
@@ -63,7 +74,8 @@ export default defineConfig({
   //   ENV_NAME=UAT-Fassbayar  -> common/tests + fassbayar/tests
   testDir: '.',
   testMatch: ['common/tests/**/*.spec.ts', `${PORTAL}/tests/**/*.spec.ts`],
-  testIgnore: ['explore/**', 'node_modules/**'],
+  // the other portal's results / report folders change while a parallel run is scanning for tests: never look in them
+  testIgnore: ['explore/**', 'node_modules/**', 'test-results*/**', 'playwright-report*/**', 'execution-report*/**'],
 
   timeout: Timeouts.test,
 
@@ -76,6 +88,9 @@ export default defineConfig({
   workers: 1,
   fullyParallel: false,
 
+  // Screenshots / attachments of this run (per environment, see resultsDir)
+  outputDir: resultsDir,
+
   // Retry once on CI to absorb environment flakiness
   retries: process.env.CI ? 1 : 0,
 
@@ -85,10 +100,9 @@ export default defineConfig({
     // Both portals use a self-signed certificate (see config/testConfig.ts)
     ignoreHTTPSErrors: IGNORE_HTTPS_ERRORS,
 
-    browserName: 'chromium',
-
-    // Edge locally; bundled Chromium on CI (Edge isn't installed there)
-    channel: process.env.CI ? undefined : 'msedge',
+    // From portals.config (APH Edge, FassBayar Firefox); Edge / Chrome -> bundled Chromium on CI
+    browserName,
+    channel,
 
     headless: !DEMO_MODE,
 
@@ -99,7 +113,7 @@ export default defineConfig({
     // "HeadlessChrome"). MOBILE mode: use the phone's own user agent.
     userAgent: phone
       ? phone.userAgent
-      : DEMO_MODE ? undefined : HEADLESS_USER_AGENT,
+      : DEMO_MODE || !isChromium ? undefined : HEADLESS_USER_AGENT,   // the Edge user agent only on Chromium
 
     // MOBILE mode only: phone screen size, touch screen, mobile layout
     ...(phone && {
@@ -125,7 +139,7 @@ export default defineConfig({
 
   reporter: [
     ['list'],
-    ['html', { open: 'never' }],
+    ['html', { open: 'never', outputFolder: `playwright-report-${envFolder}` }],
 
     // Test Execution Report, one folder per environment so a run on one
     // portal never overwrites the other:
@@ -140,7 +154,7 @@ export default defineConfig({
       projectName: PROJECT_NAME,
       systemLabel: MOBILE_MODE
         ? `${SYSTEM_LABEL} - Mobile web: ${MOBILE_DEVICE}`
-        : SYSTEM_LABEL,
+        : `${SYSTEM_LABEL} - ${BROWSER === 'edge' ? 'Edge' : BROWSER[0].toUpperCase() + BROWSER.slice(1)}`,
       runContext: 'after the last Playwright run',
       timezone: REPORT_TIMEZONE,
       timezoneShort: REPORT_TIMEZONE_SHORT,

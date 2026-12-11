@@ -33,6 +33,7 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-12-10 16:29: Browser per portal (APH Edge, FassBayar Firefox) + run both portals at the same time, one Test Summary](#2026-12-10-1629-browser-per-portal-aph-edge-fassbayar-firefox--run-both-portals-at-the-same-time-one-test-summary)
 - [2026-12-10 07:22: Pulled Kai Wen e8d2619 (FB TXN-007 / 015..018 / 022: TC-TRX-018..021, TC-BILL-002) without the workbook-sync files](#2026-12-10-0722-pulled-kai-wen-e8d2619-fb-txn-007--015018--022-tc-trx-018021-tc-bill-002-without-the-workbook-sync-files)
 - [2026-12-10 14:53: Merge Derrick f96725b: Fasstap FTP-001..007 (Fassbayar), Register New Terminal + Terminal Summary actions TRM-003..038 (both portals)](#2026-12-10-1453-merge-derrick-f96725b-fasstap-ftp-001007-fassbayar-register-new-terminal--terminal-summary-actions-trm-003038-both-portals)
 - [2026-12-10 10:00: TC-TRX-020 / 021 (Fassbayar TXN-016 / 017) listed as Human action; TXN-007 / 018 / 022 results online; no voidable QR sale for TXN-015](#2026-12-10-1000-tc-trx-020--021-fassbayar-txn-016--017-listed-as-human-action-txn-007--018--022-results-online-no-voidable-qr-sale-for-txn-015)
@@ -253,6 +254,48 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-11-18: Structure built: one codebase, two portals](#2026-11-18-structure-built-one-codebase-two-portals)
 
 ---
+
+### 2026-12-10 16:29: Browser per portal (APH Edge, FassBayar Firefox) + run both portals at the same time, one Test Summary
+
+**Why:** Derrick asked to run APH in Edge and FassBayar in Firefox at the same time, with the Test Summary still one page consolidating both portals (same UI as before).
+
+| File / folder | Change |
+|---|---|
+| `portals.config.ts` | Changed: `environments` gets `browser` (UAT-APH `edge`, UAT-FASSBAYAR `firefox`); new `BROWSER` export (BROWSER > `<ENV>_BROWSER` in .env > environment > edge) |
+| `playwright.config.ts` | Changed: browserName / channel from `BROWSER`; own folders per portal: `test-results-<env>/` (outputDir) and `playwright-report-<env>/` (html), so two runs no longer wipe each other; Edge user agent only on Chromium; report system label ends with the browser (e.g. `UAT-FASSBAYAR - ... - Firefox`) |
+| `scripts/run-all.js` | Changed: `--parallel` runs every portal at once, each output line prefixed `[APH]` / `[FB]`; when all finish it builds ONE `test_summary.html` of all portals, then the zip |
+| `common/reporters/summaryReport.ts` (local only) | Changed: `SUMMARY_FOLDERS=a,b` picks the report folders when no `folders` option is given |
+| `package.json` | Changed: `npm run test:parallel` |
+| Playwright Firefox | Installed: `npx playwright install firefox` (v1572 for this Playwright version) |
+
+**Key code:**
+```ts
+// portals.config.ts
+'UAT-APH':       { portal: 'aph',       browser: 'edge' },
+'UAT-FASSBAYAR': { portal: 'fassbayar', browser: 'firefox' }
+// playwright.config.ts
+outputDir: `test-results-${envFolder}`,  browserName,  channel,
+```
+
+```mermaid
+flowchart LR
+  A[npm run test:parallel] --> B["[APH] Edge -> execution-report-uat-aph"]
+  A --> C["[FB] Firefox -> execution-report-uat-fassbayar"]
+  B --> D[test_summary.html: both portals]
+  C --> D --> E[Test_Reports_date.zip in Downloads]
+```
+
+**How to run / check:**
+```powershell
+$env:WORKBOOK_SYNC='false'; npm run test:parallel
+$env:BROWSER='edge'; npm run test:parallel      # force one browser for both
+npm run test:all                                # old way: one after the other
+```
+Fix (first parallel try): APH stopped at once with `ENOENT scandir test-results-uat-fassbayar` (its test-file scan walked into the folder FassBayar was clearing). `.gitignore` now ignores `/test-results-*/` and `/playwright-report-*/` (Playwright skips git-ignored folders when it looks for tests) and `testIgnore` lists the output folders too.
+
+Fix 2 (same crash again: Playwright opens every folder before it applies the ignore rules): `run-all.js --parallel` now starts the next portal only after the previous one printed `Running N tests` (its test listing is done; at most 3 min wait). From then on both run side by side.
+
+Not yet run against the portals: at 16:29 both URLs timed out from this PC (curl too), so the network / VPN must be up first.
 
 ### 2026-12-10 07:22: Pulled Kai Wen e8d2619 (FB TXN-007 / 015..018 / 022: TC-TRX-018..021, TC-BILL-002) without the workbook-sync files
 
