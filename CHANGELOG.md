@@ -33,6 +33,9 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-12-11 09:02: reports/ for 11 Dec 2026 (full run, both portals, after the APH link fix)](#2026-12-11-0902-reports-for-11-dec-2026-full-run-both-portals-after-the-aph-link-fix)
+- [2026-12-11 08:49: 11 Dec full-run results synced to both workbooks (Excel Online, both at once); read-back retried once](#2026-12-11-0849-11-dec-full-run-results-synced-to-both-workbooks-excel-online-both-at-once-read-back-retried-once)
+- [2026-12-11 07:04: APH report links re-pointed to the renumbered APH workbook rows (local sheet_links.json)](#2026-12-11-0704-aph-report-links-re-pointed-to-the-renumbered-aph-workbook-rows-local-sheetlinksjson)
 - [2026-12-10 16:29: Browser per portal (APH Edge, FassBayar Firefox) + run both portals at the same time, one Test Summary](#2026-12-10-1629-browser-per-portal-aph-edge-fassbayar-firefox--run-both-portals-at-the-same-time-one-test-summary)
 - [2026-12-10 07:22: Pulled Kai Wen e8d2619 (FB TXN-007 / 015..018 / 022: TC-TRX-018..021, TC-BILL-002) without the workbook-sync files](#2026-12-10-0722-pulled-kai-wen-e8d2619-fb-txn-007--015018--022-tc-trx-018021-tc-bill-002-without-the-workbook-sync-files)
 - [2026-12-10 14:53: Merge Derrick f96725b: Fasstap FTP-001..007 (Fassbayar), Register New Terminal + Terminal Summary actions TRM-003..038 (both portals)](#2026-12-10-1453-merge-derrick-f96725b-fasstap-ftp-001007-fassbayar-register-new-terminal--terminal-summary-actions-trm-003038-both-portals)
@@ -254,6 +257,53 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-11-18: Structure built: one codebase, two portals](#2026-11-18-structure-built-one-codebase-two-portals)
 
 ---
+
+### 2026-12-11 09:02: reports/ for 11 Dec 2026 (full run, both portals, after the APH link fix)
+
+**Why:** Derrick asked to commit and push to the BCP repo main (reports included, workbook auto-sync files left out).
+
+| File | Change |
+|---|---|
+| `reports/APH_Test_Execution_Report_2026-12-11.html` | New: APH full run (Edge), 281 cases: 168 pass / 56 fail / 54 skipped / 3 blocked-env; sheet links point at the renumbered APH rows |
+| `reports/FassBayar_Test_Execution_Report_2026-12-11.html` | New: FassBayar full run (Firefox), 305 cases: 173 pass / 64 fail / 66 skipped / 2 blocked-env |
+| `reports/test_summary_2026-12-11.html` | New: Test Summary of both portals |
+
+**How to run / check:** open the files in `reports/` (single-file reports, screenshots inside).
+
+### 2026-12-11 08:49: 11 Dec full-run results synced to both workbooks (Excel Online, both at once); read-back retried once
+
+**Why:** Derrick: "sync it to the workbook now", then "please work it fast".
+
+| File | Change |
+|---|---|
+| APH workbook (SharePoint) | 268 rows written and verified (158 Pass / 55 Fail / 55 Blocked) |
+| FassBayar workbook (SharePoint) | 276 rows written and verified (162 Pass / 65 Fail / 49 Blocked) |
+| `tools/workbook-results/excel-online-sync.js` (local only) | Changed: a cell that does not read back as written is read once more after 2 s before the run stops (FB U6 read back cut off while Excel Online was still saving) |
+
+**How it was made faster (no change to the safety checks):** rows prepared on a fresh download of each live workbook (the OneDrive copies were days old), cells that already held the value left out (APH 1072 -> 586 cells, FB 1104 -> 482), and the two workbooks written at the same time with a second signed-in Edge profile (`LOCALAPPDATA=<...>\spa-profile2`). Column A checked and every cell read back as before; both checked again on SharePoint afterwards.
+
+**How to run / check:**
+```bash
+node tools/workbook-results/excel-online-sync.js --url <workbook link> --emit <rows.json> --clear-filters
+```
+
+### 2026-12-11 07:04: APH report links re-pointed to the renumbered APH workbook rows (local sheet_links.json)
+
+**Why:** Derrick: the report's sheet link for an APH case did not open the right row. The live APH "Test Case Library" was renumbered (old ADM-030 removed, rows shifted), so `report-notes/uat-aph/sheet_links.json` pointed at old IDs / rows, and a sync would have written e.g. TC-ADM-032's result into the row now called TC-APH-BP-ADM-031.
+
+| File | Change |
+|---|---|
+| `report-notes/uat-aph/sheet_links.json` (local only) | Changed: 120 links re-pointed from the live workbook's Automation ID column (4 sheet IDs: TC-TRX-016 -> TXN-023, TC-ADM-031/032/033 -> ADM-031/032/033; 116 rows moved). Backup in the session scratchpad |
+| `execution-report-uat-aph/`, `test_summary.html` | Rebuilt from the last run (`--list`, WORKBOOK_SYNC=false); results unchanged (168 pass / 56 fail) |
+| FassBayar | Checked against the live FB workbook: 0 differences, nothing changed |
+
+**Key code:** for every test in the live sheet's `Automation ID` column: `sheetId = column A`, `row = that row`.
+
+**How to run / check:**
+```bash
+ENV_NAME=UAT-APH WORKBOOK_SYNC=false SUMMARY_ENVS=UAT-APH,UAT-FASSBAYAR npx playwright test --list   # rebuild report + summary
+```
+Note: the download profile's Microsoft sign-in had expired (SharePoint sent a sign-in page); signed in again with `npm run workbook:excel-login -- UAT-FASSBAYAR`.
 
 ### 2026-12-10 16:29: Browser per portal (APH Edge, FassBayar Firefox) + run both portals at the same time, one Test Summary
 
