@@ -15,7 +15,8 @@ import type { TerminalsPage } from '../../pages/TerminalsPage';
 // Terminals deleted / assigned are the automation's OWN (registered on its UOB TRM test company); TRM-023 opens the delete
 // link only for its own Active TID (never another merchant's).
 
-const MODULE = 'Manage Mobile Users';
+// its own module in both sheets (Module TRM, Screen Index "Terminals"); the file stays under manageMobileUsers/ (menu)
+const MODULE = 'Terminals';
 const LINKED = sheetTestsFor(ENV_NAME);
 const inThisSheet = (id: string) => test.skip(!LINKED.has(id), `Applicable for the other portal only: ${id} is not linked to a case of the ${PORTAL_PROFILE.name} sheet`);
 const TR = PORTAL_PROFILE.terminals;

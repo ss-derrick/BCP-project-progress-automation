@@ -4,7 +4,8 @@ import { runStandard, report, boxListing, readResult } from '../../utils/searchS
 import { loginAs } from '../../flows/loginFlow';
 import { portalDate, type AdministratorPage } from '../../pages/AdministratorPage';
 import { requireUatChanges, stopBeforeSaving } from '../../utils/uatChanges';
-import { PORTAL_PROFILE } from '../../../portals.config';
+import { PORTAL_PROFILE, ENV_NAME } from '../../../portals.config';
+import { sheetTestsFor } from '../../testdata/sheetTests';
 
 // Administrator > IPP Plan code & Term Summary / Add IPP Plan code & Term / Plan Code Details. SHARED
 // (Fassbayar's form also has a Service Provider field: filled / checked only where it exists).
@@ -13,6 +14,10 @@ import { PORTAL_PROFILE } from '../../../portals.config';
 // Run only this file:  npx playwright test common/tests/administrator/planCodes.spec.ts
 
 const MODULE = 'Administrator';
+// A test whose case is only in the OTHER portal's sheet is skipped as "Applicable for the other portal only": the reports
+// leave it out (TC-ADM-030 Edit Plan Code: FassBayar sheet only; the APH sheet dropped ADM-030 - 14 Dec 2026)
+const LINKED = sheetTestsFor(ENV_NAME);
+const inThisSheet = (id: string) => test.skip(!LINKED.has(id), `Applicable for the other portal only: ${id} is not linked to a case of the ${PORTAL_PROFILE.name} sheet`);
 const COLUMNS = ['Plan Code', 'Term', 'Status', 'Created Date/Deleted Date', 'Quicklink'];
 
 // Plan codes on the list (any status): code -> its cells after the code ("Term | Status | ...";
@@ -138,7 +143,8 @@ test.describe('Administrator > IPP Plan codes @administrator', () => {
         test.skip(!existing, 'No active plan code to duplicate');
         const r = await tryCode({ planCode: existing, tenure: '6', transactionLimit: '500.00', desc: 'QA' }, existingProvider);
         expect(r.review, 'existing plan code must not reach Review').toBe(false);
-        expect.soft(r.planCodeError, 'Duplicate plan code message (sheet wording)').toBe('Duplicate plan code in form');
+        // the portal's wording is accepted (Derrick 14 Dec 2026; the sheet says "Duplicate plan code in form")
+        expect.soft(r.planCodeError, 'Duplicate plan code message').toBe('Duplicated. Not Available');
       });
       await test.step('Term: letters rejected, 3 digits cut to 2', async () => {
         expect((await tryCode({ planCode: '091', tenure: 'a', transactionLimit: '500.00', desc: 'QA' })).tenureError).toBe('Please enter valid Tenure');
@@ -151,10 +157,12 @@ test.describe('Administrator > IPP Plan codes @administrator', () => {
           expect((await tryCode({ planCode: '091', tenure: '6', transactionLimit: amount, desc: 'QA' })).transactionLimitError, amount).toBe('Please enter valid Transaction Limit');
         }
       });
-      await test.step('Blank description: "Please enter a short description"; 251 cut to 250', async () => {
+      // Description is optional on both portals: a blank one goes to Review (Derrick 14 Dec 2026: accepted; the sheet
+      // said "Please enter a short description"). tryCode goes Back from Review: nothing is saved.
+      await test.step('Blank description accepted (goes to Review, not confirmed); 251 cut to 250', async () => {
         const r = await tryCode({ planCode: '091', tenure: '6', transactionLimit: '500.00', desc: '' });
-        expect.soft(r.review, 'blank description must not reach Review').toBe(false);
-        expect.soft(r.descError, 'description error').toBe('Please enter a short description');
+        expect.soft(r.review, 'blank description reaches Review (description optional)').toBe(true);
+        expect.soft(r.descError, 'no description error').toBeUndefined();
         await admin.openQuicklink('Add IPP Plan code & Term');
         await admin.input('desc').fill('d'.repeat(251));
         expect((await admin.input('desc').inputValue()).length).toBe(250);
@@ -188,6 +196,7 @@ test.describe('Administrator > IPP Plan codes @administrator', () => {
     'Edit Plan Code Details: field validation (mandatory, format and length)',
     testCase({ id: 'TC-ADM-030', module: MODULE, priority: 'Medium' }),
     async ({ administratorPage: admin }) => {
+      inThisSheet('TC-ADM-030');
       // An ACTIVE plan code's edit form; Submitted and left with Back, never confirmed
       await admin.openQuicklink('IPP Plan code & Term Summary');
       await admin.filter({ status: 'Active' });

@@ -15,7 +15,7 @@ import { HSP_DUP, hspRows, setHsp, describeHsp } from '../../utils/hostSwing';
 // area 3.3 Add a Company - MID & host). Each run fills a complete, valid company with two MID rows, so only the
 // duplicate can stop it, and clicks Submit. Submit only validates; Confirm is NEVER clicked: nothing is created.
 //   Run 1: two rows, same MID, same service provider (Hong Leong: Retail + Pre Auth, a host that takes two MIDs)
-//   Run 2: two Retail rows on a host that takes one MID (UOB, sheet FB test data HM-UOB-01), different MIDs
+//   Run 2: two Retail UOB rows (sheet FB test data HM-UOB-01), different MIDs, the same card scheme (14 Dec: "Duplicate card scheme in form")
 //   Run 3: the same card scheme twice (VISA on an Aeon Credit and on a Global Payment Retail MID)
 // Page script midCompanySettings.js (8 Dec 2026, both portals): "Duplicate MID in form" = same MID + same provider;
 // the "Duplicate service provider in form" checks are commented out; "Duplicate card scheme in form" is checked on
@@ -92,13 +92,16 @@ test.describe('Add a Company - duplicates in one form (shared)', () => {
           }
         },
         {
-          name: 'Run 2: two Retail MID rows with the same service provider where the host allows only one (UOB)',
-          expected: 'Duplicate service provider in form',
-          // two DIFFERENT schemes, the first two UOB offers on this portal (one per row), so only the provider repeats.
+          name: 'Run 2: two Retail MID rows of the same service provider (UOB) with the same card scheme',
+          expected: 'Duplicate card scheme in form',
+          // Kai Wen 14 Dec 2026: the portal has no "Duplicate service provider in form" check (commented out in the page script); two UOB
+          // rows with DIFFERENT schemes are accepted (UAT 11 Dec). Two UOB rows with the SAME scheme (UOB VISA) are refused with
+          // "Duplicate card scheme in form", which is the expected result here.
+          // (was: two DIFFERENT schemes, the first two UOB offers on this portal (one per row), so only the provider repeats.)
           // (Typing "UOB VISA" in row 1 right after choosing UOB failed on APH twice, 8 Dec: "No results match UOB VI".)
           data: async () => {
-            const [a, b] = await offeredSchemes(form, UOB);
-            return withExtraMid({ ...createCompanyForHost(UOB), cardSchemes: [a], paymentTypes: ['retail'] }, { cardSchemes: [b], paymentTypes: ['retail'] });
+            const [a] = await offeredSchemes(form, UOB);
+            return withExtraMid({ ...createCompanyForHost(UOB), cardSchemes: [a], paymentTypes: ['retail'] }, { cardSchemes: [a], paymentTypes: ['retail'] });
           }
         },
         {
@@ -144,6 +147,9 @@ test.describe('Add a Company - duplicates in one form (shared)', () => {
     }
   );
 
+  // TC-COMP-098 commented out 14 Dec 2026 (Kai Wen): not a case of the online baseline workbook; the same check is
+  // the sheet case APH CMP-122 = TC-COMP-105 below. Kept here, not deleted, in case the QA Lead wants it back.
+  /*
   // Duplicate Host Swing Priority in one form (APH: form.hostSwingPriorityRequired). Not a sheet case: asked by the QA Lead
   // (8 Dec 2026) after merchant "Bunga Raya 261208101104" (TC-COMP-509, Add a Company) was saved with the same priority on
   // 7 MIDs. The APH page script has a "Duplicate Host Swing Priority in form" check across the MID rows. Submit only:
@@ -254,6 +260,7 @@ test.describe('Add a Company - duplicates in one form (shared)', () => {
       }
     }
   );
+  */
 
   // Baseline TC-APH-BP-CMP-122 (Tier R, Negative, area 3.3, TD-08 generated data; QA Lead 9 Dec 2026): duplicate Host Swing
   // Priority not allowed on Add a Company / Add a Parent Company. Rows: Hong Leong Bank, UOB, Cimb (Retail, different hosts).
@@ -315,15 +322,17 @@ test.describe('Add a Company - duplicates in one form (shared)', () => {
         return rows;
       };
       // Submit; expected message rows (0-based) -> problems
-      const submitExpectDup = async (label: string, dupRows: number[]) => {
+      // Kai Wen 14 Dec 2026: the check is the message shown while typing (on-change), as seen on UAT 11 Dec under both rows;
+      // Submit still opening Review & Confirm is recorded as a finding, not a failure (Confirm is never clicked).
+      const submitExpectDup = async (label: string, dupRows: number[], typed: Awaited<ReturnType<typeof hspRows>> = []) => {
         const { messages, review } = await submitAndRead(form);
         const rows = await hspRows(page);
-        const flagged = rows.filter((r) => r.error === HSP_DUP).map((r) => r.n);
+        const flagged = [...new Set([...typed, ...rows].filter((r) => r.error === HSP_DUP).map((r) => r.n))];
         const problems = [
           ...dupRows.filter((n) => !flagged.includes(n)).map((n) => `row ${n + 1}: expected "${HSP_DUP}" under its Host Swing Priority, portal showed ${rows.find((r) => r.n === n)?.error ? `"${rows.find((r) => r.n === n)!.error}"` : 'no message'}`),
           ...flagged.filter((n) => !dupRows.includes(n)).map((n) => `row ${n + 1}: "${HSP_DUP}" shown, but its priority is not a duplicate`),
-          ...(review ? [`Review & Confirm opened with a duplicate priority (${describeHsp(rows)}); Confirm would save it (not clicked)`] : [])
         ];
+        if (review) test.info().annotations.push({ type: 'finding', description: `${label}: "${HSP_DUP}" is shown while typing, but Submit still opens Review & Confirm with the duplicate priority (${describeHsp(rows)}); Confirm not clicked` });
         if (!review) await page.locator(`#step1 #paymentOption${dupRows[0] ?? 0}`).scrollIntoViewIfNeeded();
         await shot(form, `${label} > Submit: ${review ? 'REVIEW & CONFIRM OPENED' : 'stays on the form'} - ${describeHsp(rows)}${messages.length ? ` | messages: ${messages.join(' / ')}` : ''} | ${where()}`, problems);
         if (review) { await form.backButton.click().catch(() => {}); await page.waitForTimeout(1500); }   // never Confirm a duplicate
@@ -336,15 +345,15 @@ test.describe('Add a Company - duplicates in one form (shared)', () => {
 
       await test.step(`1. Two Retail MID rows (Hong Leong Bank, UOB), Host Swing Priority 1 and 1 > Submit: "${HSP_DUP}" under both rows; not submitted`, async () => {
         await fillFresh(company([1, 1]), 'Step 1');
-        await onChange('Step 1');
-        await submitExpectDup('Step 1', [0, 1]);
+        const typed1 = await onChange('Step 1');
+        await submitExpectDup('Step 1', [0, 1], typed1);
       });
 
       const created = company([1, 2, 2]);
       await test.step(`2. Three Retail MID rows (Hong Leong Bank, UOB, Cimb), priority 1, 2 and 2 > Submit: "${HSP_DUP}" under rows 2 and 3; not submitted`, async () => {
         await fillFresh(created, 'Step 2');
-        await onChange('Step 2');
-        await submitExpectDup('Step 2', [1, 2]);
+        const typed2 = await onChange('Step 2');
+        await submitExpectDup('Step 2', [1, 2], typed2);
       });
 
       await test.step('3. Change the duplicate so the priorities are 1, 2 and 3 > Submit > Confirm: the company is created; its MIDs keep priorities 1, 2 and 3', async () => {

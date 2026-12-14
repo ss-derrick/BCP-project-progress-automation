@@ -20,7 +20,7 @@ import { stopBeforeSaving } from '../utils/uatChanges';
 //   Pop-ups (fancybox iframe): Status History >>, Reset Password, Switch Bank User.
 
 export const ADMIN_QUICKLINKS = ['Manage Bank Users', 'Add a Bank User', 'System Error Log', 'Audit Trail',
-  'IPP Plan code & Term Summary', 'Add IPP Plan code & Term', 'Card Brand Settings', 'Host Settings'];
+  'IPP Plan code & Term Summary', 'Add IPP Plan code & Term', 'Card Brand Settings', 'Host Settings', 'APH Failover Control'];
 
 // "23 Nov 2026" in the portal's time zone, n months / years from today (date filter defaults)
 export function portalDate(offset: { months?: number; years?: number } = {}): string {

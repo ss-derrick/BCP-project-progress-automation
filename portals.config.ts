@@ -32,9 +32,13 @@ try {
 // turned into "_": UAT-APH -> UAT_APH_URL / _USERNAME / _PASSWORD
 export type Portal = 'aph' | 'fassbayar';
 
-export const environments: Record<string, { portal: Portal }> = {
-  'UAT-APH':       { portal: 'aph' },
-  'UAT-FASSBAYAR': { portal: 'fassbayar' }
+// browser = which browser this environment's tests run in (edge | chrome | chromium | firefox | webkit).
+//   BROWSER=<name> (terminal) or <ENV>_BROWSER in .env wins for one run. CI: edge / chrome -> bundled Chromium.
+export type BrowserName = 'edge' | 'chrome' | 'chromium' | 'firefox' | 'webkit';
+
+export const environments: Record<string, { portal: Portal; browser?: BrowserName }> = {
+  'UAT-APH':       { portal: 'aph',       browser: 'edge' },
+  'UAT-FASSBAYAR': { portal: 'fassbayar', browser: 'firefox' }
 };
 
 // ==========================================
@@ -237,7 +241,7 @@ export interface TerminalRules {
   register: {
     header: string[];                // columns of the portal's template, in order (a row's values are written by name)
     defaults: Record<string, string>;// value of a column a row leaves out (APH LEVEL = Primary: required since SSR-496)
-    sheetHeader: string;             // the header the sheet expects (TRM-003 / Screen Index)
+    sheetHeader: string;             // the template header TRM-003 expects (the sheet's, or the portal's where it is agreed correct)
     types: Record<string, string>;   // TIDTYPE spelling of the portal's template (Pre Auth / PreAuth ...)
     expect: Record<string, RegExp>;  // this sheet's expected row messages, by rule (TRM-005 .. 035)
   };
@@ -308,6 +312,7 @@ export interface PortalProfile {
     cardBrandSettings: boolean;  // Card Brand Settings (contactless CVM limit)
     hostSettings: boolean;    // Host Settings (Host Downtime Check Period)
     fasstapSettings: boolean; // Add a Company > Fasstap Settings: Enable PIN, Rental Per MUID (RM), Remark (FB CMP-038 / 039)
+    aphFailoverControl: boolean;  // Administrator > APH Failover Control (FassBayar BCP release 5.3.48: per-merchant APH transacting toggle)
   };
 }
 
@@ -330,7 +335,7 @@ export const portals: Record<Portal, PortalProfile> = {
       transactionStatuses: ['Approved', 'Reversed', 'Voided', 'Pending Signature', 'Settled', 'Refunded', 'Expired']
     },
     // TODO(confirm): logo / bulk upload not checked on APH yet
-    features: { sstTin: false, logoUpload: false, bulkUpload: false, bankUsers: true, cardBrandSettings: true, hostSettings: true, fasstapSettings: false },
+    features: { sstTin: false, logoUpload: false, bulkUpload: false, bankUsers: true, cardBrandSettings: true, hostSettings: true, fasstapSettings: false, aphFailoverControl: false },
     // APH Test Data: TD-04 disposable user test_email (ADM-004, 006, 009); TD-02 for ADM-018 = qaautotest01
     // (QA Lead 23 Nov: "can use qaautotest01"; the automation's own user); TD-11 test plan code 789
     administrator: {
@@ -436,7 +441,7 @@ export const portals: Record<Portal, PortalProfile> = {
         { label: 'Contact No. (9 digits)', id: 'contact_body', bad: '123456789', good: '12345678', error: 'contactError', message: 'Please enter valid Contact', other: ['contact_prefix', '012'] },
         { label: 'Email', id: 'email', bad: 'abc@', good: 'qa.validation@test.com', error: 'emailError', message: 'Please enter valid Email', submit: true }
       ],
-      contactBodyExactly8: true,
+      contactBodyExactly8: false,   // Kai Wen 14 Dec 2026: portal accepts 7-8 digits (regex_contact_body); 6 / 9 digits show "Please enter valid Contact" (FORMAT_CASES), reviewed as correct
       recordLimitOrder: false
     },
     // XCUT-001 / 004 (explore/scan/crossCutting.scan.ts, 1 Dec 2026)
@@ -508,7 +513,9 @@ export const portals: Record<Portal, PortalProfile> = {
       screen: 'SCR-TRM-S01', statuses: ['Select One', 'Active', 'Available', 'Deleted'],
       columns: ['TID', 'Status', 'Mobile User ID', 'MID(Business Name)', 'Created Date', 'Quicklink', 'Fassbayar Sync History'], syncHistory: true,
       register: {   // template TID;MID;HOST;TIDTYPE;LEVEL - LEVEL (Primary / Secondary) is required (SSR-496); no TENURE / MUID column
-        header: ['TID', 'MID', 'HOST', 'TIDTYPE', 'LEVEL'], defaults: { LEVEL: 'Primary' }, sheetHeader: 'TID;MID;HOST;TIDTYPE',
+        header: ['TID', 'MID', 'HOST', 'TIDTYPE', 'LEVEL'], defaults: { LEVEL: 'Primary' },
+        // the sheet (TRM-003) still says TID;MID;HOST;TIDTYPE: the portal's LEVEL column (SSR-496) is correct (Derrick 14 Dec 2026)
+        sheetHeader: 'TID;MID;HOST;TIDTYPE;LEVEL',
         types: { retail: 'Retail', qr: 'QR', member: 'Member Info', myDebit: 'MyDebit', preAuth: 'PreAuth', cashOut: 'CashOut', tpa: 'TPA', upi: 'UPI', amex: 'AMEX', fasspay: 'Fasspay Wallet', duitNowStatic: 'DuitNow Static QR', superks: 'Superks' },
         expect: {   // APH sheet TRM-005 .. 031 (APH code texts)
           fileError: /Please upload a valid CSV|invalid|not a valid|format/i, invalidMid: /Invalid MID/i, notRegistered: /Company not registered/i,
@@ -572,7 +579,7 @@ export const portals: Record<Portal, PortalProfile> = {
       transactionStatuses: ['Approved', 'Reversed', 'Voided', 'Pending Signature', 'Settled', 'Expired']
     },
     // Administrator for automationfb (exploration 23 Nov 2026): bank users + card brands yes, no Host Settings (404)
-    features: { sstTin: true, logoUpload: true, bulkUpload: true, bankUsers: true, cardBrandSettings: true, hostSettings: false, fasstapSettings: true },
+    features: { sstTin: true, logoUpload: true, bulkUpload: true, bankUsers: true, cardBrandSettings: true, hostSettings: false, fasstapSettings: true, aphFailoverControl: true },
     // Fassbayar Test Data: TD-01 disposable user hGtkMDzs (suspend / reinstate, ADM-018); no reset user
     // given; TD-05 test plan code 789 (Maybank)
     administrator: {
@@ -843,6 +850,10 @@ const envValue = (name: string): string | undefined => process.env[`${ENV_KEY}_$
 // Portal address. BASE_URL (if set) wins over the environment's own URL.
 export const BASE_URL =
   process.env.BASE_URL ?? envValue('URL') ?? 'https://10.0.1.30:35190';
+
+// Browser of this run (see environments above): BROWSER > <ENV>_BROWSER > the environment's browser > edge
+export const BROWSER: BrowserName =
+  ((process.env.BROWSER ?? envValue('BROWSER') ?? envEntry?.browser ?? 'edge').toLowerCase() as BrowserName);
 
 // Both portals use a self-signed HTTPS certificate on an IP address
 export const IGNORE_HTTPS_ERRORS =

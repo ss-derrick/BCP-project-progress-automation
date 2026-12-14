@@ -125,7 +125,9 @@ if (PORTAL_PROFILE.features.bankUsers) {
         await test.step('Open Administrator > Manage Bank Users', async () => {
           await admin.openQuicklink('Manage Bank Users');
           await expect(admin.title).toHaveText('All Users');
-          const expected = ADMIN_QUICKLINKS.filter((q) => q !== 'Host Settings' || PORTAL_PROFILE.features.hostSettings);
+          // APH Failover Control: FassBayar only, new in the BCP release (Derrick 14 Dec 2026: TC-FB-BP-ADM-001 passes with it)
+          const expected = ADMIN_QUICKLINKS.filter((q) => (q !== 'Host Settings' || PORTAL_PROFILE.features.hostSettings) &&
+            (q !== 'APH Failover Control' || PORTAL_PROFILE.features.aphFailoverControl));
           expect.soft((await admin.quicklinks.allInnerTexts()).map((t) => t.trim()), 'Administrator quicklinks').toEqual(expected);
         });
         await test.step('Search box, Role, Status, Date filters', async () => {
