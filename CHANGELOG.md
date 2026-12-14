@@ -33,19 +33,25 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
-- [2026-12-14 03:42: Terminals (TRM) is its own module; a test of the other portal's sheet is not shown (TRM-009 letter row, ADM-030)](#2026-12-14-0342-terminals-trm-is-its-own-module-a-test-of-the-other-portals-sheet-is-not-shown-trm-009-letter-row-adm-030)
-- [2026-12-14 03:32: TC-APH-BP-TRM-003 expects the APH template header with LEVEL](#2026-12-14-0332-tc-aph-bp-trm-003-expects-the-aph-template-header-with-level)
-- [2026-12-14 03:20: TC-TRM-002 finds a terminal with a mobile user via Status = Active; sheet_expected.json rebuilt from the live workbooks](#2026-12-14-0320-tc-trm-002-finds-a-terminal-with-a-mobile-user-via-status--active-sheetexpectedjson-rebuilt-from-the-live-workbooks)
-- [2026-12-14 02:18: Fasstap (FTP) is its own module in the report](#2026-12-14-0218-fasstap-ftp-is-its-own-module-in-the-report)
-- [2026-12-14 02:04: TC-ADM-014 (APH + FB) and TC-ADM-001 (FB) pass with the portal's behaviour; reports and Test Summary updated](#2026-12-14-0204-tc-adm-014-aph--fb-and-tc-adm-001-fb-pass-with-the-portals-behaviour-reports-and-test-summary-updated)
-- [2026-12-11 09:02: reports/ for 11 Dec 2026 (full run, both portals, after the APH link fix)](#2026-12-11-0902-reports-for-11-dec-2026-full-run-both-portals-after-the-aph-link-fix)
-- [2026-12-11 08:49: 11 Dec full-run results synced to both workbooks (Excel Online, both at once); read-back retried once](#2026-12-11-0849-11-dec-full-run-results-synced-to-both-workbooks-excel-online-both-at-once-read-back-retried-once)
-- [2026-12-11 07:04: APH report links re-pointed to the renumbered APH workbook rows (local sheet_links.json)](#2026-12-11-0704-aph-report-links-re-pointed-to-the-renumbered-aph-workbook-rows-local-sheetlinksjson)
+- [2026-12-14 11:49: Merge Derrick 29b2c5a: tests follow the portal (ADM-001 / 014, TRM-002 / 003), Terminals and Fasstap as report modules, other-portal tests left out](#2026-12-14-1149-merge-derrick-29b2c5a-tests-follow-the-portal-adm-001--014-trm-002--003-terminals-and-fasstap-as-report-modules-other-portal-tests-left-out)
+- [2026-12-14 11:42: Terminals (TRM) is its own module; a test of the other portal's sheet is not shown (TRM-009 letter row, ADM-030)](#2026-12-14-1142-terminals-trm-is-its-own-module-a-test-of-the-other-portals-sheet-is-not-shown-trm-009-letter-row-adm-030)
+- [2026-12-14 11:36: Credit Settlement review: TC-CS-007 / 010 / 014 follow the portal, TC-CS-013 settles first, then downloads](#2026-12-14-1136-credit-settlement-review-tc-cs-007--010--014-follow-the-portal-tc-cs-013-settles-first-then-downloads)
+- [2026-12-14 11:32: TC-APH-BP-TRM-003 expects the APH template header with LEVEL](#2026-12-14-1132-tc-aph-bp-trm-003-expects-the-aph-template-header-with-level)
+- [2026-12-14 11:20: TC-TRM-002 finds a terminal with a mobile user via Status = Active; sheet_expected.json rebuilt from the live workbooks](#2026-12-14-1120-tc-trm-002-finds-a-terminal-with-a-mobile-user-via-status--active-sheetexpectedjson-rebuilt-from-the-live-workbooks)
+- [2026-12-14 11:07: TC-TRX-018 (Fassbayar TXN-007) checks the listing columns on a day that has sales](#2026-12-14-1107-tc-trx-018-fassbayar-txn-007-checks-the-listing-columns-on-a-day-that-has-sales)
+- [2026-12-14 10:18: Fasstap (FTP) is its own module in the report](#2026-12-14-1018-fasstap-ftp-is-its-own-module-in-the-report)
+- [2026-12-14 10:12: APH review of the 11 Dec report: TC-COMP-022 / 090 / 105 checks follow the portal, TC-COMP-098 commented out](#2026-12-14-1012-aph-review-of-the-11-dec-report-tc-comp-022--090--105-checks-follow-the-portal-tc-comp-098-commented-out)
+- [2026-12-14 10:04: TC-ADM-014 (APH + FB) and TC-ADM-001 (FB) pass with the portal's behaviour; reports and Test Summary updated](#2026-12-14-1004-tc-adm-014-aph--fb-and-tc-adm-001-fb-pass-with-the-portals-behaviour-reports-and-test-summary-updated)
+- [2026-12-11 17:10: Merge Derrick 4477d67: nothing to apply (reports and CHANGELOG only); APH workbook renumbering noted](#2026-12-11-1710-merge-derrick-4477d67-nothing-to-apply-reports-and-changelog-only-aph-workbook-renumbering-noted)
+- [2026-12-11 17:02: reports/ for 11 Dec 2026 (full run, both portals, after the APH link fix)](#2026-12-11-1702-reports-for-11-dec-2026-full-run-both-portals-after-the-aph-link-fix)
+- [2026-12-11 16:49: 11 Dec full-run results synced to both workbooks (Excel Online, both at once); read-back retried once](#2026-12-11-1649-11-dec-full-run-results-synced-to-both-workbooks-excel-online-both-at-once-read-back-retried-once)
+- [2026-12-11 15:04: APH report links re-pointed to the renumbered APH workbook rows (local sheet_links.json)](#2026-12-11-1504-aph-report-links-re-pointed-to-the-renumbered-aph-workbook-rows-local-sheetlinksjson)
+- [2026-12-11 14:54: Merge Derrick 98e7dc2: browser per portal (APH Edge, Fassbayar Firefox), own results folders, npm run test:parallel](#2026-12-11-1454-merge-derrick-98e7dc2-browser-per-portal-aph-edge-fassbayar-firefox-own-results-folders-npm-run-testparallel)
 - [2026-12-10 16:29: Browser per portal (APH Edge, FassBayar Firefox) + run both portals at the same time, one Test Summary](#2026-12-10-1629-browser-per-portal-aph-edge-fassbayar-firefox--run-both-portals-at-the-same-time-one-test-summary)
-- [2026-12-10 07:22: Pulled Kai Wen e8d2619 (FB TXN-007 / 015..018 / 022: TC-TRX-018..021, TC-BILL-002) without the workbook-sync files](#2026-12-10-0722-pulled-kai-wen-e8d2619-fb-txn-007--015018--022-tc-trx-018021-tc-bill-002-without-the-workbook-sync-files)
 - [2026-12-10 14:53: Merge Derrick f96725b: Fasstap FTP-001..007 (Fassbayar), Register New Terminal + Terminal Summary actions TRM-003..038 (both portals)](#2026-12-10-1453-merge-derrick-f96725b-fasstap-ftp-001007-fassbayar-register-new-terminal--terminal-summary-actions-trm-003038-both-portals)
 - [2026-12-10 10:00: TC-TRX-020 / 021 (Fassbayar TXN-016 / 017) listed as Human action; TXN-007 / 018 / 022 results online; no voidable QR sale for TXN-015](#2026-12-10-1000-tc-trx-020--021-fassbayar-txn-016--017-listed-as-human-action-txn-007--018--022-results-online-no-voidable-qr-sale-for-txn-015)
 - [2026-12-10 09:48: Fassbayar TXN-007 / 018 / 022: TC-TRX-018, TC-TRX-019, TC-BILL-002 (dry run + run); HAR TXN-016 / 017 / 020 set N/A](#2026-12-10-0948-fassbayar-txn-007--018--022-tc-trx-018-tc-trx-019-tc-bill-002-dry-run--run-har-txn-016--017--020-set-na)
+- [2026-12-10 07:22: Pulled Kai Wen e8d2619 (FB TXN-007 / 015..018 / 022: TC-TRX-018..021, TC-BILL-002) without the workbook-sync files](#2026-12-10-0722-pulled-kai-wen-e8d2619-fb-txn-007--015018--022-tc-trx-018021-tc-bill-002-without-the-workbook-sync-files)
 - [2026-12-10 06:10: TRM tests corrected after the first runs (HLB MIDs, TIDTYPE files, MBB plan codes, waits); results synced](#2026-12-10-0610-trm-tests-corrected-after-the-first-runs-hlb-mids-tidtype-files-mbb-plan-codes-waits-results-synced)
 - [2026-12-10 03:32: APH + FB TRM-003 .. 038 (Register New Terminal, host matrix, delete, status, export, field validation, search): TC-TRM-003..038](#2026-12-10-0332-aph--fb-trm-003--038-register-new-terminal-host-matrix-delete-status-export-field-validation-search-tc-trm-003038)
 - [2026-12-10 02:13: Test Execution Report: a caption with </script> no longer runs as script (alert "1" pop-up)](#2026-12-10-0213-test-execution-report-a-caption-with-script-no-longer-runs-as-script-alert-1-pop-up)
@@ -263,7 +269,26 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ---
 
-### 2026-12-14 03:42: Terminals (TRM) is its own module; a test of the other portal's sheet is not shown (TRM-009 letter row, ADM-030)
+### 2026-12-14 11:49: Merge Derrick 29b2c5a: tests follow the portal (ADM-001 / 014, TRM-002 / 003), Terminals and Fasstap as report modules, other-portal tests left out
+
+**Why:** Kai Wen asked to merge Derrick's latest push (origin/main 4477d67..29b2c5a, 14 Dec 11:46 AM) into TRYOUTII, keeping the agreed folder structure. Applied as `git diff 4477d67 29b2c5a` without `reports/` and `CHANGELOG.md`, as before; it applied cleanly on top of our uncommitted work (our `portals.config.ts` edits kept).
+
+| File | Change |
+|---|---|
+| `common/pages/AdministratorPage.ts` | `ADMIN_QUICKLINKS` + "APH Failover Control" |
+| `common/tests/administrator/bankUsers.spec.ts` | TC-ADM-001: that quicklink expected only where `features.aphFailoverControl` (Fassbayar) |
+| `common/tests/administrator/planCodes.spec.ts` | TC-ADM-014: duplicate plan code message = portal's "Duplicated. Not Available"; blank Description goes to Review (Back, not saved). TC-ADM-030: `inThisSheet()` (Fassbayar sheet only) |
+| `common/tests/manageMobileUsers/terminals.spec.ts` | TC-TRM-002: if page 1 has no terminal with a mobile user, picks one from Status = Active. MODULE = "Terminals" |
+| `common/tests/manageMobileUsers/terminalRegister.spec.ts` | TC-TRM-003 header wording; the TRM-009 letter-row test defined only where the template has MUID (Fassbayar). MODULE = "Terminals" |
+| `common/tests/manageMobileUsers/terminalActions.spec.ts` | MODULE = "Terminals" |
+| `common/tests/manageReaders/fasstap.spec.ts` | MODULE = "Fasstap" |
+| `portals.config.ts` | `features.aphFailoverControl` (APH false, Fassbayar true); APH `terminals.register.sheetHeader` = `TID;MID;HOST;TIDTYPE;LEVEL` |
+
+**Structure check (14 Dec):** clean. Files stay in their menu folders (`manageMobileUsers/`, `manageReaders/`); "Terminals" / "Fasstap" are report module labels only. No portal branches (skips by `inThisSheet()` / `PORTAL_PROFILE` flags); differences only in `portals.config.ts`; only drift #1. `tsc` clean.
+
+**How to run / check:** not run yet. TC-ADM-030 has no APH link in our local `sheet_links.json`, so it skips on APH as Derrick intends.
+
+### 2026-12-14 11:42: Terminals (TRM) is its own module; a test of the other portal's sheet is not shown (TRM-009 letter row, ADM-030)
 
 **Why:** Derrick: TRM should not be under Manage Mobile Users; and a test that runs for one portal only must not be shown (or skipped) in the other portal's report.
 
@@ -279,7 +304,23 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 ENV_NAME=UAT-APH npx playwright test --list common/tests/manageMobileUsers/terminalRegister.spec.ts   # no "8 characters with a letter"
 ```
 
-### 2026-12-14 03:32: TC-APH-BP-TRM-003 expects the APH template header with LEVEL
+### 2026-12-14 11:36: Credit Settlement review: TC-CS-007 / 010 / 014 follow the portal, TC-CS-013 settles first, then downloads
+
+**Why:** Kai Wen's review of the 11 Dec reports (14 Dec): TC-CS-007 (Fassbayar), TC-CS-010 (both) and TC-CS-014 (APH) are correct as the portal behaves; TC-CS-013 (both): the portal offers Download / Print Settlement Report only after the batch is settled, so the test must settle first, then download. TC-CS-020 waits for the manager (no change).
+
+| File | Change |
+|---|---|
+| `common/tests/manageCreditSettlements/creditSettlement.spec.ts` | TC-CS-007: a Pending batch without "Settle Credit" is a finding, not a failure (Fassbayar batch 299, 11 Dec); Settle Credit on a portal without it still fails |
+| `common/tests/manageCreditSettlements/settlementActions.spec.ts` | TC-CS-010 step 3: same (APH 000211, Fassbayar 299); Settle Credit on a non-Pending batch still fails. TC-CS-014: no batch on the older dates = finding (an error page still fails). TC-CS-013: uses a Successful batch that shows "Download Settlement Report"; if none, settles the batch named in `.env` `<ENV>_SETTLE_BATCH` first (only with `ADM_ALLOW_UAT_CHANGES=true`, `stopBeforeSaving` before Submit), else Human action |
+| `common/pages/CreditSettlementPage.ts` | Added `openSettledBatchWithReport()` (read only) |
+
+**How to run / check:** not run yet. Read-only (TC-CS-013 settles nothing without `ADM_ALLOW_UAT_CHANGES`); one portal at a time:
+```bash
+bash ~/Downloads/TRYOUTII-session-2026-12-08/rerun.sh UAT-APH cs-14dec TC-CS-010 TC-CS-013 TC-CS-014
+bash ~/Downloads/TRYOUTII-session-2026-12-08/rerun.sh UAT-Fassbayar cs-14dec TC-CS-007 TC-CS-010 TC-CS-013
+```
+
+### 2026-12-14 11:32: TC-APH-BP-TRM-003 expects the APH template header with LEVEL
 
 **Why:** Derrick: the portal is correct - the APH template has the extra, required LEVEL column (SSR-496); the sheet's TID;MID;HOST;TIDTYPE is out of date, so TC-APH-BP-TRM-003 must pass.
 
@@ -295,7 +336,7 @@ ENV_NAME=UAT-APH npx playwright test common/tests/manageMobileUsers/terminalRegi
 ```
 To do: the sheet's Expected Result for TC-APH-BP-TRM-003 should say TID;MID;HOST;TIDTYPE;LEVEL.
 
-### 2026-12-14 03:20: TC-TRM-002 finds a terminal with a mobile user via Status = Active; sheet_expected.json rebuilt from the live workbooks
+### 2026-12-14 11:20: TC-TRM-002 finds a terminal with a mobile user via Status = Active; sheet_expected.json rebuilt from the live workbooks
 
 **Why:** Derrick asked why TC-APH-BP-TRM-002 failed: the test only looked at page 1 of Terminal Summary for a terminal with a mobile user, and on 11 Dec page 1 held only the new Available TIDs that the Register New Terminal tests of the same run had uploaded. Its failure panel also said "no linked case in the Excel sheet" because the local sheet text cache was stale.
 
@@ -315,7 +356,20 @@ if (!pick) { await t.filterBy({ status: 'Active' }); pick = withUser(await t.rea
 ENV_NAME=UAT-APH npx playwright test common/tests/manageMobileUsers/terminals.spec.ts:106
 ```
 
-### 2026-12-14 02:18: Fasstap (FTP) is its own module in the report
+### 2026-12-14 11:07: TC-TRX-018 (Fassbayar TXN-007) checks the listing columns on a day that has sales
+
+**Why:** Kai Wen's review of the 11 Dec Fassbayar report: TXN-007 should follow the Fassbayar portal's existing behaviour. The run at 6:07 AM failed on "listing columns" because that day had no sale yet: Fassbayar then shows only "No record found", with no table and so no columns. The rest of the test passed.
+
+| File | Change |
+|---|---|
+| `common/tests/manageTransactions/transactionSummary.spec.ts` | TC-TRX-018 step 1: the "Scheme Ref Id" column is checked on the first day (of the last 14) that lists rows, not on today's empty list |
+
+**How to run / check:** not run yet. Fassbayar, read-only:
+```bash
+bash ~/Downloads/TRYOUTII-session-2026-12-08/rerun.sh UAT-Fassbayar trx018-14dec TC-TRX-018
+```
+
+### 2026-12-14 10:18: Fasstap (FTP) is its own module in the report
 
 **Why:** Derrick: FTP should be its own module, not under Manage Readers. The FassBayar sheet has Module FTP and Screen Index SCR-FTP-S01 / S02 "Fasstap".
 
@@ -329,7 +383,23 @@ ENV_NAME=UAT-APH npx playwright test common/tests/manageMobileUsers/terminals.sp
 ENV_NAME=UAT-FASSBAYAR WORKBOOK_SYNC=false SUMMARY_ENVS=UAT-APH,UAT-FASSBAYAR npx playwright test --list
 ```
 
-### 2026-12-14 02:04: TC-ADM-014 (APH + FB) and TC-ADM-001 (FB) pass with the portal's behaviour; reports and Test Summary updated
+### 2026-12-14 10:12: APH review of the 11 Dec report: TC-COMP-022 / 090 / 105 checks follow the portal, TC-COMP-098 commented out
+
+**Why:** Kai Wen reviewed the failed APH cases of the 11 Dec report by hand (14 Dec): TC-COMP-021 really fails; TC-COMP-022, 090 and 105 are Pass (the portal does validate, the tests checked it the wrong way); TC-COMP-098 is not in the online workbook, so comment it out. Remarks were also added to the 11 Dec report and `Status_to_define_2026-12-11.xlsx` (Downloads, not in git).
+
+| File | Change |
+|---|---|
+| `portals.config.ts` | APH `contactBodyExactly8: false` (was true): the portal accepts 7-8 digits; 6 / 9 digits still have to show "Please enter valid Contact" (`FORMAT_CASES`). TC-COMP-022 |
+| `common/tests/allCompanies/addCompanyDuplicates.spec.ts` | TC-COMP-090 run 2: two UOB Retail rows with the **same** card scheme, expected "Duplicate card scheme in form" (was different schemes, expected "Duplicate service provider in form", a check the portal does not have) |
+| same file | TC-COMP-105 steps 1 / 2: the duplicate rows count as flagged when "Duplicate Host Swing Priority in form" shows while typing (on-change) or after Submit; Review & Confirm still opening is a finding, not a failure. Confirm still never clicked on a duplicate |
+| same file | TC-COMP-098 (Kai Wen's, 10 Dec, not a sheet case) commented out with a note; not deleted |
+
+**How to run / check:** not run yet. APH, read-only except TC-COMP-105 step 3 (creates 1 company, needs `ADM_ALLOW_UAT_CHANGES`):
+```bash
+bash ~/Downloads/TRYOUTII-session-2026-12-08/rerun.sh UAT-APH review-14dec TC-COMP-022 TC-COMP-090
+```
+
+### 2026-12-14 10:04: TC-ADM-014 (APH + FB) and TC-ADM-001 (FB) pass with the portal's behaviour; reports and Test Summary updated
 
 **Why:** Derrick: the portal is correct for TC-APH-BP-ADM-014, TC-FB-BP-ADM-001 and TC-FB-BP-ADM-014, so they must pass on every run; update the Test Execution Reports and the Test Summary.
 
@@ -354,7 +424,21 @@ ENV_NAME=UAT-FASSBAYAR npx playwright test common/tests/administrator/planCodes.
 ```
 Workbooks not synced (TC-*-ADM-001 / 014 rows still show the 11 Dec Fail until a sync).
 
-### 2026-12-11 09:02: reports/ for 11 Dec 2026 (full run, both portals, after the APH link fix)
+### 2026-12-11 17:10: Merge Derrick 4477d67: nothing to apply (reports and CHANGELOG only); APH workbook renumbering noted
+
+**Why:** Kai Wen asked to merge Derrick's latest push (origin/main 98e7dc2..4477d67) into TRYOUTII, keeping the agreed folder structure.
+
+| File | Change |
+|---|---|
+| (none) | 4477d67 changes only `reports/` (APH / FassBayar Test Execution Reports and Test Summary of 11 Dec) and `CHANGELOG.md`. Both are left out of our merges as before, so no code, test or folder changed |
+| `report-notes/uat-aph/sheet_links.json` | Not changed yet. Derrick's CHANGELOG says the live APH "Test Case Library" was renumbered (old ADM-030 removed, rows shifted; TC-TRX-016 -> TXN-023, TC-ADM-031/032/033 -> ADM-031/032/033). His committed APH report confirms the TRM rows moved down 2 (e.g. TC-TRM-003: row 156 -> 158). His fix to his own sheet_links.json is local only, so ours still points at the old rows: do not sync APH results to the workbook until it is re-pointed from the live Automation ID column |
+
+**How to run / check:**
+```bash
+git diff --stat 98e7dc2 4477d67 -- . ':!reports' ':!CHANGELOG.md'   # empty
+```
+
+### 2026-12-11 17:02: reports/ for 11 Dec 2026 (full run, both portals, after the APH link fix)
 
 **Why:** Derrick asked to commit and push to the BCP repo main (reports included, workbook auto-sync files left out).
 
@@ -366,7 +450,7 @@ Workbooks not synced (TC-*-ADM-001 / 014 rows still show the 11 Dec Fail until a
 
 **How to run / check:** open the files in `reports/` (single-file reports, screenshots inside).
 
-### 2026-12-11 08:49: 11 Dec full-run results synced to both workbooks (Excel Online, both at once); read-back retried once
+### 2026-12-11 16:49: 11 Dec full-run results synced to both workbooks (Excel Online, both at once); read-back retried once
 
 **Why:** Derrick: "sync it to the workbook now", then "please work it fast".
 
@@ -383,7 +467,7 @@ Workbooks not synced (TC-*-ADM-001 / 014 rows still show the 11 Dec Fail until a
 node tools/workbook-results/excel-online-sync.js --url <workbook link> --emit <rows.json> --clear-filters
 ```
 
-### 2026-12-11 07:04: APH report links re-pointed to the renumbered APH workbook rows (local sheet_links.json)
+### 2026-12-11 15:04: APH report links re-pointed to the renumbered APH workbook rows (local sheet_links.json)
 
 **Why:** Derrick: the report's sheet link for an APH case did not open the right row. The live APH "Test Case Library" was renumbered (old ADM-030 removed, rows shifted), so `report-notes/uat-aph/sheet_links.json` pointed at old IDs / rows, and a sync would have written e.g. TC-ADM-032's result into the row now called TC-APH-BP-ADM-031.
 
@@ -400,6 +484,38 @@ node tools/workbook-results/excel-online-sync.js --url <workbook link> --emit <r
 ENV_NAME=UAT-APH WORKBOOK_SYNC=false SUMMARY_ENVS=UAT-APH,UAT-FASSBAYAR npx playwright test --list   # rebuild report + summary
 ```
 Note: the download profile's Microsoft sign-in had expired (SharePoint sent a sign-in page); signed in again with `npm run workbook:excel-login -- UAT-FASSBAYAR`.
+
+### 2026-12-11 14:54: Merge Derrick 98e7dc2: browser per portal (APH Edge, Fassbayar Firefox), own results folders, npm run test:parallel
+
+**Why:** Kai Wen 11 Dec: Derrick pushed his latest code to GitHub main (98e7dc2, on top of his merge 5cf2f90 of our
+e8d2619); merge it into TRYOUTII. Only his own new work was taken (`git diff 5cf2f90 98e7dc2`, his CHANGELOG edit left
+out). No test or folder change: config and run script only, so the structure map's folders are unchanged.
+**Local note:** this Playwright (1.65.1) needs Firefox build 1572, only 1538 is installed, so a Fassbayar run on
+Firefox would not start. `.env` (local, never committed) gets `UAT_FASSBAYAR_BROWSER=edge`: Fassbayar keeps running on
+Edge as before. To use Firefox: `npx playwright install firefox` (download), then remove that line.
+**Team rule kept:** APH and Fassbayar are still run one at a time here; `npm run test:parallel` is merged but not used.
+
+| File / folder | Change |
+|---|---|
+| `portals.config.ts` | Changed (Derrick): `environments[...].browser` (UAT-APH edge, UAT-FASSBAYAR firefox), `BROWSER` = `BROWSER` > `<ENV>_BROWSER` (.env) > environment > edge |
+| `playwright.config.ts` | Changed (Derrick): `browserName` / `channel` from `BROWSER`; Edge user agent only on Chromium; `outputDir` `test-results-<env>`, HTML report `playwright-report-<env>`; those folders and `execution-report*` ignored when looking for tests |
+| `scripts/run-all.js` | Changed (Derrick): `--parallel` (each portal started once the previous listed its tests, `[APH]` / `[FB]` output, one combined summary, then the zip) |
+| `package.json` | + `test:parallel` |
+| `.gitignore` | + `/test-results-*/`, `/playwright-report-*/` |
+| `.env` (local) | + `UAT_FASSBAYAR_BROWSER=edge` |
+
+**Key code**
+```ts
+export const BROWSER: BrowserName =
+  ((process.env.BROWSER ?? envValue('BROWSER') ?? envEntry?.browser ?? 'edge').toLowerCase() as BrowserName);
+```
+
+**How to run / check**
+```powershell
+npx tsc --noEmit -p .                     # clean, 11 Dec 14:54
+# one portal at a time, as before (Fassbayar on Edge through .env):
+$env:ENV_NAME='UAT-Fassbayar'; npx playwright test --grep "@smoke" --workers=1
+```
 
 ### 2026-12-10 16:29: Browser per portal (APH Edge, FassBayar Firefox) + run both portals at the same time, one Test Summary
 
@@ -442,26 +558,6 @@ Fix (first parallel try): APH stopped at once with `ENOENT scandir test-results-
 Fix 2 (same crash again: Playwright opens every folder before it applies the ignore rules): `run-all.js --parallel` now starts the next portal only after the previous one printed `Running N tests` (its test listing is done; at most 3 min wait). From then on both run side by side.
 
 Not yet run against the portals: at 16:29 both URLs timed out from this PC (curl too), so the network / VPN must be up first.
-
-### 2026-12-10 07:22: Pulled Kai Wen e8d2619 (FB TXN-007 / 015..018 / 022: TC-TRX-018..021, TC-BILL-002) without the workbook-sync files
-
-**Why:** Derrick asked to pull Kai Wen's latest main and merge it, keeping every test case (the summary showed 639) and the local workbook auto-sync untouched.
-
-| File | Change |
-|---|---|
-| merge commit | New from Kai Wen: `common/pages/BillingReportPage.ts`, `manageTransactions/billingReport.spec.ts` (TC-BILL-002), TC-TRX-018 .. 021 in the transaction specs, `billPaymentReport.spec.ts` update, `portals.config.ts` additions, scans txnFbCases / voidableQr, his CHANGELOG entries (he had already merged Derrick's f96725b) |
-| `.gitignore` | Kept ours (sync / report files stay local only), plus his 2 scan-results lines |
-| `common/testdata/sheetTests.ts` | Both sides |
-| `report-notes/uat-fassbayar/sheet_links.json` (local) | Not tracked. His 5 new links added (TC-TRX-018 -> TXN-007 r231, TC-TRX-019 -> TXN-018 r242, TC-TRX-020 -> TXN-016 r240, TC-TRX-021 -> TXN-017 r241, TC-BILL-002 -> TXN-022 r246), all matching the online workbook |
-| not changed | every local-only sync / report file: byte-identical to the backup taken before the merge; `base.ts` keeps the optional sheetExpected loader |
-
-**Test count (playwright --list, test IDs):** APH 317 -> 321, FassBayar 317 -> 322. None lost.
-
-**How to run / check:**
-```bash
-npx tsc --noEmit
-npm run workbook:check   # Ready, Excel Online sync on
-```
 
 ### 2026-12-10 14:53: Merge Derrick f96725b: Fasstap FTP-001..007 (Fassbayar), Register New Terminal + Terminal Summary actions TRM-003..038 (both portals)
 
@@ -583,6 +679,26 @@ const bad = await checkFormAgainstRegistry(content, reg!, rows);                
 ```bash
 bash ~/Downloads/TRYOUTII-session-2026-12-08/rerun.sh UAT-FASSBAYAR txn TC-TRX-018 TC-TRX-019 TC-BILL-002
 # rerun 10 Dec: execution-report-uat-fassbayar/reruns/2026-12-10-txn-dryrun2/ (3 passed)
+```
+
+### 2026-12-10 07:22: Pulled Kai Wen e8d2619 (FB TXN-007 / 015..018 / 022: TC-TRX-018..021, TC-BILL-002) without the workbook-sync files
+
+**Why:** Derrick asked to pull Kai Wen's latest main and merge it, keeping every test case (the summary showed 639) and the local workbook auto-sync untouched.
+
+| File | Change |
+|---|---|
+| merge commit | New from Kai Wen: `common/pages/BillingReportPage.ts`, `manageTransactions/billingReport.spec.ts` (TC-BILL-002), TC-TRX-018 .. 021 in the transaction specs, `billPaymentReport.spec.ts` update, `portals.config.ts` additions, scans txnFbCases / voidableQr, his CHANGELOG entries (he had already merged Derrick's f96725b) |
+| `.gitignore` | Kept ours (sync / report files stay local only), plus his 2 scan-results lines |
+| `common/testdata/sheetTests.ts` | Both sides |
+| `report-notes/uat-fassbayar/sheet_links.json` (local) | Not tracked. His 5 new links added (TC-TRX-018 -> TXN-007 r231, TC-TRX-019 -> TXN-018 r242, TC-TRX-020 -> TXN-016 r240, TC-TRX-021 -> TXN-017 r241, TC-BILL-002 -> TXN-022 r246), all matching the online workbook |
+| not changed | every local-only sync / report file: byte-identical to the backup taken before the merge; `base.ts` keeps the optional sheetExpected loader |
+
+**Test count (playwright --list, test IDs):** APH 317 -> 321, FassBayar 317 -> 322. None lost.
+
+**How to run / check:**
+```bash
+npx tsc --noEmit
+npm run workbook:check   # Ready, Excel Online sync on
 ```
 
 ### 2026-12-10 06:10: TRM tests corrected after the first runs (HLB MIDs, TIDTYPE files, MBB plan codes, waits); results synced

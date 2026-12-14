@@ -370,10 +370,16 @@ test.describe('Manage Transactions > Transaction Summary', { tag: '@transaction-
       let day = new Date();
 
       await test.step('1. Find a sale with a Scheme Ref Id in the listing (newest first, last 14 days)', async () => {
-        expect.soft(await trx.headers(), 'listing columns').toContain('Scheme Ref Id');
+        // Kai Wen 14 Dec 2026: follow the Fassbayar portal - a day with no sale shows only "No record found" (no table, so no
+        // columns; run 11 Dec 6:07 AM failed on that). The columns are checked on the first day that lists rows.
+        let columnsChecked = false;
         for (let d = 0; d < 14 && !sale; d++) {
           day = new Date(Date.now() - d * 86_400_000);
           await trx.searchDate(day);
+          if (!columnsChecked && (await trx.rows.count()) > 0) {
+            expect.soft(await trx.headers(), `listing columns (${day.toDateString()})`).toContain('Scheme Ref Id');
+            columnsChecked = true;
+          }
           for (const r of await trx.rows.all()) {
             const row = await trx.readRow(r);
             const ref = (row['Scheme Ref Id'] ?? '').trim();

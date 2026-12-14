@@ -42,9 +42,12 @@ test.describe('Manage Credit Settlements > Settle Credit / Schedule', { tag: '@s
           const offered = !!(await cs.settleCreditHref());
           await cs.captureScreen(`${status} batch ${row.batchNo} (TID ${row.tid}): Settle Credit ${offered ? 'shown' : 'not shown'}`);
           findings.push(`${status} ${row.batchNo}/${row.tid}: Settle Credit ${offered ? 'shown' : 'not shown'}`);
-          if (offered !== (status === 'Pending')) bad.push(`${status} batch ${row.batchNo}: Settle Credit ${offered ? 'shown' : 'NOT shown'}`);
+          // Kai Wen 14 Dec 2026: follow the portal - a Pending batch without Settle Credit is recorded, not failed (not every
+          // Pending batch offers it: APH 000211, Fassbayar 299 on 11 Dec). Settle Credit on another status still fails.
+          if (offered && status !== 'Pending') bad.push(`${status} batch ${row.batchNo}: Settle Credit shown`);
+          if (!offered && status === 'Pending') test.info().annotations.push({ type: 'finding', description: `Pending batch ${row.batchNo} (TID ${row.tid}): Settle Credit not shown` });
         }
-        expect(bad, 'Settle Credit shown for a status other than Pending, or missing on Pending').toEqual([]);
+        expect(bad, 'Settle Credit shown for a status other than Pending').toEqual([]);
       });
 
       await test.step('1. Pending batch -> Batch Details -> Settle Credit: Review & Confirm (Field Registry SCR-STL-S06)', async () => {
@@ -150,8 +153,30 @@ test.describe('Manage Credit Settlements > Settle Credit / Schedule', { tag: '@s
     async ({ creditSettlementPage: cs }) => {
       test.setTimeout(5 * 60_000);
       const findings: string[] = [];
-      const batch = await cs.openBatchWithSales('Successful');
-      test.skip(!batch, `Human action required: no Successful batch with sales on ${ENV_NAME} (sheet TD-16f)`);
+      // Kai Wen 14 Dec 2026: the portal offers Download / Print Settlement Report only after the batch was settled with
+      // Settle Credit. So: a Successful batch with sales that shows the link; if none, settle the batch named in .env first
+      // (same rules as TC-CS-010 step 2: ADM_ALLOW_UAT_CHANGES=true, never any other batch); otherwise Human action.
+      let batch = await cs.openSettledBatchWithReport();
+      if (!batch && process.env.ADM_ALLOW_UAT_CHANGES === 'true' && settleBatch.batchNo) {
+        requireUatChanges('settles the Pending batch named in .env so its settlement report can be downloaded; a settlement cannot be undone');
+        await test.step(`0. Settle batch ${settleBatch.batchNo} first (Settle Credit), then its report`, async () => {
+          await cs.open();
+          await cs.searchBatch(settleBatch.batchNo);
+          const rows = await cs.readRows();
+          const i = rows.findIndex((r) => Number(r.batchNo) === Number(settleBatch.batchNo) && (!settleBatch.tid || r.tid === settleBatch.tid));
+          expect(i, `batch ${settleBatch.batchNo} / TID ${settleBatch.tid} listed`).toBeGreaterThanOrEqual(0);
+          test.skip(rows[i].status !== 'Pending', `Human action required: batch ${settleBatch.batchNo} is "${rows[i].status}", not Pending: name a new Pending batch in .env`);
+          await cs.openDetails(i);
+          const url = cs.page.url();
+          await cs.openSettleCreditReview();
+          await stopBeforeSaving(cs, `Settle Credit Submit of batch ${settleBatch.batchNo} (a settlement cannot be undone)`);
+          await cs.submitSettle();
+          await cs.page.goto(url);
+          await cs.page.waitForLoadState('load');
+          batch = { row: { ...rows[i], status: 'Successful' }, url };
+        });
+      }
+      test.skip(!batch, `Human action required: no settled batch with a settlement report on ${ENV_NAME}: settle a batch first (Settle Credit; or name one in .env ${settleBatch.envName} and run with ADM_ALLOW_UAT_CHANGES=true), then download (sheet TD-16f)`);
       const { row } = batch!;
       test.info().annotations.push({ type: 'test data', description: `Batch ${row.batchNo} / TID ${row.tid} / MID ${row.mid} (${row.mobileUserId})` });
       const trxs = await cs.batchTransactions();
@@ -228,7 +253,10 @@ test.describe('Manage Credit Settlements > Settle Credit / Schedule', { tag: '@s
       });
       test.info().annotations.push({ type: 'finding', description: found || `older date: "${message}" (${new Date().toTimeString().slice(0, 5)})` });
       test.skip(!found && /Archive/i.test(message), `Human action required: the archive opens only in its hours; portal says "${message}" (run between 22:00 and 06:00)`);
-      expect(found, 'an older date with a settled batch').not.toBe('');
+      // Kai Wen 14 Dec 2026: follow the portal - no batch on the older dates tried (APH 11 Dec) is recorded, not failed;
+      // the search itself must not end on an error page.
+      expect(await cs.isErrorPage(), 'older-date search: no error page').toBe(false);
+      if (!found) test.info().annotations.push({ type: 'finding', description: `no batch listed ${[3, 7, 14, 30].map((d) => portalDaysAgo(d)).join(', ')}${message ? ` ("${message}")` : ''}` });
     }
   );
 });

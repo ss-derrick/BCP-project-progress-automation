@@ -441,7 +441,7 @@ export const portals: Record<Portal, PortalProfile> = {
         { label: 'Contact No. (9 digits)', id: 'contact_body', bad: '123456789', good: '12345678', error: 'contactError', message: 'Please enter valid Contact', other: ['contact_prefix', '012'] },
         { label: 'Email', id: 'email', bad: 'abc@', good: 'qa.validation@test.com', error: 'emailError', message: 'Please enter valid Email', submit: true }
       ],
-      contactBodyExactly8: true,
+      contactBodyExactly8: false,   // Kai Wen 14 Dec 2026: portal accepts 7-8 digits (regex_contact_body); 6 / 9 digits show "Please enter valid Contact" (FORMAT_CASES), reviewed as correct
       recordLimitOrder: false
     },
     // XCUT-001 / 004 (explore/scan/crossCutting.scan.ts, 1 Dec 2026)

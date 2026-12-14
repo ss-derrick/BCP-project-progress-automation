@@ -251,7 +251,11 @@ test.describe('Manage Credit Settlements > Credit Settlement Summary', { tag: '@
 
       if (/pending/i.test(sample.status)) {
         await test.step(`Pending batch: "Settle Credit" ${rules.settleCreditButton ? 'offered' : 'not offered'} on ${PORTAL_PROFILE.name} (never clicked)`, async () => {
-          await expect(page.getByRole('link', { name: 'Settle Credit' })).toHaveCount(rules.settleCreditButton ? 1 : 0);
+          // Kai Wen 14 Dec 2026: follow the portal - not every Pending batch offers Settle Credit (Fassbayar batch 299 and APH
+          // batch 000211, 11 Dec). A Pending batch without it is recorded; Settle Credit on a portal that has none still fails.
+          const offered = await page.getByRole('link', { name: 'Settle Credit' }).count();
+          if (rules.settleCreditButton && !offered) test.info().annotations.push({ type: 'finding', description: `Pending batch ${sample.batchNo}: "Settle Credit" not shown (the portal does not offer it on every Pending batch)` });
+          else expect(offered, 'Settle Credit link').toBe(rules.settleCreditButton ? 1 : 0);
         });
       }
 

@@ -270,6 +270,21 @@ export class CreditSettlementPage extends BasePage {
     return null;
   }
 
+  // A Successful batch with sales whose Batch Details offers "Download Settlement Report" (only after Settle Credit,
+  // Kai Wen 14 Dec 2026); left open on its Batch Details. Read only.
+  async openSettledBatchWithReport(max = 15): Promise<{ row: SettlementRow; url: string } | null> {
+    await this.open();
+    await this.searchAllDates();
+    await this.filter({ status: 'Successful' });
+    const rows = await this.readRows();
+    for (let i = 0; i < Math.min(rows.length, max); i++) {
+      if (i) { await this.open(); await this.searchAllDates(); await this.filter({ status: 'Successful' }); }
+      await this.openDetails(i);
+      if ((await this.rows.count()) && (await this.content.getByText('Download Settlement Report', { exact: true }).count())) return { row: rows[i], url: this.page.url() };
+    }
+    return null;
+  }
+
   // Transactions of the open Batch Details page, read by header (Date/ Time, Transaction ID, TID, Approval Code, Status, Amount)
   async batchTransactions(): Promise<Record<string, string>[]> {
     const headers = (await this.headers.allInnerTexts()).map((h) => h.replace(/\s+/g, ' ').trim());
