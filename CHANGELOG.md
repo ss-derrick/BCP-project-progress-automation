@@ -33,6 +33,11 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-12-14 03:42: Terminals (TRM) is its own module; a test of the other portal's sheet is not shown (TRM-009 letter row, ADM-030)](#2026-12-14-0342-terminals-trm-is-its-own-module-a-test-of-the-other-portals-sheet-is-not-shown-trm-009-letter-row-adm-030)
+- [2026-12-14 03:32: TC-APH-BP-TRM-003 expects the APH template header with LEVEL](#2026-12-14-0332-tc-aph-bp-trm-003-expects-the-aph-template-header-with-level)
+- [2026-12-14 03:20: TC-TRM-002 finds a terminal with a mobile user via Status = Active; sheet_expected.json rebuilt from the live workbooks](#2026-12-14-0320-tc-trm-002-finds-a-terminal-with-a-mobile-user-via-status--active-sheetexpectedjson-rebuilt-from-the-live-workbooks)
+- [2026-12-14 02:18: Fasstap (FTP) is its own module in the report](#2026-12-14-0218-fasstap-ftp-is-its-own-module-in-the-report)
+- [2026-12-14 02:04: TC-ADM-014 (APH + FB) and TC-ADM-001 (FB) pass with the portal's behaviour; reports and Test Summary updated](#2026-12-14-0204-tc-adm-014-aph--fb-and-tc-adm-001-fb-pass-with-the-portals-behaviour-reports-and-test-summary-updated)
 - [2026-12-11 09:02: reports/ for 11 Dec 2026 (full run, both portals, after the APH link fix)](#2026-12-11-0902-reports-for-11-dec-2026-full-run-both-portals-after-the-aph-link-fix)
 - [2026-12-11 08:49: 11 Dec full-run results synced to both workbooks (Excel Online, both at once); read-back retried once](#2026-12-11-0849-11-dec-full-run-results-synced-to-both-workbooks-excel-online-both-at-once-read-back-retried-once)
 - [2026-12-11 07:04: APH report links re-pointed to the renumbered APH workbook rows (local sheet_links.json)](#2026-12-11-0704-aph-report-links-re-pointed-to-the-renumbered-aph-workbook-rows-local-sheetlinksjson)
@@ -257,6 +262,97 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-11-18: Structure built: one codebase, two portals](#2026-11-18-structure-built-one-codebase-two-portals)
 
 ---
+
+### 2026-12-14 03:42: Terminals (TRM) is its own module; a test of the other portal's sheet is not shown (TRM-009 letter row, ADM-030)
+
+**Why:** Derrick: TRM should not be under Manage Mobile Users; and a test that runs for one portal only must not be shown (or skipped) in the other portal's report.
+
+| File | Change |
+|---|---|
+| `common/tests/manageMobileUsers/terminals.spec.ts`, `terminalRegister.spec.ts`, `terminalActions.spec.ts` | Changed: `MODULE = 'Terminals'` (both sheets: Module TRM, Screen Index "Terminals"); files stay under `manageMobileUsers/` (menu) |
+| `common/tests/manageMobileUsers/terminalRegister.spec.ts` | Changed: the TRM-009 "8 characters with a letter" test is only defined where the template has MUID (FassBayar); on APH it added a Skipped copy of TC-TRM-009 |
+| `common/tests/administrator/planCodes.spec.ts` | Changed: `inThisSheet('TC-ADM-030')` - Edit Plan Code is in the FassBayar sheet only; on APH it is skipped as "Applicable for the other portal only", which the reports leave out |
+| `execution-report-uat-aph/`, `execution-report-uat-fassbayar/`, `test_summary.html` (local) | Rebuilt; APH: duplicate TRM-009 (Skipped) and TC-ADM-030 removed from the 11 Dec results -> 279 results, 170 pass |
+
+**How to run / check:**
+```bash
+ENV_NAME=UAT-APH npx playwright test --list common/tests/manageMobileUsers/terminalRegister.spec.ts   # no "8 characters with a letter"
+```
+
+### 2026-12-14 03:32: TC-APH-BP-TRM-003 expects the APH template header with LEVEL
+
+**Why:** Derrick: the portal is correct - the APH template has the extra, required LEVEL column (SSR-496); the sheet's TID;MID;HOST;TIDTYPE is out of date, so TC-APH-BP-TRM-003 must pass.
+
+| File | Change |
+|---|---|
+| `portals.config.ts` | Changed: APH `terminals.register.sheetHeader` = `TID;MID;HOST;TIDTYPE;LEVEL` |
+| `common/tests/manageMobileUsers/terminalRegister.spec.ts` | Changed: wording "as expected" (not "as the sheet") |
+| `execution-report-uat-aph/`, `test_summary.html` (local) | TC-TRM-003 re-run (pass) merged; APH 171 pass |
+
+**How to run / check:**
+```bash
+ENV_NAME=UAT-APH npx playwright test common/tests/manageMobileUsers/terminalRegister.spec.ts:31
+```
+To do: the sheet's Expected Result for TC-APH-BP-TRM-003 should say TID;MID;HOST;TIDTYPE;LEVEL.
+
+### 2026-12-14 03:20: TC-TRM-002 finds a terminal with a mobile user via Status = Active; sheet_expected.json rebuilt from the live workbooks
+
+**Why:** Derrick asked why TC-APH-BP-TRM-002 failed: the test only looked at page 1 of Terminal Summary for a terminal with a mobile user, and on 11 Dec page 1 held only the new Available TIDs that the Register New Terminal tests of the same run had uploaded. Its failure panel also said "no linked case in the Excel sheet" because the local sheet text cache was stale.
+
+| File | Change |
+|---|---|
+| `common/tests/manageMobileUsers/terminals.spec.ts` | Changed: TC-TRM-002 picks a terminal with a mobile user from the default list, else from Status = Active |
+| `report-notes/uat-aph/sheet_expected.json`, `report-notes/uat-fassbayar/sheet_expected.json` (local) | Rebuilt with `export_expected.py` from today's live workbooks (APH 200 -> 275, FB 207 -> 304 linked tests); the OneDrive copies stopped syncing on 8 / 9 Dec |
+| `execution-report-uat-aph/`, `test_summary.html` (local) | TC-TRM-002 re-run (pass) merged; APH 170 pass |
+
+**Key code:**
+```ts
+if (!pick) { await t.filterBy({ status: 'Active' }); pick = withUser(await t.readRows()); await t.open(); }
+```
+
+**How to run / check:**
+```bash
+ENV_NAME=UAT-APH npx playwright test common/tests/manageMobileUsers/terminals.spec.ts:106
+```
+
+### 2026-12-14 02:18: Fasstap (FTP) is its own module in the report
+
+**Why:** Derrick: FTP should be its own module, not under Manage Readers. The FassBayar sheet has Module FTP and Screen Index SCR-FTP-S01 / S02 "Fasstap".
+
+| File | Change |
+|---|---|
+| `common/tests/manageReaders/fasstap.spec.ts` | Changed: `MODULE = 'Fasstap'` (was 'Manage Readers'); the file stays in `manageReaders/` (the menu the screen sits under) |
+| `execution-report-uat-fassbayar/`, `test_summary.html` (local) | Rebuilt: TC-FTP-001 .. 007 listed under module Fasstap |
+
+**How to run / check:**
+```bash
+ENV_NAME=UAT-FASSBAYAR WORKBOOK_SYNC=false SUMMARY_ENVS=UAT-APH,UAT-FASSBAYAR npx playwright test --list
+```
+
+### 2026-12-14 02:04: TC-ADM-014 (APH + FB) and TC-ADM-001 (FB) pass with the portal's behaviour; reports and Test Summary updated
+
+**Why:** Derrick: the portal is correct for TC-APH-BP-ADM-014, TC-FB-BP-ADM-001 and TC-FB-BP-ADM-014, so they must pass on every run; update the Test Execution Reports and the Test Summary.
+
+| File | Change |
+|---|---|
+| `portals.config.ts` | Changed: new feature `aphFailoverControl` (FassBayar true, APH false) |
+| `common/pages/AdministratorPage.ts` | Changed: `ADMIN_QUICKLINKS` includes "APH Failover Control" |
+| `common/tests/administrator/bankUsers.spec.ts` | Changed: TC-ADM-001 expects "APH Failover Control" where the portal has the feature (FassBayar BCP release 5.3.48) |
+| `common/tests/administrator/planCodes.spec.ts` | Changed: TC-ADM-014 expects "Duplicated. Not Available" for an existing plan code; a blank Description is accepted (goes to Review, test goes Back, nothing saved) |
+| `execution-report-uat-aph/`, `execution-report-uat-fassbayar/` (local) | Re-run of the three tests (all pass) merged into the 11 Dec full-run reports: results, screenshots, gaps removed; reports rebuilt |
+| `test_summary.html` | Rebuilt: APH 169 pass (was 168), FassBayar 175 pass (was 173) |
+
+**Key code:**
+```ts
+expect.soft(r.planCodeError, 'Duplicate plan code message').toBe('Duplicated. Not Available');
+expect.soft(r.review, 'blank description reaches Review (description optional)').toBe(true);
+```
+
+**How to run / check:**
+```bash
+ENV_NAME=UAT-FASSBAYAR npx playwright test common/tests/administrator/planCodes.spec.ts:117 common/tests/administrator/bankUsers.spec.ts:121
+```
+Workbooks not synced (TC-*-ADM-001 / 014 rows still show the 11 Dec Fail until a sync).
 
 ### 2026-12-11 09:02: reports/ for 11 Dec 2026 (full run, both portals, after the APH link fix)
 

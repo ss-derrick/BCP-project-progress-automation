@@ -17,7 +17,8 @@ import { uploadAndCheck, registerAvailable, newMobileUser, findTerminal, newTid,
 // created on first use). TD-12 (the sheet's TRM_* files) is not on this PC: the files are built from the sheet's rules.
 // Scan: explore/scan/terminalRegister.scan.ts (10 Dec 2026).
 
-const MODULE = 'Manage Mobile Users';
+// its own module in both sheets (Module TRM, Screen Index "Terminals"); the file stays under manageMobileUsers/ (menu)
+const MODULE = 'Terminals';
 const LINKED = sheetTestsFor(ENV_NAME);
 const inThisSheet = (id: string) => test.skip(!LINKED.has(id), `Applicable for the other portal only: ${id} is not linked to a case of the ${PORTAL_PROFILE.name} sheet`);
 const REG = () => PORTAL_PROFILE.terminals.register;
@@ -42,8 +43,8 @@ test.describe('Manage Mobile Users > Register New Terminal (TRM)', { tag: '@term
       const header = tpl.text.split(/\r?\n/)[0].trim();
       await test.info().attach(`template ${tpl.name}`, { body: tpl.text, contentType: 'text/plain' });
       const ok = header === REG().sheetHeader;
-      await shot(reg.page, `Template ${tpl.name}: header "${header}" (sheet: "${REG().sheetHeader}")`, ok ? [] : [`template header "${header}"; the sheet expects "${REG().sheetHeader}"`]);
-      expect.soft(header, 'template header as the sheet').toBe(REG().sheetHeader);
+      await shot(reg.page, `Template ${tpl.name}: header "${header}" (expected: "${REG().sheetHeader}")`, ok ? [] : [`template header "${header}"; expected "${REG().sheetHeader}"`]);
+      expect.soft(header, 'template header as expected').toBe(REG().sheetHeader);
       const dupSample = tpl.text.split(/\r?\n/).filter((l) => /^11111111;/.test(l));
       if (dupSample.length > 1) test.info().annotations.push({ type: 'info', description: `Template sample has TID 11111111 ${dupSample.length} times (${dupSample.join(' | ')}) - the sheet notes the upload rejects these as duplicates` });
     });
@@ -114,10 +115,11 @@ test.describe('Manage Mobile Users > Register New Terminal (TRM)', { tag: '@term
   ]);
   // FassBayar sheet TRM-009 test data also has "8 characters with a letter": its own file (APH answers a non-digit TID
   // with "Invalid CSV format." for the WHOLE file, which would hide the 7 / 8 / 9-digit results - run 10 Dec 2026)
-  test('TID must be exactly 8 digits: 8 characters with a letter', testCase({ id: 'TC-TRM-009', module: MODULE, priority: 'Medium' }),
+  // Only defined where the sheet lists that row (FassBayar template, with MUID): on APH a skipped copy under the same
+  // TC-TRM-009 id made the report count TRM-009 twice (Pass + Skipped) - 14 Dec 2026
+  if (hasCol('MUID')) test('TID must be exactly 8 digits: 8 characters with a letter', testCase({ id: 'TC-TRM-009', module: MODULE, priority: 'Medium' }),
     async ({ loginPage, consolePage, terminalRegisterPage: reg, addCompanyFormPage: form }) => {
       inThisSheet('TC-TRM-009');
-      test.skip(!hasCol('MUID'), 'Only the FassBayar sheet lists the 8-characters-with-a-letter row');
       requireUatChanges("uses the automation's UOB TRM test company; Upload only");
       await loginAs({ loginPage, consolePage });
       const tid = `${newTid().slice(0, 7)}A`;

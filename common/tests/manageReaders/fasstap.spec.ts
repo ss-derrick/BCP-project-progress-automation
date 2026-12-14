@@ -19,7 +19,8 @@ import { FASSTAP_LIST, FASSTAP_COLUMNS, FASSTAP_STATUSES, MID_HINT, type Fasstap
 // Scan 10 Dec 2026 (explore/scan/fasstap.scan.ts): 262 devices (245 Active, 5 Suspended, 12 Terminated); TD-07 TEST
 // COMPANY AUTOMATION 1 has NO Fasstap device, so TC-FTP-007's known record is TD-06 (SS FP Test, which has devices).
 
-const MODULE = 'Manage Readers';
+// its own module in the FassBayar sheet (Module FTP, Screen Index SCR-FTP-S01 / S02 "Fasstap"); the file stays under manageReaders/ (menu)
+const MODULE = 'Fasstap';
 const LINKED = sheetTestsFor(ENV_NAME);
 const inThisSheet = (id: string) => test.skip(!LINKED.has(id), `Applicable for the other portal only: ${id} is not linked to a case of the ${PORTAL_PROFILE.name} sheet`);
 

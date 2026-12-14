@@ -16,7 +16,8 @@ import { ENV_NAME, PORTAL_PROFILE } from '../../../portals.config';
 // Per-portal data: portals.config.ts terminals (APH adds the Fassbayar Sync History column).
 // Run:  $env:ENV_NAME='UAT-APH'; npx playwright test common/tests/manageMobileUsers/terminals.spec.ts
 
-const MODULE = 'Manage Mobile Users';
+// its own module in both sheets (Module TRM, Screen Index "Terminals"); the file stays under manageMobileUsers/ (menu)
+const MODULE = 'Terminals';
 const T = PORTAL_PROFILE.terminals;
 const LINKED = sheetTestsFor(ENV_NAME);
 const inThisSheet = (id: string) => test.skip(!LINKED.has(id), `Applicable for the other portal only: ${id} is not linked to a case of the ${PORTAL_PROFILE.name} sheet`);
@@ -115,9 +116,16 @@ test.describe('Manage Mobile Users > Terminal Summary', { tag: '@terminals' }, (
 
       let known!: TerminalRow;
       await test.step('Pick a listed terminal with a mobile user (its TID, MID, Mobile User ID, Created Date)', async () => {
-        const rows = await t.readRows();
-        const pick = rows.find((r) => r.tid && r.mid && r.muid && r.muid !== '-' && r.created);
-        expect(pick, 'a terminal with a mobile user in the default list').toBeTruthy();
+        const withUser = (rows: TerminalRow[]) => rows.find((r) => r.tid && r.mid && r.muid && r.muid !== '-' && r.created);
+        let pick = withUser(await t.readRows());
+        // the newest terminals can all be Available ones with no mobile user (11 Dec 2026: the Register New Terminal
+        // tests of the same run filled page 1): then take one from Status = Active (a terminal assigned to a mobile user)
+        if (!pick) {
+          await t.filterBy({ status: 'Active' });
+          pick = withUser(await t.readRows());
+          await t.open();
+        }
+        expect(pick, 'a terminal with a mobile user (default list, else Status = Active)').toBeTruthy();
         known = pick!;
         info(`Searched with TID ${known.tid}, MID ${known.mid}, Mobile User ID ${known.muid}, Created Date ${known.created}`);
       });
