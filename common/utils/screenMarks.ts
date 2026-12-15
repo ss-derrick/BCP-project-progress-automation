@@ -106,6 +106,10 @@ export interface FailureCard {
   where: string;                                            // page path
   checks: { check: string; should: string; actual: string }[];
   sheet: { sheetId: string; row: number; title: string; steps: string; expected: string }[];
+  // the test's last step screenshot before the failure was recorded (15 Dec 2026, TC-ADM-003): a soft check is
+  // often recorded after the test has already moved on (e.g. reopened the form), so the screen "now" can be an empty
+  // form while the evidence (the error message) is on the previous screen. Shown FIRST, the current screen under it.
+  before?: { caption: string; body: Buffer; contentType: string };
 }
 
 const ERROR_BOXES = `[id$="Error"]:not(:empty), .errorMsg:not(:empty) { outline:3px solid #d32f2f !important; outline-offset:2px; }`;
@@ -147,7 +151,10 @@ export async function failureCardShot(page: Page, card: FailureCard): Promise<Bu
       <div class="box got"><h3>&#10008; What the portal does instead</h3><ul>${checksHtml}</ul></div>
     </div>
     <div class="meta">Page: ${esc(card.where)} &middot; ${esc(time)} (MYT)</div>
-    <div class="cap">Screen at the moment of the failure (error messages on it boxed in red):</div>
+    ${card.before ? `<div class="cap">1. Last screen before the failure (where the check was made): ${esc(card.before.caption)}</div>
+    <div class="screen"><img src="data:${card.before.contentType};base64,${card.before.body.toString('base64')}"></div>
+    <div class="cap">2. Screen when the failure was recorded (the test may already have moved on):</div>`
+    : `<div class="cap">Screen at the moment of the failure (error messages on it boxed in red):</div>`}
     <div class="screen"><img src="data:image/jpeg;base64,${shot.toString('base64')}"></div>
   </body></html>`;
   const tab = await page.context().newPage().catch(() => null);

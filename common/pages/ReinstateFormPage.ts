@@ -30,9 +30,11 @@ export type ReinstateForm = 'Reinstate Company Access' | 'Reinstate Authoriser';
 export type SuspendForm = 'Suspend Company Access' | 'Suspend Authoriser';
 export type StatusForm = ReinstateForm | SuspendForm;
 // Field Registry (both sheets): OPT_REASON_COMPANY_SUSPEND / OPT_REASON_USER_SUSPEND
+// Suspend Authoriser follows the PORTAL (Derrick, 15 Dec 2026): "Resigned" (the default) and "Others", as both UATs show;
+// the Field Registry still lists Others only (OQ-APH-23)
 export const SUSPEND_REASONS: Record<SuspendForm, string[]> = {
   'Suspend Company Access': ['High Risk', 'Others'],
-  'Suspend Authoriser': ['Others']
+  'Suspend Authoriser': ['Resigned', 'Others']
 };
 const isSuspend = (form: StatusForm): form is SuspendForm => form.startsWith('Suspend');
 const FORM_URL: Record<StatusForm, RegExp> = {

@@ -33,6 +33,12 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-12-15 16:00: Test Summary: "Excluded" renamed "Not run"](#2026-12-15-1600-test-summary-excluded-renamed-not-run)
+- [2026-12-15 15:55: Test Summary: "Not passed" = Failed only; Blocked has its own box; pass rate of passed + failed](#2026-12-15-1555-test-summary-not-passed--failed-only-blocked-has-its-own-box-pass-rate-of-passed--failed)
+- [2026-12-15 15:39: Test Summary: Skipped has its own box, "Not passed" = Failed + Blocked only](#2026-12-15-1539-test-summary-skipped-has-its-own-box-not-passed--failed--blocked-only)
+- [2026-12-15 15:30: Failure picture shows the last screen before the failure first (TC-ADM-003)](#2026-12-15-1530-failure-picture-shows-the-last-screen-before-the-failure-first-tc-adm-003)
+- [2026-12-15 14:55: Suspend Authoriser reason follows the portal: "Resigned" (default) and "Others" (TC-COMP-037)](#2026-12-15-1455-suspend-authoriser-reason-follows-the-portal-resigned-default-and-others-tc-comp-037)
+- [2026-12-14 18:59: Continue a stopped run later and merge both parts into one report](#2026-12-14-1859-continue-a-stopped-run-later-and-merge-both-parts-into-one-report)
 - [2026-12-14 11:49: Merge Derrick 29b2c5a: tests follow the portal (ADM-001 / 014, TRM-002 / 003), Terminals and Fasstap as report modules, other-portal tests left out](#2026-12-14-1149-merge-derrick-29b2c5a-tests-follow-the-portal-adm-001--014-trm-002--003-terminals-and-fasstap-as-report-modules-other-portal-tests-left-out)
 - [2026-12-14 11:42: Terminals (TRM) is its own module; a test of the other portal's sheet is not shown (TRM-009 letter row, ADM-030)](#2026-12-14-1142-terminals-trm-is-its-own-module-a-test-of-the-other-portals-sheet-is-not-shown-trm-009-letter-row-adm-030)
 - [2026-12-14 11:36: Credit Settlement review: TC-CS-007 / 010 / 014 follow the portal, TC-CS-013 settles first, then downloads](#2026-12-14-1136-credit-settlement-review-tc-cs-007--010--014-follow-the-portal-tc-cs-013-settles-first-then-downloads)
@@ -268,6 +274,129 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-11-18: Structure built: one codebase, two portals](#2026-11-18-structure-built-one-codebase-two-portals)
 
 ---
+
+### 2026-12-15 16:00: Test Summary: "Excluded" renamed "Not run"
+
+**Why:** QA Lead (Cher Lynn): rename Excluded to NOT RUN, so the summary shows how many test cases are not executed.
+
+| File / folder | Change | What |
+|---|---|---|
+| `common/reporters/summaryReport.ts` | Changed (local only) | Top row, system card box, chip and the list under the card: "Excluded" -> "Not run" (other portal's cases, or not run yet; the list still gives the reason per case) |
+| `test_summary.html`, `Downloads/Test_Reports_2026-12-15.zip` | Changed | Rebuilt (Fassbayar only): Not run 18 (12 APH-only cases, 6 Fassbayar Parent Company cases without a Fassbayar parent test company) |
+
+**How to run / check:**
+```powershell
+npm run report:summary
+```
+
+
+### 2026-12-15 15:55: Test Summary: "Not passed" = Failed only; Blocked has its own box; pass rate of passed + failed
+
+**Why:** QA Lead: skipped must not count as not passed; Derrick: "Not passed" is failures only.
+
+| File / folder | Change | What |
+|---|---|---|
+| `common/reporters/summaryReport.ts` | Changed (local only) | Top row and each system card: Passed / **Not passed (= Failed)** / Skipped / **Blocked (environment)** / Excluded; pass rate = Passed / (Passed + Failed); a card is green when nothing failed. Grid 7 columns. |
+| `test_summary.html`, `Downloads/Test_Reports_2026-12-15.zip` | Changed | Rebuilt (Fassbayar only): 321 = 172 passed + 63 not passed + 66 skipped + 2 blocked + 18 excluded; pass rate 73% (of 235) |
+
+**Key code:**
+```ts
+const failedCount = s.counts['fail'] ?? 0;
+const checked = s.passed + failedCount;
+const rate = checked ? Math.round((s.passed / checked) * 100) : 0;
+```
+
+**How to run / check:**
+```powershell
+npm run report:summary
+```
+
+
+### 2026-12-15 15:39: Test Summary: Skipped has its own box, "Not passed" = Failed + Blocked only
+
+**Why:** Derrick: skipped tests were counted in "Not passed" (147 = 81 failed + 2 blocked + 64 skipped on 14 Dec); add a Skipped box so they are not.
+
+| File / folder | Change | What |
+|---|---|---|
+| `common/reporters/summaryReport.ts` | Changed (local only) | Top row and each system card: new **Skipped** box; Not passed = Failed + Blocked (environment); card grid 6 columns. The table under the card still lists every non-passed case with its Result chip. |
+| `test_summary.html`, `Downloads/Test_Reports_2026-12-15.zip` | Changed | Rebuilt (Fassbayar only): 321 cases, 172 passed, 65 not passed, 66 skipped, 18 excluded |
+
+**Key code:**
+```ts
+const skipped = s.counts['skipped'] ?? 0;
+<span class="num">${s.notPassed.length - skipped}</span><span>Not passed</span>
+<span class="num">${skipped}</span><span>Skipped</span>
+```
+
+**How to run / check:**
+```powershell
+npm run report:summary
+```
+
+
+### 2026-12-15 15:30: Failure picture shows the last screen before the failure first (TC-ADM-003)
+
+**Why:** the red "FAILED HERE" picture of TC-ADM-003 showed an empty Add a Bank User form: the soft check was recorded after the test had already reopened the form, so the screen with the error ("Please enter valid User ID" for a 3-character User ID) was only in the previous screenshot. Derrick: show the right screen.
+
+| File / folder | Change | What |
+|---|---|---|
+| `common/fixtures/base.ts` | Changed | `failureScreen`: passes the test's last step screenshot (not an earlier failure card) to the card as `before` |
+| `common/utils/screenMarks.ts` | Changed | `failureCardShot`: "1. Last screen before the failure (where the check was made)" first, then "2. Screen when the failure was recorded"; tests without step screenshots keep the single screen |
+| `execution-report-uat-fassbayar/` | Changed | TC-ADM-003 re-run on Fassbayar (still Fail, real defect: 3-character User ID refused), merged: 172 pass / 63 fail / 66 skipped / 2 blocked |
+
+**Key code:**
+```ts
+const a = [...testInfo.attachments].reverse()
+  .find((x) => /^image\//.test(x.contentType) && x.name.startsWith('screen') && !x.name.startsWith('screen: FAILED'));
+```
+
+**How to run / check:**
+```powershell
+$env:ENV_NAME='UAT-FASSBAYAR'; $env:DEMO='false'; npx playwright test common/tests/administrator/bankUsers.spec.ts -g "Bank user validation"
+```
+Open the report, TC-ADM-003 > screenshots > the FAILED picture: the error screen is shown first.
+
+
+### 2026-12-15 14:55: Suspend Authoriser reason follows the portal: "Resigned" (default) and "Others" (TC-COMP-037)
+
+**Why:** TC-COMP-037 (APH TC-APH-BP-CMP-094, Fassbayar TC-FB-BP-CMP-094) failed on "Reason options - portal has extra Resigned" and "Reason default - expected Others, portal Resigned". Derrick: follow the portal, so the test passes on every run.
+
+| File / folder | Change | What |
+|---|---|---|
+| `common/pages/ReinstateFormPage.ts` | Changed | `SUSPEND_REASONS['Suspend Authoriser']` = `['Resigned', 'Others']` (first = expected default) |
+| `common/tests/allCompanies/companyStatusForms.spec.ts` | Changed | TC-COMP-037 comment and step title: Resigned (default) / Others |
+| `execution-report-uat-fassbayar/` | Changed | TC-COMP-037 re-run on Fassbayar (Edge, headless): Pass, merged into the 15 Dec report (172 pass / 63 fail / 66 skipped / 2 blocked, 303 cases; the duplicate TC-TRM-009 row collapsed to one) |
+
+**Key code:**
+```ts
+'Suspend Authoriser': ['Resigned', 'Others']
+```
+
+**How to run / check:**
+```powershell
+$env:ENV_NAME='UAT-FASSBAYAR'; $env:DEMO='false'; npx playwright test common/tests/allCompanies/companyStatusForms.spec.ts -g "Suspend Authoriser form shows"
+```
+
+### 2026-12-14 18:59: Continue a stopped run later and merge both parts into one report
+
+**Why:** the FassBayar run was stopped at 16:55 (test 209 of 322) to continue from home; the second part must not wipe the first part's report, and both parts must end up in one Test Execution Report and one APH + FassBayar Test Summary.
+
+| File / folder | Change | What |
+|---|---|---|
+| `scripts/merge-report-parts.js` | New (local only) | Merges part B (a run with `REPORT_DIR=<folder>`) into `execution-report-<env>`: results, library (duplicate ids collapsed), screenshots, evidence manifest; part B wins for every test it ran. Then rebuilds the portal report (`--list`), the combined Test Summary and the zip. |
+| `scripts/merge-report-parts.js` | Changed (19:45) | Keeps only library entries with a result (part A listed TC-MU-020 / 022, TC-TRM-027 it never reached; part B left them out as APH-only, so they showed as "Not run"); the zip is built with the normal `test_summary.html`, not the part B one. |
+
+**Key code:**
+```js
+const byId = (list) => [...new Map(list.map((x) => [x.id, x])).values()]   // part B after part A: B wins
+delete baseEnv.REPORT_DIR; delete baseEnv.SUMMARY_FILE;                    // rebuild into the normal folders
+run(['--reporter=./common/reporters/summaryReport.ts'], { SUMMARY_FOLDERS: 'execution-report-uat-aph,execution-report-uat-fassbayar' });
+```
+
+**How to run / check:**
+```powershell
+$env:WORKBOOK_SYNC='false'; $env:DEMO='false'; $env:BROWSER='edge'; $env:ENV_NAME='UAT-FASSBAYAR'; $env:REPORT_DIR='execution-report-part2'; $env:SUMMARY_FILE='test_summary_part2.html'; npx playwright test manageMobileUsers/mobileUsers manageMobileUsers/terminal manageReaders manageTransactions; node scripts/merge-report-parts.js UAT-FASSBAYAR execution-report-part2
+```
 
 ### 2026-12-14 11:49: Merge Derrick 29b2c5a: tests follow the portal (ADM-001 / 014, TRM-002 / 003), Terminals and Fasstap as report modules, other-portal tests left out
 
