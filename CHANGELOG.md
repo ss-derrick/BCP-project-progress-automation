@@ -33,6 +33,7 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-12-15 16:20: Test Summary page (summaryReport.ts) pushed to the repo](#2026-12-15-1620-test-summary-page-summaryreportts-pushed-to-the-repo)
 - [2026-12-15 16:00: Test Summary: "Excluded" renamed "Not run"](#2026-12-15-1600-test-summary-excluded-renamed-not-run)
 - [2026-12-15 15:55: Test Summary: "Not passed" = Failed only; Blocked has its own box; pass rate of passed + failed](#2026-12-15-1555-test-summary-not-passed--failed-only-blocked-has-its-own-box-pass-rate-of-passed--failed)
 - [2026-12-15 15:39: Test Summary: Skipped has its own box, "Not passed" = Failed + Blocked only](#2026-12-15-1539-test-summary-skipped-has-its-own-box-not-passed--failed--blocked-only)
@@ -274,6 +275,21 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-11-18: Structure built: one codebase, two portals](#2026-11-18-structure-built-one-codebase-two-portals)
 
 ---
+
+### 2026-12-15 16:20: Test Summary page (summaryReport.ts) pushed to the repo
+
+**Why:** Derrick: push the Test Summary changes of today (Not passed = Failed only, Skipped / Blocked boxes, Not run, pass rate of passed + failed) so Kai Wen can pull and use them.
+
+| File / folder | Change | What |
+|---|---|---|
+| `.gitignore` | Changed | `/common/reporters/*` + `!/common/reporters/summaryReport.ts`: only the Test Summary page is shared; `executionReport.ts` / `reportNotes.ts` (Test Execution Report, workbook sync) stay local |
+| `common/reporters/summaryReport.ts` | New in the repo | The Test Summary page (no workbook writes; reads `report-notes/<env>/sheet_links.json` only when it exists) |
+
+**How to run / check:**
+```powershell
+npm run report:summary
+```
+
 
 ### 2026-12-15 16:00: Test Summary: "Excluded" renamed "Not run"
 
