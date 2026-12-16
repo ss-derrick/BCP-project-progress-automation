@@ -208,8 +208,13 @@ export class AddCompanyFormPage extends BasePage {
         await provider.selectOption({ index: 0 });
         await this.page.waitForTimeout(1_000);
       }
+      // Kai Wen 16 Dec 2026: wait for the portal's own card scheme reply, not 'networkidle'. On JDK21
+      // (uat-aph-mpos.fasspay.net) antivirus web scanning keeps a long-poll open, so the page never goes idle.
+      const schemesLoaded = this.page
+        .waitForResponse((r) => r.url().includes('/company/getCardSchemeSelection'), { timeout: 10_000 })
+        .catch(() => {});
       await provider.selectOption(host.code);
-      await this.page.waitForLoadState('networkidle').catch(() => {});
+      await schemesLoaded;
       if (host.onlyTheseSchemes) {
         // filtered list: exactly this host's schemes must be offered
         await expect(schemeOptions).toHaveText(host.cardSchemes, { timeout: 5_000 });
@@ -314,7 +319,8 @@ export class AddCompanyFormPage extends BasePage {
       await this.submitButton.click();
       await answer;
     }, 'Submit sends the availability check to the server').toPass({ timeout: 60_000 });
-    await this.page.waitForLoadState('networkidle').catch(() => {});
+    // capped (16 Dec 2026): the answer above already arrived; on JDK21 the page never goes idle (antivirus long-poll)
+    await this.page.waitForLoadState('networkidle', { timeout: 3_000 }).catch(() => {});
     await this.page.waitForTimeout(1_000);
     await expect(this.confirmButton, 'Review step must NOT open').not.toBeInViewport();
   }

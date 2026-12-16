@@ -26,6 +26,7 @@ import { ReinstateFormPage } from '../pages/ReinstateFormPage';
 import { MobileAppSettingsPage } from '../pages/MobileAppSettingsPage';
 import { cssMarks, failureCardShot } from '../utils/screenMarks';
 import { sheetCases } from '../utils/sheetExpected';
+import * as nodeFs from 'node:fs';
 import { explainMessages, failureParts } from '../utils/explainFailure';
 import { finalScreenshotOnly } from '../utils/testCase';
 
@@ -152,12 +153,22 @@ export const test = base.extend<SharedPages & AutoFixtures>({
       const automationId = testInfo.annotations.find((a) => a.type === 'id')?.description ?? '';
       const sheet = automationId ? sheetCases(automationId) : [];
       const where = () => { try { return new URL(page.url()).pathname; } catch { return ''; } };
+      // Derrick 15 Dec 2026 (merged 16 Dec): the last step screenshot before the failure (not an earlier failure card): shown first on the card
+      const lastShot = () => {
+        const a = [...testInfo.attachments].reverse()
+          .find((x) => /^image\//.test(x.contentType) && x.name.startsWith('screen') && !x.name.startsWith('screen: FAILED'));
+        if (!a) return undefined;
+        try {
+          const body = a.body ?? (a.path ? nodeFs.readFileSync(a.path) : undefined);
+          return body ? { caption: a.name.replace(/^screen:\s*/, ''), body, contentType: a.contentType } : undefined;
+        } catch { return undefined; }
+      };
       const card = async (errors: typeof testInfo.errors, stopped: boolean) => {
         const lines = explainMessages(errors.map((e) => e.message ?? String(e.value ?? '')));
         const checks = (lines.length ? lines : ['see the report Notes']).map(failureParts);
         const body = await failureCardShot(page, {
           testTitle: `${testInfo.title}${stopped ? (testInfo.status === 'timedOut' ? ' (timed out here)' : ' (test stopped here)') : ''}`,
-          automationId, where: where(), checks, sheet
+          automationId, where: where(), checks, sheet, before: lastShot()
         });
         if (body) await testInfo.attach(`screen: FAILED - ${(lines[0] ?? '').slice(0, 80)}`, { body, contentType: 'image/jpeg' }).catch(() => {});
       };

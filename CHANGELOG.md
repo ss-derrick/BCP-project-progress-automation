@@ -33,6 +33,11 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-12-16 16:12: Merge Derrick fbf9534 + 088fea2: Test Summary boxes (Failed / Skipped / Blocked / Not run), failure card shows the last screen before the failure](#2026-12-16-1612-merge-derrick-fbf9534--088fea2-test-summary-boxes-failed--skipped--blocked--not-run-failure-card-shows-the-last-screen-before-the-failure)
+- [2026-12-16 15:08: Add a Company waits for the card scheme reply, not 'networkidle' (JDK21 antivirus long-poll)](#2026-12-16-1508-add-a-company-waits-for-the-card-scheme-reply-not-networkidle-jdk21-antivirus-long-poll)
+- [2026-12-15 16:05: TC-COMP-084 (CMP-113) accepts "{Business Name} (N/A)" in the Link Companies sub company list](#2026-12-15-1605-tc-comp-084-cmp-113-accepts-business-name-na-in-the-link-companies-sub-company-list)
+- [2026-12-15 14:49: TC-COMP-037 (CMP-094) follows the portal: Suspend Authoriser reasons Resigned / Others, default Resigned](#2026-12-15-1449-tc-comp-037-cmp-094-follows-the-portal-suspend-authoriser-reasons-resigned--others-default-resigned)
+- [2026-12-15 11:35: Read-only scan of 5 browser titles for TC-XCUT-003 (APH)](#2026-12-15-1135-read-only-scan-of-5-browser-titles-for-tc-xcut-003-aph)
 - [2026-12-14 11:49: Merge Derrick 29b2c5a: tests follow the portal (ADM-001 / 014, TRM-002 / 003), Terminals and Fasstap as report modules, other-portal tests left out](#2026-12-14-1149-merge-derrick-29b2c5a-tests-follow-the-portal-adm-001--014-trm-002--003-terminals-and-fasstap-as-report-modules-other-portal-tests-left-out)
 - [2026-12-14 11:36: Credit Settlement review: TC-CS-007 / 010 / 014 follow the portal, TC-CS-013 settles first, then downloads](#2026-12-14-1136-credit-settlement-review-tc-cs-007--010--014-follow-the-portal-tc-cs-013-settles-first-then-downloads)
 - [2026-12-14 11:07: TC-TRX-018 (Fassbayar TXN-007) checks the listing columns on a day that has sales](#2026-12-14-1107-tc-trx-018-fassbayar-txn-007-checks-the-listing-columns-on-a-day-that-has-sales)
@@ -228,6 +233,108 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-11-18 14:25: New module: Company Summary](#2026-11-18-1425-new-module-company-summary)
 
 ---
+
+### 2026-12-16 16:12: Merge Derrick fbf9534 + 088fea2: Test Summary boxes (Failed / Skipped / Blocked / Not run), failure card shows the last screen before the failure
+
+**Why:** the user asked to merge Derrick's 15 Dec pushes to `common/` (repo ss-derrick/BCP-project-progress-automation, commits fbf9534 and 088fea2). Reviewed against the structure rules first: shared code only, no portal branching.
+
+| File / folder | Change |
+|---|---|
+| `common/reporters/summaryReport.ts` | Changed: taken whole from 088fea2. "Not passed" = failed only (QA Lead 15 Dec); new boxes Skipped, Blocked (environment), Not run; pass rate = passed / (passed + failed); per-portal "Not run" list (test scripts with no result, and why); honours `SUMMARY_FOLDERS` (used by `run-all.js --parallel`) |
+| `common/utils/screenMarks.ts` | Changed: taken whole from fbf9534. Failure card shows "1. Last screen before the failure" first, then the screen when it was recorded |
+| `common/fixtures/base.ts` | Changed: adds `lastShot()` and passes it as `before` to the failure card. Kept TRYOUTII's direct `sheetExpected` import (Derrick's optional `require` is only for his repo, where that file is not committed) |
+| `common/pages/ReinstateFormPage.ts`, `common/tests/allCompanies/companyStatusForms.spec.ts` | Not taken: same TC-COMP-037 behaviour as our 15 Dec 14:49 entry, comments only differ |
+
+**Key code**
+```ts
+// summaryReport.ts: pass rate of what was checked
+const checked = s.passed + failedCount;
+// base.ts: the failure card gets the screen where the check was made
+automationId, where: where(), checks, sheet, before: lastShot()
+```
+
+**How to run / check**
+```powershell
+npm run report:summary   # rebuilds test_summary.html from the report folders (no portal access)
+```
+
+### 2026-12-16 15:08: Add a Company waits for the card scheme reply, not 'networkidle' (JDK21 antivirus long-poll)
+
+**Why:** on APH JDK21 (`uat-aph-mpos.fasspay.net:8090`) 30 of 32 Add a Company tests failed with "Service Provider X loads its card schemes / payment types". A read-only probe showed the portal loads the card schemes and payment types the same as JDK8, but the page never reaches `networkidle`: Kaspersky web scanning injects a long-poll to `kaspersky-labs.com` on the domain name (not on the JDK8 IP `10.0.1.30`). Each retry sat in the idle wait until the 60 s limit. The user picked the code fix over an antivirus exclusion.
+
+| File / folder | Change |
+|---|---|
+| `common/pages/AddCompanyFormPage.ts` | Changed: `selectHost()` waits for the `/company/getCardSchemeSelection` reply (max 10 s) instead of `networkidle`; `submitExpectingRejection()` caps its `networkidle` wait at 3 s |
+
+**Key code**
+```ts
+const schemesLoaded = this.page
+  .waitForResponse((r) => r.url().includes('/company/getCardSchemeSelection'), { timeout: 10_000 })
+  .catch(() => {});
+await provider.selectOption(host.code);
+await schemesLoaded;
+```
+
+**How to run / check** (JDK21; type the password yourself)
+```powershell
+$env:DEMO='false'; $env:ENV_NAME='UAT-APH'; $env:WORKBOOK_SYNC='false'; $env:BASE_URL='https://uat-aph-mpos.fasspay.net:8090'; $env:APP_USERNAME='cherlynn'; $env:APP_PASSWORD='<JDK21 password>'; $env:REPORT_DIR='execution-report-aph-jdk21-addcompany'; $env:RESULTS_DIR='test-results-aph-jdk21-addcompany'; npx playwright test common/tests/allCompanies/addCompany
+```
+
+### 2026-12-15 16:05: TC-COMP-084 (CMP-113) accepts "{Business Name} (N/A)" in the Link Companies sub company list
+
+**Why**: Kai Wen's review of the 14 Dec APH report (CMP-113): companies with no MID are listed as "{Business Name} (N/A)" (e.g. "APH HQ 261117143123 (N/A)"); that is accepted. The blank Submit ("Please select a merchant") and the special-character filter (0 matches) already passed.
+
+| File / folder | Change | What |
+|---|---|---|
+| `common/tests/allCompanies/parentLink.spec.ts` | Changed | TC-COMP-084: entry format accepts `(N/A)` as well as a 10-16 digit MID; the review step strips `(N/A)` too |
+
+**Key code**:
+```ts
+const bad = all.filter((o) => !/^.+ \((\d{10,16}|N\/A)\)$/.test(o)).slice(0, 5);
+```
+TC-COMP-085 (Unlink Companies) keeps its MID-only check for now.
+
+**How to run / check** (read only: Review > Back, never Confirm): APH passed 2026-12-15 16:05 MYT (TC-COMP-085 also matched the title filter and passed).
+```
+bash ~/Downloads/TRYOUTII-session-2026-12-08/rerun.sh UAT-APH cmp113-na TC-COMP-084
+```
+
+### 2026-12-15 14:49: TC-COMP-037 (CMP-094) follows the portal: Suspend Authoriser reasons Resigned / Others, default Resigned
+
+**Why**: Kai Wen's review of the 14 Dec APH report: keep the portal behaviour for CMP-094. Both portals offer Resigned / Others on Suspend Authoriser, with Resigned selected (APH 14 Dec, Fassbayar 11 Dec); the sheet expects "Others" only (OQ-APH-23), so the test failed.
+
+| File / folder | Change | What |
+|---|---|---|
+| `common/pages/ReinstateFormPage.ts` | Changed | `SUSPEND_REASONS['Suspend Authoriser']` = `['Resigned', 'Others']` (default = first) |
+| `common/tests/allCompanies/companyStatusForms.spec.ts` | Changed | TC-COMP-037 comment and step text only |
+
+**Key code**:
+```ts
+'Suspend Authoriser': ['Resigned', 'Others']   // verifyFields: options toEqual(reasons), default toBe(reasons[0])
+```
+Same for both portals, so nothing in `portals.config.ts`. TC-COMP-038 still submits with "Others".
+
+**How to run / check** (read only, nothing submitted): APH passed 2026-12-15 14:49 MYT.
+```
+bash ~/Downloads/TRYOUTII-session-2026-12-08/rerun.sh UAT-APH cmp094-portal TC-COMP-037
+```
+
+### 2026-12-15 11:35: Read-only scan of 5 browser titles for TC-XCUT-003 (APH)
+
+**Why**: Kai Wen checked the 5 screens TC-XCUT-003 fails on by hand and saw the Excel names. This scan reads, for each URL, the screen title on the page, the `<title>` in the HTML the server sent, and the browser title at load and 3 s later, to see which one the test compares. Test code not changed.
+
+| File / folder | Change | What |
+|---|---|---|
+| `explore/scan/xcut003Titles.scan.ts` | New | Opens the 5 URLs only (no clicks); writes `explore/scan/results/xcut003Titles-<env>.json` and screenshots |
+
+**Key code**: `htmlTitle` = `<title>` in the server's HTML; `heading` = `.barPaddTitle` on the page; `atLoad` / `later` = `page.title()`.
+
+**Result (UAT-APH, 15 Dec 11:3x)**: the heading on the page matches the Excel on all 5; the browser tab title (`<title>` sent by the server, unchanged later) is the old one: All Companies / Add a Company / All Companies / Add IPP Plan code & Term / All Readers.
+
+**How to run / check**:
+```
+$env:ENV_NAME='UAT-APH'; npx playwright test --config explore/scan/scan.config.ts xcut003Titles
+```
 
 ### 2026-12-14 11:49: Merge Derrick 29b2c5a: tests follow the portal (ADM-001 / 014, TRM-002 / 003), Terminals and Fasstap as report modules, other-portal tests left out
 

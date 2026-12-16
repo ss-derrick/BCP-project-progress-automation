@@ -32,7 +32,9 @@ export type StatusForm = ReinstateForm | SuspendForm;
 // Field Registry (both sheets): OPT_REASON_COMPANY_SUSPEND / OPT_REASON_USER_SUSPEND
 export const SUSPEND_REASONS: Record<SuspendForm, string[]> = {
   'Suspend Company Access': ['High Risk', 'Others'],
-  'Suspend Authoriser': ['Others']
+  // Kai Wen 15 Dec 2026 (CMP-094 review): follow the portal, not the sheet's "Others" only. Both portals offer
+  // Resigned / Others with Resigned selected (APH 14 Dec, Fassbayar 11 Dec runs).
+  'Suspend Authoriser': ['Resigned', 'Others']
 };
 const isSuspend = (form: StatusForm): form is SuspendForm => form.startsWith('Suspend');
 const FORM_URL: Record<StatusForm, RegExp> = {

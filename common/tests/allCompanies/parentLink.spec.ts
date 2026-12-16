@@ -369,9 +369,10 @@ test.describe('All Companies > Parent / child company link', { tag: '@parent-lin
     async ({ page }) => {
       await page.goto(`/company/linkCompanies?itemid=${REF!.masterItemId}`);
       await page.waitForLoadState('load');
-      await test.step('Sub company list: every entry "{Business Name} ({MID})", nothing selected', async () => {
+      await test.step('Sub company list: every entry "{Business Name} ({MID})" or "{Business Name} (N/A)", nothing selected', async () => {
         const all = await options(available(page));
-        const bad = all.filter((o) => !/^.+ \(\d{10,16}\)$/.test(o)).slice(0, 5);
+        // Kai Wen 15 Dec 2026 (CMP-113 review): a company with no MID is listed as "{Business Name} (N/A)": accepted
+        const bad = all.filter((o) => !/^.+ \((\d{10,16}|N\/A)\)$/.test(o)).slice(0, 5);
         await shot(page, `Sub company list: ${all.length} companies, ${bad.length ? `${bad.length}+ not "{Business Name} ({MID})"` : 'all "{Business Name} ({MID})"'}`, bad.length ? [`Not in the "{Business Name} ({MID})" form: ${bad.join(' | ')}`] : []);
         expect.soft(bad, 'entries "{Business Name} ({MID})"').toEqual([]);
         expect.soft(await options(selected(page)), 'nothing selected by default').toEqual([]);
@@ -393,9 +394,9 @@ test.describe('All Companies > Parent / child company link', { tag: '@parent-lin
         await pick(page, [first]);
         const s = await submitPicker(page);
         const review = (await main(page).locator('#selectMerchantPass').innerText().catch(() => '')).trim();
-        await shot(page, `Review: "${review}" (Back, not confirmed)`, s.review && review.includes(first.replace(/\s*\(\d+\)$/, '')) ? [] : [`The review should list ${first}`]);
+        await shot(page, `Review: "${review}" (Back, not confirmed)`, s.review && review.includes(first.replace(/\s*\((\d+|N\/A)\)$/, '')) ? [] : [`The review should list ${first}`]);
         expect.soft(s.review, 'review opens with one company').toBe(true);
-        expect.soft(review, 'review lists the selected company').toContain(first.replace(/\s*\(\d+\)$/, '').trim());
+        expect.soft(review, 'review lists the selected company').toContain(first.replace(/\s*\((\d+|N\/A)\)$/, '').trim());
         await main(page).locator('a[id="2"]').first().click().catch(() => {});
       });
     }
