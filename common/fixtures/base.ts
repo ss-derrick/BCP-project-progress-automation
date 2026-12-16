@@ -160,7 +160,7 @@ export const test = base.extend<SharedPages & AutoFixtures>({
       const automationId = testInfo.annotations.find((a) => a.type === 'id')?.description ?? '';
       const sheet = automationId ? sheetCases(automationId) : [];
       const where = () => { try { return new URL(page.url()).pathname; } catch { return ''; } };
-      // the last step screenshot before the failure (not an earlier failure card): shown first on the card
+      // Derrick 15 Dec 2026 (merged 16 Dec): the last step screenshot before the failure (not an earlier failure card): shown first on the card
       const lastShot = () => {
         const a = [...testInfo.attachments].reverse()
           .find((x) => /^image\//.test(x.contentType) && x.name.startsWith('screen') && !x.name.startsWith('screen: FAILED'));

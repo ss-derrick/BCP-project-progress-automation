@@ -1,0 +1,47 @@
+[
+  {
+    "url": "/company/parentCompanyListing",
+    "finalUrl": "/company/parentCompanyListing",
+    "heading": "All Parent Companies",
+    "htmlTitle": "All Companies&nbsp;|&nbsp;Soft Space",
+    "atLoad": "All Companies | Soft Space",
+    "later": "All Companies | Soft Space",
+    "titleTags": 1
+  },
+  {
+    "url": "/company/registerMasterMerchant",
+    "finalUrl": "/company/registerMasterMerchant",
+    "heading": "Add a Parent Company",
+    "htmlTitle": "Add a Company&nbsp;|&nbsp;Soft Space",
+    "atLoad": "Add a Company | Soft Space",
+    "later": "Add a Company | Soft Space",
+    "titleTags": 1
+  },
+  {
+    "url": "/company/registerParentCompanySearch",
+    "finalUrl": "/company/registerParentCompanySearch",
+    "heading": "Link Companies",
+    "htmlTitle": "All Companies&nbsp;|&nbsp;Soft Space",
+    "atLoad": "All Companies | Soft Space",
+    "later": "All Companies | Soft Space",
+    "titleTags": 1
+  },
+  {
+    "url": "/admin/getIppRegister",
+    "finalUrl": "/admin/getIppRegister",
+    "heading": "Add a Plan Code",
+    "htmlTitle": "Add IPP Plan code & Term&nbsp;|&nbsp;Soft Space",
+    "atLoad": "Add IPP Plan code & Term | Soft Space",
+    "later": "Add IPP Plan code & Term | Soft Space",
+    "titleTags": 1
+  },
+  {
+    "url": "/fasstap/list",
+    "finalUrl": "/fasstap/list",
+    "heading": "All Fasstap",
+    "htmlTitle": "All Readers&nbsp;|&nbsp;Soft Space",
+    "atLoad": "All Readers | Soft Space",
+    "later": "All Readers | Soft Space",
+    "titleTags": 1
+  }
+]

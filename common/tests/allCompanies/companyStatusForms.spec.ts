@@ -363,15 +363,14 @@ test.describe('All Companies > Status & authoriser (suspend / reinstate)', { tag
     async () => { humanAction('Merchant Portal login of a suspended / reinstated authoriser (Merchant Portal not in this framework yet)'); }
   );
 
-  // Baseline CMP-094 Tier S (Smoke), (S10 / Fassbayar S23), UI, read only. Reason follows the portal: Resigned (default)
-  // and Others (15 Dec 2026; the sheet / OQ-APH-23 say Others only)
+  // Baseline CMP-094 Tier S (Smoke), (S10 / Fassbayar S23), UI, read only. Follows the portal since 15 Dec: Resigned / Others, default Resigned.
   test(
     'Suspend Authoriser form shows the expected fields',
     testCase({ id: 'TC-COMP-037', module: MODULE, suite: ['smoke'], priority: 'Medium' }),
     async ({ loginPage, consolePage, companyDetailsPage: cd, reinstateFormPage: rf }) => {
       const c = editViewCompanyFor(ENV_NAME)!;
       await loginAs({ loginPage, consolePage });
-      await test.step(`Company Details of ${c.businessName} (${c.mid}) > Suspend Authoriser: Reason "Resigned" (default) / "Others", not submitted`, async () => {
+      await test.step(`Company Details of ${c.businessName} (${c.mid}) > Suspend Authoriser: Reason Resigned / Others (default Resigned, as the portal), not submitted`, async () => {
         await cd.openFor(c.mid);
         await checkSuspendForm(rf, 'Suspend Authoriser', c.mid);
       });
