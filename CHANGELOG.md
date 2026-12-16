@@ -33,6 +33,7 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-12-17 09:40: TC-COMP-089 (CMP-100, re-activated parent: payments succeed again) also an APH case, listed as human action](#2026-12-17-0940-tc-comp-089-cmp-100-re-activated-parent-payments-succeed-again-also-an-aph-case-listed-as-human-action)
 - [2026-12-16 16:12: Merge Derrick fbf9534 + 088fea2: Test Summary boxes (Failed / Skipped / Blocked / Not run), failure card shows the last screen before the failure](#2026-12-16-1612-merge-derrick-fbf9534--088fea2-test-summary-boxes-failed--skipped--blocked--not-run-failure-card-shows-the-last-screen-before-the-failure)
 - [2026-12-16 16:10: Script fixes from Hazirah's FassBayar failure cross-check (drop-down lists, Settle Credit link, logo step)](#2026-12-16-1610-script-fixes-from-hazirahs-fassbayar-failure-cross-check-drop-down-lists-settle-credit-link-logo-step)
 - [2026-12-16 15:08: Add a Company waits for the card scheme reply, not 'networkidle' (JDK21 antivirus long-poll)](#2026-12-16-1508-add-a-company-waits-for-the-card-scheme-reply-not-networkidle-jdk21-antivirus-long-poll)
@@ -281,6 +282,28 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-11-18: Structure built: one codebase, two portals](#2026-11-18-structure-built-one-codebase-two-portals)
 
 ---
+
+### 2026-12-17 09:40: TC-COMP-089 (CMP-100, re-activated parent: payments succeed again) also an APH case, listed as human action
+
+**Why**: Derrick: TC-APH-BP-CMP-100 is part of the APH test cases; it needs a payment device, so it is shown in every run as human action and never run; under the company module.
+
+| File / folder | Change | What |
+|---|---|---|
+| `common/tests/allCompanies/parentCompany.spec.ts` | Changed | TC-COMP-089 moved here (group renamed "Parent company - payments on a device (HAR)", module All Companies), shared: skipped with "Human action required" on every portal whose sheet links it; names the suspend test parent and its linked companies when known |
+| `common/tests/allCompanies/companyLogo.spec.ts` | Changed | TC-COMP-089 removed (it was in the logo group) |
+| `common/testdata/sheetTests.ts` | Changed | UAT-APH list gains TC-COMP-089 |
+| `execution-report-uat-aph` | Changed | TC-COMP-089 merged in (skipped, Human Action table): 280 results |
+
+**Key code**:
+```ts
+test.skip(!linked.has('TC-COMP-089'), `Applicable for the other portal only: ...`);
+humanAction(`card sale and QR sale on a TD-19 device after the parent is re-activated; both must succeed ...`);
+```
+
+**How to run / check**:
+```
+$env:ENV_NAME='UAT-APH'; npx playwright test --grep "Re-activated parent company"
+```
 
 ### 2026-12-16 16:12: Merge Derrick fbf9534 + 088fea2: Test Summary boxes (Failed / Skipped / Blocked / Not run), failure card shows the last screen before the failure
 

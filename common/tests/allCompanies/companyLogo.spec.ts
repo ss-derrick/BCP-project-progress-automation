@@ -5,7 +5,7 @@ import { sheetTestsFor } from '../../testdata/sheetTests';
 import { loginAs } from '../../flows/loginFlow';
 import { logoCompaniesFor } from '../../testdata/knownCompanies';
 import { ENV_NAME, PORTAL_PROFILE } from '../../../portals.config';
-import { requireUatChanges, humanAction } from '../../utils/uatChanges';
+import { requireUatChanges } from '../../utils/uatChanges';
 import { markedScreenshot } from '../../utils/screenMarks';
 import * as fs from 'node:fs';
 import * as zlib from 'node:zlib';
@@ -281,13 +281,4 @@ test.describe('All Companies > Company Logo (Fassbayar)', () => {
     }
   );
 
-  // Baseline TC-FB-BP-CMP-100 (sheet: HAR, TD-09 linked company + TD-19 device)
-  test(
-    "Re-activated parent company: linked companies' payments succeed again",
-    testCase({ id: 'TC-COMP-089', module: MODULE, priority: 'Medium' }),
-    async () => {
-      inThisSheet('TC-COMP-089');
-      humanAction('card sale and QR sale on a company linked to a re-activated parent, on the TD-19 device (sheet: HAR)');
-    }
-  );
 });

@@ -832,7 +832,7 @@ async function checkStatusForm(rf: ReinstateFormPage, reg: Registry, screen: str
 // Baseline TC-APH-BP-CMP-084 / TC-FB-BP-CMP-084 (area 3.10 Parent company, sheet: HAR, TD-09 linked company + TD-19
 // device): card and QR sales on a company linked to a SUSPENDED parent must fail. The portal part (suspend the parent,
 // linked companies stay Active) is TC-COMP-513 (CMP-083); the sales need a payment device: listed, never run.
-test.describe('All Companies > Parent company - payments while suspended (HAR)', { tag: '@parent-company' }, () => {
+test.describe('All Companies > Parent company - payments on a device (HAR)', { tag: '@parent-company' }, () => {
   test(
     'Payments by a linked company fail while its parent is suspended',
     testCase({ id: 'TC-COMP-093', module: MODULE, priority: 'Medium' }),
@@ -844,6 +844,24 @@ test.describe('All Companies > Parent company - payments while suspended (HAR)',
         ? `suspend test parent "${data.suspendParent}" (TC-COMP-513 suspends and reinstates it), then sell on linked company ${data.linkCompanies.map((c) => `"${c}"`).join(' / ')}`
         : 'suspend a test parent with a linked company (no suspend parent recorded for this portal yet: knownCompanies.ts parentTestData)';
       humanAction(`card sale and QR sale on a TD-19 device while the parent is suspended; both must be unsuccessful (record the response). Data: ${where} (sheet: HAR)`);
+    }
+  );
+
+  // Baseline TC-APH-BP-CMP-100 / TC-FB-BP-CMP-100 (area 3.10 Parent company, sheet: HAR, TD-09 linked company + TD-19
+  // device): after the parent is REINSTATED, card and QR sales on its linked company succeed again. Needs a payment
+  // device: listed in every run, never run (Derrick 17 Dec 2026: part of the APH cases, shown as human action).
+  // Moved here from companyLogo.spec.ts (17 Dec 2026): a parent company case, not a logo case.
+  test(
+    "Re-activated parent company: linked companies' payments succeed again",
+    testCase({ id: 'TC-COMP-089', module: MODULE, priority: 'Medium' }),
+    async () => {
+      const linked = sheetTestsFor(ENV_NAME);
+      test.skip(!linked.has('TC-COMP-089'), `Applicable for the other portal only: TC-COMP-089 is not linked to a case of the ${PORTAL_PROFILE.name} sheet`);
+      const data = parentTestDataFor(ENV_NAME);
+      const where = data
+        ? `reinstate test parent "${data.suspendParent}" (TC-COMP-513 suspends and reinstates it), then sell on linked company ${data.linkCompanies.map((c) => `"${c}"`).join(' / ')}`
+        : 'reinstate a suspended test parent with a linked company (no suspend parent recorded for this portal yet: knownCompanies.ts parentTestData)';
+      humanAction(`card sale and QR sale on a TD-19 device after the parent is re-activated; both must succeed (record the response). Data: ${where} (sheet: HAR)`);
     }
   );
 });
