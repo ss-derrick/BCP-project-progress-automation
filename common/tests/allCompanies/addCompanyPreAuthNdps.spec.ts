@@ -35,13 +35,9 @@ async function shot(form: AddCompanyFormPage, caption: string, failures: string[
 
 // A chosen list left open after filling the MID row (the CVM setting list #cvmSettingMain0, 8 Dec 2026) covers the
 // boxes below it (Pre-auth Type radios, NDPS schemes): close every open list first
+// (16 Dec 2026: the form's own closeOpenLists, which also blurs the box and sends chosen:close)
 async function closeOpenLists(form: AddCompanyFormPage): Promise<void> {
-  for (let k = 0; k < 3 && await form.page.locator('#step1 .chosen-container.chosen-with-drop').count(); k++) {
-    await form.page.keyboard.press('Escape');
-    await form.page.locator('#step1 .chosen-container.chosen-with-drop input').first().press('Escape').catch(() => {});
-    await form.page.mouse.click(5, 5);
-    await form.page.waitForTimeout(300);
-  }
+  await form.closeOpenLists();
 }
 
 // Submit -> no form message -> Review & Confirm; returns the review text

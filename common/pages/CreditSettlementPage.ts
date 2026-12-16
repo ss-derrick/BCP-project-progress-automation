@@ -140,6 +140,12 @@ export class CreditSettlementPage extends BasePage {
   // (#submitForm -> doSettle): it SETTLES the batch at once, so only submitSettle() presses it, and only with
   // ADM_ALLOW_UAT_CHANGES=true.
   readonly settleCredit = this.page.locator('#rightMainContent').getByText('Settle Credit', { exact: true });
+  // The REAL link (16 Dec 2026, Hazirah's cross-check of TC-CS-010): the page also holds a pop-up titled "Settle
+  // Credit" that is not a link; getByText could pick that one (href ""). Read the href from the <a> itself, labelled
+  // exactly "Settle Credit": an Unsuccessful batch has "Settle Again" (same settleCredit?itemid= page, a retry; scan
+  // explore/scan/settleCreditLinks.scan.ts, 16 Dec 2026), which is not "Settle Credit".
+  readonly settleCreditLink = this.page.locator('#rightMainContent a[href*="settleCredit"]:visible').filter({ hasText: /^\s*Settle Credit\s*$/ });
+  readonly settleAgainLink = this.page.locator('#rightMainContent a[href*="settleCredit"]:visible').filter({ hasText: /^\s*Settle Again\s*$/ });
 
   // Every date, filtered on one status -> View Details of its first batch. null = no batch with that status.
   async openFirstBatchWithStatus(status: string): Promise<SettlementRow | null> {
@@ -152,8 +158,23 @@ export class CreditSettlementPage extends BasePage {
     return row;
   }
 
+  // Every date, filtered on one status -> the first of its batches (up to `max`) whose Batch Details OFFER Settle
+  // Credit; null = none does. Not every Pending batch offers it (Kai Wen 14 Dec 2026; Fassbayar 000059, 16 Dec).
+  async openFirstBatchOfferingSettle(status: string, max = 5): Promise<SettlementRow | null> {
+    for (let i = 0; i < max; i++) {
+      await this.open();
+      await this.searchAllDates();
+      await this.filter({ status });
+      const rows = await this.readRows();
+      if (i >= rows.length) return null;
+      await this.openDetails(i);
+      if (await this.settleCreditHref()) return rows[i];
+    }
+    return null;
+  }
+
   async settleCreditHref(): Promise<string> {
-    return (await this.settleCredit.count()) ? (await this.settleCredit.first().getAttribute('href')) ?? '' : '';
+    return (await this.settleCreditLink.count()) ? (await this.settleCreditLink.first().getAttribute('href')) ?? '' : '';
   }
 
   // The Settle Credit page (Review & Confirm), opened from the batch's link. Read only: Submit is not pressed here.

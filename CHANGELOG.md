@@ -33,6 +33,7 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-12-16 16:10: Script fixes from Hazirah's FassBayar failure cross-check (drop-down lists, Settle Credit link, logo step)](#2026-12-16-1610-script-fixes-from-hazirahs-fassbayar-failure-cross-check-drop-down-lists-settle-credit-link-logo-step)
 - [2026-12-15 16:20: Test Summary page (summaryReport.ts) pushed to the repo](#2026-12-15-1620-test-summary-page-summaryreportts-pushed-to-the-repo)
 - [2026-12-15 16:00: Test Summary: "Excluded" renamed "Not run"](#2026-12-15-1600-test-summary-excluded-renamed-not-run)
 - [2026-12-15 15:55: Test Summary: "Not passed" = Failed only; Blocked has its own box; pass rate of passed + failed](#2026-12-15-1555-test-summary-not-passed--failed-only-blocked-has-its-own-box-pass-rate-of-passed--failed)
@@ -275,6 +276,35 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-11-18: Structure built: one codebase, two portals](#2026-11-18-structure-built-one-codebase-two-portals)
 
 ---
+
+### 2026-12-16 16:10: Script fixes from Hazirah's FassBayar failure cross-check (drop-down lists, Settle Credit link, logo step)
+
+**Why**: Hazirah (developer) cross-checked the 65 FassBayar failures of 16 Dec ("UAT Fassbayar Test Failure Cross-Check"); she fixes the real defects, Derrick looks into the rest. Her "Test script" group (9 tests) checked and fixed; environment items checked.
+
+| File / folder | Change | What |
+|---|---|---|
+| `common/pages/AddCompanyFormPage.ts` | Changed | new `closeOpenLists()`: a list counts as open when a list item is really on top on the screen (a list showed WITHOUT the `chosen-with-drop` class, so the old check never fired); always closes once (click on the header corner, blur, `chosen:close`, Escape). Called after each card scheme and before each extra MID row. TC-COMP-009 / 014 / 501 / 508 / 509 / 091 / 092 |
+| `common/tests/allCompanies/addCompanyPreAuthNdps.spec.ts` | Changed | its own close helper now uses the form's `closeOpenLists()` |
+| `common/tests/allCompanies/companyLogo.spec.ts` | Changed | `inView` also requires the element inside every clipping box: the Review pane of the sliding steps counted as "in view" while the page stayed on the Company step (TC-COMP-087; the portal was right) |
+| `common/pages/CreditSettlementPage.ts` | Changed | `settleCreditLink`: the visible `<a>` labelled exactly "Settle Credit" (not the pop-up title); `settleAgainLink` ("Settle Again" on Unsuccessful batches, a retry); `openFirstBatchOfferingSettle()`: first Pending batch that offers it (000059 does not) |
+| `common/tests/manageCreditSettlements/settlementActions.spec.ts` | Changed | step 1 uses a Pending batch that offers Settle Credit; "Settle Again" recorded in the findings, not failed (TC-CS-010) |
+| `explore/scan/settleCreditLinks.scan.ts`, `explore/scan/midSettings.scan.ts` | New | read-only checks: Settle Credit links per batch status; a MID's settings (TC-TRM-030: MID 261210121533133 = TPA, CashOut, PreAuth, no Retail, no QR) |
+
+Re-runs on FassBayar UAT (separate folder, report not replaced, no sync): COMP-009, 014, 501, 508, 509, 091, 092, 087, 077 pass; CS-010 skipped (human action: step 2 settles a batch named in .env), steps 1 and 3 pass.
+
+**Key code**:
+```ts
+const shown = () => this.page.locator('#step1 .chosen-container li.active-result').evaluateAll((items) => items.filter((li) => {
+  const r = li.getBoundingClientRect(); const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+  return !!top && (top === li || li.contains(top));
+}).length);
+```
+
+**How to run / check**:
+```
+$env:ENV_NAME='UAT-FASSBAYAR'; npx playwright test common/tests/allCompanies/addCompany.spec.ts common/tests/allCompanies/addCompanyPreAuthNdps.spec.ts
+$env:ENV_NAME='UAT-FASSBAYAR'; $env:SCAN_MID='261210121533133'; npx playwright test --config explore/scan/scan.config.ts midSettings
+```
 
 ### 2026-12-15 16:20: Test Summary page (summaryReport.ts) pushed to the repo
 

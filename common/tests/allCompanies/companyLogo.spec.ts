@@ -52,8 +52,20 @@ async function shot(page: Page, caption: string, failures: string[] = []): Promi
 }
 const text = (page: Page) => page.locator('#rightMainContent').innerText().then((t) => t.replace(/\s+/g, ' ').trim());
 // The step whose buttons are in view (the form is a slider: off-screen steps stay in the DOM)
+// In view = inside the window AND inside every clipping box around it: the steps are panes of one sliding strip, and
+// the next pane can sit inside the window while its clipping box hides it (16 Dec 2026, TC-COMP-087: the Review
+// pane's Submit counted as "in view" while the page still showed the Company step)
 const inView = (page: Page, selector: string) => page.locator(selector).first().evaluate((el) => {
-  const r = el.getBoundingClientRect(); return r.width > 0 && r.left >= 0 && r.right <= window.innerWidth + 1;
+  const r = el.getBoundingClientRect();
+  if (!(r.width > 0 && r.left >= 0 && r.right <= window.innerWidth + 1)) return false;
+  for (let p = el.parentElement; p; p = p.parentElement) {
+    const o = getComputedStyle(p).overflowX;
+    if (o === 'hidden' || o === 'clip' || o === 'auto' || o === 'scroll') {
+      const c = p.getBoundingClientRect();
+      if (r.left < c.left - 1 || r.right > c.right + 1) return false;
+    }
+  }
+  return true;
 }).catch(() => false);
 const merchantError = (page: Page) => page.locator('#selectMerchantError').innerText().then((t) => t.trim()).catch(() => '');
 const uploadedFile = (page: Page) => page.locator('#uploadedLogoFile').inputValue().catch(() => '');
