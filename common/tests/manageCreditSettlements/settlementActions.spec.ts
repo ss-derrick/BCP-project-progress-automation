@@ -41,7 +41,8 @@ test.describe('Manage Credit Settlements > Settle Credit / Schedule', { tag: '@s
           if (!row) { notRun.push(`no ${status} batch`); continue; }
           const offered = !!(await cs.settleCreditHref());
           await cs.captureScreen(`${status} batch ${row.batchNo} (TID ${row.tid}): Settle Credit ${offered ? 'shown' : 'not shown'}`);
-          findings.push(`${status} ${row.batchNo}/${row.tid}: Settle Credit ${offered ? 'shown' : 'not shown'}`);
+          const again = await cs.settleAgainLink.count();   // Unsuccessful batches: "Settle Again" (a retry), recorded only
+          findings.push(`${status} ${row.batchNo}/${row.tid}: Settle Credit ${offered ? 'shown' : 'not shown'}${again ? ', "Settle Again" shown' : ''}`);
           // Kai Wen 14 Dec 2026: follow the portal - a Pending batch without Settle Credit is recorded, not failed (not every
           // Pending batch offers it: APH 000211, Fassbayar 299 on 11 Dec). Settle Credit on another status still fails.
           if (offered && status !== 'Pending') bad.push(`${status} batch ${row.batchNo}: Settle Credit shown`);
@@ -51,8 +52,9 @@ test.describe('Manage Credit Settlements > Settle Credit / Schedule', { tag: '@s
       });
 
       await test.step('1. Pending batch -> Batch Details -> Settle Credit: Review & Confirm (Field Registry SCR-STL-S06)', async () => {
-        const row = await cs.openFirstBatchWithStatus('Pending');
-        if (!row) return;
+        // a Pending batch that offers Settle Credit (not every one does: Kai Wen 14 Dec 2026; 16 Dec: 000059 did not)
+        const row = await cs.openFirstBatchOfferingSettle('Pending');
+        if (!row) { notRun.push('step 1: no Pending batch offers Settle Credit'); return; }
         await cs.openSettleCreditReview();
         const reg = fieldRegistry('SCR-STL-S06');
         if (reg) {

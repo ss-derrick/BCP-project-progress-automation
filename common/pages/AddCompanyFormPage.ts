@@ -251,9 +251,37 @@ export class AddCompanyFormPage extends BasePage {
     await expect(selected, `Card scheme "${scheme}" selected in MID row ${n}`).toHaveCount(1);
     // A retry can leave the list open, and an open list covers the next MID row's boxes ("HLB VISA ... intercepts
     // pointer events" on mid1, Fassbayar full run 7 Dec 2026: TC-COMP-009 / 014 / 501 / 508 / 509). Close it.
-    const dropdown = row.locator('.chosen-container.chosen-with-drop');
-    if (await dropdown.count()) await search.press('Escape');
-    await expect(dropdown, `Card scheme list of MID row ${n} closed`).toHaveCount(0, { timeout: 5_000 });
+    await this.closeOpenLists();
+  }
+
+  // Close every open chosen list on the form (card scheme, CVM setting, ...). An open list covers the boxes below it
+  // (next MID row, Pre Auth radios, NDPS Wallet): Fassbayar run 16 Dec 2026, TC-COMP-009 / 014 / 501 / 508 / 509 /
+  // 091 / 092 (Hazirah's cross-check). Escape alone did not hold, and a list can show WITHOUT chosen's
+  // "chosen-with-drop" class while its search box keeps the focus (re-run 16 Dec, list of #cvmSettingMain0). So:
+  // "open" = a result list really on the screen; the close (click on the page header corner, focus taken away,
+  // chosen's own "chosen:close", Escape) is always done once, then again while a list still shows.
+  async closeOpenLists(): Promise<void> {
+    // shown = a list item is really the top thing on the screen at its own spot (a closed chosen list is only clipped
+    // away and keeps its size, so size / position alone are not enough)
+    const shown = () => this.page.locator('#step1 .chosen-container li.active-result').evaluateAll((items) => items.filter((li) => {
+      const r = li.getBoundingClientRect();
+      if (!(r.width > 0 && r.height > 0)) return false;
+      const x = r.left + r.width / 2, y = r.top + r.height / 2;
+      if (x < 0 || y < 0 || x > window.innerWidth || y > window.innerHeight) return false;
+      const top = document.elementFromPoint(x, y);
+      return !!top && (top === li || li.contains(top));
+    }).length);
+    for (let k = 0; k < 3 && (k === 0 || await shown()); k++) {
+      await this.page.mouse.click(5, 5);   // top-left corner of the page header: no field, link or button there
+      await this.page.evaluate(() => {
+        (document.activeElement as HTMLElement | null)?.blur();
+        const $ = (window as unknown as { jQuery?: (s: string) => { trigger: (e: string) => void } }).jQuery;
+        $?.('#step1 select').trigger('chosen:close');
+      });
+      await this.page.keyboard.press('Escape');
+      await this.page.waitForTimeout(300);
+    }
+    await expect.poll(shown, { message: 'every drop-down list on the form closed', timeout: 5_000 }).toBe(0);
   }
 
   // Fill everything for one host company (step 1)
@@ -460,10 +488,12 @@ export class AddCompanyFormPage extends BasePage {
   async fillExtraMids(data: NewHostCompany, firstRow = 1): Promise<void> {
     for (const [i, extra] of (data.extraMids ?? []).entries()) {
       const n = i + firstRow, row = this.midRow(n);
+      await this.closeOpenLists();   // a list of the row above can cover this row (16 Dec 2026)
       if (!(await row.count())) {
         await this.scrollToElement(this.addAnotherMidLink);
         await this.addAnotherMidLink.click();
         await expect(row, `"Add another MID" adds MID row ${n + 1}`).toBeAttached();
+        await this.closeOpenLists();
       }
       const host = extra.host ?? data.host;   // a row may use another host than MID 1 (CMP-101)
       await this.typeInto(row.locator(`[name="mid${n}"]`), extra.mid, { pressTab: true });

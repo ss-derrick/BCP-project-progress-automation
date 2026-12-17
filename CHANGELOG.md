@@ -33,6 +33,8 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-12-17 09:02: Merge Derrick 3ca931d + f153369: TC-COMP-089 (CMP-100) also an APH human-action case, drop-down / Settle Credit / logo test fixes](#2026-12-17-0902-merge-derrick-3ca931d--f153369-tc-comp-089-cmp-100-also-an-aph-human-action-case-drop-down--settle-credit--logo-test-fixes)
+- [2026-12-16 17:10: Copied to the team monorepo softspace-my/qa-automation (branch + PR #4)](#2026-12-16-1710-copied-to-the-team-monorepo-softspace-myqa-automation-branch--pr-4)
 - [2026-12-16 16:12: Merge Derrick fbf9534 + 088fea2: Test Summary boxes (Failed / Skipped / Blocked / Not run), failure card shows the last screen before the failure](#2026-12-16-1612-merge-derrick-fbf9534--088fea2-test-summary-boxes-failed--skipped--blocked--not-run-failure-card-shows-the-last-screen-before-the-failure)
 - [2026-12-16 15:08: Add a Company waits for the card scheme reply, not 'networkidle' (JDK21 antivirus long-poll)](#2026-12-16-1508-add-a-company-waits-for-the-card-scheme-reply-not-networkidle-jdk21-antivirus-long-poll)
 - [2026-12-15 16:05: TC-COMP-084 (CMP-113) accepts "{Business Name} (N/A)" in the Link Companies sub company list](#2026-12-15-1605-tc-comp-084-cmp-113-accepts-business-name-na-in-the-link-companies-sub-company-list)
@@ -233,6 +235,57 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-11-18 14:25: New module: Company Summary](#2026-11-18-1425-new-module-company-summary)
 
 ---
+
+### 2026-12-17 09:02: Merge Derrick 3ca931d + f153369: TC-COMP-089 (CMP-100) also an APH human-action case, drop-down / Settle Credit / logo test fixes
+
+**Why:** the user asked to merge Derrick's latest GitHub `main` (f153369, 17 Dec; with 3ca931d and his merge 40c8440 of our f5fc4e6) for the N/A case changes, keeping our structure.
+
+| File / folder | Change |
+|---|---|
+| `common/tests/allCompanies/parentCompany.spec.ts` | Changed (f153369): TC-COMP-089 "Re-activated parent company: linked companies' payments succeed again" moved here (group "payments on a device (HAR)"); human action on both portals, never run |
+| `common/tests/allCompanies/companyLogo.spec.ts` | Changed: TC-COMP-089 removed from here (f153369); "in view" respects the sliding step panes, TC-COMP-087 (3ca931d) |
+| `common/testdata/sheetTests.ts` | Changed (f153369): APH sheet list gains TC-COMP-089 |
+| `report-notes/uat-aph/sheet_links.json` | Changed (ours, local only): TC-COMP-089 -> TC-APH-BP-CMP-100, row 102 (checked in the synced workbook; its Automation ID cell is still empty) |
+| `common/pages/AddCompanyFormPage.ts`, `common/tests/allCompanies/addCompanyPreAuthNdps.spec.ts` | Changed (3ca931d): `closeOpenLists()` closes every open drop-down before the next MID row / Pre Auth / NDPS fields (TC-COMP-009 / 014 / 501 / 508 / 509 / 091 / 092) |
+| `common/pages/CreditSettlementPage.ts`, `common/tests/manageCreditSettlements/settlementActions.spec.ts` | Changed (3ca931d): TC-CS-010 reads the real "Settle Credit" link (not the pop-up of the same name; our 16 Dec P1 failure "href empty"), records "Settle Again", picks a Pending batch that offers Settle Credit |
+| `explore/scan/midSettings.scan.ts`, `parentChildren.scan.ts`, `settleCreditLinks.scan.ts` | New (3ca931d): read-only scans |
+
+Left out as before: his removal of the report / workbook-sync files (`common/reporters/executionReport.ts`, `tools/`, `scripts/workbook-sync.js`, `package-reports.js`, `sheet_links.json`, `sheetExpected.ts`, `docs/workbook-sync.md`) and the matching workarounds in `.gitignore`, `.env.example`, `README.md`, `package.json` (`workbook:excel-login`), `playwright.config.ts`, `base.ts`, `fieldRegistry.ts`, `receiptRegistry.ts`; his `reports/` folder and CHANGELOG; `ReinstateFormPage.ts` (comment only). Structure check: clean (only drift #1), `tsc` clean, TC-COMP-089 listed once on each portal (APH 320 / Fassbayar 322 tests).
+
+**Key code**
+```ts
+// parentCompany.spec.ts
+test.skip(!linked.has('TC-COMP-089'), `Applicable for the other portal only ...`);
+humanAction(`card sale and QR sale on a TD-19 device after the parent is re-activated ...`);
+```
+
+**How to run / check**
+```powershell
+$env:ENV_NAME='UAT-APH'; npx playwright test --list --reporter=list -g "Re-activated parent"
+```
+
+### 2026-12-16 17:10: Copied to the team monorepo softspace-my/qa-automation (branch + PR #4)
+
+**Why:** the user asked to put the TRYOUTII code into the team monorepo under `domains/mpos/shared/portal/system_portal`, without changing our structure.
+
+| File / folder | Change |
+|---|---|
+| (this repo) | Nothing changed. Commit `f5fc4e6` copied as a fresh copy (no history) |
+| monorepo `domains/mpos/shared/portal/system_portal/aph_fassbayar/` | New: 252 files, byte-identical to `f5fc4e6` (same `common/` / `aph/` / `fassbayar/` structure). Left out: `.github/`, `explore/scan/results/`, git-ignored files |
+| monorepo `README.md`, `docs/migration-notes.md` | Changed: components row, run steps, migration entry |
+
+Branch `mpos/system-portal-aph-fassbayar` (commit `9753e10`), PR https://github.com/softspace-my/qa-automation/pull/4 to `main` (not merged; review by the manager). Baiduri `system_portal` files untouched.
+
+**Key code**
+```powershell
+git archive f5fc4e6 -- . ':!.github' ':!explore/scan/results' | tar -x -C <monorepo>/domains/mpos/shared/portal/system_portal/aph_fassbayar
+```
+
+**How to run / check**
+```powershell
+cd domains/mpos/shared/portal/system_portal/aph_fassbayar   # in the monorepo
+npm ci; npx playwright test
+```
 
 ### 2026-12-16 16:12: Merge Derrick fbf9534 + 088fea2: Test Summary boxes (Failed / Skipped / Blocked / Not run), failure card shows the last screen before the failure
 
