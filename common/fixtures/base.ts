@@ -65,6 +65,7 @@ type SharedPages = {
 };
 
 type AutoFixtures = {
+  skipListedTests: void;
   detectBlockedEnvironment: void;
   screenEveryPage: void;
   finalScreen: void;
@@ -72,6 +73,19 @@ type AutoFixtures = {
 };
 
 export const test = base.extend<SharedPages & AutoFixtures>({
+  // Leave chosen tests out of ONE run by their test ID (Derrick 17 Dec 2026: the session-timeout tests TC-AUTH-010 /
+  // 011 wait 15+ minutes each):  $env:SKIP_TESTS='TC-AUTH-010,TC-AUTH-011'. The test is skipped before it starts
+  // (no browser needed) and the report says why. Clear it for a full run: Remove-Item Env:SKIP_TESTS
+  skipListedTests: [
+    async ({}, use, testInfo) => {
+      const skip = (process.env.SKIP_TESTS ?? '').split(/[\s,;]+/).map((s) => s.trim().toUpperCase()).filter(Boolean);
+      const id = testInfo.annotations.find((a) => a.type === 'id')?.description ?? '';
+      if (id && skip.includes(id.toUpperCase())) testInfo.skip(true, `Not run this time: left out of this run with SKIP_TESTS (${id})`);
+      await use();
+    },
+    { auto: true }
+  ],
+
 
   loginPage: async ({ page }, use) => { await use(new LoginPage(page)); },
   consolePage: async ({ page }, use) => { await use(new ConsolePage(page)); },

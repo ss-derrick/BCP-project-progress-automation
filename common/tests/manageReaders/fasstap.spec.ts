@@ -231,7 +231,8 @@ test.describe('Manage Readers > Fasstap (FassBayar sheet FTP)', () => {
 
   // Baseline TC-FB-BP-FTP-006 (Tier R, Negative, FR-FTP-S01-001..004): each search / filter field - hint, maxlength and
   // default vs the Field Registry; Max Length + 1 (the registry gives none: 256 characters), then ' " < > and %; the Status
-  // options; no date fields on this screen. No error page, no extra rows; % is a wildcard (SR-06).
+  // options; no date fields on this screen. No error page, no extra rows; % and _ are plain text, not wildcards (search
+  // standard 17 Dec 2026, developers' cross-check: "No record found" unless a value contains them).
   test(
     'Fasstap Summary: search and filter field validation',
     testCase({ id: 'TC-FTP-006', module: MODULE, priority: 'Medium' }),
@@ -260,14 +261,17 @@ test.describe('Manage Readers > Fasstap (FassBayar sheet FTP)', () => {
           ['256 characters (Max Length + 1: the registry gives none)', 'A'.repeat(256), 'none'],
           ["' (quote)", "'", 'none'], ['" (double quote)', '"', 'none'], ['< ', '<', 'none'], ['>', '>', 'none'],
           ['<script>alert(1)</script>', '<script>alert(1)</script>', 'none'],
-          ['% (wildcard, SR-06)', '%', 'all']
+          ['% (plain text, SR-06)', '%', 'none'], ['_ (plain text, SR-06)', '_', 'none']
         ];
         for (const [what, q, expect2] of runs) {
           await test.step(`${b.label}: ${what} > Search - ${expect2 === 'all' ? `every record (${all})` : 'plain text: no error page, no extra rows'}`, async () => {
             await b.go(q);
             const r = await ft.result();
             const kept = await b.box().inputValue().catch(() => '');
-            const ok = expect2 === 'all' ? !r.error && r.total === all : !r.error && (r.noRecord || r.total === 0);
+            // plain text (Hazirah's rule): no rows, or only rows that really contain the text
+            const texts = !r.error && !r.noRecord && r.total > 0 ? await ft.rows.allInnerTexts() : [];
+            const contain = texts.length > 0 && texts.every((x) => x.toLowerCase().includes(q.toLowerCase()));
+            const ok = expect2 === 'all' ? !r.error && r.total === all : !r.error && (r.noRecord || r.total === 0 || contain);
             await check(page, ok, `${b.label} = ${what}: ${r.error ? 'ERROR PAGE' : r.noRecord ? 'No record found' : `${r.total} records`}${q.length > 50 ? `; box kept ${kept.length} characters` : ''}`,
               expect2 === 'all' ? `% should list every record (${all}); portal: ${r.error ? 'error page' : r.noRecord ? 'No record found' : `${r.total} records`}${!r.error && r.total < all ? ` - ${all - r.total} record(s) not listed (e.g. devices whose ${b.field === 'uuid' ? 'Device UUID' : 'value'} is empty, shown "-")` : ''}` : `"${q.slice(0, 40)}" should be plain text (no error page, "No record found"); portal: ${r.error ? 'error page' : `${r.total} records`}`);
           });

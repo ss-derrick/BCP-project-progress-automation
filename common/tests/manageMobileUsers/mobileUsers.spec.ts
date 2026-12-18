@@ -21,6 +21,9 @@ import { digits } from '../../utils/random';
 
 const MODULE = 'Manage Mobile Users';
 const MU = PORTAL_PROFILE.mobileUsers;
+// Contact No. rule (Kai Wen 18 Dec 2026): 7 digits or more are accepted (the box stops at 8), as the portal does; fewer
+// digits are judged by this portal's own regex_contact_body (APH 7-8: 6 rejected; Fassbayar 0-12: 6 accepted)
+const SIX_DIGITS_OK = PORTAL_PROFILE.form.contactBody.test('123456');
 const IS_APH = MU.failover;                     // APH has the AEON BCP failover tables
 const OTHER = IS_APH ? 'Fassbayar' : 'APH';
 const PREFIX = 'qamu';
@@ -410,8 +413,10 @@ test.describe('Manage Mobile Users @mobile-users', () => {
         expect.soft((await mu.valueOf('name')).length, 'Name 21st character not taken').toBe(20);
         expect.soft((await run('Name with digits', { name: 'Ab1de Abc' })).nameError, 'Name with digits').toBe('Please enter valid Name');
       });
-      await test.step('Contact No. 7 digits rejected (8 digits: QA Lead); invalid email rejected', async () => {
-        expect.soft((await run('Contact 7 digits', { body: digits(7) })).contactError, 'contact 7 digits rejected').toBe('Please enter valid Contact');
+      await test.step(`Contact No. 7 digits accepted (7 or more digits); 6 digits ${SIX_DIGITS_OK ? 'accepted' : 'rejected'}; invalid email rejected`, async () => {
+        expect.soft((await run('Contact 7 digits', { body: digits(7) })).contactError, 'contact 7 digits accepted').toBeUndefined();
+        expect.soft((await run('Contact 6 digits', { body: digits(6) })).contactError, `contact 6 digits ${SIX_DIGITS_OK ? 'accepted' : 'rejected'}`)
+          .toBe(SIX_DIGITS_OK ? undefined : 'Please enter valid Contact');
         expect.soft((await run('Email "x@"', { email: 'x@' })).emailError, 'invalid email').toBe('Please enter valid Email');
       });
       if (MU.counterNo) {
@@ -634,7 +639,7 @@ test.describe('Manage Mobile Users @mobile-users', () => {
   );
 
   test(
-    'Edit validation: name max 20, contact 8 digits, email',
+    'Edit validation: name max 20, contact 7 or more digits, email',
     testCase({ id: 'TC-MU-014', module: MODULE, priority: 'Medium' }),
     async ({ mobileUsersPage: mu }) => {
       // the form is only Submitted to Review & Confirm and left with Back / Cancel: nothing is saved
@@ -654,12 +659,14 @@ test.describe('Manage Mobile Users @mobile-users', () => {
         await mu.fillUser({ name: 'Abcdefghij Klmnopqrst' });
         expect.soft((await mu.valueOf('name')).length, 'Name 21st character not taken').toBe(20);
       });
-      await test.step('Contact No. 8 accepted; 9 cut to 8; 7 rejected (QA Lead: 8 digits)', async () => {
+      await test.step(`Contact No. 7 and 8 accepted (7 or more digits); 9 cut to 8; 6 ${SIX_DIGITS_OK ? 'accepted' : 'rejected'}`, async () => {
         expect.soft((await run('Contact 8 digits', { body: digits(8) })).contactError, 'contact 8 accepted').toBeUndefined();
         await openEdit();
         await mu.fillUser({ body: digits(9) });
         expect.soft((await mu.valueOf('contact_body')).length, 'contact 9th digit not taken').toBe(8);
-        expect.soft((await run('Contact 7 digits', { body: digits(7) })).contactError, 'contact 7 digits rejected').toBe('Please enter valid Contact');
+        expect.soft((await run('Contact 7 digits', { body: digits(7) })).contactError, 'contact 7 digits accepted').toBeUndefined();
+        expect.soft((await run('Contact 6 digits', { body: digits(6) })).contactError, `contact 6 digits ${SIX_DIGITS_OK ? 'accepted' : 'rejected'}`)
+          .toBe(SIX_DIGITS_OK ? undefined : 'Please enter valid Contact');
       });
       await test.step('Invalid email rejected', async () => {
         expect.soft((await run('Email "x@"', { email: 'x@' })).emailError, 'invalid email').toBe('Please enter valid Email');

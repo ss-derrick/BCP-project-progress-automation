@@ -33,6 +33,12 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-12-18 11:18: Search cases CMP-118 / 120 / 121 / MU-031 follow the portal (empty search = "No record found"; Link Companies hidden on APH)](#2026-12-18-1118-search-cases-cmp-118--120--121--mu-031-follow-the-portal-empty-search--no-record-found-link-companies-hidden-on-aph)
+- [2026-12-18 10:45: Merge Derrick 2364ab5: SR-06 plain text also passes when every row contains the text (Hazirah's rule)](#2026-12-18-1045-merge-derrick-2364ab5-sr-06-plain-text-also-passes-when-every-row-contains-the-text-hazirahs-rule)
+- [2026-12-18 10:06: Merge Derrick d2244e9: Search Standard of 17 Dec (dev), name-part search, SKIP_TESTS; our blankShows change dropped](#2026-12-18-1006-merge-derrick-d2244e9-search-standard-of-17-dec-dev-name-part-search-skiptests-our-blankshows-change-dropped)
+- [2026-12-18 09:40: Mobile user Contact No. accepts 7 or more digits (TC-MU-007, TC-MU-014)](#2026-12-18-0940-mobile-user-contact-no-accepts-7-or-more-digits-tc-mu-007-tc-mu-014)
+- [2026-12-17 15:03: Every Search Standard SR-07 follows the portal: blank search shows "No record found. Please try again"](#2026-12-17-1503-every-search-standard-sr-07-follows-the-portal-blank-search-shows-no-record-found-please-try-again)
+- [2026-12-17 11:17: TC-ADM-031 SR-07 follows the portal: blank search shows "No record found. Please try again"](#2026-12-17-1117-tc-adm-031-sr-07-follows-the-portal-blank-search-shows-no-record-found-please-try-again)
 - [2026-12-17 09:02: Merge Derrick 3ca931d + f153369: TC-COMP-089 (CMP-100) also an APH human-action case, drop-down / Settle Credit / logo test fixes](#2026-12-17-0902-merge-derrick-3ca931d--f153369-tc-comp-089-cmp-100-also-an-aph-human-action-case-drop-down--settle-credit--logo-test-fixes)
 - [2026-12-16 17:10: Copied to the team monorepo softspace-my/qa-automation (branch + PR #4)](#2026-12-16-1710-copied-to-the-team-monorepo-softspace-myqa-automation-branch--pr-4)
 - [2026-12-16 16:12: Merge Derrick fbf9534 + 088fea2: Test Summary boxes (Failed / Skipped / Blocked / Not run), failure card shows the last screen before the failure](#2026-12-16-1612-merge-derrick-fbf9534--088fea2-test-summary-boxes-failed--skipped--blocked--not-run-failure-card-shows-the-last-screen-before-the-failure)
@@ -235,6 +241,154 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-11-18 14:25: New module: Company Summary](#2026-11-18-1425-new-module-company-summary)
 
 ---
+
+### 2026-12-18 11:18: Search cases CMP-118 / 120 / 121 / MU-031 follow the portal (empty search = "No record found"; Link Companies hidden on APH)
+
+**Why:** the user reviewed the 4 failed search cases of the 10:55 run: CMP-118 (TC-COMP-094) and CMP-121 (TC-COMP-097) searched a single space (the middle character of "onn parent company"): an empty search, so "No record found. Please try again" is right and no record is expected. CMP-121 and MU-031 (TC-MU-031): a blank search answering "No record found" is expected (the portal sends the box's label, noted only). CMP-120 (TC-COMP-096): Link Companies is hidden on APH (not in the Quicklinks; a parent is never listed): skip.
+
+| File / folder | Change |
+|---|---|
+| `common/utils/searchStandardListing.ts` | SR-02 "n characters from the middle": a part that is only spaces expects "No record found" (empty search) instead of the record. New option `labelSentOk`: SR-07 passes on "No record found" even when the portal sends the box's label; the label is added as a finding |
+| `common/tests/allCompanies/searchStandard.spec.ts` | TC-COMP-097 passes `labelSentOk: true`; TC-COMP-096 skipped when `companyScreens.linkCompaniesHidden` |
+| `common/tests/manageMobileUsers/mobileUserSearch.spec.ts` | TC-MU-031 passes `labelSentOk: true` |
+| `portals.config.ts` | `CompanyScreenRules.linkCompaniesHidden`: APH `true`, Fassbayar `false` (unchanged behaviour there) |
+
+Rerun APH JDK8 11:15 (`execution-report-aph-search3`): TC-COMP-094 pass, TC-COMP-097 pass (finding: label sent), TC-COMP-096 skipped (hidden). TC-MU-031 first hit an APH outage (`ERR_CONNECTION_REFUSED` 11:17-11:30); dry run 11:31 (same folder): TC-COMP-094 pass, TC-COMP-096 skipped, TC-COMP-097 pass, TC-MU-031 pass (finding: label sent).
+
+**Key code**
+```ts
+if (!q.trim()) await expectNone('SR-02', `${attr}: ${n} character(s) from the middle = only spaces (an empty search: "No record found")`, q);
+ok: !blank.error && blank.noRecord && (opts.labelSentOk || !searchedText.trim()),
+test.skip(PORTAL_PROFILE.companyScreens.linkCompaniesHidden, `Not run: Link Companies is hidden on ${PORTAL_PROFILE.name} ...`);
+```
+
+**How to run / check** (read-only)
+```powershell
+$env:DEMO='false'; $env:ENV_NAME='UAT-APH'; $env:REPORT_DIR='execution-report-aph-search3'; $env:RESULTS_DIR='test-results-aph-search3'; $env:SUMMARY_FILE='test_summary_search3.html'; $env:WORKBOOK_SYNC='false'
+npx playwright test common/tests/allCompanies/searchStandard.spec.ts common/tests/manageMobileUsers/mobileUserSearch.spec.ts -g "Company Summary\): search|Company Link – company search|Switch Company \(search|Add a Mobile User – company search"
+```
+
+### 2026-12-18 10:45: Merge Derrick 2364ab5: SR-06 plain text also passes when every row contains the text (Hazirah's rule)
+
+**Why:** the user asked to merge Derrick's newest push (2364ab5, 18 Dec 10:40; the monorepo PR #2 link given is Cherlynn's 7 Dec reports PR, already merged, nothing from Derrick there).
+
+| File / folder | Change |
+|---|---|
+| `common/utils/searchStandard.ts`, `common/utils/searchStandardListing.ts` | SR-06 `%` `_` `*` `?` `[` pass on "No record found" OR when every result row really contains the text (e.g. `_` lists user IDs with an underscore); rows without it = searched as a wildcard |
+| `common/tests/allCompanies/searchStandard.spec.ts` | TC-COMP-096 reads only result rows with a Link drop-down (`tr:has(select)`), not the header |
+| `common/tests/manageCreditSettlements/settlementValidation.spec.ts` | TC-CS-020 gives each company row's text |
+| `common/tests/manageMobileUsers/terminalActions.spec.ts`, `common/tests/manageReaders/fasstap.spec.ts` | TC-TRM-037 / TC-FTP-006: same rule in the search and filter boxes |
+
+Derrick's CHANGELOG not taken. `tsc` clean; APH 320 / Fassbayar 322 tests; structure unchanged.
+
+**Key code**
+```ts
+const ok = !r.errorPage && (expected === 'record' ? r.hasRecord : none || contain);
+```
+
+**How to run / check** (read-only)
+```powershell
+$env:DEMO='false'; $env:ENV_NAME='UAT-APH'; $env:REPORT_DIR='execution-report-aph-search2'; $env:RESULTS_DIR='test-results-aph-search2'; $env:SUMMARY_FILE='test_summary_search2.html'; $env:WORKBOOK_SYNC='false'
+npx playwright test -g "search behaviour"
+```
+
+### 2026-12-18 10:06: Merge Derrick d2244e9: Search Standard of 17 Dec (dev), name-part search, SKIP_TESTS; our blankShows change dropped
+
+**Why:** the user asked to merge Derrick's latest GitHub `main` (d2244e9, 18 Dec). It overlaps our uncommitted SR-07 change of 17 Dec (entries 11:17 and 15:03); the user chose Derrick's rules (the developers' "Search standard (17 Dec 2026)") for both portals. Those two 17 Dec entries are superseded: their `blankShows` option and its 14 call sites were never committed and are now removed.
+
+| File / folder | Change |
+|---|---|
+| `common/utils/searchStandard.ts`, `common/utils/searchStandardListing.ts` | Taken whole from d2244e9: SR-06 `%` `_` `*` `?` `[` are plain text ("No record found"); SR-07 blank search = "No record found" and the box's label must not be sent as the search text; SR-02 also searches name parts (`nameParts`) |
+| `common/tests/manageMobileUsers/terminalActions.spec.ts`, `common/tests/manageReaders/fasstap.spec.ts` | Taken from d2244e9: TC-TRM-037 / TC-FTP-006 `%` and `_` in the search / filter boxes are plain text |
+| `common/fixtures/base.ts` | d2244e9 hunk only: `SKIP_TESTS` leaves chosen test IDs out of one run. Our direct `sheetExpected` import kept |
+| 9 search spec files (TC-ADM-031/032/033, TC-COMP-094..097, TC-MU-030/031, TC-RDR-017, TC-TRM-038, TC-FTP-007, TC-CS-019/020) | Back to the committed version (our uncommitted `blankShows` edits removed) |
+
+Kept: our TC-MU-007 / 014 contact change (18 Dec 09:40). Left out as before: Derrick's removal of the report / workbook-sync files and their workarounds, his `reports/` folder and CHANGELOG. Structure check clean (only drift #1), `tsc` clean, APH 320 / Fassbayar 322 tests.
+
+Note for APH (17 Dec evidence): a blank search sends the box's label as the search text (e.g. `/admin/search?search=User+ID`) and `%` is a wildcard (Audit Trail 176,405 records), so the APH search tests are expected to fail SR-06 / SR-07 until the developers' fix reaches APH. The 17 Dec report's "Passed after debug" remark on TC-ADM-031 was made under the old rule.
+
+**Key code**
+```ts
+await add({ rule: 'SR-07', what: 'blank search (click Search): "No record found"', ok: !blank.error && blank.noRecord && !searchedText.trim(), ... });
+$env:SKIP_TESTS='TC-AUTH-010,TC-AUTH-011'   # leave these out of one run
+```
+
+**How to run / check** (read-only: only searches)
+```powershell
+$env:DEMO='false'; $env:ENV_NAME='UAT-APH'; $env:REPORT_DIR='execution-report-aph-search'; $env:RESULTS_DIR='test-results-aph-search'; $env:SUMMARY_FILE='test_summary_search.html'; $env:WORKBOOK_SYNC='false'
+npx playwright test -g "search behaviour"
+```
+
+### 2026-12-18 09:40: Mobile user Contact No. accepts 7 or more digits (TC-MU-007, TC-MU-014)
+
+**Why:** the user asked for the phone number check to be "7 digits or more", not "exactly 8" (QA Lead 19 Nov). On APH the portal accepts 7 and 8 digits (regex_contact_body 7-8, box max 8); TC-MU-007 and TC-MU-014 failed on 17 Dec only because they expected 7 digits to be rejected. Same rule as the company tests (TC-COMP-022, TC-COMP-511).
+
+| File / folder | Change |
+|---|---|
+| `common/tests/manageMobileUsers/mobileUsers.spec.ts` | TC-MU-007 (Add a Mobile User) and TC-MU-014 (Edit): 7 digits accepted; 6 digits judged by the portal's own `form.contactBody` from `portals.config.ts` (APH: rejected; Fassbayar 0-12: accepted); 8 accepted and 9 cut to 8 unchanged. TC-MU-014 title now "contact 7 or more digits" |
+
+Excel rows TC-APH-BP-MU-007 (row 130) and MU-014 (row 136) still say 8 digits: to amend in the workbook.
+
+**Key code**
+```ts
+const SIX_DIGITS_OK = PORTAL_PROFILE.form.contactBody.test('123456');
+expect.soft((await run('Contact 7 digits', { body: digits(7) })).contactError, 'contact 7 digits accepted').toBeUndefined();
+```
+
+**How to run / check** (Submit to Review & Confirm only, then Back: nothing saved)
+```powershell
+$env:DEMO='false'; $env:ENV_NAME='UAT-APH'; $env:REPORT_DIR='execution-report-aph-contact'; $env:RESULTS_DIR='test-results-aph-contact'; $env:SUMMARY_FILE='test_summary_contact.html'; $env:WORKBOOK_SYNC='false'
+npx playwright test common/tests/manageMobileUsers/mobileUsers.spec.ts -g "Registration validation messages|Edit validation: name max 20"
+```
+
+### 2026-12-17 15:03: Every Search Standard SR-07 follows the portal: blank search shows "No record found. Please try again"
+
+**Why:** after the TC-ADM-031 fix (11:17) the user asked to change the same check on every module. On a blank search every Search Standard screen answers "No record found. Please try again" on both APH UATs (JDK8 17 Dec, JDK21 16 Dec runs: SR-07 failed with "expected every record" on all 11 other tests; screenshots show the message).
+
+| File / folder | Change |
+|---|---|
+| `common/tests/administrator/logs.spec.ts` | TC-ADM-032 Audit Trail: `blankShows` |
+| `common/tests/administrator/planCodes.spec.ts` | TC-ADM-033 All Plan Code: `blankShows` |
+| `common/tests/allCompanies/searchStandard.spec.ts` | TC-COMP-094 All Companies, 095 Parent Companies, 096 Link Companies, 097 Switch Company: `blankShows` |
+| `common/tests/manageMobileUsers/mobileUserSearch.spec.ts` | TC-MU-030 Mobile User Summary, TC-MU-031 Add a Mobile User company search: `blankShows` |
+| `common/tests/manageMobileUsers/terminalActions.spec.ts` | TC-TRM-038 All Terminals: `blankShows` |
+| `common/tests/manageReaders/readers.spec.ts` | TC-RDR-017 Reader Summary: `blankShows` |
+| `common/utils/searchStandard.ts` | Changed (added only): the same optional `blankShows` for `runSearchStandard()` (the second Search Standard helper) |
+| `common/tests/manageCreditSettlements/settlementValidation.spec.ts` | TC-CS-019 Batch No., TC-CS-020 Schedule Force Settlement company search: `blankShows` (both show the message; CS-020 failed only on SR-07) |
+| `common/tests/manageReaders/fasstap.spec.ts` | TC-FTP-007 FassTap (Fassbayar only, not seen on the portal yet): `blankShows`, same as the others |
+
+TC-TRX-016 (All Transactions) left as it is: its blank search answers "Archive data can only be viewed between 22:00 and 06:00", not this message. SR-01 .. SR-06 unchanged. Fassbayar not checked yet (its last run, 11 Dec, timed out at login).
+
+**Key code**
+```ts
+await report(page, l, await runStandard(page, l, record, [['User ID', record]], { defaultTotal, blankShows: 'No record found. Please try again' }));
+```
+
+**How to run / check** (read-only: only searches)
+```powershell
+$env:DEMO='false'; $env:ENV_NAME='UAT-APH'; $env:REPORT_DIR='execution-report-aph-search'; $env:RESULTS_DIR='test-results-aph-search'; $env:WORKBOOK_SYNC='false'
+npx playwright test -g "search behaviour"
+```
+
+### 2026-12-17 11:17: TC-ADM-031 SR-07 follows the portal: blank search shows "No record found. Please try again"
+
+**Why:** the user asked for TC-ADM-031's blank-search check to follow the portal. On All Users (Manage Bank Users) a blank search answers "No record found. Please try again" on both APH UATs (JDK8 17 Dec, JDK21 16 Dec), so SR-07 failed with "expected every record (138)".
+
+| File / folder | Change |
+|---|---|
+| `common/utils/searchStandardListing.ts` | Changed (added only): optional `blankShows` for `runStandard()`. Given = SR-07 expects that message on the screen; not given = every record, as before (the other 11 search tests are unchanged) |
+| `common/tests/administrator/bankUsers.spec.ts` | Changed: TC-ADM-031 passes `blankShows: 'No record found. Please try again'` |
+
+**Key code**
+```ts
+await report(page, l, await runStandard(page, l, record, [['User ID', record]], { defaultTotal, blankShows: 'No record found. Please try again' }));
+```
+
+**How to run / check** (read-only: only searches)
+```powershell
+$env:DEMO='false'; $env:ENV_NAME='UAT-APH'; $env:REPORT_DIR='execution-report-aph-adm031'; $env:RESULTS_DIR='test-results-aph-adm031'; $env:WORKBOOK_SYNC='false'
+npx playwright test common/tests/administrator/bankUsers.spec.ts -g "All Users \(Manage Bank Users\): search behaviour"
+```
 
 ### 2026-12-17 09:02: Merge Derrick 3ca931d + f153369: TC-COMP-089 (CMP-100) also an APH human-action case, drop-down / Settle Credit / logo test fixes
 

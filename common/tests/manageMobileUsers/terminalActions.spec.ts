@@ -189,7 +189,8 @@ test.describe('Manage Mobile Users > Terminal Summary actions (TRM)', { tag: '@t
       expect.soft(ok, `CSV equals the filtered list (MID ${mid}): screen ${screen.total} records, columns ${cols.join(' | ')}; CSV ${csvRows.length} rows, columns ${header.join(' | ')}${missing.length ? `; missing ${missing.slice(0, 3).join(', ')}` : ''}`).toBe(true);
     });
 
-  // TRM-037: search / filter field validation (hint, maxlength, 256 characters, ' " < > <script>, % wildcard, Status options,
+  // TRM-037: search / filter field validation (hint, maxlength, 256 characters, ' " < > <script>, % _ [ as plain text (search
+  // standard 17 Dec 2026, developers' cross-check: no wildcard, "No record found", no error page), Status options,
   // date fields picker-only with the default range today - 3 months .. today).
   test('All Terminals (Terminal Summary): search and filter field validation', testCase({ id: 'TC-TRM-037', module: MODULE, priority: 'Medium' }),
     async ({ loginPage, consolePage, terminalsPage: t }) => {
@@ -219,11 +220,14 @@ test.describe('Manage Mobile Users > Terminal Summary actions (TRM)', { tag: '@t
           await shot(t.page, `${label}: shows "${a.p || a.v}", maxlength ${a.max ?? 'none'}`, ok ? [] : [`${label} should show "${want}"; portal "${a.p || a.v}"`]);
           expect.soft(ok, `${label} hint "${want}"`).toBe(true);
         });
-        for (const [what, q, wantAll] of [['256 characters', 'A'.repeat(256), false], ["'", "'", false], ['"', '"', false], ['<', '<', false], ['>', '>', false], ['<script>alert(1)</script>', '<script>alert(1)</script>', false], ['% (wildcard)', '%', true]] as [string, string, boolean][]) {
+        for (const [what, q, wantAll] of [['256 characters', 'A'.repeat(256), false], ["'", "'", false], ['"', '"', false], ['<', '<', false], ['>', '>', false], ['<script>alert(1)</script>', '<script>alert(1)</script>', false], ['% (plain text, not a wildcard)', '%', false], ['_ (plain text, not a wildcard)', '_', false], ['[ (plain text)', '[', false]] as [string, string, boolean][]) {
           await test.step(`${label} = ${what}: ${wantAll ? `every record within the filters (${all})` : 'plain text - no error page, no extra rows'}`, async () => {
             await go(q);
             const r = await total(t);
-            const ok = wantAll ? !r.error && r.total === all : !r.error && (r.noRecord || r.total === 0);
+            // plain text (Hazirah's rule): no rows, or only rows that really contain the text
+            const texts = !r.error && !r.noRecord && r.total > 0 ? await t.main.locator('#dataRow tr.dataListMid').allInnerTexts() : [];
+            const contain = texts.length > 0 && texts.every((x) => x.toLowerCase().includes(q.toLowerCase()));
+            const ok = wantAll ? !r.error && r.total === all : !r.error && (r.noRecord || r.total === 0 || contain);
             await shot(t.page, `${label} = ${what.replace(/</g, '‹').replace(/>/g, '›')}: ${r.error ? 'ERROR PAGE' : r.noRecord ? 'No record found' : `${r.total} records`}`,
               ok ? [] : [wantAll ? `% should list every record within the filters (${all}); portal ${r.error ? 'error page' : `${r.total}`}` : `should be plain text ("No record found", no error page); portal ${r.error ? 'error page' : `${r.total} records`}`]);
             expect.soft(ok, `${label} = ${what}: expected ${wantAll ? `every record within the filters (${all})` : '"No record found", no error page'}; portal ${r.error ? 'error page' : r.noRecord ? 'No record found' : `${r.total} records`}`).toBe(true);

@@ -76,7 +76,9 @@ test.describe('Manage Mobile Users > Search Standard (shared)', () => {
       const authoriser = (await cs.readRow(row!)).authoriser;
       await test.step(`Known record TD-07: ${td07.businessName}, MID ${td07.mid}, authoriser ${authoriser}`, async () => {});
       const l = boxListing(page, 'Add a Mobile User company search', '/mobileUser/registerSearch', '#dataRow tr.dataListMid', LIST_LOAD);
-      await report(page, l, await runStandard(page, l, td07.businessName, [['MID', td07.mid], ['Name of Business', td07.businessName], ['Authoriser', authoriser]]));
+      // Kai Wen 18 Dec 2026 (MU-031): a blank search answering "No record found" is expected, even though the portal
+      // sends the box's label (noted as a finding)
+      await report(page, l, await runStandard(page, l, td07.businessName, [['MID', td07.mid], ['Name of Business', td07.businessName], ['Authoriser', authoriser]], { labelSentOk: true }));
     }
   );
 });
