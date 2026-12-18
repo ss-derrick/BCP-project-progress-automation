@@ -11,8 +11,8 @@
 //   SR-03 UPPER / lower case              -> same as SR-01 (skipped when the value has no letters)
 //   SR-04 " value" (leading space)        -> "No record found" (not trimmed; a space is searched as text)
 //   SR-05 a value that does not exist     -> "No record found", no error page
-//   SR-06 % _ * ? [ (alone or inside the value) -> plain text: only records that CONTAIN that text, so here
-//         "No record found"; never an error page
+//   SR-06 % _ * ? [ (alone or inside the value) -> plain text: "No record found", or only records that CONTAIN that
+//         text (read.texts, when the listing gives them); never an error page
 //   SR-07 blank                           -> "No record found" (the box's label is never searched)
 
 // The parts of a value of several words a user may type (18 Dec 2026, Derrick): first word, middle word(s), last word,
@@ -34,7 +34,8 @@ export function nameParts(value: string): [string, string][] {
   });
 }
 
-export interface SearchResult { rows: number; hasRecord: boolean; errorPage: boolean; message: string }
+// texts: the text of each result row (optional): lets SR-06 accept rows that really contain % _ * ? [
+export interface SearchResult { rows: number; hasRecord: boolean; errorPage: boolean; message: string; texts?: string[] }
 export interface SearchListing {
   // type the value in the listing's search box and press its Search (value '' = blank search)
   search(value: string): Promise<void>;
@@ -48,13 +49,16 @@ const middle = (v: string, n: number) => v.slice(Math.floor((v.length - n) / 2),
 export async function runSearchStandard(listing: SearchListing, record: string, opts: { noMatch?: string } = {}): Promise<SearchCheck[]> {
   const out: SearchCheck[] = [];
   // noRecord: expect the listing's "No record found" message, not only zero rows
-  const run = async (rule: string, value: string, expected: 'record' | 'none', note = '', noRecord = false) => {
+  const run = async (rule: string, value: string, expected: 'record' | 'none' | 'plain', note = '', noRecord = false) => {
     await listing.search(value);
     const r = await listing.read(record);
-    const ok = !r.errorPage && (expected === 'record' ? r.hasRecord : r.rows === 0 && (!noRecord || /No record found/i.test(r.message)));
+    const none = r.rows === 0 && (!noRecord || /No record found/i.test(r.message));
+    // plain text (SR-06): no rows, or every row really contains the text (Hazirah's rule)
+    const contain = expected === 'plain' && r.rows > 0 && !!r.texts?.length && r.texts.every((t) => t.toLowerCase().includes(value.toLowerCase()));
+    const ok = !r.errorPage && (expected === 'record' ? r.hasRecord : none || contain);
     out.push({
       rule, value: JSON.stringify(value),
-      expected: (expected === 'record' ? 'record listed' : 'No record found') + (note ? ` (${note})` : ''),
+      expected: (expected === 'record' ? 'record listed' : expected === 'plain' ? 'No record found, or only records that contain it' : 'No record found') + (note ? ` (${note})` : ''),
       actual: r.errorPage ? 'ERROR PAGE' : `${r.rows} row(s)${r.hasRecord ? ', record listed' : ''}${r.message ? `, "${r.message}"` : ''}`,
       ok
     });
@@ -71,14 +75,14 @@ export async function runSearchStandard(listing: SearchListing, record: string, 
   await run('SR-04 leading space', ` ${record}`, 'none', 'spaces not trimmed', true);
   await run('SR-05 no match', opts.noMatch ?? `${record}ZZ9`, 'none', '', true);
   const plain = 'plain text';
-  await run('SR-06 % alone', '%', 'none', plain);
-  await run('SR-06 _ alone', '_', 'none', plain);
+  await run('SR-06 % alone', '%', 'plain', plain);
+  await run('SR-06 _ alone', '_', 'plain', plain);
   const i = Math.floor(record.length / 2);
-  await run('SR-06 one character replaced by _', `${record.slice(0, i)}_${record.slice(i + 1)}`, 'none', plain);
-  await run('SR-06 % in the middle', `${record.slice(0, i)}%${record.slice(i + 1)}`, 'none', plain);
-  await run('SR-06 * alone', '*', 'none', plain);
-  await run('SR-06 ? alone', '?', 'none', plain);
-  await run('SR-06 [ alone', '[', 'none', plain);
+  await run('SR-06 one character replaced by _', `${record.slice(0, i)}_${record.slice(i + 1)}`, 'plain', plain);
+  await run('SR-06 % in the middle', `${record.slice(0, i)}%${record.slice(i + 1)}`, 'plain', plain);
+  await run('SR-06 * alone', '*', 'plain', plain);
+  await run('SR-06 ? alone', '?', 'plain', plain);
+  await run('SR-06 [ alone', '[', 'plain', plain);
   await run('SR-07 blank', '', 'none', "the box's label is not searched");
   return out;
 }

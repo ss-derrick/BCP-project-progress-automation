@@ -74,7 +74,8 @@ test.describe('All Companies > Search Standard (shared)', () => {
       const td07 = workingCompanyFor(ENV_NAME)!;
       const parent = referenceParentsFor(ENV_NAME)!.master;
       await loginAs({ loginPage, consolePage });
-      const l = boxListing(page, 'Parent Child Company Link search', '/company/registerParentCompanySearch', 'tr');
+      // result rows = the rows with a Link / Unlink drop-down (not the header row): SR-06 reads each row's text (18 Dec 2026)
+      const l = boxListing(page, 'Parent Child Company Link search', '/company/registerParentCompanySearch', 'tr:has(select)');
       // the sheet's known record is TD-07 (a company); this search lists parent companies
       await l.submit(td07.businessName);
       const td07Result = await readResult(page);

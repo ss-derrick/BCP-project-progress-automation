@@ -41,6 +41,8 @@ async function scheduleResult(cs: CreditSettlementPage, mid: string) {
   return {
     rows,
     hasRecord: onPage || later,
+    // each result row's text (SR-06 plain text: rows that really contain the searched text are right)
+    texts: rows ? await cs.content.getByText('Schedule Settlement', { exact: true }).evaluateAll((els) => els.map((e) => (e.closest('tr') ?? e.parentElement?.parentElement)?.textContent ?? '')) : [],
     errorPage: await cs.isErrorPage(),
     message: (await cs.listMessageText()) || (later ? `Total Records: ${total}, not on page 1` : '')
   };

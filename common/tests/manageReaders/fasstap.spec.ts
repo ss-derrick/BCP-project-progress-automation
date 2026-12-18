@@ -268,7 +268,10 @@ test.describe('Manage Readers > Fasstap (FassBayar sheet FTP)', () => {
             await b.go(q);
             const r = await ft.result();
             const kept = await b.box().inputValue().catch(() => '');
-            const ok = expect2 === 'all' ? !r.error && r.total === all : !r.error && (r.noRecord || r.total === 0);
+            // plain text (Hazirah's rule): no rows, or only rows that really contain the text
+            const texts = !r.error && !r.noRecord && r.total > 0 ? await ft.rows.allInnerTexts() : [];
+            const contain = texts.length > 0 && texts.every((x) => x.toLowerCase().includes(q.toLowerCase()));
+            const ok = expect2 === 'all' ? !r.error && r.total === all : !r.error && (r.noRecord || r.total === 0 || contain);
             await check(page, ok, `${b.label} = ${what}: ${r.error ? 'ERROR PAGE' : r.noRecord ? 'No record found' : `${r.total} records`}${q.length > 50 ? `; box kept ${kept.length} characters` : ''}`,
               expect2 === 'all' ? `% should list every record (${all}); portal: ${r.error ? 'error page' : r.noRecord ? 'No record found' : `${r.total} records`}${!r.error && r.total < all ? ` - ${all - r.total} record(s) not listed (e.g. devices whose ${b.field === 'uuid' ? 'Device UUID' : 'value'} is empty, shown "-")` : ''}` : `"${q.slice(0, 40)}" should be plain text (no error page, "No record found"); portal: ${r.error ? 'error page' : `${r.total} records`}`);
           });

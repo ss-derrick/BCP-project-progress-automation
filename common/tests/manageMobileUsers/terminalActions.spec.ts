@@ -224,7 +224,10 @@ test.describe('Manage Mobile Users > Terminal Summary actions (TRM)', { tag: '@t
           await test.step(`${label} = ${what}: ${wantAll ? `every record within the filters (${all})` : 'plain text - no error page, no extra rows'}`, async () => {
             await go(q);
             const r = await total(t);
-            const ok = wantAll ? !r.error && r.total === all : !r.error && (r.noRecord || r.total === 0);
+            // plain text (Hazirah's rule): no rows, or only rows that really contain the text
+            const texts = !r.error && !r.noRecord && r.total > 0 ? await t.main.locator('#dataRow tr.dataListMid').allInnerTexts() : [];
+            const contain = texts.length > 0 && texts.every((x) => x.toLowerCase().includes(q.toLowerCase()));
+            const ok = wantAll ? !r.error && r.total === all : !r.error && (r.noRecord || r.total === 0 || contain);
             await shot(t.page, `${label} = ${what.replace(/</g, '‹').replace(/>/g, '›')}: ${r.error ? 'ERROR PAGE' : r.noRecord ? 'No record found' : `${r.total} records`}`,
               ok ? [] : [wantAll ? `% should list every record within the filters (${all}); portal ${r.error ? 'error page' : `${r.total}`}` : `should be plain text ("No record found", no error page); portal ${r.error ? 'error page' : `${r.total} records`}`]);
             expect.soft(ok, `${label} = ${what}: expected ${wantAll ? `every record within the filters (${all})` : '"No record found", no error page'}; portal ${r.error ? 'error page' : r.noRecord ? 'No record found' : `${r.total} records`}`).toBe(true);

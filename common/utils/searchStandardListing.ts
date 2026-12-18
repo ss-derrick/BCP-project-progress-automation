@@ -7,7 +7,7 @@ import { nameParts } from './searchStandard';
 // "Search Standard", QA Lead 3 / 7 Dec 2026): SR-01 .. SR-07 against a known record, the record looked for on up to
 // PAGE_CAP result pages. Used by TC-COMP-094..097 (CMP-118..121) and TC-MU-030 / 031. Read-only: only searches.
 // SR-06 / SR-07 follow the developers' "Search standard (17 Dec 2026)" (Fassbayar failure cross-check): % _ * ? [ are
-// plain text: "No record found" (no data), a blank search gives "No record found". SR-02 also searches each name
+// plain text (only records that contain them), a blank search gives "No record found". SR-02 also searches each name
 // by its parts: first word, middle word(s), last word, first + middle, middle + last (searchStandard.ts nameParts).
 // (Kai Wen's searchStandard.ts runs the same rules for one value: TC-TRX-016, Credit Settlements.)
 
@@ -156,16 +156,16 @@ export async function runStandard(page: Page, l: Listing, record: string, given:
   // SR-06 (17 Dec 2026): % _ * ? [ are plain text - only records that CONTAIN the text are listed, never an error page.
   // On the name (first attribute that is not a MID, else the first).
   const [, name] = attributes.find(([a]) => !/MID/.test(a)) ?? attributes[0];
-  // Expected: NO data ("No record found"), no error page (Derrick 18 Dec 2026: Hazirah's fix searches % and _ as text,
-  // so nothing is returned). Rows that do contain the text are named in the note, but still fail.
+  // Expected (Hazirah's rule, Derrick 18 Dec 2026): "No record found", OR only records that really contain the text
+  // (e.g. "_" alone lists the user IDs with an underscore). Every record / rows without it = searched as a wildcard.
   const plainText = async (what: string, q: string) => {
     await l.submit(q);
     const r = await readResult(page);
     const rows = r.error || r.noRecord ? [] : await l.rowTexts();
     const allContain = rows.length > 0 && rows.every((t) => t.toLowerCase().includes(q.toLowerCase()));
-    await add({ rule: 'SR-06', what, query: q, expected: `plain text: "No record found" (no data, no error page)`,
-      ok: !r.error && r.noRecord,
-      got: r.error ? 'error page' : r.noRecord ? 'No record found' : `${r.total} records${allContain ? `, each contains ${JSON.stringify(q)}` : ` (searched as a wildcard)`}` });
+    await add({ rule: 'SR-06', what, query: q, expected: `plain text: "No record found", or only records that contain ${JSON.stringify(q)} (no error page)`,
+      ok: !r.error && (r.noRecord || allContain),
+      got: r.error ? 'error page' : r.noRecord ? 'No record found' : `${r.total} records${allContain ? `, each contains ${JSON.stringify(q)}` : `, not all of them contain ${JSON.stringify(q)} (searched as a wildcard)`}` });
   };
   await plainText('% alone (plain text)', '%');
   await plainText('_ alone (plain text)', '_');

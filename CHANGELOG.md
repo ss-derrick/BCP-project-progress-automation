@@ -295,10 +295,11 @@ by its parts (first, middle, last word; first + middle; middle + last).
 
 | File | Change |
 |---|---|
-| `common/utils/searchStandard.ts` | Changed: `nameParts()`; SR-02 name parts; SR-06 % _ * ? [ = plain text ("No record found"); SR-07 blank = "No record found" |
-| `common/utils/searchStandardListing.ts` | Changed: SR-02 name parts per attribute; SR-06 % _ * ? [ = "No record found" (no data); SR-07 "No record found", label not searched |
+| `common/utils/searchStandard.ts` | Changed: `nameParts()`; SR-02 name parts; SR-06 % _ * ? [ = plain text ("No record found", or only rows that contain it); SR-07 blank = "No record found" |
+| `common/utils/searchStandardListing.ts` | Changed: SR-02 name parts per attribute; SR-06 % _ * ? [ = "No record found" or only rows that contain the text (Hazirah's rule, 18 Dec); SR-07 "No record found", label not searched |
 | `common/tests/manageMobileUsers/terminalActions.spec.ts` | Changed: TC-TRM-037 % _ [ in the search / filter boxes = plain text |
 | `common/tests/manageReaders/fasstap.spec.ts` | Changed: TC-FTP-006 % _ = plain text |
+| `common/tests/allCompanies/searchStandard.spec.ts`, `settlementValidation.spec.ts` | Changed (18 Dec): SR-06 reads only the result rows (TC-COMP-096 rows with a Link drop-down, not the header; TC-CS-020 each company row; TC-FTP-006 the Fasstap rows), so records that really contain `_` pass |
 
 **Key code**
 ```ts
