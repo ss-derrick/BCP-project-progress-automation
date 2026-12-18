@@ -123,8 +123,17 @@ test.describe('All Companies > Company Details', { tag: '@company-details' }, ()
       await test.step(`MID Settings: each MID block shows ${[...DETAILS_MID_LABELS, ...rules.detailsMidLabels].join(' ')}`, async () => {
         const block = await cd.midBlock(ref.mid);
         expect.soft(block, `MID block of ${ref.mid}`).not.toBe('');
-        const midLabels = [...DETAILS_MID_LABELS, ...rules.detailsMidLabels];
+        // "Card Scheme :" (Hazirah's fix deployed 18 Dec 2026): shown with the saved scheme, "-" when none is saved but
+        // the MID needs one, HIDDEN when the MID does not need one (e.g. a TPA MID). So it is not a required label;
+        // when it is shown it must have a value (never blank).
+        const midLabels = [...DETAILS_MID_LABELS, ...rules.detailsMidLabels].filter((l) => l !== 'Card Scheme :');
         expect.soft(midLabels.filter((l) => !block.includes(l)), `labels missing from MID block "${block}"`).toEqual([]);
+        if (block.includes('Card Scheme :')) {
+          const scheme = (block.match(/Card Scheme :\s*(.*?)\s*(?=(?:Merchant ID \(MID\)|DBA|Status|Service Provider|Payment Type) :|$)/)?.[1] ?? '').trim();
+          expect.soft(scheme, `MID block "${block}": "Card Scheme :" is shown, so it needs a value or "-" (not blank)`).not.toBe('');
+        } else {
+          test.info().annotations.push({ type: 'finding', description: `MID ${ref.mid}: no "Card Scheme" row (hidden: the MID needs no card scheme, Hazirah's fix 18 Dec 2026)` });
+        }
         await cd.main.getByText('MID Settings').first().scrollIntoViewIfNeeded();
         await cd.captureScreen('Company Details - MID Settings');
       });

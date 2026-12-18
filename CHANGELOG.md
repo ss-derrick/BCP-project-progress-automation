@@ -33,6 +33,10 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-12-18 15:52: TC-TRX-013 (TXN-014) opens each status from Transaction Summary](#2026-12-18-1552-tc-trx-013-txn-014-opens-each-status-from-transaction-summary)
+- [2026-12-18 15:47: TC-TRX-010 (TXN-011) follows the portal: CSV has no Settlement Date column](#2026-12-18-1547-tc-trx-010-txn-011-follows-the-portal-csv-has-no-settlement-date-column)
+- [2026-12-18 15:37: TC-COMP-024 (CMP-040) step 4 follows the portal: rejected with no message](#2026-12-18-1537-tc-comp-024-cmp-040-step-4-follows-the-portal-rejected-with-no-message)
+- [2026-12-18 14:26: Merge Derrick 170ee08 (Hazirah's 18 Dec deploy: TRX-005, COMP-010, COMP-042)](#2026-12-18-1426-merge-derrick-170ee08-hazirahs-18-dec-deploy-trx-005-comp-010-comp-042)
 - [2026-12-18 11:18: Search cases CMP-118 / 120 / 121 / MU-031 follow the portal (empty search = "No record found"; Link Companies hidden on APH)](#2026-12-18-1118-search-cases-cmp-118--120--121--mu-031-follow-the-portal-empty-search--no-record-found-link-companies-hidden-on-aph)
 - [2026-12-18 10:45: Merge Derrick 2364ab5: SR-06 plain text also passes when every row contains the text (Hazirah's rule)](#2026-12-18-1045-merge-derrick-2364ab5-sr-06-plain-text-also-passes-when-every-row-contains-the-text-hazirahs-rule)
 - [2026-12-18 10:06: Merge Derrick d2244e9: Search Standard of 17 Dec (dev), name-part search, SKIP_TESTS; our blankShows change dropped](#2026-12-18-1006-merge-derrick-d2244e9-search-standard-of-17-dec-dev-name-part-search-skiptests-our-blankshows-change-dropped)
@@ -241,6 +245,98 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-11-18 14:25: New module: Company Summary](#2026-11-18-1425-new-module-company-summary)
 
 ---
+
+### 2026-12-18 15:52: TC-TRX-013 (TXN-014) opens each status from Transaction Summary
+
+**Why:** Kai Wen 18 Dec: void applies only to Approved sales; Reversed / Voided cannot be voided (expected). TC-TRX-013 failed after the first status (Reversed, correctly no Void Payment Now): the next search ran on the Details page, which has no search box, and timed out.
+
+| File | Change |
+|---|---|
+| `common/pages/TransactionSummaryPage.ts` | Changed: `openDetailsOf()` goes back to `/transaction/list` when the search box is not on the page |
+
+**Key code:**
+```ts
+if (!(await this.searchInput.isVisible().catch(() => false))) {
+  await this.page.goto('/transaction/list', { waitUntil: 'domcontentloaded' });
+}
+```
+
+**How to run / check** (UAT changes OFF, so step 3 never voids):
+```powershell
+$env:DEMO='false'; $env:ENV_NAME='UAT-APH'; $env:ADM_ALLOW_UAT_CHANGES='false'; $env:REPORT_DIR='execution-report-aph-txn014'; $env:RESULTS_DIR='test-results-aph-txn014'; $env:SUMMARY_FILE='test_summary_txn014.html'; $env:WORKBOOK_SYNC='false'
+npx playwright test common/tests/manageTransactions/transactionDetails.spec.ts -g "Void not offered or refused"
+```
+Checked 15:52 on APH JDK8: step 1 passes (Approved: Void Payment Now shown; Reversed, Settled: not shown). Step 2 fails: the void URL opened directly for the Reversed sale shows Void Payment > Review & Confirm with Submit (not pressed) instead of a refusal. Open finding for the developers.
+
+### 2026-12-18 15:47: TC-TRX-010 (TXN-011) follows the portal: CSV has no Settlement Date column
+
+**Why:** Kai Wen 18 Dec chose option A for TC-APH-BP-TXN-011. The APH CSV export has "Is Settled" but no settlement date column, so the test failed with "expected >= 0, portal showed -1" (the column search, not a portal value).
+
+| File | Change |
+|---|---|
+| `common/tests/manageTransactions/transactionDetails.spec.ts` | Changed: TC-TRX-010 step 3: with no settlement date column, every "Is Settled" must be Yes / No and the missing column is a finding; with the column, the sheet's rule (Yes only with a settlement date) is still checked. Clear message if "Is Settled" is missing |
+
+**Key code:**
+```ts
+if (date < 0) {
+  const bad = rows.filter((r) => !/^(y(es)?|no?)$/i.test(r[settled] ?? ''))
+  test.info().annotations.push({ type: 'finding', description: `The CSV has no Settlement Date column ...` });
+```
+
+**How to run / check:**
+```powershell
+$env:DEMO='false'; $env:ENV_NAME='UAT-APH'; $env:REPORT_DIR='execution-report-aph-txn011'; $env:RESULTS_DIR='test-results-aph-txn011'; $env:SUMMARY_FILE='test_summary_txn011.html'; $env:WORKBOOK_SYNC='false'
+npx playwright test common/tests/manageTransactions/transactionDetails.spec.ts -g "Export CSV of today's transactions"
+```
+Checked 15:47 on APH JDK8: pass, finding "no Settlement Date column; 0 Yes, 6 No".
+
+### 2026-12-18 15:37: TC-COMP-024 (CMP-040) step 4 follows the portal: rejected with no message
+
+**Why:** Kai Wen 18 Dec: TC-APH-BP-CMP-040 should follow the portal. A .js without the required method > Submit keeps the form (Review & Confirm does not open, nothing saved) but the portal shows no message; that is expected. Before, step 4 failed on "portal showed nothing".
+
+| File | Change |
+|---|---|
+| `common/tests/allCompanies/addCompanyValidation.spec.ts` | Changed: TC-COMP-024 step 4 passes when Submit is rejected (`submitExpectingRejection()` still fails if Review & Confirm opens); a message is optional and recorded as info |
+
+**Key code:**
+```ts
+await form.submitExpectingRejection();   // fails if Review & Confirm opens
+test.info().annotations.push({ type: 'info', description: `Step 4: ... ${shown ? `the portal shows "${shown}"` : 'the portal shows no message (expected, follows the portal)'}` });
+```
+
+**How to run / check:**
+```powershell
+$env:DEMO='false'; $env:ENV_NAME='UAT-APH'; $env:REPORT_DIR='execution-report-aph-cmp040'; $env:RESULTS_DIR='test-results-aph-cmp040'; $env:SUMMARY_FILE='test_summary_cmp040.html'; $env:WORKBOOK_SYNC='false'
+npx playwright test common/tests/allCompanies/addCompanyValidation.spec.ts -g "Content Validator \(.js\) upload accepts only"
+```
+Checked 15:37 on APH JDK8: steps 1-4 pass; the test ends Skipped (human action) because step 5 needs the TD-15 valid .js (`common/testdata/contentValidator/valid.js`), not in the project.
+
+### 2026-12-18 14:26: Merge Derrick 170ee08 (Hazirah's 18 Dec deploy: TRX-005, COMP-010, COMP-042)
+
+**Why:** Kai Wen asked to merge Derrick's latest push (ss-derrick/BCP-project-progress-automation 170ee08, 18 Dec 14:21). Tests follow the fixes Hazirah deployed on 18 Dec.
+
+| File | Change |
+|---|---|
+| `common/pages/TransactionSummaryPage.ts` | Changed: `viewingText()` reads every "Label: value" line of "You are currently viewing" (MID + new Mobile User ID line), joined with " \| " (TC-TRX-005) |
+| `common/tests/allCompanies/companyDetails.spec.ts` | Changed: "Card Scheme :" may be hidden when the MID needs no card scheme (finding); when shown it needs a value or "-" (TC-COMP-010) |
+| `common/tests/allCompanies/addCompanyValidation.spec.ts` | Changed: an option list that differs from the sheet picks the portal's differing option on screen (not saved) and attaches a FAILED picture of the field (TC-COMP-042) |
+| `common/utils/fieldRegistry.ts` | Changed: `RegistryCheck` carries `elementId` / `showOption` for that picture |
+
+Taken: all of Derrick's code in 170ee08. Not taken: his CHANGELOG and `reports/`. Structure unchanged (no portal branching).
+
+**Key code:**
+```ts
+for (let k = i + 2; k < leaves.length && /^[A-Za-z][\w ().\/-]*:\s*\S/.test(leaves[k]); k++) lines.push(leaves[k]);
+const midLabels = [...DETAILS_MID_LABELS, ...rules.detailsMidLabels].filter((l) => l !== 'Card Scheme :');
+```
+
+**How to run / check:**
+```powershell
+npx tsc --noEmit -p .
+$env:DEMO='false'; $env:ENV_NAME='UAT-APH'; $env:REPORT_DIR='execution-report-aph-170ee08'; $env:RESULTS_DIR='test-results-aph-170ee08'; $env:SUMMARY_FILE='test_summary_170ee08.html'; $env:WORKBOOK_SYNC='false'
+npx playwright test -g "Add a Company form shows every section|Company Details shows every section, label|Company and mobile user views list only"
+```
+Checked: tsc clean; APH 320 / Fassbayar 322 tests listed.
 
 ### 2026-12-18 11:18: Search cases CMP-118 / 120 / 121 / MU-031 follow the portal (empty search = "No record found"; Link Companies hidden on APH)
 

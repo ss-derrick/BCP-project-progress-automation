@@ -292,6 +292,30 @@ test.describe('Add a Company - MID Settings validation (shared)', () => {
           expect.soft(b.actual, `${b.fieldId} ${b.label}: ${b.what}`).toBe(b.expected);
         }
         await form.captureScreen(`Add a Company form: ${rows.length - new Set(bad.map((b) => b.fieldId)).size} of ${rows.length} registry rows match`);
+        // an option list that differs: pick the portal's differing option on screen (NOT submitted) and attach a picture
+        // of the field, so the report shows the wrong text itself (e.g. MCC "1520 - General Contractors ? Residential")
+        for (const b of bad.filter((x) => x.elementId && x.showOption)) {
+          const sel = form.page.locator(`[id="${b.elementId}"]`);
+          const shown = await sel.evaluate((s, want) => {
+            const el = s as HTMLSelectElement;
+            const o = Array.from(el.options).find((x) => x.text.replace(/\s+/g, ' ').trim() === want);
+            if (!o) return '';
+            el.value = o.value; el.dispatchEvent(new Event('change', { bubbles: true }));
+            const $ = (window as unknown as { jQuery?: (x: unknown) => { trigger: (e: string) => void } }).jQuery;
+            if ($) $(el).trigger('chosen:updated');
+            return o.text;
+          }, b.showOption!).catch(() => '');
+          if (!shown) continue;
+          const field = sel.locator('xpath=ancestor::*[self::div or self::tr][1]');
+          await field.scrollIntoViewIfNeeded().catch(() => {});
+          await field.evaluate((e) => { (e as HTMLElement).style.outline = '4px solid #d32f2f'; (e as HTMLElement).style.outlineOffset = '4px'; }).catch(() => {});
+          const body = await markedScreenshot(form.page, {
+            caption: `${b.fieldId} ${b.label}: the portal's option "${shown}"`,
+            failures: [`${b.fieldId} ${b.label}: ${b.what} - the portal shows "${shown}" (picked here, not saved); sheet expects: ${b.expected}`]
+          });
+          await field.evaluate((e) => { (e as HTMLElement).style.outline = ''; }).catch(() => {});
+          if (body) await test.info().attach(`screen: FAILED - ${b.fieldId} ${b.label}: portal option "${shown}"`.slice(0, 200), { body, contentType: 'image/jpeg' });
+        }
       });
     }
   );
@@ -603,15 +627,16 @@ test.describe('Add a Company - MID Settings validation (shared)', () => {
         expect.soft(kept, 'the .txt is not kept').toBe('');
       });
 
-      await test.step('4. Upload a .js without the required method > Submit: "Required method not found in Javascript file"', async () => {
+      // Follows the portal (Kai Wen 18 Dec 2026, TC-APH-BP-CMP-040): the .js without the required method is REJECTED
+      // (Submit keeps the form, Review & Confirm does not open, nothing saved) - the portal shows no message, which is
+      // expected. A message, if one is shown, is recorded; going on to Review & Confirm is still a failure.
+      await test.step('4. Upload a .js without the required method > Submit: rejected, the form stays (no Review & Confirm)', async () => {
         await page.locator('#realupload').setInputFiles(CV_FILES.noMethod);
-        await form.submitExpectingRejection();
+        await form.submitExpectingRejection();   // fails if Review & Confirm opens
         const shown = (await javascriptError.isVisible()) ? (await javascriptError.innerText()).trim() : '';
-        await shot(form, `Upload no-required-method.js > Submit: ${shown ? `"${shown}"` : 'no message'}`,
-          /method not found/i.test(shown) ? [] : [`Expected the method-not-found message; the portal shows ${shown ? `"${shown}"` : 'no message'}`],
-          [[page.locator('#fakeupload'), 'JS WITHOUT THE METHOD']]);
-        expect.soft(shown, 'method-not-found message').toMatch(/method not found/i);
-        test.info().annotations.push({ type: 'info', description: `Step 4 message (sheet: capture on first run): "${shown}"` });
+        await shot(form, `Upload no-required-method.js > Submit: rejected, the form stays; ${shown ? `message "${shown}"` : 'no message (expected)'}`,
+          [], [[page.locator('#fakeupload'), 'JS WITHOUT THE METHOD']]);
+        test.info().annotations.push({ type: 'info', description: `Step 4: the .js without the required method is rejected (Review & Confirm did not open); ${shown ? `the portal shows "${shown}"` : 'the portal shows no message (expected, follows the portal)'}` });
       });
 
       await test.step('5. Upload the valid .js (TD-15) > Submit: accepted, the review shows the file', async () => {

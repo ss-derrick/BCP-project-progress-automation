@@ -20,7 +20,9 @@ export interface RegistryRow {
 // where it is applied ("city (CMP-S02), city (CMP-S20)" / "fullName (CMP-S02/S06/S15/S17)" / "businessName") and its message
 export interface ValidationRule { rule: string; regex: string; appliedTo: string; message: string }
 export interface Registry { rows: RegistryRow[]; options: Record<string, string[]>; rules: ValidationRule[] }
-export interface RegistryCheck { fieldId: string; label: string; what: string; expected: string; actual: string }
+// options mismatch: elementId = the <select>, showOption = the portal's option that differs (picked on screen for the
+// failure screenshot, 18 Dec 2026)
+export interface RegistryCheck { fieldId: string; label: string; what: string; expected: string; actual: string; elementId?: string; showOption?: string }
 
 const root = path.resolve(__dirname, '..', '..');
 const cacheFile = path.join(root, 'report-notes', ENV_NAME.toLowerCase(), 'field_registry.json');
@@ -85,8 +87,8 @@ export async function checkFormAgainstRegistry(scope: Locator, reg: Registry, ro
     // labels of parts shown only after a tick / choice (SSO identifier, API client ID / secret, CVM limit) are in the
     // page but hidden: present = OK; only labels missing from the page altogether are reported
     const allText = n(root.textContent);
-    const out: { fieldId: string; label: string; what: string; expected: string; actual: string }[] = [];
-    const bad = (r: RegistryRow, what: string, expected: string, actual: string) => out.push({ fieldId: r.fieldId, label: r.label, what, expected, actual });
+    const out: { fieldId: string; label: string; what: string; expected: string; actual: string; elementId?: string; showOption?: string }[] = [];
+    const bad = (r: RegistryRow, what: string, expected: string, actual: string, more: { elementId?: string; showOption?: string } = {}) => out.push({ fieldId: r.fieldId, label: r.label, what, expected, actual, ...more });
     const listOf = (spec: string): string[] => /^OPT_\w+$/.test(spec) ? (options[spec] ?? []) : spec.split(/\s\|\s|\s\/\s/).map(n).filter(Boolean);
     for (const r of rows) {
       const isInput = /input/i.test(r.type);
@@ -126,7 +128,12 @@ export async function checkFormAgainstRegistry(scope: Locator, reg: Registry, ro
           const cut = (a: string[]) => a.length > 8 ? `${a.slice(0, 8).join(', ')} (+${a.length - 8} more)` : a.join(', ');
           const missing = want.filter((w) => !/^(…|\.\.\.)/.test(w) && !got.includes(w));
           const extra = dots < 0 ? got.filter((g) => !want.includes(g)) : [];
-          bad(r, `options (${r.options})`, cut(want), `${got.length} options${missing.length ? `; missing: ${cut(missing)}` : ''}${extra.length ? `; extra: ${cut(extra)}` : ''}${!missing.length && !extra.length ? '; same options, other order' : ''}${dots >= 0 ? `; first: ${cut(got.slice(0, dots))}` : ''}`);
+          // the portal's option to show: the first one that differs from the sheet's list, else the first extra one
+          const upTo = dots >= 0 ? dots : want.length;
+          const at = want.slice(0, upTo).findIndex((w, i) => got[i] !== w);
+          const showOption = at >= 0 ? got[at] : extra[0];
+          bad(r, `options (${r.options})`, cut(want), `${got.length} options${missing.length ? `; missing: ${cut(missing)}` : ''}${extra.length ? `; extra: ${cut(extra)}` : ''}${!missing.length && !extra.length ? '; same options, other order' : ''}${dots >= 0 ? `; first: ${cut(got.slice(0, dots))}` : ''}`,
+            { elementId: e.id || undefined, showOption: showOption || undefined });
         }
       }
       // a hint with a number ("Max characters: 500 remaining") holds the number in a counter box: compare the words

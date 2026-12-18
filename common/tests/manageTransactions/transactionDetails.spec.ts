@@ -171,13 +171,24 @@ test.describe('Manage Transactions > Transaction Details', { tag: '@transaction-
         expect(rows.length, `rows in ${csv.file} = Total Records`).toBe(total);
       });
 
+      // Follows the portal (Kai Wen 18 Dec 2026, TC-APH-BP-TXN-011): the APH CSV has "Is Settled" but NO settlement date
+      // column. Then every "Is Settled" must be Yes / No and the missing column is a finding; when a settlement date
+      // column is there, IsSettled = Yes only with a settlement date (the sheet's rule) is still checked.
       await test.step('3. IsSettled = Yes only for settled sales with a settlement date', async () => {
         const settled = header.findIndex((h) => /is\s*settled/i.test(h));
         const date = header.findIndex((h) => /settle\w*\s*date/i.test(h));
-        expect(settled, `CSV column IsSettled (header: ${header.join(' | ')})`).toBeGreaterThanOrEqual(0);
-        expect(date, `CSV column settlement date (header: ${header.join(' | ')})`).toBeGreaterThanOrEqual(0);
+        const txnId = header.findIndex((h) => /transaction id/i.test(h));
+        expect(settled >= 0, `the CSV has an "Is Settled" column (header: ${header.join(' | ')})`).toBe(true);
+        if (date < 0) {
+          const bad = rows.filter((r) => !/^(y(es)?|no?)$/i.test(r[settled] ?? ''))
+            .map((r) => `row ${r[txnId] ?? '?'}: Is Settled "${r[settled] ?? ''}"`);
+          const yes = rows.filter((r) => /^y(es)?$/i.test(r[settled] ?? '')).length;
+          test.info().annotations.push({ type: 'finding', description: `The CSV has no Settlement Date column, so "IsSettled = Yes only with a settlement date" cannot be checked; Is Settled checked as Yes / No only (${yes} Yes, ${rows.length - yes} No)` });
+          expect(bad, 'rows whose Is Settled is not Yes / No').toEqual([]);
+          return;
+        }
         const bad = rows.filter((r) => /^y(es)?$/i.test(r[settled] ?? '') !== !!(r[date] ?? '').trim())
-          .map((r) => `row ${r[header.findIndex((h) => /transaction id/i.test(h))] ?? '?'}: IsSettled "${r[settled]}", settlement date "${r[date]}"`);
+          .map((r) => `row ${r[txnId] ?? '?'}: IsSettled "${r[settled]}", settlement date "${r[date]}"`);
         expect(bad, 'rows whose IsSettled does not match the settlement date').toEqual([]);
       });
     }
