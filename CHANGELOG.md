@@ -33,6 +33,8 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-12-18 11:35: TC-COMP-010 follows Hazirah's Card Scheme rule; TC-COMP-042 failure picture shows the wrong option](#2026-12-18-1135-tc-comp-010-follows-hazirahs-card-scheme-rule-row-hidden-when-not-needed-tc-comp-042-failure-picture-shows-the-wrong-option)
+- [2026-12-18 11:06: TC-TRX-005 reads every line of "You are currently viewing" (MID and Mobile User ID)](#2026-12-18-1106-tc-trx-005-reads-every-line-of-you-are-currently-viewing-mid-and-mobile-user-id)
 - [2026-12-18 01:33: Search tests follow the developers' search standard (17 Dec 2026), name-part search](#2026-12-18-0133-search-tests-follow-the-developers-search-standard-17-dec-2026-name-part-search)
 - [2026-12-17 11:30: SKIP_TESTS: leave chosen tests out of one run (the 15-minute session-timeout tests)](#2026-12-17-1130-skip_tests-leave-chosen-tests-out-of-one-run-the-15-minute-session-timeout-tests)
 - [2026-12-17 09:40: TC-COMP-089 (CMP-100, re-activated parent: payments succeed again) also an APH case, listed as human action](#2026-12-17-0940-tc-comp-089-cmp-100-re-activated-parent-payments-succeed-again-also-an-aph-case-listed-as-human-action)
@@ -286,6 +288,56 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-11-18: Structure built: one codebase, two portals](#2026-11-18-structure-built-one-codebase-two-portals)
 
 ---
+
+### 2026-12-18 11:35: TC-COMP-010 follows Hazirah's Card Scheme rule; TC-COMP-042 failure picture shows the wrong option
+
+**Why:** Hazirah's Card Scheme fix (deployed 18 Dec 2026): Company Details shows the saved scheme, "-" when none is saved
+but the MID needs one, and hides the row when the MID needs none. TPA MID 800019000000001 now has no Card Scheme row,
+so TC-COMP-010 reported "Card Scheme :" as missing. Also: the TC-COMP-042 report only described the MCC "?" in text;
+the failure picture now shows the field with the wrong option picked.
+
+| File | Change |
+|---|---|
+| `common/tests/allCompanies/companyDetails.spec.ts` | Changed: "Card Scheme :" is not a required MID label; when shown it must have a value (not blank); hidden = finding |
+| `common/utils/fieldRegistry.ts` | Changed: an options mismatch also returns the `<select>` id and the portal's option that differs |
+| `common/tests/allCompanies/addCompanyValidation.spec.ts` | Changed: for each options mismatch, picks that option on screen (not submitted), outlines the field and attaches a FAILED picture |
+
+**Key code**
+```ts
+const midLabels = [...DETAILS_MID_LABELS, ...rules.detailsMidLabels].filter((l) => l !== 'Card Scheme :');
+if (block.includes('Card Scheme :')) expect.soft(scheme, '... needs a value or "-" (not blank)').not.toBe('');
+```
+
+**How to run / check**
+```
+$env:ENV_NAME='UAT-FASSBAYAR'; $env:WORKBOOK_SYNC='false'
+npx playwright test common/tests/allCompanies/companyDetails.spec.ts:91
+npx playwright test common/tests/allCompanies/addCompanyValidation.spec.ts:271
+```
+18 Dec 2026: TC-COMP-010 no longer fails on Card Scheme; still fails on "Enable Bypass Confirm Void" and the
+"Aeon Payment Hub" option (not in the sheet). MCC option 1520 reads "General Contractors ? Residential" (U+003F).
+
+### 2026-12-18 11:06: TC-TRX-005 reads every line of "You are currently viewing" (MID and Mobile User ID)
+
+**Why:** Hazirah's TC-TRX-005 fix (deployed 18 Dec 2026): the mobile user transaction view now shows two lines,
+"MID: 800019000000001" and "Mobile User ID: fptest96". The test read only the first line and failed.
+
+| File | Change |
+|---|---|
+| `common/pages/TransactionSummaryPage.ts` | Changed: `viewingText()` returns every "Label: value" line of the box, joined with " \| " |
+
+**Key code**
+```ts
+for (let k = i + 2; k < leaves.length && /^[A-Za-z][\w ().\/-]*:\s*\S/.test(leaves[k]); k++) lines.push(leaves[k]);
+return lines.filter(Boolean).join(' | ');
+```
+
+**How to run / check**
+```
+$env:ENV_NAME='UAT-FASSBAYAR'; $env:WORKBOOK_SYNC='false'
+npx playwright test common/tests/manageTransactions/transactionSummary.spec.ts:194
+```
+18 Dec 2026: passed, viewing "MID: 800019000000001 | Mobile User ID: fptest96".
 
 ### 2026-12-18 01:33: Search tests follow the developers' search standard (17 Dec 2026), name-part search
 

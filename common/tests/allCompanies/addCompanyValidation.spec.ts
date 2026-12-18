@@ -292,6 +292,30 @@ test.describe('Add a Company - MID Settings validation (shared)', () => {
           expect.soft(b.actual, `${b.fieldId} ${b.label}: ${b.what}`).toBe(b.expected);
         }
         await form.captureScreen(`Add a Company form: ${rows.length - new Set(bad.map((b) => b.fieldId)).size} of ${rows.length} registry rows match`);
+        // an option list that differs: pick the portal's differing option on screen (NOT submitted) and attach a picture
+        // of the field, so the report shows the wrong text itself (e.g. MCC "1520 - General Contractors ? Residential")
+        for (const b of bad.filter((x) => x.elementId && x.showOption)) {
+          const sel = form.page.locator(`[id="${b.elementId}"]`);
+          const shown = await sel.evaluate((s, want) => {
+            const el = s as HTMLSelectElement;
+            const o = Array.from(el.options).find((x) => x.text.replace(/\s+/g, ' ').trim() === want);
+            if (!o) return '';
+            el.value = o.value; el.dispatchEvent(new Event('change', { bubbles: true }));
+            const $ = (window as unknown as { jQuery?: (x: unknown) => { trigger: (e: string) => void } }).jQuery;
+            if ($) $(el).trigger('chosen:updated');
+            return o.text;
+          }, b.showOption!).catch(() => '');
+          if (!shown) continue;
+          const field = sel.locator('xpath=ancestor::*[self::div or self::tr][1]');
+          await field.scrollIntoViewIfNeeded().catch(() => {});
+          await field.evaluate((e) => { (e as HTMLElement).style.outline = '4px solid #d32f2f'; (e as HTMLElement).style.outlineOffset = '4px'; }).catch(() => {});
+          const body = await markedScreenshot(form.page, {
+            caption: `${b.fieldId} ${b.label}: the portal's option "${shown}"`,
+            failures: [`${b.fieldId} ${b.label}: ${b.what} - the portal shows "${shown}" (picked here, not saved); sheet expects: ${b.expected}`]
+          });
+          await field.evaluate((e) => { (e as HTMLElement).style.outline = ''; }).catch(() => {});
+          if (body) await test.info().attach(`screen: FAILED - ${b.fieldId} ${b.label}: portal option "${shown}"`.slice(0, 200), { body, contentType: 'image/jpeg' });
+        }
       });
     }
   );

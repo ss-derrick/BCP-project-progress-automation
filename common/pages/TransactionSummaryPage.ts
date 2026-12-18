@@ -152,13 +152,18 @@ export class TransactionSummaryPage extends BasePage {
     await expect(this.viewingHeader).toBeVisible();
   }
 
-  // Text after "You are currently viewing", e.g. "Company: Onn Parent Company" / "MID: 048800001853662"
+  // Text after "You are currently viewing", e.g. "Company: Onn Parent Company" / "MID: 048800001853662". Every
+  // "Label: value" line of the box, joined with " | " (18 Dec 2026: the mobile user view now has two lines,
+  // "MID: 800019000000001" and "Mobile User ID: fptest96" - Hazirah's TC-TRX-005 fix)
   async viewingText(): Promise<string> {
     return this.content.evaluate((c) => {
       const leaves = Array.from(c.querySelectorAll('*')).filter((e) => !e.children.length)
         .map((e) => (e.textContent ?? '').replace(/\s+/g, ' ').trim()).filter(Boolean);
       const i = leaves.indexOf('You are currently viewing');
-      return i >= 0 ? leaves[i + 1] ?? '' : '';
+      if (i < 0) return '';
+      const lines = [leaves[i + 1] ?? ''];
+      for (let k = i + 2; k < leaves.length && /^[A-Za-z][\w ().\/-]*:\s*\S/.test(leaves[k]); k++) lines.push(leaves[k]);
+      return lines.filter(Boolean).join(' | ');
     });
   }
 
