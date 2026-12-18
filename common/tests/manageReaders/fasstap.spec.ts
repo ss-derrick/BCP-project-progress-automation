@@ -231,7 +231,8 @@ test.describe('Manage Readers > Fasstap (FassBayar sheet FTP)', () => {
 
   // Baseline TC-FB-BP-FTP-006 (Tier R, Negative, FR-FTP-S01-001..004): each search / filter field - hint, maxlength and
   // default vs the Field Registry; Max Length + 1 (the registry gives none: 256 characters), then ' " < > and %; the Status
-  // options; no date fields on this screen. No error page, no extra rows; % is a wildcard (SR-06).
+  // options; no date fields on this screen. No error page, no extra rows; % and _ are plain text, not wildcards (search
+  // standard 17 Dec 2026, developers' cross-check: "No record found" unless a value contains them).
   test(
     'Fasstap Summary: search and filter field validation',
     testCase({ id: 'TC-FTP-006', module: MODULE, priority: 'Medium' }),
@@ -260,7 +261,7 @@ test.describe('Manage Readers > Fasstap (FassBayar sheet FTP)', () => {
           ['256 characters (Max Length + 1: the registry gives none)', 'A'.repeat(256), 'none'],
           ["' (quote)", "'", 'none'], ['" (double quote)', '"', 'none'], ['< ', '<', 'none'], ['>', '>', 'none'],
           ['<script>alert(1)</script>', '<script>alert(1)</script>', 'none'],
-          ['% (wildcard, SR-06)', '%', 'all']
+          ['% (plain text, SR-06)', '%', 'none'], ['_ (plain text, SR-06)', '_', 'none']
         ];
         for (const [what, q, expect2] of runs) {
           await test.step(`${b.label}: ${what} > Search - ${expect2 === 'all' ? `every record (${all})` : 'plain text: no error page, no extra rows'}`, async () => {

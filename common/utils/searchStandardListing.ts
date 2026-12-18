@@ -1,10 +1,14 @@
 import { test, expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { markedScreenshot } from './screenMarks';
+import { nameParts } from './searchStandard';
 
 // Search Standard runner for a listing with several "Searchable by" attributes (both baseline workbooks, tab
 // "Search Standard", QA Lead 3 / 7 Dec 2026): SR-01 .. SR-07 against a known record, the record looked for on up to
 // PAGE_CAP result pages. Used by TC-COMP-094..097 (CMP-118..121) and TC-MU-030 / 031. Read-only: only searches.
+// SR-06 / SR-07 follow the developers' "Search standard (17 Dec 2026)" (Fassbayar failure cross-check): % _ * ? [ are
+// plain text: "No record found" (no data), a blank search gives "No record found". SR-02 also searches each name
+// by its parts: first word, middle word(s), last word, first + middle, middle + last (searchStandard.ts nameParts).
 // (Kai Wen's searchStandard.ts runs the same rules for one value: TC-TRX-016, Credit Settlements.)
 
 // pages looked through for the record; more = "not verified" (info), not a failure. Kept low: paging fast through a big
@@ -46,7 +50,7 @@ export async function listed(page: Page, l: Listing, r: Result, record: string):
 }
 
 // opts.defaultTotal: "Total Records" of the listing as it opens (no search) = every record within the active filters
-// (Search Standard SR-06 / SR-07); not given = the screen shows no default list (e.g. a company search page)
+// (SR-06 / SR-07 expected it before 17 Dec 2026; now shown for information only); not given = no default list
 // One check's evidence: a full-page screenshot that says WHICH page it is (screen title + address), what was searched,
 // what the sheet expects and what the portal showed, with the parts of the page labelled ON the picture:
 //   the search box ("SEARCHED: ..."), the result line ("PORTAL SHOWS: ..." / "ERROR: ..."), and the known record's row
@@ -133,6 +137,7 @@ export async function runStandard(page: Page, l: Listing, record: string, given:
   for (const [attr, value] of attributes) {
     await expectListed('SR-01', `${attr}: full value`, value);
     for (const n of [1, 2, Math.min(4, value.length)]) await expectListed('SR-02', `${attr}: ${n} character(s) from the middle`, middle(value, n));
+    for (const [part, p] of nameParts(value)) await expectListed('SR-02', `${attr}: ${part} "${p}"`, p);
     await expectListed('SR-03', `${attr}: UPPER case`, value.toUpperCase());
     await expectListed('SR-03', `${attr}: lower case`, value.toLowerCase());
     // leading space: not trimmed, so the record itself is NOT listed (records that contain " value" may be)
@@ -148,33 +153,39 @@ export async function runStandard(page: Page, l: Listing, record: string, given:
   }
   await expectNone('SR-05', 'a value that does not exist', `ZZQX${Date.now().toString().slice(-6)}`);
 
-  // SR-06 wildcards, on the name (first attribute that is not a MID, else the first)
+  // SR-06 (17 Dec 2026): % _ * ? [ are plain text - only records that CONTAIN the text are listed, never an error page.
+  // On the name (first attribute that is not a MID, else the first).
   const [, name] = attributes.find(([a]) => !/MID/.test(a)) ?? attributes[0];
-  await l.submit('%');
-  const all = await readResult(page);
-  const every = opts.defaultTotal;
-  await add({ rule: 'SR-06', what: '% alone: every record within the filters', query: '%', expected: every ? `every record (${every}, the default listing)` : 'every record listed',
-    ok: !all.error && !all.noRecord && all.total > 0 && (every === undefined || all.total === every), got: all.error ? 'error page' : all.noRecord ? 'No record found' : `${all.total} records` });
-  await l.submit('_');
-  const one = await readResult(page);
-  const allCount = every ?? all.total;
-  await add({ rule: 'SR-06', what: '_ alone: any single character (every record)', query: '_', expected: `every record (${allCount})`, ok: !one.error && !one.noRecord && (all.noRecord && every === undefined || one.total === allCount), got: one.error ? 'error page' : one.noRecord ? 'No record found' : `${one.total} records` });
+  // Expected: NO data ("No record found"), no error page (Derrick 18 Dec 2026: Hazirah's fix searches % and _ as text,
+  // so nothing is returned). Rows that do contain the text are named in the note, but still fail.
+  const plainText = async (what: string, q: string) => {
+    await l.submit(q);
+    const r = await readResult(page);
+    const rows = r.error || r.noRecord ? [] : await l.rowTexts();
+    const allContain = rows.length > 0 && rows.every((t) => t.toLowerCase().includes(q.toLowerCase()));
+    await add({ rule: 'SR-06', what, query: q, expected: `plain text: "No record found" (no data, no error page)`,
+      ok: !r.error && r.noRecord,
+      got: r.error ? 'error page' : r.noRecord ? 'No record found' : `${r.total} records${allContain ? `, each contains ${JSON.stringify(q)}` : ` (searched as a wildcard)`}` });
+  };
+  await plainText('% alone (plain text)', '%');
+  await plainText('_ alone (plain text)', '_');
   const k = Math.floor(name.length / 2);
-  await expectListed('SR-06', 'name with one character replaced by _', `${name.slice(0, k)}_${name.slice(k + 1)}`);
-  await expectListed('SR-06', 'name with % in the middle', `${name.slice(0, Math.min(3, k))}%${name.slice(-Math.min(3, name.length - k - 1))}`);
-  await expectNone('SR-06', '* alone (plain text)', '*');
-  await expectNone('SR-06', '? alone (plain text)', '?');
+  await plainText('name with one character replaced by _ (plain text)', `${name.slice(0, k)}_${name.slice(k + 1)}`);
+  await plainText('name with % in the middle (plain text)', `${name.slice(0, Math.min(3, k))}%${name.slice(-Math.min(3, name.length - k - 1))}`);
+  await plainText('* alone (plain text)', '*');
+  await plainText('? alone (plain text)', '?');
+  await plainText('[ alone (plain text)', '[');
 
-  // SR-07 blank: clear the box and Search
+  // SR-07 blank (17 Dec 2026): clear the box and Search - "No record found"; the box's own label is never searched.
+  // (opts.defaultTotal, "every record", is no longer the expectation; shown for information.)
   await l.submit('');
   const blank = await readResult(page);
   const viewing = async () => ((await main(page).innerText().catch(() => '')).replace(/\s+/g, ' ').match(/You are currently viewing (.*?)(?= Total Records| No record found|$)/)?.[1] ?? '').trim().slice(0, 80);
-  const searched = `searched "${decodeURIComponent((blank.url.match(/search=([^&]*)/)?.[1] ?? '').replace(/\+/g, ' '))}"`;
+  const searchedText = decodeURIComponent((blank.url.match(/search=([^&]*)/)?.[1] ?? '').replace(/\+/g, ' '));
   const echo = await viewing();
-  const allBlank = every ?? all.total;
-  await add({ rule: 'SR-07', what: 'blank search (click Search): every record within the filters', query: '', expected: `every record${allBlank ? ` (${allBlank})` : ''}`,
-    ok: !blank.error && !blank.noRecord && blank.total > 0 && (every === undefined || blank.total === every),
-    got: blank.error ? 'error page' : `${blank.noRecord ? 'No record found' : `${blank.total} records`} (${searched}${echo ? `; page: "You are currently viewing ${echo}"` : ''})` });
+  await add({ rule: 'SR-07', what: 'blank search (click Search): "No record found"', query: '', expected: `"No record found", the box's label not searched${opts.defaultTotal ? ` (the default listing has ${opts.defaultTotal})` : ''}`,
+    ok: !blank.error && blank.noRecord && !searchedText.trim(),
+    got: blank.error ? 'error page' : `${blank.noRecord ? 'No record found' : `${blank.total} records`} (searched "${searchedText}"${echo ? `; page: "You are currently viewing ${echo}"` : ''})` });
   if (l.submitEnter) {
     await l.submitEnter('');
     const viaEnter = await readResult(page);

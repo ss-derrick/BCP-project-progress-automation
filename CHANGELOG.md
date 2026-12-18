@@ -33,6 +33,8 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-12-18 01:33: Search tests follow the developers' search standard (17 Dec 2026), name-part search](#2026-12-18-0133-search-tests-follow-the-developers-search-standard-17-dec-2026-name-part-search)
+- [2026-12-17 11:30: SKIP_TESTS: leave chosen tests out of one run (the 15-minute session-timeout tests)](#2026-12-17-1130-skip_tests-leave-chosen-tests-out-of-one-run-the-15-minute-session-timeout-tests)
 - [2026-12-17 09:40: TC-COMP-089 (CMP-100, re-activated parent: payments succeed again) also an APH case, listed as human action](#2026-12-17-0940-tc-comp-089-cmp-100-re-activated-parent-payments-succeed-again-also-an-aph-case-listed-as-human-action)
 - [2026-12-17 09:02: Merge Derrick 3ca931d + f153369: TC-COMP-089 (CMP-100) also an APH human-action case, drop-down / Settle Credit / logo test fixes](#2026-12-17-0902-merge-derrick-3ca931d--f153369-tc-comp-089-cmp-100-also-an-aph-human-action-case-drop-down--settle-credit--logo-test-fixes)
 - [2026-12-16 17:10: Copied to the team monorepo softspace-my/qa-automation (branch + PR #4)](#2026-12-16-1710-copied-to-the-team-monorepo-softspace-myqa-automation-branch--pr-4)
@@ -284,6 +286,55 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-11-18: Structure built: one codebase, two portals](#2026-11-18-structure-built-one-codebase-two-portals)
 
 ---
+
+### 2026-12-18 01:33: Search tests follow the developers' search standard (17 Dec 2026), name-part search
+
+**Why:** Derrick (18 Dec 2026): the search tests should act as Hazirah's "UAT Fassbayar Test Failure Cross-Check", section
+"Search standard (17 Dec 2026)": % and _ are plain text, a blank search gives "No record found". Also search each name
+by its parts (first, middle, last word; first + middle; middle + last). 
+
+| File | Change |
+|---|---|
+| `common/utils/searchStandard.ts` | Changed: `nameParts()`; SR-02 name parts; SR-06 % _ * ? [ = plain text ("No record found"); SR-07 blank = "No record found" |
+| `common/utils/searchStandardListing.ts` | Changed: SR-02 name parts per attribute; SR-06 % _ * ? [ = "No record found" (no data); SR-07 "No record found", label not searched |
+| `common/tests/manageMobileUsers/terminalActions.spec.ts` | Changed: TC-TRM-037 % _ [ in the search / filter boxes = plain text |
+| `common/tests/manageReaders/fasstap.spec.ts` | Changed: TC-FTP-006 % _ = plain text |
+
+**Key code**
+```ts
+// searchStandard.ts
+export function nameParts(value: string): [string, string][]   // first word, last word, middle word(s), first + middle, middle + last
+await run('SR-06 % alone', '%', 'none', 'plain text');
+await run('SR-07 blank', '', 'none', "the box's label is not searched");
+```
+
+**How to run / check**:
+```
+$env:ENV_NAME='UAT-FASSBAYAR'; $env:WORKBOOK_SYNC='false'
+npx playwright test common/tests/allCompanies/searchStandard.spec.ts common/tests/manageMobileUsers/terminalActions.spec.ts:195 common/tests/manageReaders/fasstap.spec.ts
+```
+Until the bank console build with the new search standard is on UAT, SR-06 / SR-07 still fail (the portal treats % as
+a wildcard and lists every record for a blank search).
+
+### 2026-12-17 11:30: SKIP_TESTS: leave chosen tests out of one run (the 15-minute session-timeout tests)
+
+**Why**: Derrick: skip the timeout test cases in the FassBayar run, they take a long time. TC-AUTH-011 (29 min) and TC-AUTH-010 (16 min) wait out the 15-minute idle timeout: about 45 of the run's 183 minutes; both fail on the logout defect (Hazirah's defect 1).
+
+| File / folder | Change | What |
+|---|---|---|
+| `common/fixtures/base.ts` | Changed | auto fixture `skipListedTests`: a test whose ID is in `SKIP_TESTS` (comma separated) is skipped before it starts, reason "Not run this time: left out of this run with SKIP_TESTS (<id>)" |
+
+**Key code**:
+```ts
+const skip = (process.env.SKIP_TESTS ?? '').split(/[\s,;]+/).map((s) => s.trim().toUpperCase()).filter(Boolean);
+if (id && skip.includes(id.toUpperCase())) testInfo.skip(true, `Not run this time: left out of this run with SKIP_TESTS (${id})`);
+```
+
+**How to run / check**:
+```powershell
+$env:WORKBOOK_SYNC='false'; $env:DEMO='false'; $env:BROWSER='edge'; $env:SKIP_TESTS='TC-AUTH-010,TC-AUTH-011'; npm run test:fassbayar
+Remove-Item Env:SKIP_TESTS   # before a full run in the same terminal
+```
 
 ### 2026-12-17 09:40: TC-COMP-089 (CMP-100, re-activated parent: payments succeed again) also an APH case, listed as human action
 
