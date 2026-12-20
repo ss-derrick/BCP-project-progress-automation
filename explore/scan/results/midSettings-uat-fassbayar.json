@@ -1,0 +1,9 @@
+{
+  "env": "UAT-FASSBAYAR",
+  "mid": "261210121533133",
+  "at": "2026-12-16T08:04:41.703Z",
+  "rows": [
+    "261210121533133-TPA (Bistro Kita Trading 261210121533) Aisyah Zainal ACTIVE 10 Dec 2026 View Details View Mobile Users View Readers View Transactions View Credit Settlements Suspend Company Access View Details Go"
+  ],
+  "midBlock": "MID Settings Merchant ID (MID) : 261210121533133 DBA : Bistro Kita 261210121533 Status : Active Service Provider : TPA Payment Type : TPA, CashOut, PreAuth Contactless Payment Support Enable contactless payment acceptance Malaysian Chip Card Specification (MCCS) Opt In (MyDebit Priority Selection) Bill Payment Settings Enable Bill Payment Bypass Login Level 2 Enable Bypass Void Enable Bypass Settlement Mobile App Settings Edit Mobile App Settings Enter Descriptions This Is Optional Content Validation Disabled Single Sign On (SSO) Enable login via Single Sign On (SSO) Unattended Schedule Time Current Schedule Daily At 00:00 01:00 02:00 03:00 04:00 05:00 06:00 07:00 08:00 09:00 10:00 11:00 12:00 13:00 14:00 15:00 16:00 17:00 18:00 19:00 20:00 21:00 22:00 23:00 Application Identifier Application Identifier Aeon Payment Hub Fasspay Bayar NTech Aeon360 Types of presented QR QR Scan Type Merch"
+}

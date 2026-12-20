@@ -76,6 +76,11 @@ export default defineConfig({
   testMatch: ['common/tests/**/*.spec.ts', `${PORTAL}/tests/**/*.spec.ts`],
   // the other portal's results / report folders change while a parallel run is scanning for tests: never look in them
   testIgnore: ['explore/**', 'node_modules/**', 'test-results*/**', 'playwright-report*/**', 'execution-report*/**'],
+  // scripts/run-ids.js: run ONLY these test titles (JSON list), so tests sharing a file:line (loops) are not re-run too.
+  // Passed by environment, not --grep: Windows' shell breaks titles with | & " ( ).
+  ...(process.env.RUN_ONLY_TITLES
+    ? { grep: new RegExp((JSON.parse(process.env.RUN_ONLY_TITLES) as string[]).map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')) }
+    : {}),
 
   timeout: Timeouts.test,
 

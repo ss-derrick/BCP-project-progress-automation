@@ -91,6 +91,9 @@ export interface AdministratorRules {
   loginTestUser: string;             // logged in as while suspended / reinstated (ADM-018); password: <ENV>_TEST_BANK_USER_PASSWORD
   testPlanCode: string;              // unused 3-digit IPP plan code, created / edited / deleted only by ADM-013
   testPlanProvider: string;          // its Service Provider host code where the form has one, as on the list ('' = first option)
+  // All Plan Code search box placeholder (TC-ADM-026). Both sheets' Field Registry say "xxx"; Fassbayar now shows
+  // "Plan Code" and that is correct (Derrick, 18 Dec 2026); APH still shows "xxx".
+  planCodeSearchPlaceholder: string;
 }
 
 // All Companies > Company Summary (baseline Field Registry SCR-CMP-S01, v1.1, 24 Nov 2026).
@@ -341,7 +344,8 @@ export const portals: Record<Portal, PortalProfile> = {
     administrator: {
       cardBrandLimitColumn: 'Contactless CVM Limit (MYR)', auditActions: APH_AUDIT_ACTIONS, auditRangeLimited: false,   // no limit: QA Lead 24 Nov
       testBankUser: 'test_email', resetUser: 'test_email', loginTestUser: 'qaautotest01',
-      testPlanCode: '789', testPlanProvider: ''
+      testPlanCode: '789', testPlanProvider: '',
+      planCodeSearchPlaceholder: 'xxx'   // Field Registry FR-ADM-S12-002
     },
     companySummary: { exportButtons: ['Export to CSV'], statuses: ['Select One', 'Active', 'Suspended'] },
     // APH Field Registry SCR-CMP-S18 (KOB / Merchant Portal Void out of scope: OQ-APH-08); CMP-047..050 need TD-19 (HAR)
@@ -585,7 +589,8 @@ export const portals: Record<Portal, PortalProfile> = {
     administrator: {
       cardBrandLimitColumn: 'Contactless CVM Limit (RM)', auditActions: undefined, auditRangeLimited: false,  // no limit: QA Lead 24 Nov
       testBankUser: 'hGtkMDzs', resetUser: '', loginTestUser: 'hGtkMDzs',
-      testPlanCode: '789', testPlanProvider: 'MBB'   // MBB = Maybank (list shows the host code)
+      testPlanCode: '789', testPlanProvider: 'MBB',   // MBB = Maybank (list shows the host code)
+      planCodeSearchPlaceholder: 'Plan Code'   // portal since Dec 2026; sheet FR-ADM-S08-001 still says "xxx" (Derrick 18 Dec: Plan Code is right)
     },
     // Status: "Disabled" confirmed on the Fassbayar portal (Kai Wen, sheet FR-CMP-S01-002 updated 24 Nov 14:03)
     // Status options: "Disabled" IS expected on Fassbayar (Derrick, 30 Nov 2026: the portal is right; the FB sheet's

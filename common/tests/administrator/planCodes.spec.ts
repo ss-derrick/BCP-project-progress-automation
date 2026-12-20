@@ -248,8 +248,9 @@ test.describe('Administrator > IPP Plan codes @administrator', () => {
     async ({ administratorPage: admin }) => {
       await admin.openQuicklink('IPP Plan code & Term Summary');
       await expect(admin.title).toHaveText('All Plan Code');
-      await test.step('Search placeholder "xxx"; Status options; dates picker-only, default last 10 years', async () => {
-        await expect(admin.searchBox).toHaveValue('xxx');
+      const placeholder = PORTAL_PROFILE.administrator.planCodeSearchPlaceholder;
+      await test.step(`Search placeholder "${placeholder}"; Status options; dates picker-only, default last 10 years`, async () => {
+        await expect(admin.searchBox).toHaveValue(placeholder);
         expect(await admin.options('status')).toEqual(['Select One', 'Active', 'Deleted']);
         for (const n of ['from', 'to']) expect(await admin.input(n, admin.filterForm).getAttribute('readonly'), `${n} read-only`).not.toBeNull();
         await expect(admin.input('from', admin.filterForm)).toHaveValue(portalDate({ years: -10 }));

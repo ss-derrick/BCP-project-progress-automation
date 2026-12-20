@@ -1,0 +1,56 @@
+{
+  "env": "UAT-FASSBAYAR",
+  "at": "2026-12-16T07:58:56.231Z",
+  "Successful": {
+    "batch": "300",
+    "tid": "00014050",
+    "links": [],
+    "text": "You are currently viewing Batch No. : 000300 Back to Previous Page Mode of Settlement: Mobile User ID: sptest1 The credit settlement for this batch was successful Download Sale Report Total Refunded Amount MYR0.00 Total Amount MYR0.00 Batch Details Terminal ID (TID) Status Select One Select One Approved Reversed Voided Pending Signature Settled Expired Date Search Total Records: 1 Page 1 of 1 Date"
+  },
+  "Unsuccessful": {
+    "batch": "1",
+    "tid": "20260722",
+    "links": [
+      {
+        "text": "Settle Again",
+        "href": "settleCredit?itemid=50489",
+        "box": [
+          1051,
+          355,
+          99,
+          30
+        ],
+        "display": "inline-block",
+        "visibility": "visible",
+        "parentHidden": false
+      }
+    ],
+    "text": "You are currently viewing Batch No. : 000001 Back to Previous Page The credit settlement for this batch was unsuccessful Settle Again Total Refunded Amount MYR0.00 Total Amount MYR2.31 Incident No. 1343550 Batch Details Terminal ID (TID) Status Select One Select One Approved Reversed Voided Pending Signature Settled Expired Date Search Total Records: 4 Page 1 of 1 Date/ Time Transaction ID TID App"
+  },
+  "Pending": {
+    "batch": "628",
+    "tid": "18052348",
+    "links": [
+      {
+        "text": "Settle Credit",
+        "href": "settleCredit?itemid=52052",
+        "box": [
+          1048,
+          355,
+          102,
+          30
+        ],
+        "display": "inline-block",
+        "visibility": "visible",
+        "parentHidden": false
+      }
+    ],
+    "text": "You are currently viewing Batch No. : 000628 Back to Previous Page The credit settlement for this batch is still pending Settle Credit MasterCard MYR2.10 Total Refunded Amount MYR0.00 Total Amount MYR2.10 Batch Details Terminal ID (TID) Status Select One Select One Approved Reversed Voided Pending Signature Settled Expired Date Search Total Records: 1 Page 1 of 1 Date/ Time Transaction ID TID Appr"
+  },
+  "Processing": {
+    "batch": "153",
+    "tid": "00014218",
+    "links": [],
+    "text": "You are currently viewing Batch No. : 000153 Back to Previous Page Batch Details Terminal ID (TID) Status Select One Select One Approved Reversed Voided Pending Signature Settled Expired Date Search Total Records: 1 Page 1 of 1 Date/ Time Transaction ID TID Approval Code Status Amount Quicklink 2026-07-31 12:01:10.655 0001421812011010420008267 00014218 N/A Settled 20.00 View Details Export to CSV"
+  }
+}

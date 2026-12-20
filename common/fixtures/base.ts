@@ -1,4 +1,7 @@
-import { test as base, expect } from '@playwright/test';
+import { test as base, expect as playwrightExpect } from '@playwright/test';
+import { trackFailTargets, resetFailTargets, takeFailTargets } from '../utils/failTargets';
+// expect that remembers the element of a failed check, so the failure card circles it (common/utils/failTargets.ts)
+const expect = trackFailTargets(playwrightExpect);
 import { BLOCKED_PAGE_TEXT, ENV_NAME, PORTAL_PROFILE, type PortalProfile } from '../../portals.config';
 
 // Shared page objects (same screens on every portal)
@@ -173,6 +176,7 @@ export const test = base.extend<SharedPages & AutoFixtures>({
       // (green) next to each failed check "should be ... / portal shows ..." (red), the screen under it
       const automationId = testInfo.annotations.find((a) => a.type === 'id')?.description ?? '';
       const sheet = automationId ? sheetCases(automationId) : [];
+      resetFailTargets();
       const where = () => { try { return new URL(page.url()).pathname; } catch { return ''; } };
       // Derrick 15 Dec 2026 (merged 16 Dec): the last step screenshot before the failure (not an earlier failure card): shown first on the card
       const lastShot = () => {
@@ -189,7 +193,8 @@ export const test = base.extend<SharedPages & AutoFixtures>({
         const checks = (lines.length ? lines : ['see the report Notes']).map(failureParts);
         const body = await failureCardShot(page, {
           testTitle: `${testInfo.title}${stopped ? (testInfo.status === 'timedOut' ? ' (timed out here)' : ' (test stopped here)') : ''}`,
-          automationId, where: where(), checks, sheet, before: lastShot()
+          automationId, where: where(), checks, sheet, before: lastShot(),
+          targets: takeFailTargets()                               // elements of the failed checks: circled in red
         });
         if (body) await testInfo.attach(`screen: FAILED - ${(lines[0] ?? '').slice(0, 80)}`, { body, contentType: 'image/jpeg' }).catch(() => {});
       };

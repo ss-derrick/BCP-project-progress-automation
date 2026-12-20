@@ -1,0 +1,51 @@
+{
+  "env": "UAT-APH",
+  "addCompanyScripts": [
+    "ValidatorJS.js",
+    "ValidatorJS.js",
+    "midCompanySettings.js"
+  ],
+  "addParentScripts": [
+    "ValidatorJS.js",
+    "ValidatorJS.js"
+  ],
+  "parentHasHostSwing": 1,
+  "detailsUrl": "/company/viewDetails?itemid=1648",
+  "editUrl": "/company/edit",
+  "editScripts": [
+    "ValidatorJS.js",
+    "ValidatorJS.js",
+    "midCompanySettings.js",
+    "inline"
+  ],
+  "editRows": [
+    {
+      "id": "existingMidList",
+      "mid": "",
+      "text": "",
+      "host": "",
+      "ticked": [],
+      "hsp": null
+    },
+    {
+      "id": "paymentOptionMarker",
+      "mid": "",
+      "text": "",
+      "host": "",
+      "ticked": [],
+      "hsp": null
+    }
+  ],
+  "allHspInputs": [
+    {
+      "name": "hostSwingPriority0",
+      "id": "hostSwingPriority",
+      "value": "1",
+      "shown": true,
+      "parent": "whiteMid"
+    }
+  ],
+  "addMidButton": [
+    "Add another MID"
+  ]
+}

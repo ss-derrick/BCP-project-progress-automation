@@ -1,0 +1,14 @@
+{
+  "hsp": [
+    {
+      "name": "hostSwingPriority",
+      "visible": false,
+      "section": "hostSwingPriority"
+    }
+  ],
+  "serviceProviderVisible": [
+    false
+  ],
+  "addAnotherMid": [],
+  "headings": []
+}

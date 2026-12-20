@@ -33,16 +33,22 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-12-18 22:55: FassBayar report = 18:18 run, its 26 failures re-run with circles; run-ids runs only the asked IDs](#2026-12-18-2255-fassbayar-report--1818-run-its-26-failures-re-run-with-circles-run-ids-runs-only-the-asked-ids)
+- [2026-12-18 22:20: Failure screenshots circle the failing element in red](#2026-12-18-2220-failure-screenshots-circle-the-failing-element-in-red)
+- [2026-12-18 15:58: TC-ADM-026 All Plan Code search placeholder is "Plan Code" on FassBayar](#2026-12-18-1558-tc-adm-026-all-plan-code-search-placeholder-is-plan-code-on-fassbayar)
 - [2026-12-18 11:35: TC-COMP-010 follows Hazirah's Card Scheme rule; TC-COMP-042 failure picture shows the wrong option](#2026-12-18-1135-tc-comp-010-follows-hazirahs-card-scheme-rule-row-hidden-when-not-needed-tc-comp-042-failure-picture-shows-the-wrong-option)
 - [2026-12-18 11:06: TC-TRX-005 reads every line of "You are currently viewing" (MID and Mobile User ID)](#2026-12-18-1106-tc-trx-005-reads-every-line-of-you-are-currently-viewing-mid-and-mobile-user-id)
-- [2026-12-18 01:33: Search tests follow the developers' search standard (17 Dec 2026), name-part search](#2026-12-18-0133-search-tests-follow-the-developers-search-standard-17-dec-2026-name-part-search)
+- [2026-12-18 01:33: Search tests follow the developers' search standard (17 Dec 2026), name-part search, re-run tests by ID](#2026-12-18-0133-search-tests-follow-the-developers-search-standard-17-dec-2026-name-part-search-re-run-tests-by-id)
 - [2026-12-17 11:30: SKIP_TESTS: leave chosen tests out of one run (the 15-minute session-timeout tests)](#2026-12-17-1130-skip_tests-leave-chosen-tests-out-of-one-run-the-15-minute-session-timeout-tests)
 - [2026-12-17 09:40: TC-COMP-089 (CMP-100, re-activated parent: payments succeed again) also an APH case, listed as human action](#2026-12-17-0940-tc-comp-089-cmp-100-re-activated-parent-payments-succeed-again-also-an-aph-case-listed-as-human-action)
 - [2026-12-17 09:02: Merge Derrick 3ca931d + f153369: TC-COMP-089 (CMP-100) also an APH human-action case, drop-down / Settle Credit / logo test fixes](#2026-12-17-0902-merge-derrick-3ca931d--f153369-tc-comp-089-cmp-100-also-an-aph-human-action-case-drop-down--settle-credit--logo-test-fixes)
 - [2026-12-16 17:10: Copied to the team monorepo softspace-my/qa-automation (branch + PR #4)](#2026-12-16-1710-copied-to-the-team-monorepo-softspace-myqa-automation-branch--pr-4)
+- [2026-12-16 16:35: FassBayar report and workbook updated with the re-run of the fixed tests](#2026-12-16-1635-fassbayar-report-and-workbook-updated-with-the-re-run-of-the-fixed-tests)
 - [2026-12-16 16:12: Merge Derrick fbf9534 + 088fea2: Test Summary boxes (Failed / Skipped / Blocked / Not run), failure card shows the last screen before the failure](#2026-12-16-1612-merge-derrick-fbf9534--088fea2-test-summary-boxes-failed--skipped--blocked--not-run-failure-card-shows-the-last-screen-before-the-failure)
 - [2026-12-16 16:10: Script fixes from Hazirah's FassBayar failure cross-check (drop-down lists, Settle Credit link, logo step)](#2026-12-16-1610-script-fixes-from-hazirahs-fassbayar-failure-cross-check-drop-down-lists-settle-credit-link-logo-step)
 - [2026-12-16 15:08: Add a Company waits for the card scheme reply, not 'networkidle' (JDK21 antivirus long-poll)](#2026-12-16-1508-add-a-company-waits-for-the-card-scheme-reply-not-networkidle-jdk21-antivirus-long-poll)
+- [2026-12-16 13:40: Workbook sync writes skipped tests as N/A; 16 Dec FassBayar report moved into place, old backups deleted](#2026-12-16-1340-workbook-sync-writes-skipped-tests-as-na-16-dec-fassbayar-report-moved-into-place-old-backups-deleted)
+- [2026-12-15 23:55: FassBayar workbook synced with the 15 Dec results](#2026-12-15-2355-fassbayar-workbook-synced-with-the-15-dec-results)
 - [2026-12-15 16:20: Test Summary page (summaryReport.ts) pushed to the repo](#2026-12-15-1620-test-summary-page-summaryreportts-pushed-to-the-repo)
 - [2026-12-15 16:05: TC-COMP-084 (CMP-113) accepts "{Business Name} (N/A)" in the Link Companies sub company list](#2026-12-15-1605-tc-comp-084-cmp-113-accepts-business-name-na-in-the-link-companies-sub-company-list)
 - [2026-12-15 16:00: Test Summary: "Excluded" renamed "Not run"](#2026-12-15-1600-test-summary-excluded-renamed-not-run)
@@ -289,6 +295,102 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ---
 
+### 2026-12-18 22:55: FassBayar report = 18:18 run, its 26 failures re-run with circles; run-ids runs only the asked IDs
+
+**Why:** Derrick: put the red circles on every failure in the report (circles are drawn only while a test runs, so
+the failed tests were re-run), and keep the newest full run. The 18:18 full FassBayar run had gone to
+`execution-report-part2` / `test_summary_part2.html` (left-over `REPORT_DIR` / `SUMMARY_FILE` in that terminal).
+Then: `run-ids.js` must run only the IDs asked (it also ran TC-TRM-016..020, same loop line as TRM-015/021/029/030).
+
+| File / folder | Change |
+|---|---|
+| `execution-report-uat-fassbayar/` | Changed: now the 18:18 full run; its 26 failed tests (+5 TRM of the same loop) re-run 22:28-22:45 and merged. Result: 303 cases, 209 pass / 25 fail / 2 blocked / 67 skipped (TC-ADM-028 now pass) |
+| `execution-report-uat-fassbayar-backup-1410/` | New: the 14:10 report it replaced (+ the old `test_summary_part2_1818.html` and Playwright's raw 18:18 report), nothing deleted |
+| `test_summary.html`, `Downloads/Test_Reports_FassBayar_2026-12-18.zip` (1022 MB) | Rebuilt by `merge-report-parts.js` |
+| `scripts/run-ids.js` | Changed: collects the exact titles of the asked IDs and passes them as `RUN_ONLY_TITLES`; notes any other test whose title contains one |
+| `playwright.config.ts` | Changed: `RUN_ONLY_TITLES` (JSON list) -> `grep` of those exact titles (by environment: Windows' shell breaks titles with `\|` `&` `"`) |
+
+Not circled: failures where the expected message never appeared (e.g. TC-MU-014 "Please enter valid Contact": nothing on
+screen to circle), list / count checks. The card says "No single element to circle".
+
+**Key code**
+```js
+// run-ids.js
+spawnSync('npx', ['playwright', 'test', ...where.values()], { env: { ...baseEnv, REPORT_DIR: PART, SUMMARY_FILE: SUMMARY,
+  RUN_ONLY_TITLES: JSON.stringify([...titles]) } });
+```
+
+**How to run / check**
+```powershell
+# clear left-overs first, or a full run goes to part2 again
+Remove-Item Env:REPORT_DIR, Env:SUMMARY_FILE -ErrorAction SilentlyContinue
+$env:WORKBOOK_SYNC='false'; $env:DEMO='false'; $env:BROWSER='edge'
+node scripts/run-ids.js UAT-FASSBAYAR TC-TRM-015,TC-TRM-021,TC-TRM-029,TC-TRM-030   # runs 4 tests, not 9
+```
+
+---
+
+### 2026-12-18 22:20: Failure screenshots circle the failing element in red
+
+**Why:** Derrick: on the report's failure screenshot, circle the component that failed, so it is obvious which
+element on the page made the test case fail.
+
+| File / folder | Change |
+|---|---|
+| `common/utils/failTargets.ts` | New: wraps `expect`; when `expect(locator)` / `expect.soft(locator)` fails, remembers that locator. Results are not changed |
+| `common/fixtures/base.ts` | Changed: exports the wrapped `expect`; `failureScreen` resets the failed elements per test and passes them to the failure card |
+| `common/utils/screenMarks.ts` | Changed: `failureCardShot` draws a red ring + "1. THIS FAILED" tag on the element, lists it in an orange "Failing element" box, and shows the circled screen first |
+
+How the element is found:
+1. **Element check** (`expect(locator).toHaveValue(...)` etc.): that element, measured with `boundingBox()`.
+2. **Value check** (`expect(text).toBe(...)`, no element): the text the portal showed (`"Testing"`, `portal has extra "X"`) is
+   looked up on the screen by exact text and ringed, only if it is there 1..3 times (more = ambiguous, nothing circled).
+3. Neither (lists, counts, "is missing"): the card says "No single element to circle".
+
+The ring is drawn on the card (a separate tab) over the screenshot, in % of the page: the portal page is never changed.
+Page objects that use Playwright's own `expect` (4 files in `aph/`, `fassbayar/pages/`) still get the text fallback only.
+
+**Key code**
+```ts
+// fixtures/base.ts
+const expect = trackFailTargets(playwrightExpect);
+// failureScreen -> failureCardShot(page, { ..., targets: takeFailTargets() })
+```
+
+**How to run / check** (demo on TC-COMP-004 FassBayar, Authoriser "Testing" circled; own folders, real reports untouched)
+```powershell
+$env:ENV_NAME='UAT-FASSBAYAR'; $env:DEMO='false'; $env:WORKBOOK_SYNC='false'
+$env:REPORT_DIR='demo-report'; $env:RESULTS_DIR='demo-results'; $env:SUMMARY_FILE='demo-summary.html'
+npx playwright test common/tests/allCompanies/companySummary.spec.ts --grep "Search the sync company by MID"
+npm run typecheck
+```
+
+---
+
+### 2026-12-18 15:58: TC-ADM-026 All Plan Code search placeholder is "Plan Code" on FassBayar
+
+**Why:** Derrick: the All Plan Code search box placeholder should be "Plan Code", not "xxx". The portal shows "Plan Code";
+the sheet's Field Registry (FR-ADM-S08-001) still says "xxx", so TC-ADM-026 failed. APH still shows "xxx", so the
+expected placeholder is set per portal (tests never branch on the portal).
+
+| File / folder | Change |
+|---|---|
+| `portals.config.ts` | Changed: `administrator.planCodeSearchPlaceholder` added to the profile type; APH `'xxx'` (FR-ADM-S12-002), FassBayar `'Plan Code'` |
+| `common/tests/administrator/planCodes.spec.ts` | Changed: TC-ADM-026 checks the search box against `PORTAL_PROFILE.administrator.planCodeSearchPlaceholder` instead of a fixed "xxx" |
+| `execution-report-uat-fassbayar/` | The 14:10 full run (left in execution-report-part2 by an old REPORT_DIR in the terminal) is now the FassBayar report; TC-ADM-026 re-run and merged: **pass** |
+
+**Key code:**
+```ts
+const placeholder = PORTAL_PROFILE.administrator.planCodeSearchPlaceholder;
+await expect(admin.searchBox).toHaveValue(placeholder);   // FassBayar 'Plan Code', APH 'xxx'
+```
+
+**How to run / check:**
+```powershell
+$env:WORKBOOK_SYNC='false'; $env:DEMO='false'; $env:BROWSER='edge'
+node scripts/run-ids.js UAT-FASSBAYAR TC-ADM-026
+```
+
 ### 2026-12-18 11:35: TC-COMP-010 follows Hazirah's Card Scheme rule; TC-COMP-042 failure picture shows the wrong option
 
 **Why:** Hazirah's Card Scheme fix (deployed 18 Dec 2026): Company Details shows the saved scheme, "-" when none is saved
@@ -339,11 +441,12 @@ npx playwright test common/tests/manageTransactions/transactionSummary.spec.ts:1
 ```
 18 Dec 2026: passed, viewing "MID: 800019000000001 | Mobile User ID: fptest96".
 
-### 2026-12-18 01:33: Search tests follow the developers' search standard (17 Dec 2026), name-part search
+### 2026-12-18 01:33: Search tests follow the developers' search standard (17 Dec 2026), name-part search, re-run tests by ID
 
 **Why:** Derrick (18 Dec 2026): the search tests should act as Hazirah's "UAT Fassbayar Test Failure Cross-Check", section
 "Search standard (17 Dec 2026)": % and _ are plain text, a blank search gives "No record found". Also search each name
-by its parts (first, middle, last word; first + middle; middle + last). 
+by its parts (first, middle, last word; first + middle; middle + last). Re-run only the failed tests from the terminal,
+without wiping the rest of today's report.
 
 | File | Change |
 |---|---|
@@ -352,6 +455,9 @@ by its parts (first, middle, last word; first + middle; middle + last).
 | `common/tests/manageMobileUsers/terminalActions.spec.ts` | Changed: TC-TRM-037 % _ [ in the search / filter boxes = plain text |
 | `common/tests/manageReaders/fasstap.spec.ts` | Changed: TC-FTP-006 % _ = plain text |
 | `common/tests/allCompanies/searchStandard.spec.ts`, `settlementValidation.spec.ts` | Changed (18 Dec): SR-06 reads only the result rows (TC-COMP-096 rows with a Link drop-down, not the header; TC-CS-020 each company row; TC-FTP-006 the Fasstap rows), so records that really contain `_` pass |
+| `scripts/run-ids.js` | New (local only): run only the given test IDs into part2, merge into the portal report, zip |
+| `scripts/merge-report-parts.js` | Changed (local only): summary and zip of the merged portal only (`Test_Reports_FassBayar_<date>.zip`) |
+| `scripts/package-reports.js` | Changed (local only): `PACKAGE_NAME` sets the zip name |
 
 **Key code**
 ```ts
@@ -361,10 +467,10 @@ await run('SR-06 % alone', '%', 'none', 'plain text');
 await run('SR-07 blank', '', 'none', "the box's label is not searched");
 ```
 
-**How to run / check**:
+**How to run / check** (new terminal):
 ```
-$env:ENV_NAME='UAT-FASSBAYAR'; $env:WORKBOOK_SYNC='false'
-npx playwright test common/tests/allCompanies/searchStandard.spec.ts common/tests/manageMobileUsers/terminalActions.spec.ts:195 common/tests/manageReaders/fasstap.spec.ts
+$env:WORKBOOK_SYNC='false'; $env:DEMO='false'; $env:BROWSER='edge'
+node scripts/run-ids.js UAT-FASSBAYAR TC-ADM-032,TC-COMP-083,TC-COMP-095,TC-CS-020,TC-FTP-006,TC-TRM-037,TC-TRM-038
 ```
 Until the bank console build with the new search standard is on UAT, SR-06 / SR-07 still fail (the portal treats % as
 a wildcard and lists every record for a blank search).
@@ -398,7 +504,10 @@ Remove-Item Env:SKIP_TESTS   # before a full run in the same terminal
 | `common/tests/allCompanies/parentCompany.spec.ts` | Changed | TC-COMP-089 moved here (group renamed "Parent company - payments on a device (HAR)", module All Companies), shared: skipped with "Human action required" on every portal whose sheet links it; names the suspend test parent and its linked companies when known |
 | `common/tests/allCompanies/companyLogo.spec.ts` | Changed | TC-COMP-089 removed (it was in the logo group) |
 | `common/testdata/sheetTests.ts` | Changed | UAT-APH list gains TC-COMP-089 |
+| `report-notes/uat-aph/sheet_links.json` (local only) | Changed | TC-COMP-089 -> TC-APH-BP-CMP-100, row 102 |
 | `execution-report-uat-aph` | Changed | TC-COMP-089 merged in (skipped, Human Action table): 280 results |
+| SharePoint APH workbook | Changed | row 102 TC-APH-BP-CMP-100: Automation ID = TC-COMP-089 only (Status stays N/A, a QA decision). A wider sync was started by mistake and stopped; the 5 rows it had changed (AUTH-006..009, AUTH-014: Blocked -> N/A) were put back; checked after: the sheet differs from before only in that cell |
+| SharePoint APH workbook | Changed | Derrick: HAR (human action required) = N/A, not Blocked. 33 rows Blocked -> N/A (AUTH-006..009, 014..017; CMP-047..050, 054, 065, 069..071, 093, 096, 099; MU-006, 018..021, 024; RDR-005, 011, 014; TXN-013, 015; ADM-017, 018), Status + Actual Result only; the 7 Blocked rows that are not HAR (CMP-027, 058, 073..075, 105, TXN-010) left as they are; checked after: only those 66 cells changed (169 Pass / 59 Fail / 37 N/A / 7 Blocked) |
 
 **Key code**:
 ```ts
@@ -409,6 +518,7 @@ humanAction(`card sale and QR sale on a TD-19 device after the parent is re-acti
 **How to run / check**:
 ```
 $env:ENV_NAME='UAT-APH'; npx playwright test --grep "Re-activated parent company"
+```
 
 ### 2026-12-17 09:02: Merge Derrick 3ca931d + f153369: TC-COMP-089 (CMP-100) also an APH human-action case, drop-down / Settle Credit / logo test fixes
 
@@ -461,6 +571,25 @@ git archive f5fc4e6 -- . ':!.github' ':!explore/scan/results' | tar -x -C <monor
 cd domains/mpos/shared/portal/system_portal/aph_fassbayar   # in the monorepo
 npm ci; npx playwright test
 
+```
+
+### 2026-12-16 16:35: FassBayar report and workbook updated with the re-run of the fixed tests
+
+**Why**: Derrick: update the FassBayar test execution report after the re-run, update the workbook for the statuses that changed, and compile the remarks for Hazirah / the QA lead.
+
+| File / folder | Change | What |
+|---|---|---|
+| `execution-report-fb-rerun` | New (local) | re-run of the 10 fixed tests: 9 pass, TC-CS-010 skipped (human action) |
+| `execution-report-uat-fassbayar` | Changed | merged (`scripts/merge-report-parts.js`): 303 results, 181 pass / 55 fail / 65 skipped / 2 blocked (was 173 / 65 / 64 / 2) |
+| `test_summary.html`, `test_summary_fassbayar.html`, Downloads zips | Changed | rebuilt; `Test_Reports_FassBayar_2026-12-16.zip` (FassBayar only) |
+| SharePoint FassBayar workbook | Changed | 10 rows: CMP-009 / 012 / 013 / 028 / 029 / 030 / 076 / 089 / 101 Fail -> Pass, STL-004 Fail -> N/A; checked after on a fresh download: 276 rows match (171 Pass / 56 Fail / 47 N/A / 2 Blocked) |
+| Claude doc "FassBayar UAT: QA Response to the Failure Cross-Check (16 Dec 2026)" | New | the remarks for Hazirah and the QA lead |
+
+**Key code**: none (existing tools).
+
+**How to run / check**:
+```
+node scripts/merge-report-parts.js UAT-FASSBAYAR execution-report-fb-rerun
 ```
 
 ### 2026-12-16 16:12: Merge Derrick fbf9534 + 088fea2: Test Summary boxes (Failed / Skipped / Blocked / Not run), failure card shows the last screen before the failure
@@ -540,6 +669,53 @@ await schemesLoaded;
 $env:DEMO='false'; $env:ENV_NAME='UAT-APH'; $env:WORKBOOK_SYNC='false'; $env:BASE_URL='https://uat-aph-mpos.fasspay.net:8090'; $env:APP_USERNAME='cherlynn'; $env:APP_PASSWORD='<JDK21 password>'; $env:REPORT_DIR='execution-report-aph-jdk21-addcompany'; $env:RESULTS_DIR='test-results-aph-jdk21-addcompany'; npx playwright test common/tests/allCompanies/addCompany
 ```
 
+
+### 2026-12-16 13:40: Workbook sync writes skipped tests as N/A; 16 Dec FassBayar report moved into place, old backups deleted
+
+**Why**: Derrick: "anything skipped should be considered as N/A" in the workbook; sync the 16 Dec FassBayar run; "delete all the old folder, save today's report". Also the 6 FassBayar parent cases got test data from Cher Lynn (Master Auto Parent - Edit / HQ Auto Parent - Edit), but the Parent Company search gives "An error has occurred" (/issue/generalError) on FassBayar UAT, so they can't run yet.
+
+| File / folder | Change | What |
+|---|---|---|
+| `tools/workbook-results/update_workbook.py` (local only) | Changed | `case_status`: Fail > Blocked (environment only) > **N/A (any skipped)** > Pass; result text "skipped, N/A (not executed)"; `qa_decision()`: an N/A this tool wrote (ledger Status N/A) is replaced by later results, any other N/A / Retired is still a QA decision and kept |
+| `scripts/workbook-sync.js` (local only) | Changed | dry-run count also counts N/A rows |
+| `explore/scan/parentChildren.scan.ts` | New | read-only: a parent's row, Quicklinks and linked companies (Unlink list); found the FassBayar parent search error |
+| `execution-report-uat-fassbayar` | Changed | 16 Dec run (09:42-12:46, 304 results: 173 pass / 65 fail / 64 skipped / 2 blocked) moved in from `execution-report-part2` (old REPORT_DIR in the terminal); report, `test_summary.html` (APH + FassBayar) and `Downloads/Test_Reports_2026-12-16.zip` rebuilt |
+| `execution-report-uat-fassbayar-*-backup*`, `test_summary_part2.html` | Removed | old 14 / 15 Dec backups (7.7 GB) |
+| SharePoint FassBayar workbook | Changed | 276 rows: Pass 162 / Fail 66 / N/A 46 / Blocked 2 (CMP-073 / 074, environment); written 13:33-14:54 MYT (row 266 date re-written once), checked after: fresh SharePoint download, all 276 rows match |
+
+**Key code**:
+```python
+def case_status(statuses):
+    if "fail" in statuses: return "Fail"
+    if "blocked-env" in statuses: return "Blocked"
+    if "skipped" in statuses: return "N/A"     # Derrick 16 Dec 2026
+    return "Pass"
+```
+
+**How to run / check**: same sync commands as 2026-12-15 23:55; a new terminal before a run (REPORT_DIR / SUMMARY_FILE stay set in an old one).
+```
+$env:ENV_NAME='UAT-FASSBAYAR'; $env:SCAN_PARENTS='HQ Auto Parent - Edit'; npx playwright test --config explore/scan/scan.config.ts parentChildren
+```
+
+### 2026-12-15 23:55: FassBayar workbook synced with the 15 Dec results
+
+**Why**: Derrick asked to sync the current FassBayar results (15 Dec run + COMP-037 / ADM-003 re-runs) into the FassBayar baseline workbook on SharePoint.
+
+| File / folder | Change | What |
+|---|---|---|
+| SharePoint `Baseline/FassBayar_System_Portal_Baseline_Test_Cases_v1.1.xlsx` (Test Case Library) | Changed | 276 rows written through Excel Online, row by row: Pass 162 / Fail 64 / Blocked 50 (N/A kept on CMP-100, FTP-005, TRM-036) |
+| `.workbook-ledger/uat-fassbayar.json` | Changed | ledger of the written values (local only) |
+
+No code changed. Only the cells that differed (569 of 1104) were typed; 21:40 to 23:55 MYT.
+
+**Key code**: none (existing tools).
+
+**How to run / check**:
+```
+python tools/workbook-results/update_workbook.py --workbook <copy> --mapping report-notes/uat-fassbayar/sheet_links.json --results execution-report-uat-fassbayar/data/last_execution_results.json --env UAT-FASSBAYAR --fresh --ledger .workbook-ledger/uat-fassbayar.json --emit emit.json
+node tools/workbook-results/excel-online-sync.js --url "$UAT_FASSBAYAR_WORKBOOK_URL" --emit emit_fast.json --clear-filters
+```
+Checked after: fresh download from SharePoint, all 276 rows match (0 cells left).
 
 ### 2026-12-15 16:20: Test Summary page (summaryReport.ts) pushed to the repo
 
