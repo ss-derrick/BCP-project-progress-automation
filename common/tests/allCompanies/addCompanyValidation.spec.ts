@@ -627,15 +627,16 @@ test.describe('Add a Company - MID Settings validation (shared)', () => {
         expect.soft(kept, 'the .txt is not kept').toBe('');
       });
 
-      await test.step('4. Upload a .js without the required method > Submit: "Required method not found in Javascript file"', async () => {
+      // Follows the portal (Kai Wen 18 Dec 2026, TC-APH-BP-CMP-040): the .js without the required method is REJECTED
+      // (Submit keeps the form, Review & Confirm does not open, nothing saved) - the portal shows no message, which is
+      // expected. A message, if one is shown, is recorded; going on to Review & Confirm is still a failure.
+      await test.step('4. Upload a .js without the required method > Submit: rejected, the form stays (no Review & Confirm)', async () => {
         await page.locator('#realupload').setInputFiles(CV_FILES.noMethod);
-        await form.submitExpectingRejection();
+        await form.submitExpectingRejection();   // fails if Review & Confirm opens
         const shown = (await javascriptError.isVisible()) ? (await javascriptError.innerText()).trim() : '';
-        await shot(form, `Upload no-required-method.js > Submit: ${shown ? `"${shown}"` : 'no message'}`,
-          /method not found/i.test(shown) ? [] : [`Expected the method-not-found message; the portal shows ${shown ? `"${shown}"` : 'no message'}`],
-          [[page.locator('#fakeupload'), 'JS WITHOUT THE METHOD']]);
-        expect.soft(shown, 'method-not-found message').toMatch(/method not found/i);
-        test.info().annotations.push({ type: 'info', description: `Step 4 message (sheet: capture on first run): "${shown}"` });
+        await shot(form, `Upload no-required-method.js > Submit: rejected, the form stays; ${shown ? `message "${shown}"` : 'no message (expected)'}`,
+          [], [[page.locator('#fakeupload'), 'JS WITHOUT THE METHOD']]);
+        test.info().annotations.push({ type: 'info', description: `Step 4: the .js without the required method is rejected (Review & Confirm did not open); ${shown ? `the portal shows "${shown}"` : 'the portal shows no message (expected, follows the portal)'}` });
       });
 
       await test.step('5. Upload the valid .js (TD-15) > Submit: accepted, the review shows the file', async () => {

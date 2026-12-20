@@ -70,6 +70,9 @@ test.describe('All Companies > Search Standard (shared)', () => {
     testCase({ id: 'TC-COMP-096', module: MODULE, priority: 'Medium' }),
     async ({ loginPage, consolePage, page }) => {
       inThisSheet('TC-COMP-096');
+      // Kai Wen 18 Dec 2026 (CMP-120): Link Companies is hidden on this portal (not in the Quicklinks; a parent is never
+      // listed there), so the search case is not run (portals.config.ts companyScreens.linkCompaniesHidden)
+      test.skip(PORTAL_PROFILE.companyScreens.linkCompaniesHidden, `Not run: Link Companies is hidden on ${PORTAL_PROFILE.name} (Kai Wen 18 Dec 2026, CMP-120)`);
       test.setTimeout(30 * 60_000);
       const td07 = workingCompanyFor(ENV_NAME)!;
       const parent = referenceParentsFor(ENV_NAME)!.master;
@@ -128,7 +131,9 @@ test.describe('All Companies > Search Standard (shared)', () => {
       const row = await cs.findRow((r) => r.businessName.toLowerCase() === ref.businessName.toLowerCase());
       expect(row, `TD-06 "${ref.businessName}" in the Switch Company results`).not.toBeNull();
       const authoriser = (await cs.readRow(row!)).authoriser;
-      await report(page, l, await runStandard(page, l, ref.businessName, [['MID', ref.mid], ['Name of Business', ref.businessName], ['Authoriser', authoriser]]));
+      // Kai Wen 18 Dec 2026 (CMP-121): a blank search answering "No record found" is expected, even though the portal
+      // sends the box's label "MID / Name of Business / Authoriser" (noted as a finding)
+      await report(page, l, await runStandard(page, l, ref.businessName, [['MID', ref.mid], ['Name of Business', ref.businessName], ['Authoriser', authoriser]], { labelSentOk: true }));
     }
   );
 });

@@ -106,7 +106,7 @@ async function evidenceShot(page: Page, l: Listing, record: string, c: Check): P
   if (body) await test.info().attach(`screen: ${c.ok === false ? 'FAILED - ' : ''}${status} - ${c.rule} ${c.what} - ${where.title}`.slice(0, 200), { body, contentType: 'image/jpeg' });
 }
 
-export async function runStandard(page: Page, l: Listing, record: string, given: [string, string][], opts: { defaultTotal?: number } = {}): Promise<Check[]> {
+export async function runStandard(page: Page, l: Listing, record: string, given: [string, string][], opts: { defaultTotal?: number; labelSentOk?: boolean } = {}): Promise<Check[]> {
   const checks: Check[] = [];
   const attributes = given.filter(([attr, v]) => {
     if (v.trim()) return true;
@@ -136,7 +136,13 @@ export async function runStandard(page: Page, l: Listing, record: string, given:
 
   for (const [attr, value] of attributes) {
     await expectListed('SR-01', `${attr}: full value`, value);
-    for (const n of [1, 2, Math.min(4, value.length)]) await expectListed('SR-02', `${attr}: ${n} character(s) from the middle`, middle(value, n));
+    for (const n of [1, 2, Math.min(4, value.length)]) {
+      const q = middle(value, n);
+      // Kai Wen 18 Dec 2026 (CMP-118 / 121): a middle part that is only spaces is an empty search, so "No record found"
+      // is right (the record is not expected)
+      if (!q.trim()) await expectNone('SR-02', `${attr}: ${n} character(s) from the middle = only spaces (an empty search: "No record found")`, q);
+      else await expectListed('SR-02', `${attr}: ${n} character(s) from the middle`, q);
+    }
     for (const [part, p] of nameParts(value)) await expectListed('SR-02', `${attr}: ${part} "${p}"`, p);
     await expectListed('SR-03', `${attr}: UPPER case`, value.toUpperCase());
     await expectListed('SR-03', `${attr}: lower case`, value.toLowerCase());
@@ -184,8 +190,13 @@ export async function runStandard(page: Page, l: Listing, record: string, given:
   const searchedText = decodeURIComponent((blank.url.match(/search=([^&]*)/)?.[1] ?? '').replace(/\+/g, ' '));
   const echo = await viewing();
   await add({ rule: 'SR-07', what: 'blank search (click Search): "No record found"', query: '', expected: `"No record found", the box's label not searched${opts.defaultTotal ? ` (the default listing has ${opts.defaultTotal})` : ''}`,
-    ok: !blank.error && blank.noRecord && !searchedText.trim(),
+    // opts.labelSentOk (Kai Wen 18 Dec 2026, CMP-121 / MU-031): "No record found" is the expected answer even when the
+    // portal sends the box's label as the search text; the label is then noted, not failed
+    ok: !blank.error && blank.noRecord && (opts.labelSentOk || !searchedText.trim()),
     got: blank.error ? 'error page' : `${blank.noRecord ? 'No record found' : `${blank.total} records`} (searched "${searchedText}"${echo ? `; page: "You are currently viewing ${echo}"` : ''})` });
+  if (opts.labelSentOk && blank.noRecord && searchedText.trim()) {
+    test.info().annotations.push({ type: 'finding', description: `SR-07 blank search: "No record found" (expected), but the portal sent the box's label "${searchedText}" as the search text` });
+  }
   if (l.submitEnter) {
     await l.submitEnter('');
     const viaEnter = await readResult(page);

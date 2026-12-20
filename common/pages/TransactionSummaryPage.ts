@@ -219,6 +219,11 @@ export class TransactionSummaryPage extends BasePage {
 
   // Search a Transaction ID and open its details (TXN-013 / 015: the sale named in .env)
   async openDetailsOf(trxId: string): Promise<'details' | 'archive' | 'none'> {
+    // from a Details page (no search box) go back to Transaction Summary first (TXN-014, 18 Dec 2026: the 2nd status
+    // timed out waiting for the search box)
+    if (!(await this.searchInput.isVisible().catch(() => false))) {
+      await this.page.goto('/transaction/list', { waitUntil: 'domcontentloaded' });
+    }
     await this.search(trxId);
     const row = this.row(trxId).first();
     if (!(await row.count())) return 'none';

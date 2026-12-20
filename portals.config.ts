@@ -179,6 +179,9 @@ export interface CompanyScreenRules {
   // Parent Company Summary (APH SCR-CMP-S19, Fassbayar SCR-CMP-S05)
   parentStatuses: string[];
   parentListMerchantType: boolean;  // true = the list's Merchant Type column is filled; false = blank (shown on View Details only)
+  // Link Companies (CMP-120 search case): true = the page is hidden on this portal (not in the Quicklinks), the case is
+  // not run. Kai Wen 18 Dec 2026: hidden on APH
+  linkCompaniesHidden: boolean;
   // Edit Parent Company (CMP-081): what the portal does with a 9-digit authoriser contact (the box allows 12 there).
   // Dry run 2 Dec 2026: APH refuses it, Fassbayar accepts it; Kai Wen 2 Dec: follow the portal, remark on Fassbayar.
   parentEditContact9: 'refused' | 'accepted';
@@ -486,6 +489,7 @@ export const portals: Record<Portal, PortalProfile> = {
       parentStatuses: ['Select One', 'Active', 'Suspended'],   // FR-CMP-S19-004
       // APH list leaves Merchant Type blank; each parent's View Details shows it. Kai Wen 30 Nov 2026: portal correct (CMP-079)
       parentListMerchantType: false,
+      linkCompaniesHidden: true,      // Kai Wen 18 Dec 2026: Link Companies hidden on APH (CMP-120 not run)
       parentEditContact9: 'refused',   // "Please enter valid Contact" (dry run 2 Dec 2026)
       parentDetailsNotShown: ['Application Identifier'],   // FR-CMP-S22-021 (dry run 2 Dec 2026)
       parentScreens: { summary: 'SCR-CMP-S19', add: 'SCR-CMP-S20', edit: 'SCR-CMP-S23', suspend: 'SCR-CMP-S26', reinstate: 'SCR-CMP-S27' },
@@ -760,6 +764,7 @@ export const portals: Record<Portal, PortalProfile> = {
         'Please enter valid Email', 'Please enter valid User ID Prefix', 'Please enter valid MID', 'Please enter valid DBA', 'Invalid payment type'],
       parentStatuses: ['Select One', 'Active', 'Suspended', 'Disabled'],   // FR-CMP-S05-002
       parentListMerchantType: true,   // Fassbayar list shows Master / HQ Merchant (25 Nov run)
+      linkCompaniesHidden: false,
       parentEditContact9: 'accepted',   // Review opens (dry run 2 Dec 2026); remark (Kai Wen 2 Dec)
       parentDetailsNotShown: [],   // not dry run on Fassbayar yet (CMP-082 Fassbayar test data to be provided)
       parentScreens: { summary: 'SCR-CMP-S05', add: 'SCR-CMP-S06', edit: 'SCR-CMP-S17', suspend: 'SCR-CMP-S25', reinstate: 'SCR-CMP-S26' },
