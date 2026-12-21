@@ -33,6 +33,7 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-12-21 15:35: run-ids prints each test's result (PASS / FAIL / SKIPPED) at the end of the terminal](#2026-12-21-1535-run-ids-prints-each-tests-result-pass--fail--skipped-at-the-end-of-the-terminal)
 - [2026-12-21 14:10: TC-TRX-008 no longer reports the MID / TID as an unmasked card number](#2026-12-21-1410-tc-trx-008-no-longer-reports-the-mid--tid-as-an-unmasked-card-number)
 - [2026-12-21 10:05: test:parallel / test:all take --module=<tag> (AND with --smoke); a portal name that does not exist is refused](#2026-12-21-1005-testparallel--testall-take---moduletag-and-with---smoke-a-portal-name-that-does-not-exist-is-refused)
 - [2026-12-21 09:10: Report code, workbook sync and sheet links back in the repo; workbook sync off unless WORKBOOK_SYNC=true](#2026-12-21-0910-report-code-workbook-sync-and-sheet-links-back-in-the-repo-workbook-sync-off-unless-workbook_synctrue)
@@ -309,6 +310,28 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ---
 
+### 2026-12-21 15:35: run-ids prints each test's result (PASS / FAIL / SKIPPED) at the end of the terminal
+
+**Why:** Derrick: after `node scripts/run-ids.js ...` the terminal showed only the test list and the merge, not whether
+the test passed; it should show the result in the terminal as well as in the report.
+
+| File / folder | Change |
+|---|---|
+| `scripts/run-ids.js` | Changed: reads the asked tests' results before part2 is removed and prints them last: `[run-ids] RESULT on <ENV>:` then one line per ID (status in colour + the report note), then the counts |
+
+**Key code:**
+```js
+const results = JSON.parse(fs.readFileSync(path.join(root, PART, 'data', 'last_execution_results.json'), 'utf8'))
+  .filter((r) => ids.includes(String(r.id).toUpperCase()));
+console.log(`  ${id.padEnd(14)} ${r ? label(r.status) : 'NO RESULT'}${r?.notes ? `  - ${r.notes...}` : ''}`);
+```
+
+**How to run / check:**
+```powershell
+node scripts/run-ids.js UAT-FASSBAYAR TC-TRX-008
+```
+21 Dec 15:3x: ends with `[run-ids] RESULT on UAT-FASSBAYAR:` / `TC-TRX-008  PASS - Finding: Transaction 18052397211226002268: PAN "462888******2533" ...` / `1 pass`.
+
 ### 2026-12-21 14:10: TC-TRX-008 no longer reports the MID / TID as an unmasked card number
 
 **Why:** Hazirah (19 Dec 2026): TC-TRX-008 failed on both APH and FassBayar with "full card numbers in the page source:
@@ -332,7 +355,8 @@ const idLabel = /(?:\bm\s*id|\bt\s*id|merchant\s*id|terminal\s*id)\b[^\d]{0,80}$
 $env:WORKBOOK_SYNC='false'; $env:DEMO='false'; $env:BROWSER='edge'
 node scripts/run-ids.js UAT-FASSBAYAR TC-TRX-008
 ```
-Run 21 Dec 14:06: skipped (no card sale on FassBayar today or yesterday), so the fix is not yet confirmed on the portal.
+Run 21 Dec 14:06: skipped (no card sale on FassBayar today or yesterday). Run 21 Dec 15:21 on a new card sale
+(transaction 18052397211226002268): **pass**, PAN `462888******2533`, no full card number in the source, MID no longer flagged.
 
 ### 2026-12-21 10:05: test:parallel / test:all take --module=<tag> (AND with --smoke); a portal name that does not exist is refused
 

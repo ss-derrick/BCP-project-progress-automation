@@ -51,10 +51,27 @@ console.log(`[run-ids] running ${where.size} test(s) on ${env}:\n  ${[...where].
 const run = spawnSync('npx', ['playwright', 'test', ...where.values()], { cwd: root, shell: true, stdio: 'inherit', env: { ...baseEnv, REPORT_DIR: PART, SUMMARY_FILE: SUMMARY, RUN_ONLY_TITLES: JSON.stringify([...titles]) } });
 if (!fs.existsSync(path.join(root, PART, 'data', 'last_execution_results.json'))) { console.error('[run-ids] no results written: nothing merged'); process.exit(run.status ?? 1); }
 
+// the asked tests' results, read before part2 is removed (printed at the very end, 21 Dec 2026: the terminal showed
+// only the test list and the merge, not whether the test passed)
+const results = JSON.parse(fs.readFileSync(path.join(root, PART, 'data', 'last_execution_results.json'), 'utf8'))
+  .filter((r) => ids.includes(String(r.id).toUpperCase()));
+
 // 3. merge into the portal's report, then tidy up
 const merge = spawnSync('node', [path.join(__dirname, 'merge-report-parts.js'), env, PART], { cwd: root, stdio: 'inherit', env: baseEnv });
 if (merge.status === 0) {
   fs.rmSync(path.join(root, PART), { recursive: true, force: true });
   fs.rmSync(path.join(root, SUMMARY), { force: true });
 }
+
+// 4. result of each asked test, last thing in the terminal
+const tty = process.stdout.isTTY;
+const colour = { pass: '\x1b[32m', fail: '\x1b[31m', skipped: '\x1b[33m', 'blocked-env': '\x1b[35m' };
+const label = (s) => (tty ? `${colour[s] ?? ''}${String(s).toUpperCase()}\x1b[0m` : String(s).toUpperCase());
+console.log(`\n[run-ids] RESULT on ${env}:`);
+for (const id of ids.filter((i) => where.has(i))) {
+  const r = results.find((x) => String(x.id).toUpperCase() === id);
+  console.log(`  ${id.padEnd(14)} ${r ? label(r.status) : 'NO RESULT'}${r?.notes ? `  - ${r.notes.replace(/\s+/g, ' ').slice(0, 200)}` : ''}`);
+}
+const counts = results.reduce((c, r) => ({ ...c, [r.status]: (c[r.status] ?? 0) + 1 }), {});
+console.log(`  ${Object.entries(counts).map(([s, n]) => `${n} ${s}`).join(', ')}`);
 process.exit(merge.status ?? 1);
