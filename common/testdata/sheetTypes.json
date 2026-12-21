@@ -1,0 +1,1691 @@
+{
+ "UAT-APH": {
+  "TC-ADM-001": [
+   "UI"
+  ],
+  "TC-ADM-002": [
+   "Positive"
+  ],
+  "TC-ADM-003": [
+   "Boundary"
+  ],
+  "TC-ADM-004": [
+   "Positive"
+  ],
+  "TC-ADM-005": [
+   "UI"
+  ],
+  "TC-ADM-006": [
+   "Positive"
+  ],
+  "TC-ADM-007": [
+   "Boundary"
+  ],
+  "TC-ADM-008": [
+   "Negative"
+  ],
+  "TC-ADM-009": [
+   "Positive"
+  ],
+  "TC-ADM-010": [
+   "Positive"
+  ],
+  "TC-ADM-011": [
+   "Security"
+  ],
+  "TC-ADM-012": [
+   "Positive"
+  ],
+  "TC-ADM-013": [
+   "Positive"
+  ],
+  "TC-ADM-014": [
+   "Negative"
+  ],
+  "TC-ADM-015": [
+   "Positive"
+  ],
+  "TC-ADM-016": [
+   "Positive"
+  ],
+  "TC-ADM-017": [
+   "Positive"
+  ],
+  "TC-ADM-018": [
+   "Negative"
+  ],
+  "TC-ADM-019": [
+   "Boundary"
+  ],
+  "TC-ADM-020": [
+   "Negative"
+  ],
+  "TC-ADM-021": [
+   "Negative"
+  ],
+  "TC-ADM-022": [
+   "Negative"
+  ],
+  "TC-ADM-023": [
+   "Negative"
+  ],
+  "TC-ADM-024": [
+   "Negative"
+  ],
+  "TC-ADM-025": [
+   "Negative"
+  ],
+  "TC-ADM-026": [
+   "Negative"
+  ],
+  "TC-ADM-027": [
+   "Negative"
+  ],
+  "TC-ADM-028": [
+   "Negative"
+  ],
+  "TC-ADM-029": [
+   "Negative"
+  ],
+  "TC-ADM-031": [
+   "Negative"
+  ],
+  "TC-ADM-032": [
+   "Negative"
+  ],
+  "TC-AUTH-001": [
+   "UI"
+  ],
+  "TC-AUTH-002": [
+   "Positive"
+  ],
+  "TC-AUTH-003": [
+   "Negative"
+  ],
+  "TC-AUTH-004": [
+   "Security"
+  ],
+  "TC-AUTH-005": [
+   "Negative"
+  ],
+  "TC-AUTH-006": [
+   "Negative"
+  ],
+  "TC-AUTH-007": [
+   "Positive"
+  ],
+  "TC-AUTH-009": [
+   "Negative"
+  ],
+  "TC-AUTH-010": [
+   "Positive"
+  ],
+  "TC-AUTH-011": [
+   "Positive"
+  ],
+  "TC-AUTH-012": [
+   "Positive"
+  ],
+  "TC-AUTH-013": [
+   "Security"
+  ],
+  "TC-AUTH-014": [
+   "Boundary"
+  ],
+  "TC-AUTH-015": [
+   "Negative"
+  ],
+  "TC-AUTH-016": [
+   "Positive"
+  ],
+  "TC-AUTH-017": [
+   "Security"
+  ],
+  "TC-COMP-001": [
+   "Positive",
+   "UI"
+  ],
+  "TC-COMP-002": [
+   "Positive"
+  ],
+  "TC-COMP-003": [
+   "Negative"
+  ],
+  "TC-COMP-004": [
+   "Positive"
+  ],
+  "TC-COMP-007": [
+   "UI"
+  ],
+  "TC-COMP-008": [
+   "Positive"
+  ],
+  "TC-COMP-009": [
+   "Positive"
+  ],
+  "TC-COMP-010": [
+   "UI"
+  ],
+  "TC-COMP-011": [
+   "UI"
+  ],
+  "TC-COMP-012": [
+   "UI"
+  ],
+  "TC-COMP-013": [
+   "Negative"
+  ],
+  "TC-COMP-014": [
+   "Positive"
+  ],
+  "TC-COMP-015": [
+   "Positive"
+  ],
+  "TC-COMP-016": [
+   "Positive"
+  ],
+  "TC-COMP-017": [
+   "Negative"
+  ],
+  "TC-COMP-018": [
+   "Positive"
+  ],
+  "TC-COMP-019": [
+   "Positive"
+  ],
+  "TC-COMP-020": [
+   "Negative"
+  ],
+  "TC-COMP-021": [
+   "Boundary"
+  ],
+  "TC-COMP-022": [
+   "Negative"
+  ],
+  "TC-COMP-023": [
+   "Boundary"
+  ],
+  "TC-COMP-024": [
+   "Negative"
+  ],
+  "TC-COMP-025": [
+   "Negative"
+  ],
+  "TC-COMP-026": [
+   "Negative"
+  ],
+  "TC-COMP-027": [
+   "Negative"
+  ],
+  "TC-COMP-028": [
+   "UI"
+  ],
+  "TC-COMP-029": [
+   "UI"
+  ],
+  "TC-COMP-030": [
+   "Positive"
+  ],
+  "TC-COMP-031": [
+   "Boundary"
+  ],
+  "TC-COMP-032": [
+   "Positive"
+  ],
+  "TC-COMP-033": [
+   "Positive"
+  ],
+  "TC-COMP-034": [
+   "Negative"
+  ],
+  "TC-COMP-035": [
+   "Boundary"
+  ],
+  "TC-COMP-036": [
+   "Negative"
+  ],
+  "TC-COMP-037": [
+   "UI"
+  ],
+  "TC-COMP-038": [
+   "Positive"
+  ],
+  "TC-COMP-039": [
+   "Positive"
+  ],
+  "TC-COMP-040": [
+   "Positive"
+  ],
+  "TC-COMP-041": [
+   "UI"
+  ],
+  "TC-COMP-042": [
+   "UI"
+  ],
+  "TC-COMP-046": [
+   "Positive"
+  ],
+  "TC-COMP-047": [
+   "Positive"
+  ],
+  "TC-COMP-048": [
+   "Positive"
+  ],
+  "TC-COMP-049": [
+   "Positive"
+  ],
+  "TC-COMP-050": [
+   "Positive"
+  ],
+  "TC-COMP-051": [
+   "Audit"
+  ],
+  "TC-COMP-052": [
+   "Positive"
+  ],
+  "TC-COMP-053": [
+   "Positive"
+  ],
+  "TC-COMP-054": [
+   "Positive"
+  ],
+  "TC-COMP-056": [
+   "Positive"
+  ],
+  "TC-COMP-057": [
+   "Positive"
+  ],
+  "TC-COMP-058": [
+   "Positive"
+  ],
+  "TC-COMP-059": [
+   "Negative"
+  ],
+  "TC-COMP-061": [
+   "Positive"
+  ],
+  "TC-COMP-062": [
+   "Positive"
+  ],
+  "TC-COMP-063": [
+   "Negative"
+  ],
+  "TC-COMP-064": [
+   "Audit"
+  ],
+  "TC-COMP-065": [
+   "Positive"
+  ],
+  "TC-COMP-066": [
+   "Positive"
+  ],
+  "TC-COMP-067": [
+   "Negative"
+  ],
+  "TC-COMP-068": [
+   "Negative"
+  ],
+  "TC-COMP-069": [
+   "Integration"
+  ],
+  "TC-COMP-070": [
+   "Negative"
+  ],
+  "TC-COMP-072": [
+   "Negative"
+  ],
+  "TC-COMP-073": [
+   "UI"
+  ],
+  "TC-COMP-074": [
+   "Positive"
+  ],
+  "TC-COMP-075": [
+   "Negative"
+  ],
+  "TC-COMP-076": [
+   "Positive"
+  ],
+  "TC-COMP-077": [
+   "Negative"
+  ],
+  "TC-COMP-080": [
+   "Positive"
+  ],
+  "TC-COMP-081": [
+   "Negative"
+  ],
+  "TC-COMP-082": [
+   "Positive"
+  ],
+  "TC-COMP-083": [
+   "Negative"
+  ],
+  "TC-COMP-084": [
+   "Negative"
+  ],
+  "TC-COMP-085": [
+   "Negative"
+  ],
+  "TC-COMP-089": [
+   "Positive"
+  ],
+  "TC-COMP-090": [
+   "Negative"
+  ],
+  "TC-COMP-093": [
+   "Negative"
+  ],
+  "TC-COMP-094": [
+   "Negative"
+  ],
+  "TC-COMP-095": [
+   "Negative"
+  ],
+  "TC-COMP-096": [
+   "Negative"
+  ],
+  "TC-COMP-097": [
+   "Negative"
+  ],
+  "TC-COMP-500": [
+   "Positive"
+  ],
+  "TC-COMP-501": [
+   "Positive"
+  ],
+  "TC-COMP-502": [
+   "Positive"
+  ],
+  "TC-COMP-503": [
+   "Positive"
+  ],
+  "TC-COMP-504": [
+   "Positive"
+  ],
+  "TC-COMP-505": [
+   "Boundary"
+  ],
+  "TC-COMP-506": [
+   "Negative"
+  ],
+  "TC-COMP-507": [
+   "Positive"
+  ],
+  "TC-COMP-508": [
+   "Positive"
+  ],
+  "TC-COMP-509": [
+   "Positive"
+  ],
+  "TC-COMP-510": [
+   "Positive"
+  ],
+  "TC-COMP-511": [
+   "Boundary"
+  ],
+  "TC-COMP-512": [
+   "Positive"
+  ],
+  "TC-COMP-513": [
+   "Positive"
+  ],
+  "TC-COMP-514": [
+   "Negative"
+  ],
+  "TC-COMP-515": [
+   "Negative"
+  ],
+  "TC-COMP-516": [
+   "Boundary"
+  ],
+  "TC-COMP-517": [
+   "Negative"
+  ],
+  "TC-COMP-518": [
+   "Boundary"
+  ],
+  "TC-COMP-519": [
+   "Negative"
+  ],
+  "TC-COMP-520": [
+   "Negative"
+  ],
+  "TC-CS-001": [
+   "UI"
+  ],
+  "TC-CS-002": [
+   "Positive"
+  ],
+  "TC-CS-003": [
+   "Positive"
+  ],
+  "TC-CS-004": [
+   "Positive"
+  ],
+  "TC-CS-005": [
+   "Positive"
+  ],
+  "TC-CS-006": [
+   "UI"
+  ],
+  "TC-CS-007": [
+   "Positive"
+  ],
+  "TC-CS-008": [
+   "Positive"
+  ],
+  "TC-CS-009": [
+   "Positive"
+  ],
+  "TC-CS-010": [
+   "Positive"
+  ],
+  "TC-CS-011": [
+   "Negative"
+  ],
+  "TC-CS-012": [
+   "Integration"
+  ],
+  "TC-CS-013": [
+   "Positive"
+  ],
+  "TC-CS-014": [
+   "Positive"
+  ],
+  "TC-CS-015": [
+   "Negative"
+  ],
+  "TC-CS-016": [
+   "Negative"
+  ],
+  "TC-CS-017": [
+   "Negative"
+  ],
+  "TC-CS-018": [
+   "Negative"
+  ],
+  "TC-CS-019": [
+   "Negative"
+  ],
+  "TC-CS-020": [
+   "Negative"
+  ],
+  "TC-HOME-001": [
+   "UI"
+  ],
+  "TC-HOME-002": [
+   "Positive"
+  ],
+  "TC-HOME-003": [
+   "Positive"
+  ],
+  "TC-MU-001": [
+   "UI"
+  ],
+  "TC-MU-002": [
+   "Positive"
+  ],
+  "TC-MU-003": [
+   "Positive"
+  ],
+  "TC-MU-004": [
+   "UI"
+  ],
+  "TC-MU-005": [
+   "Positive"
+  ],
+  "TC-MU-006": [
+   "Positive"
+  ],
+  "TC-MU-007": [
+   "Negative"
+  ],
+  "TC-MU-008": [
+   "Negative"
+  ],
+  "TC-MU-010": [
+   "Positive"
+  ],
+  "TC-MU-011": [
+   "UI"
+  ],
+  "TC-MU-012": [
+   "UI"
+  ],
+  "TC-MU-013": [
+   "Positive"
+  ],
+  "TC-MU-014": [
+   "Boundary"
+  ],
+  "TC-MU-015": [
+   "UI"
+  ],
+  "TC-MU-016": [
+   "Positive"
+  ],
+  "TC-MU-017": [
+   "Boundary"
+  ],
+  "TC-MU-018": [
+   "Negative"
+  ],
+  "TC-MU-019": [
+   "Positive"
+  ],
+  "TC-MU-020": [
+   "Positive"
+  ],
+  "TC-MU-021": [
+   "Negative"
+  ],
+  "TC-MU-022": [
+   "Positive"
+  ],
+  "TC-MU-023": [
+   "Positive"
+  ],
+  "TC-MU-024": [
+   "Positive"
+  ],
+  "TC-MU-025": [
+   "Negative"
+  ],
+  "TC-MU-026": [
+   "Negative"
+  ],
+  "TC-MU-027": [
+   "Negative"
+  ],
+  "TC-MU-028": [
+   "Negative"
+  ],
+  "TC-MU-029": [
+   "Negative"
+  ],
+  "TC-MU-030": [
+   "Negative"
+  ],
+  "TC-MU-031": [
+   "Negative"
+  ],
+  "TC-RDR-001": [
+   "UI"
+  ],
+  "TC-RDR-002": [
+   "Positive"
+  ],
+  "TC-RDR-003": [
+   "Positive"
+  ],
+  "TC-RDR-004": [
+   "Negative"
+  ],
+  "TC-RDR-005": [
+   "Positive"
+  ],
+  "TC-RDR-006": [
+   "UI"
+  ],
+  "TC-RDR-007": [
+   "UI"
+  ],
+  "TC-RDR-008": [
+   "Positive"
+  ],
+  "TC-RDR-009": [
+   "Positive"
+  ],
+  "TC-RDR-010": [
+   "Boundary"
+  ],
+  "TC-RDR-011": [
+   "Negative"
+  ],
+  "TC-RDR-012": [
+   "Positive"
+  ],
+  "TC-RDR-013": [
+   "Negative"
+  ],
+  "TC-RDR-014": [
+   "Positive"
+  ],
+  "TC-RDR-015": [
+   "Negative"
+  ],
+  "TC-RDR-016": [
+   "Negative"
+  ],
+  "TC-RDR-017": [
+   "Negative"
+  ],
+  "TC-TRM-001": [
+   "UI"
+  ],
+  "TC-TRM-002": [
+   "Positive"
+  ],
+  "TC-TRM-003": [
+   "UI"
+  ],
+  "TC-TRM-004": [
+   "Positive"
+  ],
+  "TC-TRM-005": [
+   "Negative"
+  ],
+  "TC-TRM-006": [
+   "Negative"
+  ],
+  "TC-TRM-007": [
+   "Negative"
+  ],
+  "TC-TRM-008": [
+   "Negative"
+  ],
+  "TC-TRM-009": [
+   "Boundary"
+  ],
+  "TC-TRM-010": [
+   "Negative"
+  ],
+  "TC-TRM-011": [
+   "Negative"
+  ],
+  "TC-TRM-012": [
+   "Negative"
+  ],
+  "TC-TRM-013": [
+   "Negative"
+  ],
+  "TC-TRM-014": [
+   "Negative"
+  ],
+  "TC-TRM-015": [
+   "Positive"
+  ],
+  "TC-TRM-016": [
+   "Negative"
+  ],
+  "TC-TRM-019": [
+   "Positive"
+  ],
+  "TC-TRM-020": [
+   "Positive"
+  ],
+  "TC-TRM-021": [
+   "Positive"
+  ],
+  "TC-TRM-022": [
+   "Positive"
+  ],
+  "TC-TRM-023": [
+   "Negative"
+  ],
+  "TC-TRM-025": [
+   "Positive"
+  ],
+  "TC-TRM-027": [
+   "UI"
+  ],
+  "TC-TRM-028": [
+   "Positive"
+  ],
+  "TC-TRM-029": [
+   "Negative"
+  ],
+  "TC-TRM-030": [
+   "Positive"
+  ],
+  "TC-TRM-031": [
+   "Negative"
+  ],
+  "TC-TRM-037": [
+   "Negative"
+  ],
+  "TC-TRM-038": [
+   "Negative"
+  ],
+  "TC-TRX-001": [
+   "Positive"
+  ],
+  "TC-TRX-002": [
+   "UI"
+  ],
+  "TC-TRX-003": [
+   "Positive"
+  ],
+  "TC-TRX-004": [
+   "Negative"
+  ],
+  "TC-TRX-005": [
+   "UI"
+  ],
+  "TC-TRX-006": [
+   "Security"
+  ],
+  "TC-TRX-007": [
+   "UI"
+  ],
+  "TC-TRX-008": [
+   "Security"
+  ],
+  "TC-TRX-009": [
+   "Positive"
+  ],
+  "TC-TRX-010": [
+   "Positive"
+  ],
+  "TC-TRX-011": [
+   "UI"
+  ],
+  "TC-TRX-012": [
+   "Positive"
+  ],
+  "TC-TRX-013": [
+   "Negative"
+  ],
+  "TC-TRX-014": [
+   "Negative"
+  ],
+  "TC-TRX-015": [
+   "Negative"
+  ],
+  "TC-TRX-017": [
+   "Negative"
+  ],
+  "TC-XCUT-001": [
+   "UI"
+  ],
+  "TC-XCUT-003": [
+   "UI"
+  ],
+  "TC-XCUT-004": [
+   "UI"
+  ],
+  "TC-XCUT-005": [
+   "Security"
+  ],
+  "TC-XCUT-006": [
+   "Security"
+  ],
+  "TC-XCUT-007": [
+   "Security"
+  ],
+  "TC-XCUT-008": [
+   "UI"
+  ]
+ },
+ "UAT-FASSBAYAR": {
+  "TC-ADM-001": [
+   "UI"
+  ],
+  "TC-ADM-002": [
+   "Positive"
+  ],
+  "TC-ADM-003": [
+   "Boundary"
+  ],
+  "TC-ADM-004": [
+   "Positive"
+  ],
+  "TC-ADM-005": [
+   "UI"
+  ],
+  "TC-ADM-006": [
+   "Positive"
+  ],
+  "TC-ADM-007": [
+   "Boundary"
+  ],
+  "TC-ADM-008": [
+   "Negative"
+  ],
+  "TC-ADM-009": [
+   "Positive"
+  ],
+  "TC-ADM-010": [
+   "Positive"
+  ],
+  "TC-ADM-011": [
+   "Security"
+  ],
+  "TC-ADM-012": [
+   "Positive"
+  ],
+  "TC-ADM-013": [
+   "Positive"
+  ],
+  "TC-ADM-014": [
+   "Negative"
+  ],
+  "TC-ADM-015": [
+   "Positive"
+  ],
+  "TC-ADM-017": [
+   "Positive"
+  ],
+  "TC-ADM-018": [
+   "Negative"
+  ],
+  "TC-ADM-019": [
+   "Boundary"
+  ],
+  "TC-ADM-020": [
+   "Negative"
+  ],
+  "TC-ADM-021": [
+   "Negative"
+  ],
+  "TC-ADM-022": [
+   "Negative"
+  ],
+  "TC-ADM-023": [
+   "Negative"
+  ],
+  "TC-ADM-024": [
+   "Negative"
+  ],
+  "TC-ADM-025": [
+   "Negative"
+  ],
+  "TC-ADM-026": [
+   "Negative"
+  ],
+  "TC-ADM-027": [
+   "Negative"
+  ],
+  "TC-ADM-028": [
+   "Negative"
+  ],
+  "TC-ADM-030": [
+   "Negative"
+  ],
+  "TC-AUTH-001": [
+   "UI"
+  ],
+  "TC-AUTH-002": [
+   "Positive"
+  ],
+  "TC-AUTH-003": [
+   "Negative"
+  ],
+  "TC-AUTH-004": [
+   "Security"
+  ],
+  "TC-AUTH-005": [
+   "Negative"
+  ],
+  "TC-AUTH-006": [
+   "Negative"
+  ],
+  "TC-AUTH-007": [
+   "Positive"
+  ],
+  "TC-AUTH-009": [
+   "Negative"
+  ],
+  "TC-AUTH-010": [
+   "Positive"
+  ],
+  "TC-AUTH-011": [
+   "Positive"
+  ],
+  "TC-AUTH-012": [
+   "Positive"
+  ],
+  "TC-AUTH-013": [
+   "Security"
+  ],
+  "TC-AUTH-014": [
+   "Boundary"
+  ],
+  "TC-AUTH-015": [
+   "Negative"
+  ],
+  "TC-AUTH-016": [
+   "Positive"
+  ],
+  "TC-AUTH-017": [
+   "Security"
+  ],
+  "TC-BILL-001": [
+   "Positive"
+  ],
+  "TC-BILL-002": [
+   "Negative"
+  ],
+  "TC-COMP-001": [
+   "Positive",
+   "UI"
+  ],
+  "TC-COMP-002": [
+   "Positive"
+  ],
+  "TC-COMP-003": [
+   "Negative"
+  ],
+  "TC-COMP-004": [
+   "Positive"
+  ],
+  "TC-COMP-007": [
+   "UI"
+  ],
+  "TC-COMP-008": [
+   "Positive"
+  ],
+  "TC-COMP-009": [
+   "Positive"
+  ],
+  "TC-COMP-010": [
+   "UI"
+  ],
+  "TC-COMP-011": [
+   "UI"
+  ],
+  "TC-COMP-012": [
+   "UI"
+  ],
+  "TC-COMP-013": [
+   "Negative"
+  ],
+  "TC-COMP-014": [
+   "Positive"
+  ],
+  "TC-COMP-015": [
+   "Positive"
+  ],
+  "TC-COMP-016": [
+   "Positive"
+  ],
+  "TC-COMP-017": [
+   "Negative"
+  ],
+  "TC-COMP-018": [
+   "Positive"
+  ],
+  "TC-COMP-019": [
+   "Positive"
+  ],
+  "TC-COMP-020": [
+   "Negative"
+  ],
+  "TC-COMP-021": [
+   "Boundary"
+  ],
+  "TC-COMP-022": [
+   "Negative"
+  ],
+  "TC-COMP-023": [
+   "Boundary"
+  ],
+  "TC-COMP-024": [
+   "Negative"
+  ],
+  "TC-COMP-025": [
+   "Negative"
+  ],
+  "TC-COMP-026": [
+   "Negative"
+  ],
+  "TC-COMP-027": [
+   "Negative"
+  ],
+  "TC-COMP-029": [
+   "UI"
+  ],
+  "TC-COMP-030": [
+   "Positive"
+  ],
+  "TC-COMP-031": [
+   "Boundary"
+  ],
+  "TC-COMP-032": [
+   "Positive"
+  ],
+  "TC-COMP-033": [
+   "Positive"
+  ],
+  "TC-COMP-034": [
+   "Negative"
+  ],
+  "TC-COMP-035": [
+   "Boundary"
+  ],
+  "TC-COMP-036": [
+   "Negative"
+  ],
+  "TC-COMP-037": [
+   "UI"
+  ],
+  "TC-COMP-038": [
+   "Positive"
+  ],
+  "TC-COMP-039": [
+   "Positive"
+  ],
+  "TC-COMP-040": [
+   "Positive"
+  ],
+  "TC-COMP-041": [
+   "UI"
+  ],
+  "TC-COMP-042": [
+   "UI"
+  ],
+  "TC-COMP-043": [
+   "Boundary"
+  ],
+  "TC-COMP-044": [
+   "Boundary"
+  ],
+  "TC-COMP-045": [
+   "Boundary"
+  ],
+  "TC-COMP-046": [
+   "Positive"
+  ],
+  "TC-COMP-047": [
+   "Positive"
+  ],
+  "TC-COMP-050": [
+   "Positive"
+  ],
+  "TC-COMP-051": [
+   "Audit"
+  ],
+  "TC-COMP-052": [
+   "Positive"
+  ],
+  "TC-COMP-053": [
+   "Positive"
+  ],
+  "TC-COMP-054": [
+   "Positive"
+  ],
+  "TC-COMP-055": [
+   "Positive"
+  ],
+  "TC-COMP-056": [
+   "Positive"
+  ],
+  "TC-COMP-057": [
+   "Positive"
+  ],
+  "TC-COMP-058": [
+   "Positive"
+  ],
+  "TC-COMP-059": [
+   "Negative"
+  ],
+  "TC-COMP-060": [
+   "Positive"
+  ],
+  "TC-COMP-061": [
+   "Positive"
+  ],
+  "TC-COMP-062": [
+   "Positive"
+  ],
+  "TC-COMP-064": [
+   "Audit"
+  ],
+  "TC-COMP-065": [
+   "Positive"
+  ],
+  "TC-COMP-066": [
+   "Positive"
+  ],
+  "TC-COMP-067": [
+   "Negative"
+  ],
+  "TC-COMP-068": [
+   "Negative"
+  ],
+  "TC-COMP-069": [
+   "Integration"
+  ],
+  "TC-COMP-070": [
+   "Negative"
+  ],
+  "TC-COMP-071": [
+   "Positive"
+  ],
+  "TC-COMP-072": [
+   "Negative"
+  ],
+  "TC-COMP-073": [
+   "UI"
+  ],
+  "TC-COMP-074": [
+   "Positive"
+  ],
+  "TC-COMP-075": [
+   "Negative"
+  ],
+  "TC-COMP-077": [
+   "Negative"
+  ],
+  "TC-COMP-078": [
+   "Positive"
+  ],
+  "TC-COMP-079": [
+   "Negative"
+  ],
+  "TC-COMP-080": [
+   "Positive"
+  ],
+  "TC-COMP-081": [
+   "Negative"
+  ],
+  "TC-COMP-082": [
+   "Positive"
+  ],
+  "TC-COMP-083": [
+   "Negative"
+  ],
+  "TC-COMP-084": [
+   "Negative"
+  ],
+  "TC-COMP-085": [
+   "Negative"
+  ],
+  "TC-COMP-086": [
+   "Positive"
+  ],
+  "TC-COMP-087": [
+   "Negative"
+  ],
+  "TC-COMP-088": [
+   "Positive"
+  ],
+  "TC-COMP-089": [
+   "Positive"
+  ],
+  "TC-COMP-090": [
+   "Negative"
+  ],
+  "TC-COMP-091": [
+   "Positive"
+  ],
+  "TC-COMP-092": [
+   "Positive"
+  ],
+  "TC-COMP-093": [
+   "Negative"
+  ],
+  "TC-COMP-099": [
+   "Positive"
+  ],
+  "TC-COMP-100": [
+   "Positive"
+  ],
+  "TC-COMP-101": [
+   "Negative"
+  ],
+  "TC-COMP-102": [
+   "Integration"
+  ],
+  "TC-COMP-103": [
+   "Boundary"
+  ],
+  "TC-COMP-104": [
+   "Positive"
+  ],
+  "TC-COMP-500": [
+   "Positive"
+  ],
+  "TC-COMP-501": [
+   "Positive"
+  ],
+  "TC-COMP-502": [
+   "Positive"
+  ],
+  "TC-COMP-503": [
+   "Positive"
+  ],
+  "TC-COMP-504": [
+   "Positive"
+  ],
+  "TC-COMP-505": [
+   "Boundary"
+  ],
+  "TC-COMP-506": [
+   "Negative"
+  ],
+  "TC-COMP-507": [
+   "Positive"
+  ],
+  "TC-COMP-508": [
+   "Positive"
+  ],
+  "TC-COMP-509": [
+   "Positive"
+  ],
+  "TC-COMP-510": [
+   "Positive"
+  ],
+  "TC-COMP-511": [
+   "Boundary"
+  ],
+  "TC-COMP-512": [
+   "Positive"
+  ],
+  "TC-COMP-513": [
+   "Positive"
+  ],
+  "TC-COMP-514": [
+   "Negative"
+  ],
+  "TC-COMP-515": [
+   "Negative"
+  ],
+  "TC-COMP-516": [
+   "Boundary"
+  ],
+  "TC-COMP-517": [
+   "Negative"
+  ],
+  "TC-COMP-518": [
+   "Boundary"
+  ],
+  "TC-COMP-519": [
+   "Negative"
+  ],
+  "TC-COMP-520": [
+   "Negative"
+  ],
+  "TC-CS-001": [
+   "UI"
+  ],
+  "TC-CS-002": [
+   "Positive"
+  ],
+  "TC-CS-003": [
+   "Positive"
+  ],
+  "TC-CS-004": [
+   "Positive"
+  ],
+  "TC-CS-005": [
+   "Positive"
+  ],
+  "TC-CS-006": [
+   "UI"
+  ],
+  "TC-CS-007": [
+   "Positive"
+  ],
+  "TC-CS-008": [
+   "Positive"
+  ],
+  "TC-CS-009": [
+   "Positive"
+  ],
+  "TC-CS-010": [
+   "Positive"
+  ],
+  "TC-CS-011": [
+   "Negative"
+  ],
+  "TC-CS-012": [
+   "Integration"
+  ],
+  "TC-CS-013": [
+   "Positive"
+  ],
+  "TC-CS-014": [
+   "Positive"
+  ],
+  "TC-CS-015": [
+   "Negative"
+  ],
+  "TC-CS-016": [
+   "Negative"
+  ],
+  "TC-CS-017": [
+   "Negative"
+  ],
+  "TC-CS-018": [
+   "Negative"
+  ],
+  "TC-FTP-001": [
+   "UI"
+  ],
+  "TC-FTP-002": [
+   "Positive"
+  ],
+  "TC-FTP-003": [
+   "UI"
+  ],
+  "TC-FTP-004": [
+   "Positive"
+  ],
+  "TC-FTP-005": [
+   "Positive"
+  ],
+  "TC-FTP-006": [
+   "Negative"
+  ],
+  "TC-HOME-004": [
+   "UI"
+  ],
+  "TC-HOME-005": [
+   "Positive"
+  ],
+  "TC-HOME-006": [
+   "Positive"
+  ],
+  "TC-MU-001": [
+   "UI"
+  ],
+  "TC-MU-002": [
+   "Positive"
+  ],
+  "TC-MU-003": [
+   "Positive"
+  ],
+  "TC-MU-004": [
+   "UI"
+  ],
+  "TC-MU-005": [
+   "Positive"
+  ],
+  "TC-MU-006": [
+   "Positive"
+  ],
+  "TC-MU-007": [
+   "Negative"
+  ],
+  "TC-MU-008": [
+   "Negative"
+  ],
+  "TC-MU-009": [
+   "Negative"
+  ],
+  "TC-MU-010": [
+   "Positive"
+  ],
+  "TC-MU-012": [
+   "UI"
+  ],
+  "TC-MU-013": [
+   "Positive"
+  ],
+  "TC-MU-014": [
+   "Boundary"
+  ],
+  "TC-MU-015": [
+   "UI"
+  ],
+  "TC-MU-016": [
+   "Positive"
+  ],
+  "TC-MU-017": [
+   "Boundary"
+  ],
+  "TC-MU-018": [
+   "Negative"
+  ],
+  "TC-MU-019": [
+   "Positive"
+  ],
+  "TC-MU-021": [
+   "Negative"
+  ],
+  "TC-MU-023": [
+   "Positive"
+  ],
+  "TC-MU-024": [
+   "Positive"
+  ],
+  "TC-MU-025": [
+   "Negative"
+  ],
+  "TC-MU-026": [
+   "Negative"
+  ],
+  "TC-MU-027": [
+   "Negative"
+  ],
+  "TC-MU-028": [
+   "Negative"
+  ],
+  "TC-MU-029": [
+   "Negative"
+  ],
+  "TC-RDR-001": [
+   "UI"
+  ],
+  "TC-RDR-002": [
+   "Positive"
+  ],
+  "TC-RDR-003": [
+   "Positive"
+  ],
+  "TC-RDR-004": [
+   "Negative"
+  ],
+  "TC-RDR-005": [
+   "Positive"
+  ],
+  "TC-RDR-006": [
+   "UI"
+  ],
+  "TC-RDR-007": [
+   "UI"
+  ],
+  "TC-RDR-008": [
+   "Positive"
+  ],
+  "TC-RDR-009": [
+   "Positive"
+  ],
+  "TC-RDR-010": [
+   "Boundary"
+  ],
+  "TC-RDR-011": [
+   "Negative"
+  ],
+  "TC-RDR-012": [
+   "Positive"
+  ],
+  "TC-RDR-013": [
+   "Negative"
+  ],
+  "TC-RDR-014": [
+   "Positive"
+  ],
+  "TC-RDR-015": [
+   "Negative"
+  ],
+  "TC-RDR-016": [
+   "Negative"
+  ],
+  "TC-TRM-001": [
+   "UI"
+  ],
+  "TC-TRM-002": [
+   "Positive"
+  ],
+  "TC-TRM-003": [
+   "UI"
+  ],
+  "TC-TRM-004": [
+   "Positive"
+  ],
+  "TC-TRM-005": [
+   "Negative"
+  ],
+  "TC-TRM-006": [
+   "Negative"
+  ],
+  "TC-TRM-007": [
+   "Negative"
+  ],
+  "TC-TRM-008": [
+   "Negative"
+  ],
+  "TC-TRM-009": [
+   "Boundary"
+  ],
+  "TC-TRM-010": [
+   "Negative"
+  ],
+  "TC-TRM-011": [
+   "Negative"
+  ],
+  "TC-TRM-012": [
+   "Negative"
+  ],
+  "TC-TRM-013": [
+   "Negative"
+  ],
+  "TC-TRM-014": [
+   "Negative"
+  ],
+  "TC-TRM-015": [
+   "Positive"
+  ],
+  "TC-TRM-016": [
+   "Negative"
+  ],
+  "TC-TRM-017": [
+   "Positive"
+  ],
+  "TC-TRM-018": [
+   "Negative"
+  ],
+  "TC-TRM-019": [
+   "Positive"
+  ],
+  "TC-TRM-020": [
+   "Positive"
+  ],
+  "TC-TRM-021": [
+   "Positive"
+  ],
+  "TC-TRM-022": [
+   "Positive"
+  ],
+  "TC-TRM-023": [
+   "Negative"
+  ],
+  "TC-TRM-025": [
+   "Positive"
+  ],
+  "TC-TRM-028": [
+   "Positive"
+  ],
+  "TC-TRM-029": [
+   "Positive"
+  ],
+  "TC-TRM-030": [
+   "Positive"
+  ],
+  "TC-TRM-031": [
+   "Negative"
+  ],
+  "TC-TRM-032": [
+   "Positive"
+  ],
+  "TC-TRM-033": [
+   "Negative"
+  ],
+  "TC-TRM-034": [
+   "Negative"
+  ],
+  "TC-TRM-035": [
+   "Negative"
+  ],
+  "TC-TRM-036": [
+   "Integration"
+  ],
+  "TC-TRM-037": [
+   "Negative"
+  ],
+  "TC-TRX-001": [
+   "Positive"
+  ],
+  "TC-TRX-002": [
+   "UI"
+  ],
+  "TC-TRX-003": [
+   "Positive"
+  ],
+  "TC-TRX-004": [
+   "Negative"
+  ],
+  "TC-TRX-005": [
+   "UI"
+  ],
+  "TC-TRX-006": [
+   "Security"
+  ],
+  "TC-TRX-007": [
+   "UI"
+  ],
+  "TC-TRX-008": [
+   "Security"
+  ],
+  "TC-TRX-009": [
+   "Positive"
+  ],
+  "TC-TRX-010": [
+   "Positive"
+  ],
+  "TC-TRX-011": [
+   "UI"
+  ],
+  "TC-TRX-012": [
+   "Positive"
+  ],
+  "TC-TRX-013": [
+   "Negative"
+  ],
+  "TC-TRX-014": [
+   "Negative"
+  ],
+  "TC-TRX-015": [
+   "Negative"
+  ],
+  "TC-TRX-017": [
+   "Negative"
+  ],
+  "TC-TRX-018": [
+   "Positive"
+  ],
+  "TC-TRX-019": [
+   "Positive"
+  ],
+  "TC-TRX-020": [
+   "Integration"
+  ],
+  "TC-TRX-021": [
+   "Positive"
+  ],
+  "TC-XCUT-001": [
+   "UI"
+  ],
+  "TC-XCUT-003": [
+   "UI"
+  ],
+  "TC-XCUT-004": [
+   "UI"
+  ],
+  "TC-XCUT-005": [
+   "Security"
+  ],
+  "TC-XCUT-006": [
+   "Security"
+  ],
+  "TC-XCUT-007": [
+   "Security"
+  ],
+  "TC-XCUT-008": [
+   "UI"
+  ]
+ }
+}

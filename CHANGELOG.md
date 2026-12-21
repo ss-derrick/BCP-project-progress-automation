@@ -33,6 +33,8 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-12-21 16:20: FassBayar report links open the workbook again (new SharePoint document ID)](#2026-12-21-1620-fassbayar-report-links-open-the-workbook-again-new-sharepoint-document-id)
+- [2026-12-21 16:10: "Security" test category from the sheet's Type column (run only Security; report Category filter)](#2026-12-21-1610-security-test-category-from-the-sheets-type-column-run-only-security-report-category-filter)
 - [2026-12-21 15:35: run-ids prints each test's result (PASS / FAIL / SKIPPED) at the end of the terminal](#2026-12-21-1535-run-ids-prints-each-tests-result-pass--fail--skipped-at-the-end-of-the-terminal)
 - [2026-12-21 14:10: TC-TRX-008 no longer reports the MID / TID as an unmasked card number](#2026-12-21-1410-tc-trx-008-no-longer-reports-the-mid--tid-as-an-unmasked-card-number)
 - [2026-12-21 10:05: test:parallel / test:all take --module=<tag> (AND with --smoke); a portal name that does not exist is refused](#2026-12-21-1005-testparallel--testall-take---moduletag-and-with---smoke-a-portal-name-that-does-not-exist-is-refused)
@@ -309,6 +311,62 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-11-18: Structure built: one codebase, two portals](#2026-11-18-structure-built-one-codebase-two-portals)
 
 ---
+
+### 2026-12-21 16:20: FassBayar report links open the workbook again (new SharePoint document ID)
+
+**Why:** Derrick: clicking a Test Case ID (e.g. TC-FB-BP-ADM-011) in the FassBayar report opened SharePoint's "Item does
+not exist". The links used the workbook's old document ID `3088B7ED-2146-4B06-ABE0-797AF07B5BCE` (mapped 22 Nov); the
+FassBayar System Portal workbook was re-uploaded on 7 Dec (same name and folder, new ID `4E609F9B-DA7A-4B96-B224-F9935743EA08`).
+
+| File / folder | Change |
+|---|---|
+| `report-notes/uat-fassbayar/sheet_links.json` | Changed: `workbookUrl` sourcedoc `{3088B7ED-...}` -> `{4E609F9B-DA7A-4B96-B224-F9935743EA08}` |
+| `execution-report-uat-fassbayar/`, `execution-report-uat-fassbayar-security/` | Rebuilt (`--list`, no test run): 298 / 9 links use the new ID, none the old; results unchanged |
+| `Downloads\Test_Reports_FassBayar_2026-12-21.zip` | Rebuilt with the fixed links |
+
+**Key code:**
+```json
+"workbookUrl": "https://softspace001.sharepoint.com/:x:/r/sites/MobilePOS/_layouts/15/Doc.aspx?sourcedoc=%7B4E609F9B-DA7A-4B96-B224-F9935743EA08%7D&file=FassBayar_System_Portal_Baseline_Test_Cases_v1.1.xlsx&action=default&mobileredirect=true"
+```
+
+**How to run / check:** open the report, click a Test Case ID: the workbook opens on that row.
+```powershell
+$env:ENV_NAME='UAT-FASSBAYAR'; npx playwright test --list     # rebuild the report with the current links
+```
+If the workbook is re-uploaded again, its ID changes again: open it in Excel Online and copy the new address into `workbookUrl`.
+
+### 2026-12-21 16:10: "Security" test category from the sheet's Type column (run only Security; report Category filter)
+
+**Why:** Derrick: scan the workbook's **Type** column, add a way to run only the **Security** cases, and show
+"Security" as a category in the report like Smoke / Regression. The System Portal sheets of both portals mark 9 cases
+as Type "Security" (all automated): TC-ADM-011, TC-AUTH-004, TC-AUTH-013, TC-AUTH-017, TC-TRX-006, TC-TRX-008,
+TC-XCUT-005, TC-XCUT-006, TC-XCUT-007. (The FassBayar **Merchant** Portal workbook has 53 Security cases, none automated:
+this project tests the System Portal only.)
+
+| File / folder | Change |
+|---|---|
+| `tools/workbook-results/export_types.py` | New: reads the "Type" column of each linked case (Test Case Library, read-only) through `sheet_links.json` |
+| `scripts/sheet-types.js` | New: `npm run sheet:types` writes `common/testdata/sheetTypes.json` for UAT-APH and UAT-FASSBAYAR from the synced workbooks |
+| `common/testdata/sheetTypes.json` | New: Automation ID -> sheet Type(s) per portal (IDs and types only) |
+| `common/utils/testCase.ts` | Changed: a test whose sheet Type is Security gets the tag `@security` (this portal's sheet) |
+| `common/reporters/executionReport.ts` | Changed: `@security` -> category "Security"; a `--grep "@security"` run is labelled "Security run" |
+| `tools/report-generator/generate_report.py` | Changed: Category filter order Smoke, Regression, Security, Full only |
+| `package.json` | Changed: `test:security`, `test:aph:security`, `test:fassbayar:security`, `sheet:types` |
+| `execution-report-uat-fassbayar/` | Rebuilt (`--list`, no test run): results unchanged; the 9 tests show category Security (TC-XCUT-005: Smoke, Security) |
+
+**Key code:**
+```ts
+const TYPE_TAGS: Record<string, string> = { Security: '@security' };
+tag: [...new Set([...(meta.suite ?? []).map((s) => `@${s}`), ...sheetTypeTags(meta.id)])],
+```
+
+**How to run / check:**
+```powershell
+npm run sheet:types                       # after the sheet's Type column changes
+npm run test:fassbayar:security           # only the 9 Security tests (a new FassBayar report: back it up first)
+node scripts/run-ids.js UAT-FASSBAYAR TC-ADM-011,TC-AUTH-004,TC-AUTH-013,TC-AUTH-017,TC-TRX-006,TC-TRX-008,TC-XCUT-005,TC-XCUT-006,TC-XCUT-007
+$env:ENV_NAME='UAT-FASSBAYAR'; npx playwright test --list --grep "@security"    # 9 tests
+```
 
 ### 2026-12-21 15:35: run-ids prints each test's result (PASS / FAIL / SKIPPED) at the end of the terminal
 
