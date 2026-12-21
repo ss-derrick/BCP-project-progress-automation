@@ -6,6 +6,7 @@ import { editViewCompanyFor } from '../../../common/testdata/knownCompanies';
 import { SYNC_HISTORY_COLUMNS, SYNC_HISTORY_TITLE, SYNC_STATUS_LABELS } from '../../pages/FassbayarSyncHistoryPage';
 
 // APH ONLY - All Companies > Company Details > Fassbayar Sync Status / Sync History (AEON BCP, SSR-496).
+
 // Fassbayar has no such section (no CMP-059 on the Fassbayar sheet), so this spec is in aph/tests and only runs
 // when ENV_NAME is an APH environment. Baseline TC-APH-BP-CMP-059 (Tier R, Kai Wen 30 Nov 2026): presence only
 // ("Sync behaviour is tested in SSR-496 plan"). READ ONLY: nothing is clicked except "View Sync History >>" and

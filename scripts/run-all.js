@@ -6,6 +6,9 @@
 //   npm run test:parallel                  -> APH (Edge) and FASSBAYAR (Firefox) AT THE SAME TIME, one log with
 //                                             [APH] / [FB] in front of each line, then ONE summary of both
 //   (browser per portal: portals.config.ts environments; BROWSER=<name> forces one browser for every portal)
+//   npm run test:parallel -- --smoke --module=administrator
+//                                          -> only tests tagged @smoke AND @administrator, both portals at once
+//                                             (--module=a,b = either module; tags: npx playwright test --list)
 // Each portal still gets its own execution-report-<env>/ folder.
 // DEMO / other settings come from the terminal as usual ($env:DEMO='false').
 const { spawnSync, spawn } = require('node:child_process');
@@ -17,10 +20,23 @@ const root = path.resolve(__dirname, '..');
 // --parallel = every portal at the same time (each in its own browser / results folder)
 const args = process.argv.slice(2);
 const parallel = args.includes('--parallel');
-const categories = args.filter((a) => a.startsWith('--') && a !== '--parallel').map((a) => a.slice(2));
+// --module=administrator (21 Dec 2026): only that module's tests (its tag), AND-ed with --smoke etc.
+const modules = args.filter((a) => a.startsWith('--module=')).flatMap((a) => a.slice(9).split(',')).map((m) => m.trim().replace(/^@/, '')).filter(Boolean);
+const categories = args.filter((a) => a.startsWith('--') && a !== '--parallel' && !a.startsWith('--module=')).map((a) => a.slice(2));
 const named = args.filter((a) => !a.startsWith('--'));
-const envs = named.length ? named : ['UAT-APH', 'UAT-FASSBAYAR'];
-const grep = categories.length ? ['--grep', `"${categories.map((c) => `@${c}`).join('|')}"`] : [];
+// a word without -- is a PORTAL; a module given that way ran smoke on a non-existent portal (21 Dec 2026)
+const knownEnvs = ['UAT-APH', 'UAT-FASSBAYAR'];
+const unknown = named.filter((n) => !knownEnvs.includes(n.toUpperCase()));
+if (unknown.length) {
+  console.error(`[run-all] not a portal: ${unknown.join(', ')} (portals: ${knownEnvs.join(', ')}). For a module use --module=${unknown[0].toLowerCase()}`);
+  process.exit(1);
+}
+const envs = named.length ? named : knownEnvs;
+const anyOf = (tags) => `@(${tags.join('|')})`;
+const pattern = modules.length
+  ? `(?=.*${anyOf(modules)}(?:\\s|$))${categories.length ? `(?=.*${anyOf(categories)}(?:\\s|$))` : ''}`
+  : categories.length ? categories.map((c) => `@${c}`).join('|') : '';
+const grep = pattern ? ['--grep', `"${pattern}"`] : [];
 let exitCode = 0;
 const folderOf = (env) => `execution-report-${env.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
 const tagOf = (env) => `[${env.replace(/^UAT-/i, '').replace(/^FASSBAYAR$/i, 'FB')}]`;

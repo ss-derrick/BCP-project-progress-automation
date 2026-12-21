@@ -11,7 +11,8 @@ const { spawnSync } = require('node:child_process');
 
 const root = path.resolve(__dirname, '..');
 const date = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kuala_Lumpur' });   // YYYY-MM-DD
-const name = `Test_Reports_${date}`;
+// PACKAGE_NAME: e.g. Test_Reports_FassBayar (set by merge-report-parts.js); the date is added
+const name = `${process.env.PACKAGE_NAME || 'Test_Reports'}_${date}`;
 const outDir = process.env.REPORT_PACKAGE_DIR || path.join(os.homedir(), 'Downloads');
 const zip = path.join(outDir, `${name}.zip`);
 const stage = path.join(os.tmpdir(), name);

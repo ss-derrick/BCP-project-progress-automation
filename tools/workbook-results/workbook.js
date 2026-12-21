@@ -1,15 +1,13 @@
+// Where is this PC's test case workbook, and which Python can write it?
+// Used by the Test Execution Report (sync after every real run), common/utils/sheetExpected.ts and
+// scripts/workbook-sync.js (npm run workbook:sync / workbook:check). Plain CommonJS so all of them can load it.
+//
 // Workbook, in this order:
 //   1. WORKBOOK_SYNC=false or <ENV>_WORKBOOK=off  -> no sync (e.g. a trial run)
 //   2. <ENV>_WORKBOOK in .env, when that file exists on this PC
 //   3. found automatically in this user's OneDrive / SharePoint folders (any colleague's PC, whatever the
 //      folder is called): the newest "<portal>_System_Portal_Baseline_Test_Cases_v<x.y>.xlsx".
 //      Folders named Archive / Archieve are never opened (old versions live there).
-
-
-
-
-// Path in .env (those 2 path)
-
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -129,4 +127,23 @@ function lockOwner(workbook) {
   return '';
 }
 
-module.exports = { WORKBOOK_FILES, resolveWorkbook, findWorkbooks, findPython, lockOwner, envKey };
+// Rows THIS PC wrote into the workbook (per environment, git-ignored): written again when a colleague's
+// upload from an older copy wipes them (OneDrive uploads whole files). See update_workbook.py.
+const workbookLedger = (root, env) => path.join(root, '.workbook-ledger', `${String(env).toLowerCase().replace(/[^a-z0-9]+/g, '-')}.json`);
+
+// SharePoint link of the environment's workbook (Doc.aspx ... from the browser), for the Excel Online sync:
+// .env UAT_APH_WORKBOOK_URL / UAT_FASSBAYAR_WORKBOOK_URL. Internal link: kept in .env, never in the repo.
+const workbookUrl = (env) => (process.env[`${envKey(env)}_WORKBOOK_URL`] ?? '').trim().replace(/^"|"$/g, '');
+// Excel Online sync on: .env WORKBOOK_EXCEL_ONLINE=true (and the link above)
+const excelOnlineOn = (env) => process.env.WORKBOOK_EXCEL_ONLINE === 'true' && /^https:\/\//.test(workbookUrl(env));
+
+// Run tools/workbook-results/excel-online-sync.js for the rows update_workbook.py --emit wrote; returns its output lines
+function syncThroughExcelOnline(env, emitFile) {
+  // --clear-area-filter: a co-author's Area filter (APH, 1-2 Dec 2026) is cleared for the sync's own session only
+  const run = spawnSync(process.execPath, [path.join(__dirname, 'excel-online-sync.js'), '--url', workbookUrl(env), '--emit', emitFile, '--clear-area-filter', '--clear-filters'],
+    // ~7 s per row: a full run (130+ rows) needs well over 15 min (3 Dec 2026: Fassbayar was killed at 15 min)
+    { encoding: 'utf8', timeout: 4 * 60 * 60_000 });
+  return { ok: run.status === 0, out: `${run.stdout ?? ''}${run.stderr ?? ''}`.trim() };
+}
+
+module.exports = { WORKBOOK_FILES, resolveWorkbook, findWorkbooks, findPython, lockOwner, envKey, workbookLedger, workbookUrl, excelOnlineOn, syncThroughExcelOnline };

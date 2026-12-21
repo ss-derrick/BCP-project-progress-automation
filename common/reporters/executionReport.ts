@@ -5,7 +5,7 @@ import { buildNotes, type Declared, type Gap, type HumanAction, type LibraryEntr
 import { explainError } from '../utils/explainFailure';
 import { spawnSync } from 'node:child_process';
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const { resolveWorkbook, findPython, lockOwner } = require('../../tools/workbook-results/workbook.js');
+const { resolveWorkbook, findPython, lockOwner, workbookLedger, excelOnlineOn, syncThroughExcelOnline } = require('../../tools/workbook-results/workbook.js');
 import type {
   FullConfig,
   Reporter,
@@ -23,11 +23,6 @@ import type {
 //   evidence/<TC-ID>.png              last screenshot of each test
 //   report_config.json                config for generate_report.py
 //   test_execution_report.html        the finished report
-
-
-
-//Build test execution report to last_execution_result.json
-
 
 export interface ExecutionReportOptions {
   outputDir?: string;
@@ -535,7 +530,7 @@ export default class ExecutionReportReporter implements Reporter {
     );
 
     // Keep "</script>" inside the data from closing the script tag
-    const galleriesJson = JSON.stringify(galleries).replace(/</g, '\u003c');
+    const galleriesJson = JSON.stringify(galleries).replace(/</g, '\\u003c');   // 6 characters \u003c (JSON reads them back as <): '\u003c' alone IS < in TS (a no-op) - FB FTP-006 caption <script>alert(1)</script> ran in the report, 10 Dec 2026
 
     // Test Case ID -> its row in the Excel test case sheet (if mapped)
     const linkedHtml = this.linkToSheet(html);
@@ -811,6 +806,12 @@ export default class ExecutionReportReporter implements Reporter {
   private updateWorkbook(outputDir: string): void {
     const env = this.options.envName ?? '';
     const later = `npm run workbook:sync -- ${env}`;
+    // 21 Dec 2026 (Derrick): OFF unless asked. Now that this code is in the repo, a colleague's pull must not write
+    // into the shared workbook after every run. Sync with WORKBOOK_SYNC=true, or later with: npm run workbook:sync
+    if (process.env.WORKBOOK_SYNC !== 'true') {
+      console.log(`[workbook] not synced: sync is off unless WORKBOOK_SYNC=true (to sync this run later: ${later})`);
+      return;
+    }
     const wb = this.options.workbookPath && fs.existsSync(this.options.workbookPath)
       ? { path: this.options.workbookPath, source: 'option', note: '' }
       : resolveWorkbook(env);
@@ -833,6 +834,10 @@ export default class ExecutionReportReporter implements Reporter {
       '--results', path.join(outputDir, 'data', 'last_execution_results.json'),
       '--env', this.options.envName ?? '',
       '--backup-dir', path.join(outputDir, 'workbook-backups'),
+      // this run's results + rows this PC wrote before that another upload wiped (written again)
+      '--fresh', '--ledger', workbookLedger(this.rootDir, env),
+      // the rows written, for the Excel Online step below
+      '--emit', path.join(outputDir, 'data', 'workbook_written.json'),
       ...(this.options.buildLabel ? ['--build', this.options.buildLabel] : [])
     ];
     const run = spawnSync(python.cmd, args, { encoding: 'utf8' });
@@ -843,6 +848,12 @@ export default class ExecutionReportReporter implements Reporter {
         `${owner ? `\n[workbook]   the workbook is open in Excel (${owner}): close it` : ''}\n[workbook]   then: ${later}`);
     } else if (/\[workbook\] updated/.test(run.stdout ?? '')) {
       console.log(`[workbook] ✔ ${env} results synced to ${workbook}`);
+    }
+    // Excel Online: the same rows written into the SharePoint workbook through Excel (merges with colleagues' open
+    // sessions, which hold back OneDrive's whole-file upload). On with .env WORKBOOK_EXCEL_ONLINE=true + <ENV>_WORKBOOK_URL.
+    if (run.status === 0 && excelOnlineOn(env)) {
+      const online = syncThroughExcelOnline(env, path.join(outputDir, 'data', 'workbook_written.json'));
+      console.log(online.out || '[excel-online] no output');
     }
   }
 
@@ -885,8 +896,15 @@ export default class ExecutionReportReporter implements Reporter {
         outputDir,
         `Test_Execution_Report_${toLocalIso(new Date()).slice(0, 10)}.html`
       );
-      fs.writeFileSync(sharePath, this.decorateHtml(rawHtml, outputDir, true), 'utf8');
-      console.log(`Shareable single-file copy: ${sharePath}`);
+      // Too many screenshots for one string (Node's limit is ~512 MB; Fassbayar's evidence passed it on 1 Dec 2026):
+      // skip the copy instead of crashing, so the workbook sync after a real run still happens
+      try {
+        fs.writeFileSync(sharePath, this.decorateHtml(rawHtml, outputDir, true), 'utf8');
+        console.log(`Shareable single-file copy: ${sharePath}`);
+      } catch (e) {
+        if (!(e instanceof RangeError)) throw e;
+        console.warn(`[execution-report] Shareable single-file copy skipped: the screenshots are too big for one HTML file. Share the zip instead:  npm run report:package`);
+      }
     } else {
       console.warn(
         '[execution-report] Could not render HTML report:\n' +

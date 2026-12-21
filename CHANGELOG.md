@@ -33,6 +33,9 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-12-21 14:22: Merge Derrick 466c6fe: TC-TRX-008 skips the MID / TID in the PAN check; run-all takes --module](#2026-12-21-1422-merge-derrick-466c6fe-tc-trx-008-skips-the-mid--tid-in-the-pan-check-run-all-takes---module)
+- [2026-12-21 09:12: Merge Derrick 6e76efa: sheet links to the new Excel rows, newer report and workbook code](#2026-12-21-0912-merge-derrick-6e76efa-sheet-links-to-the-new-excel-rows-newer-report-and-workbook-code)
+- [2026-12-21 08:30: Run tests by ID (scripts/run-ids.js from Derrick a4f4061)](#2026-12-21-0830-run-tests-by-id-scriptsrun-idsjs-from-derrick-a4f4061)
 - [2026-12-18 15:52: TC-TRX-013 (TXN-014) opens each status from Transaction Summary](#2026-12-18-1552-tc-trx-013-txn-014-opens-each-status-from-transaction-summary)
 - [2026-12-18 15:47: TC-TRX-010 (TXN-011) follows the portal: CSV has no Settlement Date column](#2026-12-18-1547-tc-trx-010-txn-011-follows-the-portal-csv-has-no-settlement-date-column)
 - [2026-12-18 15:37: TC-COMP-024 (CMP-040) step 4 follows the portal: rejected with no message](#2026-12-18-1537-tc-comp-024-cmp-040-step-4-follows-the-portal-rejected-with-no-message)
@@ -245,6 +248,82 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-11-18 14:25: New module: Company Summary](#2026-11-18-1425-new-module-company-summary)
 
 ---
+
+### 2026-12-21 14:22: Merge Derrick 466c6fe: TC-TRX-008 skips the MID / TID in the PAN check; run-all takes --module
+
+**Why:** Derrick's 466c6fe (21 Dec 14:15). Hazirah (19 Dec): TC-TRX-008 flagged the 15-digit MID `201805...0001` in the Transaction Details source as a full PAN. The page prints the MID there, so it is not a card number (R9 in the v1.4 QA report). Also: run one module across portals with `scripts/run-all.js --module=<tag>`.
+
+| File | Change |
+|---|---|
+| `common/pages/TransactionDetailsPage.ts` | Changed: `fullCardNumbersInSource()` skips MID / TID values, numbers shown anywhere on the page, and numbers that only sit right after a MID / TID / Merchant ID / Terminal ID label in the source |
+| `scripts/run-all.js` | Changed: `--module=<tag>` (AND with `--smoke`); a word that is not a portal is refused |
+
+Not taken: his CHANGELOG, `explore/`. Our 7+ digit contact and portal-following TXN-011 rules stay (his 3ac220c not taken).
+
+**Key code:**
+```ts
+.filter((d) => luhn(d) && !shown.some((s) => s.includes(d)) && !ids.some((s) => s.includes(d)) && !onlyAfterIdLabel(d))
+```
+
+**How to run / check:**
+```powershell
+npx tsc --noEmit -p .
+node scripts/run-ids.js UAT-APH TC-TRX-008
+npm run test:aph -- --smoke --module=administrator
+```
+
+### 2026-12-21 09:12: Merge Derrick 6e76efa: sheet links to the new Excel rows, newer report and workbook code
+
+**Why:** Kai Wen 21 Dec: take Derrick's report linking part. Rows were added to the APH baseline sheet, so 153 of 276 APH test IDs linked to the wrong Excel row (e.g. TC-ADM-001 row 232, now 234). Derrick checked the links against the live SharePoint workbooks (278 APH / 306 FassBayar). Not taken: his CHANGELOG, explore/scan results, and the README line that drops `docs/workbook-sync.md`.
+
+| File | Change |
+|---|---|
+| `report-notes/uat-aph/sheet_links.json` | Changed: 153 APH test IDs point to their new rows |
+| `report-notes/uat-fassbayar/sheet_links.json` | Changed: same links, Derrick's file |
+| `common/reporters/executionReport.ts` | Changed: workbook sync only with `WORKBOOK_SYNC=true`; Excel Online step; `\\u003c` escape in the gallery JSON; shareable copy skipped (not a crash) when screenshots are too big |
+| `scripts/workbook-sync.js`, `tools/workbook-results/workbook.js`, `tools/workbook-results/update_workbook.py` | Changed: ledger of rows this PC wrote, `--emit` for Excel Online, `--excel-login` |
+| `tools/workbook-results/excel-online-sync.js` | New: writes synced rows through Excel Online |
+| `scripts/package-reports.js` | Changed: `PACKAGE_NAME` (used by `merge-report-parts.js`) |
+| `.env.example`, `.gitignore`, `README.md` | Changed: sync off unless `WORKBOOK_SYNC=true`; report code tracked |
+
+**Key code:**
+```ts
+if (process.env.WORKBOOK_SYNC !== 'true') {
+  console.log(`[workbook] not synced: sync is off unless WORKBOOK_SYNC=true (to sync this run later: ${later})`);
+  return;
+}
+```
+
+**How to run / check:**
+```powershell
+npm run typecheck
+$env:WORKBOOK_SYNC='true'   # only when this run's results should go into the Excel sheet
+```
+Checked: type check clean, scripts load, `update_workbook.py` compiles; a rebuilt copy of the TXN-011 report links TC-TRX-010 to row 211 of the APH sheet.
+
+### 2026-12-21 08:30: Run tests by ID (scripts/run-ids.js from Derrick a4f4061)
+
+**Why:** Kai Wen 21 Dec: run chosen test case IDs instead of test titles. Only the run-by-ID part of Derrick's a4f4061 is taken; his contact 8-digit and Settlement Date rules (3ac220c) are NOT taken (Kai Wen keeps 7+ digits and the portal-following TXN-011).
+
+| File | Change |
+|---|---|
+| `scripts/run-ids.js` | New (Derrick): finds each ID's test, runs only those into `execution-report-part2`, then merges into the portal's report |
+| `scripts/merge-report-parts.js` | New (Derrick): merges a part report into `execution-report-<env>`, rebuilds the report, `test_summary.html` and a zip in Downloads |
+| `playwright.config.ts` | Changed: `RUN_ONLY_TITLES` (JSON list of titles) limits a run to those exact titles |
+
+**Key code:**
+```ts
+...(process.env.RUN_ONLY_TITLES
+  ? { grep: new RegExp((JSON.parse(process.env.RUN_ONLY_TITLES) as string[]).map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')) }
+  : {}),
+```
+
+**How to run / check:**
+```powershell
+$env:DEMO='false'; $env:WORKBOOK_SYNC='false'; $env:ADM_ALLOW_UAT_CHANGES='false'
+node scripts/run-ids.js UAT-APH TC-ADM-031,TC-ADM-026
+```
+The results merge into `execution-report-uat-aph` (the `npm run test:aph` report), which must already exist. Checked: type check clean; `RUN_ONLY_TITLES` picks exactly the 2 asked tests (`--list`).
 
 ### 2026-12-18 15:52: TC-TRX-013 (TXN-014) opens each status from Transaction Summary
 

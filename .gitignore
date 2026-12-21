@@ -74,7 +74,8 @@ __pycache__/
 /explore/scan/results/bulkUpload*
 /explore/scan/results/bulkEditProbe*
 /explore/scan/results/bulk-*
-# (Derrick 79c26dd keeps the report / workbook-sync files out of his repo; Kai Wen keeps them: not ignored here)
+# 21 Dec 2026 (Derrick): the workbook auto-sync, Test Execution Report code and sheet_links.json ARE in the repo again
+# (were local only since 2 Dec), so Kai Wen's own reports link each test case ID to its row in the Excel sheet.
 /explore/scan/results/parentLink*
 /explore/scan/results/parentFind*
 /explore/scan/results/parentFieldValidation-*.json
@@ -101,12 +102,12 @@ __pycache__/
 # Kai Wen 9 Dec 2026: TRM-001 / TRM-002 dry run (real TIDs / MIDs)
 /explore/scan/results/terminals-*
 /explore/scan/results/terminalsError-*
-# Kai Wen 10 Dec 2026: FB TXN-007 / 018 / 022 / 015 dry run (real Transaction IDs)
-/explore/scan/results/txnFbCases-*
-/explore/scan/results/voidableQr-*
 # Derrick 10 Dec 2026: FTP-001 .. 007 dry run (real MIDs / device UUIDs)
 /explore/scan/results/fasstap-*
 # Derrick 10 Dec 2026: TRM-003 .. 038 dry run (real TIDs / MIDs)
 /explore/scan/results/terminalRegister-*
 # Derrick 10 Dec 2026: TRM test companies created by the automation (MIDs per host group)
 /.cache/
+# Kai Wen 10 Dec 2026: FB TXN-007 / 018 / 022 / 015 dry run (real Transaction IDs)
+/explore/scan/results/txnFbCases-*
+/explore/scan/results/voidableQr-*

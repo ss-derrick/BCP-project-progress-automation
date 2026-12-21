@@ -104,7 +104,7 @@ On a new PC (after `git pull`):
 npm run workbook:check            # is this PC ready? (writes nothing)
 npm run workbook:sync             # write the LAST results again (both portals), e.g. after closing Excel
 npm run workbook:sync -- UAT-APH  # one portal;  add --dry-run to only show what would be written
-$env:WORKBOOK_SYNC='false'        # a trial run that must not touch the workbook
+$env:WORKBOOK_SYNC='true'         # sync THIS run's results when it ends (off by default since 21 Dec 2026)
 ```
 
 **Two people syncing (self-healing).** OneDrive uploads whole files, not cells: a colleague's upload made from
