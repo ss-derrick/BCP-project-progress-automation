@@ -1,4 +1,20 @@
 import type { TestDetails } from '@playwright/test';
+import * as fs from 'node:fs';
+import * as path from 'node:path';
+import { ENV_NAME } from '../../portals.config';
+
+const sheetTypes: Record<string, Record<string, string[]>> = (() => {
+  try { return JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'testdata', 'sheetTypes.json'), 'utf8')); } catch { return {}; }
+})();
+
+// Categories taken from the "Type" column of this portal's baseline sheet (21 Dec 2026, Derrick: run only the
+// Security cases and show "Security" as a report category, like Smoke). common/testdata/sheetTypes.json is made from
+// the workbooks by  npm run sheet:types. Run them:  npm run test:fassbayar:security  (= --grep "@security").
+const TYPE_TAGS: Record<string, string> = { Security: '@security' };
+function sheetTypeTags(id: string): string[] {
+  const types = sheetTypes[ENV_NAME.toUpperCase()]?.[id] ?? [];
+  return types.map((t) => TYPE_TAGS[t]).filter(Boolean);
+}
 
 // Test categories (since 20 Nov 2026). A test can be in more than one.
 // Every test is always in "Full" (a run with no --grep), so Full is not a tag.
@@ -33,7 +49,7 @@ export const finalScreenshotOnly = (annotations: { type: string; description?: s
 // from what happens in the run (common/reporters/reportNotes.ts).
 export function testCase(meta: TestCaseMeta): TestDetails {
   return {
-    tag: (meta.suite ?? []).map((s) => `@${s}`),
+    tag: [...new Set([...(meta.suite ?? []).map((s) => `@${s}`), ...sheetTypeTags(meta.id)])],
     annotation: [
       { type: 'id', description: meta.id },
       { type: 'module', description: meta.module },

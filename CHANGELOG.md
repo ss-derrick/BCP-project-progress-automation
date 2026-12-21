@@ -33,6 +33,7 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-12-21 16:19: Merge Derrick 68b9593 + 0963c47: run-ids prints results; Security test category](#2026-12-21-1619-merge-derrick-68b9593--0963c47-run-ids-prints-results-security-test-category)
 - [2026-12-21 14:22: Merge Derrick 466c6fe: TC-TRX-008 skips the MID / TID in the PAN check; run-all takes --module](#2026-12-21-1422-merge-derrick-466c6fe-tc-trx-008-skips-the-mid--tid-in-the-pan-check-run-all-takes---module)
 - [2026-12-21 09:12: Merge Derrick 6e76efa: sheet links to the new Excel rows, newer report and workbook code](#2026-12-21-0912-merge-derrick-6e76efa-sheet-links-to-the-new-excel-rows-newer-report-and-workbook-code)
 - [2026-12-21 08:30: Run tests by ID (scripts/run-ids.js from Derrick a4f4061)](#2026-12-21-0830-run-tests-by-id-scriptsrun-idsjs-from-derrick-a4f4061)
@@ -248,6 +249,34 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-11-18 14:25: New module: Company Summary](#2026-11-18-1425-new-module-company-summary)
 
 ---
+
+### 2026-12-21 16:19: Merge Derrick 68b9593 + 0963c47: run-ids prints results; Security test category
+
+**Why:** Derrick's two new commits (21 Dec 15:30 and 16:17). He confirmed TC-TRX-008 passes on FassBayar after 466c6fe (MID no longer flagged), and added a Security category taken from the baseline sheet's "Type" column, so the security cases can be run and filtered on their own, like Smoke.
+
+| File | Change |
+|---|---|
+| `scripts/run-ids.js` | Changed: prints `[run-ids] RESULT on <ENV>:` with PASS / FAIL / SKIPPED and the note per asked ID |
+| `common/utils/testCase.ts` | Changed: a test whose sheet Type is Security gets the `@security` tag |
+| `common/testdata/sheetTypes.json` | New: sheet Type per test ID, per portal (made by `npm run sheet:types`) |
+| `scripts/sheet-types.js`, `tools/workbook-results/export_types.py` | New: read the Type column from the workbooks (read-only) |
+| `common/reporters/executionReport.ts`, `tools/report-generator/generate_report.py` | Changed: report category "Security"; a `--grep "@security"` run is a "Security run" |
+| `package.json` | Changed: `test:security`, `test:aph:security`, `test:fassbayar:security`, `sheet:types` |
+| `report-notes/uat-fassbayar/sheet_links.json` | Changed: FassBayar workbook re-uploaded 7 Dec, links use its new document ID |
+
+Not taken: his CHANGELOG, `explore/`.
+
+**Key code:**
+```ts
+tag: [...new Set([...(meta.suite ?? []).map((s) => `@${s}`), ...sheetTypeTags(meta.id)])],
+```
+
+**How to run / check:**
+```powershell
+npx tsc --noEmit -p .
+npx playwright test --grep "@security" --list   # 9 tests on each portal
+npm run test:aph:security
+```
 
 ### 2026-12-21 14:22: Merge Derrick 466c6fe: TC-TRX-008 skips the MID / TID in the PAN check; run-all takes --module
 

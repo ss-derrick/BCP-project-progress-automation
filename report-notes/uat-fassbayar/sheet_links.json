@@ -1,6 +1,6 @@
 {
   "_comment": "Links each automated test (Automation ID) to the case(s) with the same scenario in FassBayar_System_Portal_Baseline_Test_Cases_v1.1.xlsx, sheet 'Test Case Library' (row = Excel row). Mapped 22 Nov 2026 (Administrator rows 250-277 added 23 Nov 2026) against v1.1 (v1.0 is in Baseline/Archive, not used); every row checked on the synced copy. Tests with no matching case have no link. Used by common/reporters/executionReport.ts and tools/workbook-results/update_workbook.py.",
-  "workbookUrl": "https://softspace001.sharepoint.com/:x:/r/sites/MobilePOS/_layouts/15/Doc.aspx?sourcedoc=%7B3088B7ED-2146-4B06-ABE0-797AF07B5BCE%7D&file=FassBayar_System_Portal_Baseline_Test_Cases_v1.1.xlsx&action=default&mobileredirect=true",
+  "workbookUrl": "https://softspace001.sharepoint.com/:x:/r/sites/MobilePOS/_layouts/15/Doc.aspx?sourcedoc=%7B4E609F9B-DA7A-4B96-B224-F9935743EA08%7D&file=FassBayar_System_Portal_Baseline_Test_Cases_v1.1.xlsx&action=default&mobileredirect=true",
   "workbookName": "FassBayar_System_Portal_Baseline_Test_Cases_v1.1.xlsx",
   "sheet": "Test Case Library",
   "columnLabel": "Test Case ID (FassBayar Baseline v1.1)",

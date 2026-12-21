@@ -107,7 +107,8 @@ const skipNote = (reason?: string): string => {
 // Test categories (testCase({ suite }) -> tags @smoke ...), see common/utils/testCase.ts.
 // Category of one test, for the report's "Category" column, e.g. "Smoke".
 // No category tag = the test only runs in a Full run.
-const CATEGORY_TAGS: Record<string, string> = { '@smoke': 'Smoke', '@regression': 'Regression' };
+// @security: the sheet's Type "Security" (common/utils/testCase.ts, common/testdata/sheetTypes.json)
+const CATEGORY_TAGS: Record<string, string> = { '@smoke': 'Smoke', '@regression': 'Regression', '@security': 'Security' };
 function testCategory(test: TestCase): string {
   const names = test.tags.map((t) => CATEGORY_TAGS[t]).filter(Boolean);
   return names.length ? names.join(', ') : 'Full only';

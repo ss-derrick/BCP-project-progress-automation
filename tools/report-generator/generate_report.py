@@ -195,7 +195,7 @@ def generate_lite(config: dict, resolve, output_path: Path):
     coverage_rows = lite_build_coverage(rows)
     module_options = sorted({r["module"] for r in rows})
     # Test categories (Smoke, Regression, "Full only"); no column when no test has one
-    category_order = ["Smoke", "Regression", "Full only"]
+    category_order = ["Smoke", "Regression", "Security", "Full only"]
     found = {c for r in rows for c in (r["category"] or "").split(", ") if c}
     category_options = [c for c in category_order if c in found] + sorted(found - set(category_order))
 
