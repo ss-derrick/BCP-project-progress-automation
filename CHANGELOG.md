@@ -33,6 +33,7 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-12-21 09:10: Report code, workbook sync and sheet links back in the repo; workbook sync off unless WORKBOOK_SYNC=true](#2026-12-21-0910-report-code-workbook-sync-and-sheet-links-back-in-the-repo-workbook-sync-off-unless-workbook_synctrue)
 - [2026-12-20 22:06: Merge Kai Wen 7c9c803 (kaiwen/main); Derrick's contact 8-digit and Settlement Date rules kept](#2026-12-20-2206-merge-kai-wen-7c9c803-kaiwenmain-derricks-contact-8-digit-and-settlement-date-rules-kept)
 - [2026-12-18 22:55: FassBayar report = 18:18 run, its 26 failures re-run with circles; run-ids runs only the asked IDs](#2026-12-18-2255-fassbayar-report--1818-run-its-26-failures-re-run-with-circles-run-ids-runs-only-the-asked-ids)
 - [2026-12-18 22:20: Failure screenshots circle the failing element in red](#2026-12-18-2220-failure-screenshots-circle-the-failing-element-in-red)
@@ -303,6 +304,45 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-11-18 14:25: New module: Company Summary](#2026-11-18-1425-new-module-company-summary)
 - [2026-11-18 afternoon: Old copied pages and specs removed](#2026-11-18-afternoon-old-copied-pages-and-specs-removed)
 - [2026-11-18: Structure built: one codebase, two portals](#2026-11-18-structure-built-one-codebase-two-portals)
+
+---
+
+### 2026-12-21 09:10: Report code, workbook sync and sheet links back in the repo; workbook sync off unless WORKBOOK_SYNC=true
+
+**Why:** Derrick: Kai Wen must get working test case links (Test Case ID -> its row in the Excel sheet) in the reports
+he builds himself after a `git pull`, so push everything that was local only since 2 Dec. Checked first: no passwords /
+keys in these files; the repo is public, so the 2 SharePoint workbook links in `sheet_links.json` are public now
+(Derrick's decision; opening them still needs a Soft Space login). With the sync code in the repo, a colleague's run
+would write into the shared workbook after every run, so the sync is now off unless asked.
+
+Row numbers checked 21 Dec against the LIVE SharePoint workbooks: all 278 APH / 306 FassBayar links on the right row.
+(The local OneDrive copies are from 8 / 9 Dec and are NOT up to date: do not check rows against them.)
+
+| File / folder | Change |
+|---|---|
+| `.gitignore` | Changed: the "Local only (2 Dec 2026)" block removed |
+| `common/reporters/executionReport.ts`, `reportNotes.ts` | New in repo; `updateWorkbook()` syncs only with `WORKBOOK_SYNC=true` |
+| `common/utils/sheetExpected.ts`, `scripts/workbook-sync.js`, `scripts/package-reports.js` | New in repo |
+| `tools/report-generator/`, `tools/workbook-results/` | New in repo |
+| `report-notes/uat-aph/sheet_links.json`, `report-notes/uat-fassbayar/sheet_links.json` | New in repo (Test Case ID -> workbook row) |
+| `.env.example`, `README.md` | Changed: sync is opt-in (`WORKBOOK_SYNC=true` or `npm run workbook:sync`) |
+
+**Key code**
+```ts
+// executionReport.ts updateWorkbook()
+if (process.env.WORKBOOK_SYNC !== 'true') {
+  console.log(`[workbook] not synced: sync is off unless WORKBOOK_SYNC=true (to sync this run later: ${later})`);
+  return;
+}
+```
+
+**How to run / check**
+```powershell
+git pull                                   # Kai Wen: report code + sheet links
+npx playwright test --list                 # rebuilds the report: Test Case ID column links to the Excel row
+$env:WORKBOOK_SYNC='true'                  # only when this run's results should go into the workbook
+npm run workbook:sync -- UAT-FASSBAYAR     # or sync the last results afterwards
+```
 
 ---
 
