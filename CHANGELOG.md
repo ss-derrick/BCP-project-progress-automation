@@ -33,6 +33,8 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-12-21 14:10: TC-TRX-008 no longer reports the MID / TID as an unmasked card number](#2026-12-21-1410-tc-trx-008-no-longer-reports-the-mid--tid-as-an-unmasked-card-number)
+- [2026-12-21 10:05: test:parallel / test:all take --module=<tag> (AND with --smoke); a portal name that does not exist is refused](#2026-12-21-1005-testparallel--testall-take---moduletag-and-with---smoke-a-portal-name-that-does-not-exist-is-refused)
 - [2026-12-21 09:10: Report code, workbook sync and sheet links back in the repo; workbook sync off unless WORKBOOK_SYNC=true](#2026-12-21-0910-report-code-workbook-sync-and-sheet-links-back-in-the-repo-workbook-sync-off-unless-workbook_synctrue)
 - [2026-12-20 22:06: Merge Kai Wen 7c9c803 (kaiwen/main); Derrick's contact 8-digit and Settlement Date rules kept](#2026-12-20-2206-merge-kai-wen-7c9c803-kaiwenmain-derricks-contact-8-digit-and-settlement-date-rules-kept)
 - [2026-12-18 22:55: FassBayar report = 18:18 run, its 26 failures re-run with circles; run-ids runs only the asked IDs](#2026-12-18-2255-fassbayar-report--1818-run-its-26-failures-re-run-with-circles-run-ids-runs-only-the-asked-ids)
@@ -304,6 +306,56 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-11-18 14:25: New module: Company Summary](#2026-11-18-1425-new-module-company-summary)
 - [2026-11-18 afternoon: Old copied pages and specs removed](#2026-11-18-afternoon-old-copied-pages-and-specs-removed)
 - [2026-11-18: Structure built: one codebase, two portals](#2026-11-18-structure-built-one-codebase-two-portals)
+
+---
+
+### 2026-12-21 14:10: TC-TRX-008 no longer reports the MID / TID as an unmasked card number
+
+**Why:** Hazirah (19 Dec 2026): TC-TRX-008 failed on both APH and FassBayar with "full card numbers in the page source:
+201805...0001 (15 digits)". That number is the test company's MID (the page prints `${transaction.mid}`, detail.jsp:204),
+not a PAN; the PAN itself is masked. The check must skip the MID and TID fields.
+
+| File / folder | Change |
+|---|---|
+| `common/pages/TransactionDetailsPage.ts` | Changed: `fullCardNumbersInSource()` skips digit runs that are the page's MID / TID values (`values(['MID','TID','Merchant ID','Terminal ID'])`), digit runs shown anywhere on the page (whole body, not only the main content), and digit runs whose every place in the source sits right after a MID / TID / Merchant ID / Terminal ID label or attribute |
+
+**Key code:**
+```ts
+const ids = Object.values(await this.values(['MID', 'TID', 'Merchant ID', 'Terminal ID', 'MID / TID']))
+  .flatMap((v) => v.replace(/\s/g, '').match(/\d{6,}/g) ?? []);
+const idLabel = /(?:\bm\s*id|\bt\s*id|merchant\s*id|terminal\s*id)\b[^\d]{0,80}$/i;
+.filter((d) => luhn(d) && !shown.some((s) => s.includes(d)) && !ids.some((s) => s.includes(d)) && !onlyAfterIdLabel(d))
+```
+
+**How to run / check:** (needs an approved card sale today or yesterday, sheet TD-16; otherwise the test is skipped)
+```powershell
+$env:WORKBOOK_SYNC='false'; $env:DEMO='false'; $env:BROWSER='edge'
+node scripts/run-ids.js UAT-FASSBAYAR TC-TRX-008
+```
+Run 21 Dec 14:06: skipped (no card sale on FassBayar today or yesterday), so the fix is not yet confirmed on the portal.
+
+### 2026-12-21 10:05: test:parallel / test:all take --module=<tag> (AND with --smoke); a portal name that does not exist is refused
+
+**Why:** Derrick (demo): run only the Administrator smoke tests on APH (Edge) and FassBayar (Firefox) at the same time
+from one terminal = 3 + 3 tests. `--smoke --administrator` OR-ed the tags, and `--smoke administrator` ran ~41 smoke
+tests on a portal called "administrator" (a word without -- is a portal name).
+
+| File / folder | Change |
+|---|---|
+| `scripts/run-all.js` | Changed: `--module=<tag>[,<tag>]` = only tests with that tag AND every `--<category>`; unknown portal names stop with a hint |
+
+**Key code**
+```js
+const pattern = modules.length
+  ? `(?=.*${anyOf(modules)}(?:\\s|$))${categories.length ? `(?=.*${anyOf(categories)}(?:\\s|$))` : ''}`
+  : categories.length ? categories.map((c) => `@${c}`).join('|') : '';
+```
+
+**How to run / check** (checked with --list through the same shell spawn: APH 3, FassBayar 3)
+```powershell
+$env:DEMO='false'; npm run test:parallel -- --smoke --module=administrator   # 3 APH (Edge) + 3 FassBayar (Firefox)
+npm run test:parallel -- --module=readers                                    # a whole module, both portals
+```
 
 ---
 

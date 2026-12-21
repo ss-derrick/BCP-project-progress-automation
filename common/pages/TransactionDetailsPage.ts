@@ -74,13 +74,23 @@ export class TransactionDetailsPage extends BasePage {
 
   // Full card numbers in the page SOURCE: Luhn-valid 13-19 digit runs that are not an ID shown on the page
   // (Transaction ID, MID, Ref No.). [] = none. Returns them masked (first 6 / last 4): never log a card number.
+  // The MID and TID are skipped (Hazirah, 19 Dec 2026: TRX-008 flagged the 15-digit MID 201805...0001 as a PAN; the page
+  // prints the MID from ${transaction.mid}, detail.jsp:204): their values on the page, and any digit run whose every
+  // place in the source sits right after a MID / TID / Merchant ID / Terminal ID label or attribute.
   async fullCardNumbersInSource(): Promise<string[]> {
     const html = await this.page.content();
-    const shown = (await this.content.innerText()).match(/\d{6,}/g) ?? [];
+    const shown = (await this.page.locator('body').innerText()).match(/\d{6,}/g) ?? [];
+    const ids = Object.values(await this.values(['MID', 'TID', 'Merchant ID', 'Terminal ID', 'MID / TID']))
+      .flatMap((v) => v.replace(/\s/g, '').match(/\d{6,}/g) ?? []);
+    const idLabel = /(?:\bm\s*id|\bt\s*id|merchant\s*id|terminal\s*id)\b[^\d]{0,80}$/i;
+    const onlyAfterIdLabel = (d: string) => {
+      const at = [...html.matchAll(new RegExp(`(?<!\\d)${d}(?!\\d)`, 'g'))].map((m) => m.index ?? 0);
+      return at.length > 0 && at.every((i) => idLabel.test(html.slice(Math.max(0, i - 120), i)));
+    };
     const luhn = (n: string) => n.split('').reverse().reduce((t, d, i) => {
       let x = Number(d); if (i % 2) { x *= 2; if (x > 9) x -= 9; } return t + x; }, 0) % 10 === 0;
     return [...new Set(html.match(/(?<!\d)\d{13,19}(?!\d)/g) ?? [])]
-      .filter((d) => luhn(d) && !shown.some((s) => s.includes(d)))
+      .filter((d) => luhn(d) && !shown.some((s) => s.includes(d)) && !ids.some((s) => s.includes(d)) && !onlyAfterIdLabel(d))
       .map((d) => `${d.slice(0, 6)}...${d.slice(-4)} (${d.length} digits)`);
   }
 
