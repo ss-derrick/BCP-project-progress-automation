@@ -33,12 +33,17 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-12-22 09:30: Merge Kai Wen 2a19274 (kaiwen/main); his comment removals not taken](#2026-12-22-0930-merge-kai-wen-2a19274-kaiwenmain-his-comment-removals-not-taken)
 - [2026-12-21 16:20: FassBayar report links open the workbook again (new SharePoint document ID)](#2026-12-21-1620-fassbayar-report-links-open-the-workbook-again-new-sharepoint-document-id)
+- [2026-12-21 16:19: Merge Derrick 68b9593 + 0963c47: run-ids prints results; Security test category](#2026-12-21-1619-merge-derrick-68b9593--0963c47-run-ids-prints-results-security-test-category)
 - [2026-12-21 16:10: "Security" test category from the sheet's Type column (run only Security; report Category filter)](#2026-12-21-1610-security-test-category-from-the-sheets-type-column-run-only-security-report-category-filter)
 - [2026-12-21 15:35: run-ids prints each test's result (PASS / FAIL / SKIPPED) at the end of the terminal](#2026-12-21-1535-run-ids-prints-each-tests-result-pass--fail--skipped-at-the-end-of-the-terminal)
+- [2026-12-21 14:22: Merge Derrick 466c6fe: TC-TRX-008 skips the MID / TID in the PAN check; run-all takes --module](#2026-12-21-1422-merge-derrick-466c6fe-tc-trx-008-skips-the-mid--tid-in-the-pan-check-run-all-takes---module)
 - [2026-12-21 14:10: TC-TRX-008 no longer reports the MID / TID as an unmasked card number](#2026-12-21-1410-tc-trx-008-no-longer-reports-the-mid--tid-as-an-unmasked-card-number)
 - [2026-12-21 10:05: test:parallel / test:all take --module=<tag> (AND with --smoke); a portal name that does not exist is refused](#2026-12-21-1005-testparallel--testall-take---moduletag-and-with---smoke-a-portal-name-that-does-not-exist-is-refused)
+- [2026-12-21 09:12: Merge Derrick 6e76efa: sheet links to the new Excel rows, newer report and workbook code](#2026-12-21-0912-merge-derrick-6e76efa-sheet-links-to-the-new-excel-rows-newer-report-and-workbook-code)
 - [2026-12-21 09:10: Report code, workbook sync and sheet links back in the repo; workbook sync off unless WORKBOOK_SYNC=true](#2026-12-21-0910-report-code-workbook-sync-and-sheet-links-back-in-the-repo-workbook-sync-off-unless-workbook_synctrue)
+- [2026-12-21 08:30: Run tests by ID (scripts/run-ids.js from Derrick a4f4061)](#2026-12-21-0830-run-tests-by-id-scriptsrun-idsjs-from-derrick-a4f4061)
 - [2026-12-20 22:06: Merge Kai Wen 7c9c803 (kaiwen/main); Derrick's contact 8-digit and Settlement Date rules kept](#2026-12-20-2206-merge-kai-wen-7c9c803-kaiwenmain-derricks-contact-8-digit-and-settlement-date-rules-kept)
 - [2026-12-18 22:55: FassBayar report = 18:18 run, its 26 failures re-run with circles; run-ids runs only the asked IDs](#2026-12-18-2255-fassbayar-report--1818-run-its-26-failures-re-run-with-circles-run-ids-runs-only-the-asked-ids)
 - [2026-12-18 22:20: Failure screenshots circle the failing element in red](#2026-12-18-2220-failure-screenshots-circle-the-failing-element-in-red)
@@ -312,6 +317,26 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ---
 
+### 2026-12-22 09:30: Merge Kai Wen 2a19274 (kaiwen/main); his comment removals not taken
+
+**Why:** Derrick: pull Kai Wen's latest changes (github.com/ss-kaiwen/system-portal-automation) and merge with mine.
+Kai Wen's 006a8e4 + 2a19274 (21 Dec) are his merges of Derrick a4f4061, 6e76efa, 466c6fe, 68b9593, 0963c47: the code
+is already here. New on this side: his 4 CHANGELOG entries, and 3 edits that only remove explanation comments or add a
+blank line (no behaviour change).
+
+| File / folder | Change |
+|---|---|
+| `CHANGELOG.md` | Merged: every entry of both sides kept; Kai Wen's 4 entries (21 Dec 08:30, 09:12, 14:22, 16:19) placed by date |
+| `common/hosts/globalPayment.ts`, `common/tests/administrator/bankUsers.spec.ts`, `aph/tests/allCompanies/companySyncHistory.spec.ts` | Kept Derrick's version: Kai Wen's side only removed the explanation comments (Card Scheme filter on Global Payment; APH Failover Control quicklink) / added a blank line |
+
+**Key code:** none (no code change from the merge).
+
+**How to run / check:**
+```powershell
+git log --oneline -3          # the merge commit on top of 0963c47
+npm run typecheck
+```
+
 ### 2026-12-21 16:20: FassBayar report links open the workbook again (new SharePoint document ID)
 
 **Why:** Derrick: clicking a Test Case ID (e.g. TC-FB-BP-ADM-011) in the FassBayar report opened SharePoint's "Item does
@@ -334,6 +359,34 @@ FassBayar System Portal workbook was re-uploaded on 7 Dec (same name and folder,
 $env:ENV_NAME='UAT-FASSBAYAR'; npx playwright test --list     # rebuild the report with the current links
 ```
 If the workbook is re-uploaded again, its ID changes again: open it in Excel Online and copy the new address into `workbookUrl`.
+
+### 2026-12-21 16:19: Merge Derrick 68b9593 + 0963c47: run-ids prints results; Security test category
+
+**Why:** Derrick's two new commits (21 Dec 15:30 and 16:17). He confirmed TC-TRX-008 passes on FassBayar after 466c6fe (MID no longer flagged), and added a Security category taken from the baseline sheet's "Type" column, so the security cases can be run and filtered on their own, like Smoke.
+
+| File | Change |
+|---|---|
+| `scripts/run-ids.js` | Changed: prints `[run-ids] RESULT on <ENV>:` with PASS / FAIL / SKIPPED and the note per asked ID |
+| `common/utils/testCase.ts` | Changed: a test whose sheet Type is Security gets the `@security` tag |
+| `common/testdata/sheetTypes.json` | New: sheet Type per test ID, per portal (made by `npm run sheet:types`) |
+| `scripts/sheet-types.js`, `tools/workbook-results/export_types.py` | New: read the Type column from the workbooks (read-only) |
+| `common/reporters/executionReport.ts`, `tools/report-generator/generate_report.py` | Changed: report category "Security"; a `--grep "@security"` run is a "Security run" |
+| `package.json` | Changed: `test:security`, `test:aph:security`, `test:fassbayar:security`, `sheet:types` |
+| `report-notes/uat-fassbayar/sheet_links.json` | Changed: FassBayar workbook re-uploaded 7 Dec, links use its new document ID |
+
+Not taken: his CHANGELOG, `explore/`.
+
+**Key code:**
+```ts
+tag: [...new Set([...(meta.suite ?? []).map((s) => `@${s}`), ...sheetTypeTags(meta.id)])],
+```
+
+**How to run / check:**
+```powershell
+npx tsc --noEmit -p .
+npx playwright test --grep "@security" --list   # 9 tests on each portal
+npm run test:aph:security
+```
 
 ### 2026-12-21 16:10: "Security" test category from the sheet's Type column (run only Security; report Category filter)
 
@@ -390,6 +443,29 @@ node scripts/run-ids.js UAT-FASSBAYAR TC-TRX-008
 ```
 21 Dec 15:3x: ends with `[run-ids] RESULT on UAT-FASSBAYAR:` / `TC-TRX-008  PASS - Finding: Transaction 18052397211226002268: PAN "462888******2533" ...` / `1 pass`.
 
+### 2026-12-21 14:22: Merge Derrick 466c6fe: TC-TRX-008 skips the MID / TID in the PAN check; run-all takes --module
+
+**Why:** Derrick's 466c6fe (21 Dec 14:15). Hazirah (19 Dec): TC-TRX-008 flagged the 15-digit MID `201805...0001` in the Transaction Details source as a full PAN. The page prints the MID there, so it is not a card number (R9 in the v1.4 QA report). Also: run one module across portals with `scripts/run-all.js --module=<tag>`.
+
+| File | Change |
+|---|---|
+| `common/pages/TransactionDetailsPage.ts` | Changed: `fullCardNumbersInSource()` skips MID / TID values, numbers shown anywhere on the page, and numbers that only sit right after a MID / TID / Merchant ID / Terminal ID label in the source |
+| `scripts/run-all.js` | Changed: `--module=<tag>` (AND with `--smoke`); a word that is not a portal is refused |
+
+Not taken: his CHANGELOG, `explore/`. Our 7+ digit contact and portal-following TXN-011 rules stay (his 3ac220c not taken).
+
+**Key code:**
+```ts
+.filter((d) => luhn(d) && !shown.some((s) => s.includes(d)) && !ids.some((s) => s.includes(d)) && !onlyAfterIdLabel(d))
+```
+
+**How to run / check:**
+```powershell
+npx tsc --noEmit -p .
+node scripts/run-ids.js UAT-APH TC-TRX-008
+npm run test:aph -- --smoke --module=administrator
+```
+
 ### 2026-12-21 14:10: TC-TRX-008 no longer reports the MID / TID as an unmasked card number
 
 **Why:** Hazirah (19 Dec 2026): TC-TRX-008 failed on both APH and FassBayar with "full card numbers in the page source:
@@ -441,6 +517,35 @@ npm run test:parallel -- --module=readers                                    # a
 
 ---
 
+### 2026-12-21 09:12: Merge Derrick 6e76efa: sheet links to the new Excel rows, newer report and workbook code
+
+**Why:** Kai Wen 21 Dec: take Derrick's report linking part. Rows were added to the APH baseline sheet, so 153 of 276 APH test IDs linked to the wrong Excel row (e.g. TC-ADM-001 row 232, now 234). Derrick checked the links against the live SharePoint workbooks (278 APH / 306 FassBayar). Not taken: his CHANGELOG, explore/scan results, and the README line that drops `docs/workbook-sync.md`.
+
+| File | Change |
+|---|---|
+| `report-notes/uat-aph/sheet_links.json` | Changed: 153 APH test IDs point to their new rows |
+| `report-notes/uat-fassbayar/sheet_links.json` | Changed: same links, Derrick's file |
+| `common/reporters/executionReport.ts` | Changed: workbook sync only with `WORKBOOK_SYNC=true`; Excel Online step; `\\u003c` escape in the gallery JSON; shareable copy skipped (not a crash) when screenshots are too big |
+| `scripts/workbook-sync.js`, `tools/workbook-results/workbook.js`, `tools/workbook-results/update_workbook.py` | Changed: ledger of rows this PC wrote, `--emit` for Excel Online, `--excel-login` |
+| `tools/workbook-results/excel-online-sync.js` | New: writes synced rows through Excel Online |
+| `scripts/package-reports.js` | Changed: `PACKAGE_NAME` (used by `merge-report-parts.js`) |
+| `.env.example`, `.gitignore`, `README.md` | Changed: sync off unless `WORKBOOK_SYNC=true`; report code tracked |
+
+**Key code:**
+```ts
+if (process.env.WORKBOOK_SYNC !== 'true') {
+  console.log(`[workbook] not synced: sync is off unless WORKBOOK_SYNC=true (to sync this run later: ${later})`);
+  return;
+}
+```
+
+**How to run / check:**
+```powershell
+npm run typecheck
+$env:WORKBOOK_SYNC='true'   # only when this run's results should go into the Excel sheet
+```
+Checked: type check clean, scripts load, `update_workbook.py` compiles; a rebuilt copy of the TXN-011 report links TC-TRX-010 to row 211 of the APH sheet.
+
 ### 2026-12-21 09:10: Report code, workbook sync and sheet links back in the repo; workbook sync off unless WORKBOOK_SYNC=true
 
 **Why:** Derrick: Kai Wen must get working test case links (Test Case ID -> its row in the Excel sheet) in the reports
@@ -479,6 +584,30 @@ npm run workbook:sync -- UAT-FASSBAYAR     # or sync the last results afterwards
 ```
 
 ---
+
+### 2026-12-21 08:30: Run tests by ID (scripts/run-ids.js from Derrick a4f4061)
+
+**Why:** Kai Wen 21 Dec: run chosen test case IDs instead of test titles. Only the run-by-ID part of Derrick's a4f4061 is taken; his contact 8-digit and Settlement Date rules (3ac220c) are NOT taken (Kai Wen keeps 7+ digits and the portal-following TXN-011).
+
+| File | Change |
+|---|---|
+| `scripts/run-ids.js` | New (Derrick): finds each ID's test, runs only those into `execution-report-part2`, then merges into the portal's report |
+| `scripts/merge-report-parts.js` | New (Derrick): merges a part report into `execution-report-<env>`, rebuilds the report, `test_summary.html` and a zip in Downloads |
+| `playwright.config.ts` | Changed: `RUN_ONLY_TITLES` (JSON list of titles) limits a run to those exact titles |
+
+**Key code:**
+```ts
+...(process.env.RUN_ONLY_TITLES
+  ? { grep: new RegExp((JSON.parse(process.env.RUN_ONLY_TITLES) as string[]).map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')) }
+  : {}),
+```
+
+**How to run / check:**
+```powershell
+$env:DEMO='false'; $env:WORKBOOK_SYNC='false'; $env:ADM_ALLOW_UAT_CHANGES='false'
+node scripts/run-ids.js UAT-APH TC-ADM-031,TC-ADM-026
+```
+The results merge into `execution-report-uat-aph` (the `npm run test:aph` report), which must already exist. Checked: type check clean; `RUN_ONLY_TITLES` picks exactly the 2 asked tests (`--list`).
 
 ### 2026-12-20 22:06: Merge Kai Wen 7c9c803 (kaiwen/main); Derrick's contact 8-digit and Settlement Date rules kept
 
