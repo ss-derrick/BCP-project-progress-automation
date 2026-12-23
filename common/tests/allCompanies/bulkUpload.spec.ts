@@ -417,11 +417,15 @@ test.describe('All Companies > Bulk Company Upload', { tag: '@bulk-upload' }, ()
         const td07Now = refsOf((await details(page, companies[0].mid)).text);
         expect.soft(td07Now[0], "TD-07 not updated from the '<' row").not.toBe('a<b');
         const goodNow = refsOf((await details(page, companies[1].mid)).text);
-        // the sheet: "valid rows updated"; the portal (2 Dec 2026) refuses the whole file while any row has an error
+        // Hazirah 23 Dec 2026: bulk edit is all or nothing - one row with an error rejects the whole file, so the valid row
+        // is NOT updated (the sheet's "valid rows updated" is superseded). The portal says so on the check page.
         const allOrNothing = (res.after.match(/The file has errors and cannot be applied[^.]*\.(?: No changes have been made\.)?/) ?? [''])[0];
         const updated = JSON.stringify(goodNow) === JSON.stringify(good);
-        await shot(page, `${companies[1].name}: References ${goodNow.join(' / ')}`, updated ? [] : [`The valid row should be updated (sheet); the portal says "${allOrNothing || 'no Apply Changes'}" and the row keeps ${goodNow.join(' / ')}`]);
-        expect.soft(updated, `valid row updated (sheet) - portal: "${allOrNothing || 'Apply Changes not offered'}"`).toBe(true);
+        await shot(page, `${companies[1].name}: References ${goodNow.join(' / ')} (whole file rejected: ${allOrNothing ? 'yes' : 'NO'})`,
+          [...(allOrNothing ? [] : ['The page should say the file has errors and cannot be applied (one bad row rejects the whole file)']),
+            ...(updated ? ['The valid row was updated although the file had errors (one bad row should reject the whole file)'] : [])]);
+        expect.soft(allOrNothing, 'whole file rejected: "The file has errors and cannot be applied until they are fixed. No changes have been made."').not.toBe('');
+        expect.soft(updated, 'valid row NOT updated (one bad row rejects the whole file)').toBe(false);
       } finally {
         await test.step('Restore TD-07 Reference 1-5', async () => {
           await upload(page, EDIT_URL, outFile('bulk-edit-restore.csv', editCsv([[companies[0].id, companies[0].name, ...original]])));

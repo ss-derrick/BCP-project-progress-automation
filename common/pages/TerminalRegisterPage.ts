@@ -68,10 +68,23 @@ export class TerminalRegisterPage extends AdministratorPage {
     await this.page.waitForLoadState('networkidle', { timeout: 90_000 }).catch(() => {});
     await this.page.waitForTimeout(500);
     this.page.off('dialog', onDialog);
-    const text = (await this.main.innerText().catch(() => '')).replace(/\s+/g, ' ');
+    // the result page can still be loading when networkidle returns: a read during that navigation ("Execution context was
+    // destroyed", TRM-031 23 Dec 2026) waits for the page and reads again
+    let text = '';
+    let rejectedRows: UploadResult['rejectedRows'] = [];
+    for (let attempt = 1; ; attempt++) {
+      try {
+        text = (await this.main.innerText()).replace(/\s+/g, ' ');
+        rejectedRows = await this.main.locator('table tr').evaluateAll((trs) => trs.map((tr) => Array.from(tr.querySelectorAll('td')).map((c) => (c.textContent ?? '').replace(/\s+/g, ' ').trim()))
+          .filter((c) => c.length >= 4 && /^\d+$/.test(c[0])).map((c) => ({ no: c[0], tid: c[1], mid: c[2], reason: c[3] })));
+        break;
+      } catch (e) {
+        if (attempt >= 3 || !/context was destroyed|navigat/i.test(String(e))) throw e;
+        await this.page.waitForLoadState('load').catch(() => {});
+        await this.page.waitForTimeout(1000);
+      }
+    }
     const num = (label: string) => Number(text.match(new RegExp(`${label}\\s*(\\d+)`))?.[1] ?? NaN);
-    const rejectedRows = await this.main.locator('table tr').evaluateAll((trs) => trs.map((tr) => Array.from(tr.querySelectorAll('td')).map((c) => (c.textContent ?? '').replace(/\s+/g, ' ').trim()))
-      .filter((c) => c.length >= 4 && /^\d+$/.test(c[0])).map((c) => ({ no: c[0], tid: c[1], mid: c[2], reason: c[3] })));
     const found = num('No\\. of Terminal\\(s\\) Found');
     const fileError = dialogText || (Number.isNaN(found) ? (text.match(/(Please upload[^.]*|[^.]*(invalid|not valid|exceed|empty|size)[^.]*)\.?/i)?.[0] ?? '').trim().slice(0, 200) : '');
     const result: UploadResult = {

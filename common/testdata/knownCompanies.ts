@@ -22,6 +22,18 @@ export const syncCompany: KnownCompany = {
   status: 'ACTIVE'
 };
 
+// The authoriser no longer matches on both portals: someone changed it on UAT-Fassbayar.
+// Seen 22 Dec 2026 on UAT-APH (JDK8 run): "Nur Hazirah"; seen 23 Dec 2026 on UAT-Fassbayar: "Testing".
+export const syncCompanyAuthoriser: Record<string, string> = {
+  'UAT-APH': 'Nur Hazirah',
+  'UAT-FASSBAYAR': 'Testing'
+};
+
+export const syncCompanyFor = (env: string): KnownCompany => ({
+  ...syncCompany,
+  authoriser: Object.entries(syncCompanyAuthoriser).find(([name]) => name.toUpperCase() === env.toUpperCase())?.[1] ?? syncCompany.authoriser
+});
+
 // Reference company = Test Data TD-06 of each baseline workbook (v1.1, 24 Nov 2026): READ ONLY, never
 // edited, suspended or toggled. Used by the Company Summary search case (CMP-002). The sheet names only
 // the company, so the test finds it by part of its name and reads its MID and authoriser from the list.

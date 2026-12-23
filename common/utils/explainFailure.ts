@@ -25,6 +25,11 @@ export function explainError(message: string, step: string): string {
   const extra = lines.filter((l) => /^\+\s{2,}/.test(l)).map((l) => l.replace(/^\+\s+/, '').replace(/,$/, '').trim()).filter((v) => v && !/^[\[\]{}]$/.test(v));
   const missing = lines.filter((l) => /^-\s{2,}/.test(l)).map((l) => l.replace(/^-\s+/, '').replace(/,$/, '').trim()).filter((v) => v && !/^[\[\]{}]$/.test(v));
   if (/toEqual|toStrictEqual/.test(message) && (extra.length || missing.length)) {
+    // a "should be an empty list" check named for what it collects ("labels missing from ...", "... not on the screen"):
+    // its items are NOT FOUND, not extra on the portal (Derrick 22 Dec 2026: "portal has extra" read backwards)
+    if (extra.length && !missing.length && /\bmissing\b|\bnot (?:on|in|shown|found|listed)\b/i.test(where)) {
+      return `${where} - not found: ${extra.join(', ')}`;
+    }
     const parts = [extra.length ? `portal has extra ${extra.join(', ')}` : '', missing.length ? `portal is missing ${missing.join(', ')}` : ''].filter(Boolean);
     return `${where} - ${parts.join('; ')}`;
   }
@@ -61,6 +66,8 @@ export function failureParts(line: string): { check: string; should: string; act
   m = detail.match(/^not met on the portal \(expected (.*), got (.*)\)$/);
   // yes / no checks ("blank Name must not reach Review"): say it in words, not true / false
   if (m) return { check, should: check, actual: 'the opposite happened on the portal' };
+  m = detail.match(/^not found: (.*)$/);
+  if (m) return { check, should: `every item is found (as in the Excel sheet / Field Registry)`, actual: `not found: ${m[1]}` };
   m = detail.match(/^portal (has extra .*|is missing .*)$/);
   if (m) return { check, should: 'exactly the list in the Excel sheet / Field Registry', actual: `the portal ${m[1]}` };
   if (/did not show what was expected in time/.test(detail)) return { check, should: 'the page shows it', actual: detail };

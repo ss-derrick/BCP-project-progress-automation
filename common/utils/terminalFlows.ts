@@ -38,7 +38,7 @@ const describe = (r: Row) => `${r.what ? `${r.what}: ` : ''}${r.tid} ${r.host}/$
 // Upload the rows and judge each one. register: save the approved terminals and find them on Terminal Summary.
 export async function uploadAndCheck(
   fx: { reg: TerminalRegisterPage; form: AddCompanyFormPage; terminals?: TerminalsPage },
-  label: string, rows: Row[], opts: { register?: boolean } = {}
+  label: string, rows: Row[], opts: { register?: boolean; fileRejectCounts?: boolean } = {}
 ): Promise<{ result: UploadResult; problems: string[] }> {
   for (const r of [...rows]) {
     try {
@@ -55,6 +55,18 @@ export async function uploadAndCheck(
   const csv = terminalCsv(rows.map((r) => ({ TID: r.tid, MID: r.mid!, HOST: r.host!, TIDTYPE: r.type, TENURE: r.tenure, MUID: r.muid }) as TerminalCsvRow));
   const res = await fx.reg.upload(`${label.replace(/[^\w-]+/g, '_').slice(0, 60)}.csv`, csv);
   const problems: string[] = [];
+  // fileRejectCounts: the whole file refused ("Invalid CSV format.") counts as "rejected" for rows that should be rejected -
+  // one bad row fails the whole file (Hazirah 23 Dec 2026); a row that should be approved still fails
+  if (Number.isNaN(res.found) && opts.fileRejectCounts) {
+    const why = (res.fileError || res.text.slice(-80)).trim();
+    for (const r of rows) {
+      if (r.expect === 'ok') problems.push(`${describe(r)}: expected approved, the whole file was rejected ("${why}")`);
+      test.info().annotations.push({ type: 'info', description: `${label} - ${describe(r)}: whole file rejected ("${why}")` });
+    }
+    await shot(fx.reg.page, `${label}: whole file rejected ("${why}")`, problems);
+    for (const p of problems) expect.soft(p, `${label} (as the sheet expects)`).toBe('');
+    return { result: res, problems };
+  }
   if (Number.isNaN(res.found)) problems.push(`the upload shows no result list${res.fileError ? ` ("${res.fileError}")` : ''}`);
   for (const r of rows) {
     const hits = res.rejectedRows.filter((x) => x.tid === r.tid && x.mid.replace(/\D.*$/, '') === r.mid);

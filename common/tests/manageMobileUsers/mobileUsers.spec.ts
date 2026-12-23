@@ -382,9 +382,13 @@ test.describe('Manage Mobile Users @mobile-users', () => {
         return errors;
       };
       const SELECT_MSGS = /^(Please select a TID for every MID selected|Please select one TID)$/;
-      await test.step('No MID ticked: a TID / MID message, nothing saved', async () => {
+      // Hazirah 23 Dec 2026 (and Kai Wen 22 Dec on APH: follow the portal): a MID must be ticked before its TID counts, so
+      // with no MID ticked the portal asks for a MID - "Please select at least one MID" - not the sheet's TID messages
+      await test.step('No MID ticked: "Please select at least one MID", nothing saved', async () => {
         const e = await run('No MID ticked', {}, { mid: 'none' });
-        expect.soft(e.tidError ?? '', 'no MID ticked: "Please select a TID for every MID selected" or "Please select one TID" (sheet)').toMatch(SELECT_MSGS);
+        const shown = Object.values(e).join(' / ');
+        test.info().annotations.push({ type: 'finding', description: `No MID ticked shows "${shown}"; the sheet says "Please select a TID for every MID selected" / "Please select one TID" (Hazirah 23 Dec 2026: the MID message is right)` });
+        expect.soft(shown, 'no MID ticked: "Please select at least one MID"').toContain('Please select at least one MID');
       });
       await test.step('MID ticked without a TID: "Please select a TID for every MID selected"', async () => {
         const e = await run('MID ticked, no TID', {}, { mid: 'noTid' });
@@ -410,8 +414,11 @@ test.describe('Manage Mobile Users @mobile-users', () => {
         expect.soft((await mu.valueOf('name')).length, 'Name 21st character not taken').toBe(20);
         expect.soft((await run('Name with digits', { name: 'Ab1de Abc' })).nameError, 'Name with digits').toBe('Please enter valid Name');
       });
-      await test.step('Contact No. 7 digits rejected (8 digits: QA Lead); invalid email rejected', async () => {
-        expect.soft((await run('Contact 7 digits', { body: digits(7) })).contactError, 'contact 7 digits rejected').toBe('Please enter valid Contact');
+      // Contact No. after the prefix (010, 012 ...) is 7 or 8 digits (Derrick 22 Dec 2026, MPOS-6447: the developer's rule,
+      // same as APH; was "8 digits only"): 7 accepted, 6 rejected
+      await test.step('Contact No. 7 digits accepted, 6 digits rejected (7-8 digits); invalid email rejected', async () => {
+        expect.soft((await run('Contact 7 digits', { body: digits(7) })).contactError, 'contact 7 digits accepted').toBeUndefined();
+        expect.soft((await run('Contact 6 digits', { body: digits(6) })).contactError, 'contact 6 digits rejected').toBe('Please enter valid Contact');
         expect.soft((await run('Email "x@"', { email: 'x@' })).emailError, 'invalid email').toBe('Please enter valid Email');
       });
       if (MU.counterNo) {
@@ -634,7 +641,7 @@ test.describe('Manage Mobile Users @mobile-users', () => {
   );
 
   test(
-    'Edit validation: name max 20, contact 8 digits, email',
+    'Edit validation: name max 20, contact 7-8 digits, email',
     testCase({ id: 'TC-MU-014', module: MODULE, priority: 'Medium' }),
     async ({ mobileUsersPage: mu }) => {
       // the form is only Submitted to Review & Confirm and left with Back / Cancel: nothing is saved
@@ -654,12 +661,14 @@ test.describe('Manage Mobile Users @mobile-users', () => {
         await mu.fillUser({ name: 'Abcdefghij Klmnopqrst' });
         expect.soft((await mu.valueOf('name')).length, 'Name 21st character not taken').toBe(20);
       });
-      await test.step('Contact No. 8 accepted; 9 cut to 8; 7 rejected (QA Lead: 8 digits)', async () => {
+      // Contact No. after the prefix is 7 or 8 digits (Derrick 22 Dec 2026, MPOS-6447; was "8 digits only")
+      await test.step('Contact No. 8 and 7 accepted; 9 cut to 8; 6 rejected (7-8 digits)', async () => {
         expect.soft((await run('Contact 8 digits', { body: digits(8) })).contactError, 'contact 8 accepted').toBeUndefined();
         await openEdit();
         await mu.fillUser({ body: digits(9) });
         expect.soft((await mu.valueOf('contact_body')).length, 'contact 9th digit not taken').toBe(8);
-        expect.soft((await run('Contact 7 digits', { body: digits(7) })).contactError, 'contact 7 digits rejected').toBe('Please enter valid Contact');
+        expect.soft((await run('Contact 7 digits', { body: digits(7) })).contactError, 'contact 7 accepted').toBeUndefined();
+        expect.soft((await run('Contact 6 digits', { body: digits(6) })).contactError, 'contact 6 digits rejected').toBe('Please enter valid Contact');
       });
       await test.step('Invalid email rejected', async () => {
         expect.soft((await run('Email "x@"', { email: 'x@' })).emailError, 'invalid email').toBe('Please enter valid Email');

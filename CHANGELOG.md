@@ -33,6 +33,17 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-12-23 11:40: Only MBB IPP rows fill TENURE (TC-TRM-012, 015, 029)](#2026-12-23-1140-only-mbb-ipp-rows-fill-tenure-tc-trm-012-015-029)
+- [2026-12-23 11:20: TC-TRM-031 TENURE is Maybank IPP only; one file per row; upload result read after the page settles](#2026-12-23-1120-tc-trm-031-tenure-is-maybank-ipp-only-one-file-per-row-upload-result-read-after-the-page-settles)
+- [2026-12-23 10:35: TC-COMP-019 Export SSO List passes on a "Successfully ..." pop-up](#2026-12-23-1035-tc-comp-019-export-sso-list-passes-on-a-successfully--pop-up)
+- [2026-12-23 10:25: Hazirah's review: bulk edit all-or-nothing (TC-COMP-079), no-MID message (TC-MU-007), Delete on a new TID (TC-TRM-023)](#2026-12-23-1025-hazirahs-review-bulk-edit-all-or-nothing-tc-comp-079-no-mid-message-tc-mu-007-delete-on-a-new-tid-tc-trm-023)
+- [2026-12-23 09:40: TC-TRM-021 checks the GP shared TID without TENURE](#2026-12-23-0940-tc-trm-021-checks-the-gp-shared-tid-without-tenure)
+- [2026-12-23 09:20: TC-TRM-023 failure reads "Delete button shown on Active TID"](#2026-12-23-0920-tc-trm-023-failure-reads-delete-button-shown-on-active-tid)
+- [2026-12-23 09:10: Fassbayar company form: BRN, Business Contact No. and Bank Account No. now mandatory (TC-COMP-013, 065-068, 071)](#2026-12-23-0910-fassbayar-company-form-brn-business-contact-no-and-bank-account-no-now-mandatory-tc-comp-013-065-068-071)
+- [2026-12-23 08:50: TC-COMP-004 authoriser per portal, TC-COMP-084 any-length MID, TC-COMP-042 cut-short option names](#2026-12-23-0850-tc-comp-004-authoriser-per-portal-tc-comp-084-any-length-mid-tc-comp-042-cut-short-option-names)
+- [2026-12-22 16:45: TC-COMP-010 expects "Enable Bypass Confirm Void" only while Bypass Void is on; "missing" failures say "not found"](#2026-12-22-1645-tc-comp-010-expects-enable-bypass-confirm-void-only-while-bypass-void-is-on-missing-failures-say-not-found)
+- [2026-12-22 14:45: Mobile user contact number is 7 or 8 digits (TC-MU-007, TC-MU-014)](#2026-12-22-1445-mobile-user-contact-number-is-7-or-8-digits-tc-mu-007-tc-mu-014)
+- [2026-12-22 14:20: TC-COMP-019 counts every company row (NDPS 6-digit MIDs and companies without a MID)](#2026-12-22-1420-tc-comp-019-counts-every-company-row-ndps-6-digit-mids-and-companies-without-a-mid)
 - [2026-12-22 09:30: Merge Kai Wen 2a19274 (kaiwen/main); his comment removals not taken](#2026-12-22-0930-merge-kai-wen-2a19274-kaiwenmain-his-comment-removals-not-taken)
 - [2026-12-21 16:20: FassBayar report links open the workbook again (new SharePoint document ID)](#2026-12-21-1620-fassbayar-report-links-open-the-workbook-again-new-sharepoint-document-id)
 - [2026-12-21 16:19: Merge Derrick 68b9593 + 0963c47: run-ids prints results; Security test category](#2026-12-21-1619-merge-derrick-68b9593--0963c47-run-ids-prints-results-security-test-category)
@@ -316,6 +327,303 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-11-18: Structure built: one codebase, two portals](#2026-11-18-structure-built-one-codebase-two-portals)
 
 ---
+
+### 2026-12-23 11:40: Only MBB IPP rows fill TENURE (TC-TRM-012, 015, 029)
+
+**Why:** Derrick 23 Dec: of the IPP rows, only MBB fills the TENURE column; the other hosts leave it empty (as the
+portal's register_terminal_sample does). The HLB / CIMB IPP rows of TC-TRM-012, 015 and 029 carried TENURE 6 and were
+rejected ("TENURE is only applicable for MBB service provider").
+
+| File / folder | Change |
+|---|---|
+| `common/tests/manageMobileUsers/terminalRegister.spec.ts` | Changed: the HLB IPP row (TC-TRM-012, 029) and the CIMB IPP row (TC-TRM-015) go without TENURE |
+
+**Key code:**
+```ts
+{ tid: newTid(), role: 'HLB_IPP', type: 'IPP006', expect: 'ok' }
+```
+
+**How to run / check:** (23 Dec, UAT-FassBayar: all 3 pass)
+```powershell
+$env:DEMO='false'; $env:WORKBOOK_SYNC='false'
+node scripts/run-ids.js UAT-FASSBAYAR TC-TRM-012,TC-TRM-015,TC-TRM-029
+```
+
+---
+
+### 2026-12-23 11:20: TC-TRM-031 TENURE is Maybank IPP only; one file per row; upload result read after the page settles
+
+**Why:** Derrick 23 Dec (with Hazirah): TENURE is required on a Maybank IPP row and not allowed on any other row, Maybank
+AMEX included (the portal: "TENURE is only applicable for IPP plan type, current: AMEX"; its register_terminal_sample
+gives non-Maybank IPP rows no TENURE: "GP;IPP006;;"). The test expected a GP IPP row without TENURE to be rejected.
+One bad row (TENURE "six") refuses the whole file ("Invalid CSV format."), which hid the other rows, so each row now has
+its own file. A read of the upload result while the page was still loading crashed ("Execution context was destroyed").
+
+| File / folder | Change |
+|---|---|
+| `common/tests/manageMobileUsers/terminalRegister.spec.ts` | Changed (TC-TRM-031): rows Maybank IPP blank TENURE (rejected), Maybank IPP TENURE "six" (rejected), Maybank AMEX TENURE 6 (rejected), GP IPP blank TENURE (approved), GP IPP TENURE 6 (rejected), UOB Retail TENURE 6 (rejected); one file per row |
+| `common/utils/terminalFlows.ts` | Changed: `uploadAndCheck(..., { fileRejectCounts: true })` - a whole-file rejection counts as "rejected" for rows that should be rejected |
+| `common/pages/TerminalRegisterPage.ts` | Changed: `upload()` reads the result again (up to 3 times) after a navigation |
+
+**Key code:**
+```ts
+{ tid: newTid(), role: 'GP_IPP', type: 'IPP006', tenure: '', expect: 'ok', what: 'GP IPP006, blank TENURE (not Maybank: no TENURE)' },
+await uploadAndCheck({ reg, form }, `TRM-031 ${n + 1} ${row.what}`, [row], { fileRejectCounts: true });
+```
+
+**How to run / check:** (23 Dec, UAT-FassBayar: pass)
+```powershell
+$env:DEMO='false'; $env:WORKBOOK_SYNC='false'
+node scripts/run-ids.js UAT-FASSBAYAR TC-TRM-031
+```
+
+---
+
+### 2026-12-23 10:35: TC-COMP-019 Export SSO List passes on a "Successfully ..." pop-up
+
+**Why:** Derrick 23 Dec: FassBayar's Export SSO List e-mails the list and shows a pop-up ("Successfully Send SSO List -
+Merchant SSO Identifier has been successfully sent to ..."). That is the expected result: a pop-up that says
+"Successfully" passes step 3 (was a fail: the sheet says a CSV downloads).
+
+| File / folder | Change |
+|---|---|
+| `common/tests/allCompanies/companySummary.spec.ts` | Changed (TC-COMP-019 step 3): the pop-up passes when it says "Successfully"; screenshot labelled "SSO LIST SENT"; a download still passes as before |
+
+**Key code:**
+```ts
+const ok = /successful/i.test(`${await popup.innerText().catch(() => '')} ${text}`);
+expect.soft(ok, `Export SSO List pop-up says "Successfully ..."`).toBe(true);
+```
+
+**How to run / check:** (23 Dec, UAT-FassBayar: pass)
+```powershell
+$env:DEMO='false'; $env:WORKBOOK_SYNC='false'
+node scripts/run-ids.js UAT-FASSBAYAR TC-COMP-019
+```
+
+---
+
+### 2026-12-23 10:25: Hazirah's review: bulk edit all-or-nothing (TC-COMP-079), no-MID message (TC-MU-007), Delete on a new TID (TC-TRM-023)
+
+**Why:** Derrick and Hazirah went through the FassBayar failed-cases document (23 Dec):
+- TC-COMP-079 (#2): one row with an error rejects the whole bulk edit file; the valid row is not updated (the portal
+  says "The file has errors and cannot be applied until they are fixed. No changes have been made.").
+- TC-MU-007 (#4): the MID must be ticked before its TID counts; with no MID ticked the portal rightly says "Please select
+  at least one MID" (same as APH, Kai Wen 22 Dec).
+- TC-TRM-023 (#8): a TID cannot be deleted once it has a transaction; while it is new (no transaction) Delete is shown
+  and allowed, also for Active (New).
+- Left as they are: #3 TC-COMP-100 (confirm with Cher Lynn), #5 TC-MU-031, #9 TC-TRM-029, #11 TC-TRM-033 (Hazirah
+  checking), #10 TC-TRM-031 (Derrick: leave for now), #6 TC-TRM-012 / #7 TC-TRM-015 (TENURE on non-MBB IPP rows; CSV of
+  TC-TRM-015 given to Hazirah: Downloads/TC-TRM-015_CIMB_for_Hazirah_2026-12-23.csv).
+
+| File / folder | Change |
+|---|---|
+| `common/tests/allCompanies/bulkUpload.spec.ts` | Changed (TC-COMP-079): expects the whole-file rejection message and the valid row NOT updated |
+| `common/tests/manageMobileUsers/mobileUsers.spec.ts` | Changed (TC-MU-007): no MID ticked expects "Please select at least one MID" (finding vs the sheet's TID messages) |
+| `common/tests/manageMobileUsers/terminalActions.spec.ts` | Changed (TC-TRM-023): Delete expected on the automation's new TID (no transaction); Deleted TIDs still have none; the direct `/terminal/deleteItem` request step removed |
+
+**Key code:**
+```ts
+expect.soft(updated, 'valid row NOT updated (one bad row rejects the whole file)').toBe(false);
+expect.soft(shown, 'no MID ticked: "Please select at least one MID"').toContain('Please select at least one MID');
+if (isNew) expect.soft(href ? 'Delete button shown' : 'no Delete button', ...).toBe('Delete button shown');
+```
+
+**How to run / check:** (23 Dec, UAT-FassBayar: 079 and TRM-023 pass; MU-007 still fails only on the existing Mobile User
+ID message "Duplicated. Not Available" vs the sheet's "Mobile User ID already exists")
+```powershell
+$env:DEMO='false'; $env:WORKBOOK_SYNC='false'
+node scripts/run-ids.js UAT-FASSBAYAR TC-COMP-079,TC-MU-007,TC-TRM-023
+```
+
+---
+
+### 2026-12-23 09:40: TC-TRM-021 checks the GP shared TID without TENURE
+
+**Why:** Hazirah (23 Dec, via Derrick): only GP lets the same TID sit on two MIDs. TC-TRM-021 failed because its IPP
+row carried TENURE 6, which FassBayar refuses for non-MBB hosts ("TENURE is only applicable for MBB service provider,
+current: GP"), not because of the shared TID. Derrick 23 Dec: drop TENURE from that row so the case checks the shared
+TID. The TENURE rule stays reported by TC-TRM-012 / 015 / 029 / 031 (QA Lead decision).
+
+| File / folder | Change |
+|---|---|
+| `common/tests/manageMobileUsers/terminalRegister.spec.ts` | Changed (TC-TRM-021): the GP IPP row (IPP006) is sent without TENURE. APH's template has no TENURE column, so APH is unchanged |
+
+**Key code:**
+```ts
+{ tid: t, role: 'GP_R', type: T('retail'), expect: 'ok', what: 'Retail MID' }, { tid: t, role: 'GP_IPP', type: 'IPP006', expect: 'ok', what: 'IPP MID' }
+```
+
+**How to run / check:** (23 Dec, UAT-FassBayar: pass)
+```powershell
+$env:DEMO='false'; $env:WORKBOOK_SYNC='false'
+node scripts/run-ids.js UAT-FASSBAYAR TC-TRM-021
+```
+
+---
+
+### 2026-12-23 09:20: TC-TRM-023 failure reads "Delete button shown on Active TID"
+
+**Why:** Derrick 23 Dec: the TC-TRM-023 note 'expected no error message, portal showed "deleteItem?item=19749"' was
+unclear (it read as if the TID did not exist). The finding: Deleted TIDs have no Delete (right), but Active (New) TIDs
+assigned to a mobile user still show the Delete button; the sheet allows Delete only while the TID is Available. The
+direct delete request is refused (the TID stays Active).
+
+| File / folder | Change |
+|---|---|
+| `common/tests/manageMobileUsers/terminalActions.spec.ts` | Changed (TC-TRM-023 step 1a): the check compares "no Delete button" with "Delete button shown on Active TID ... (only an Available TID can be deleted; link ...)" |
+
+**Key code:**
+```ts
+expect.soft(href ? `Delete button shown on Active TID ${active.tid} (only an Available TID can be deleted; link ${href})` : 'no Delete button',
+  `Quicklink of Active TID ${active.tid}`).toBe('no Delete button');
+```
+
+**How to run / check:**
+```powershell
+$env:DEMO='false'; $env:WORKBOOK_SYNC='false'
+node scripts/run-ids.js UAT-FASSBAYAR TC-TRM-023
+```
+
+---
+
+### 2026-12-23 09:10: Fassbayar company form: BRN, Business Contact No. and Bank Account No. now mandatory (TC-COMP-013, 065-068, 071)
+
+**Why:** Derrick 23 Dec: make the failing company-form cases pass; the portal is right. Since 23 Dec Fassbayar requires
+BRN, Business Contact No. and Business Bank Account No. (TC-COMP-013 passed 22 Dec 09:08 without them). TD-07 has no
+Business Contact No., so every edit of TD-07 was refused ("Please enter valid Business Contact") and Review & Confirm
+never opened (TC-COMP-065, 067, 068, 071; Derrick reproduced it by hand). TC-COMP-066 had another cause: the added MID used
+the same card scheme as the first one, now refused with "Duplicate card scheme in form".
+
+| File / folder | Change |
+|---|---|
+| `portals.config.ts` | Changed: Fassbayar `requiredErrors` + the 3 new messages; `EditCaseRules.fillIfBlank` / `secondRound` (Fassbayar: `businessContact: '0312345678'`; BRN, Business Contact, Bank Account No.) |
+| `common/tests/allCompanies/editCompany.spec.ts` | Changed: `openEditOf` fills a blank now-mandatory field (`fillBlanks`, info note); TC-COMP-068 checks the 3 fields on a second Submit (their error shows only once the rest is filled, and clears on Submit); TC-COMP-066 gives the new MID another of the host's card schemes |
+
+**Key code:**
+```ts
+fillIfBlank: { businessContact: '0312345678' },
+secondRound: ['businessRegistrationNo', 'businessContact', 'businessBankAccountNo']
+const otherSchemes = host.cardSchemes.filter((s) => !base.cardSchemes.includes(s));
+```
+
+Note: TC-COMP-065 confirms its edit, so TD-07 now keeps Business Contact No. 0312345678 on UAT-Fassbayar.
+
+**How to run / check:** (23 Dec, UAT-Fassbayar: 013, 065, 066, 067, 068 pass; 071 step 1 pass, steps 2-3 human action)
+```powershell
+$env:DEMO='false'; $env:WORKBOOK_SYNC='false'
+node scripts/run-ids.js UAT-FASSBAYAR TC-COMP-013,TC-COMP-065,TC-COMP-066,TC-COMP-067,TC-COMP-068,TC-COMP-071
+```
+
+---
+
+### 2026-12-23 08:50: TC-COMP-004 authoriser per portal, TC-COMP-084 any-length MID, TC-COMP-042 cut-short option names
+
+**Why:** Derrick (23 Dec FassBayar run, 21 fails): fix the fails that are our test data / test, not the portal.
+- TC-COMP-004: the sync company's authoriser is "Testing" on UAT-Fassbayar (seen 23 Dec) but still "Nur Hazirah"
+  on UAT-APH (JDK8 run 22 Dec, pass), so one value for both portals cannot pass on both.
+- TC-COMP-084: the Link Companies list has UAT-Fassbayar companies with 6-digit MIDs ("Adaptis Card and QR (202284)");
+  the test asked for 10-16 digits, the sheet only for "{Business Name} ({MID})".
+- TC-COMP-042: the sheet's MCC sample ends "1520 - General Contractors – Residential and Co..." and the portal's
+  option is itself cut short ("... Residential and Comm..."), so the exact match could never pass.
+- Not changed: TC-COMP-019 stays a fail. Export SSO List e-mails the list (pop-up) instead of downloading a CSV as the
+  sheet expects: a portal vs sheet decision for the QA Lead, not an automation bug.
+
+| File / folder | Change |
+|---|---|
+| `common/testdata/knownCompanies.ts` | Changed: `syncCompanyAuthoriser` (APH "Nur Hazirah", Fassbayar "Testing") and `syncCompanyFor(env)` |
+| `common/tests/allCompanies/companySummary.spec.ts` | Changed (TC-COMP-004): uses `syncCompanyFor(ENV_NAME)` |
+| `common/tests/allCompanies/parentLink.spec.ts` | Changed (TC-COMP-084): an entry's MID can be any number of digits (or N/A) |
+| `common/utils/fieldRegistry.ts` | Changed: an option ending in "..." / "…" matches a portal option by its start (both cut short) |
+
+**Key code:**
+```ts
+export const syncCompanyAuthoriser: Record<string, string> = { 'UAT-APH': 'Nur Hazirah', 'UAT-FASSBAYAR': 'Testing' };
+const bad = all.filter((o) => !/^.+ \((\d+|N\/A)\)$/.test(o)).slice(0, 5);
+const same = (w: string, g: string | undefined) => g !== undefined && (w === g
+  || (/(…|\.\.\.)$/.test(w) && !/^(…|\.\.\.)/.test(w) && cutText(g).startsWith(cutText(w))));
+```
+
+**How to run / check:** (checked 23 Dec on UAT-Fassbayar into a scratch folder: TC-COMP-004, 042, 084, 085 pass)
+```powershell
+$env:DEMO='false'; $env:WORKBOOK_SYNC='false'
+node scripts/run-ids.js UAT-FASSBAYAR TC-COMP-004,TC-COMP-042,TC-COMP-084
+```
+
+---
+
+### 2026-12-22 16:45: TC-COMP-010 expects "Enable Bypass Confirm Void" only while Bypass Void is on; "missing" failures say "not found"
+
+**Why:** Derrick: TC-COMP-010 failed with 'labels missing from Company Details - portal has extra "Enable Bypass Confirm
+Void"'. The label is in the test's expected list, but the portal shows it only while "Enable Bypass Void" is on
+(portals.config.ts, Fassbayar Field Registry note); TD-06 has it off, so the portal was right. And the card's wording
+was backwards: an expected-but-not-found label was reported as "portal has extra".
+
+| File / folder | Change |
+|---|---|
+| `common/tests/allCompanies/companyDetails.spec.ts` | Changed (TC-COMP-010): "Enable Bypass Confirm Void" is required only when `#canDisableBypassLoginVoid` (Enable Bypass Void) is checked; otherwise an info note |
+| `common/utils/explainFailure.ts` | Changed: an empty-list check named "... missing ..." / "... not on / in / shown / found / listed ..." reads `<check> - not found: <items>` (card: "every item is found" vs "not found: ..."), not "portal has extra" |
+
+**Key code:**
+```ts
+const CONDITIONAL: Record<string, string> = { 'Enable Bypass Confirm Void': '#canDisableBypassLoginVoid' };
+if (extra.length && !missing.length && /\bmissing\b|\bnot (?:on|in|shown|found|listed)\b/i.test(where)) return `${where} - not found: ${extra.join(', ')}`;
+```
+
+**How to run / check:**
+```powershell
+$env:DEMO='false'; $env:WORKBOOK_SYNC='false'; $env:BROWSER='edge'
+node scripts/run-ids.js UAT-FASSBAYAR TC-COMP-010
+```
+
+### 2026-12-22 14:45: Mobile user contact number is 7 or 8 digits (TC-MU-007, TC-MU-014)
+
+**Why:** Derrick, after the developer's answer on MPOS-6447: the Contact No. after the prefix (010, 012 ...) is valid
+at 7 or 8 digits (>= 7 and <= 8), as the portal does and as on APH. Was "8 digits only" (2026-12-20 22:06 entry), so
+TC-MU-007 / 014 failed on a 7-digit number the portal correctly accepts.
+
+| File / folder | Change |
+|---|---|
+| `common/tests/manageMobileUsers/mobileUsers.spec.ts` | Changed: TC-MU-007 (Add) 7 digits accepted, 6 rejected; TC-MU-014 (Edit) 8 and 7 accepted, 9th digit cut off, 6 rejected; TC-MU-014 title "contact 7-8 digits" |
+
+**Key code:**
+```ts
+expect.soft((await run('Contact 7 digits', { body: digits(7) })).contactError, 'contact 7 accepted').toBeUndefined();
+expect.soft((await run('Contact 6 digits', { body: digits(6) })).contactError, 'contact 6 digits rejected').toBe('Please enter valid Contact');
+```
+
+**How to run / check:**
+```powershell
+$env:WORKBOOK_SYNC='false'; $env:BROWSER='edge'
+node scripts/run-ids.js UAT-FASSBAYAR TC-MU-007,TC-MU-014
+```
+
+### 2026-12-22 14:20: TC-COMP-019 counts every company row (NDPS 6-digit MIDs and companies without a MID)
+
+**Why:** Derrick, checking the open bugs: MPOS-6438 said Company Summary pages list fewer than 15 companies. The
+screenshot of page 27 shows 15 rows, but the test only counted rows whose MID has 10-15 digits, so NDPS companies
+(6-digit MIDs, e.g. 012301-NDPS) and companies with no MID were left out: the pages looked short and the screen total
+(1567) did not match "Total Records" (1628). A test error, not a portal bug (as the developer said on the ticket).
+
+| File / folder | Change |
+|---|---|
+| `common/tests/allCompanies/companySummary.spec.ts` | Changed (TC-COMP-019): each row's key is its first MID of any length, else its business name; screen and CSV use the same key, so every row is counted and matched. The CSV reader now keeps empty cells: the blank "AEON ID" column (`,,`) used to shift later columns left, so "Business Name" was read from "Business Short Name" |
+
+**Key code:**
+```ts
+const keyOf = (midText: string, name: string) => {
+  const mid = midText.match(/\d+/);
+  const n = name.replace(/\s+/g, ' ').trim().toLowerCase();
+  return mid ? mid[0] : n ? `name:${n}` : '';
+};
+// screen cell "{MID}-{HOST}, ..." + "({Business Name})"; CSV: MID column + Business Name column
+```
+
+**How to run / check:**
+```powershell
+$env:WORKBOOK_SYNC='false'; $env:BROWSER='edge'
+node scripts/run-ids.js UAT-FASSBAYAR TC-COMP-019
+```
 
 ### 2026-12-22 09:30: Merge Kai Wen 2a19274 (kaiwen/main); his comment removals not taken
 

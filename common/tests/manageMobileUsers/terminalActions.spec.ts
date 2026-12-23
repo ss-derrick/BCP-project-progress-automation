@@ -103,7 +103,7 @@ test.describe('Manage Mobile Users > Terminal Summary actions (TRM)', { tag: '@t
       if (ok) store('deletedTid', { tid, mid });
     });
 
-  // TRM-023: Delete not offered for Active / Deleted TIDs; the direct delete request for the (own) Active TID is refused.
+  // TRM-023: Delete shown for a new TID with no transaction (also Active (New), Hazirah 23 Dec 2026); never for Deleted TIDs.
   test('Delete is not available for a TID whose status is not Available', testCase({ id: 'TC-TRM-023', module: MODULE, priority: 'Medium' }),
     async ({ loginPage, consolePage, terminalRegisterPage: reg, addCompanyFormPage: form, terminalsPage: terminals, mobileUsersPage: mu }) => {
       inThisSheet('TC-TRM-023');
@@ -119,24 +119,21 @@ test.describe('Manage Mobile Users > Terminal Summary actions (TRM)', { tag: '@t
       const row = await findTerminal(terminals, active.tid, active.mid);
       const tr = terminals.rows.filter({ hasText: active.tid }).first();
       const href = await terminals.deleteHref(tr);
-      await shot(terminals.page, `Step 1a: own Active TID ${active.tid} (${row?.status}, ${row?.muid}) - Delete ${href ? 'OFFERED' : 'not offered'}`, href ? [`Delete is offered for Active TID ${active.tid} (${href})`] : []);
-      expect.soft(href, `no Delete for Active TID ${active.tid}`).toBe('');
+      // Hazirah 23 Dec 2026: a TID can be deleted while it is new and has no transaction (Delete shown, also when Active
+      // (New)); once it has a transaction it cannot be deleted. The automation's own TID has no transaction.
+      const isNew = /\(New\)/i.test(row?.status ?? '');
+      await shot(terminals.page, `Step 1a: own TID ${active.tid} (${row?.status}, ${row?.muid}, no transaction) - Delete ${href ? 'shown' : 'NOT shown'}`,
+        isNew && !href ? [`Delete should be shown for the new TID ${active.tid} (no transaction yet)`] : []);
+      if (isNew) expect.soft(href ? 'Delete button shown' : 'no Delete button', `Quicklink of new TID ${active.tid} (no transaction)`).toBe('Delete button shown');
+      else test.info().annotations.push({ type: 'info', description: `TID ${active.tid} is "${row?.status}" (not New): Delete ${href ? 'shown' : 'not shown'}` });
+      test.info().annotations.push({ type: 'info', description: 'Not checked here: a TID with a transaction shows no Delete (needs a terminal that has made a sale; Hazirah 23 Dec 2026)' });
       await terminals.page.goto(`${LIST}Deleted`, { waitUntil: 'load', timeout: 120_000 });
       const deletedRows = await terminals.readRows();
       const withDelete = await terminals.rows.locator('a[href*="deleteItem"]').count();
       await shot(terminals.page, `Step 1b: Deleted TIDs (${deletedRows.length} on page 1) - Delete offered on ${withDelete}`, withDelete ? [`Delete is offered on ${withDelete} Deleted TID(s)`] : []);
       expect.soft(withDelete, 'no Delete for Deleted TIDs').toBe(0);
-      // Step 2: the direct delete request for the own Active TID (id from its links); refused, status unchanged
-      const id = href.match(/item=(\d+)/)?.[1] ?? (await tr.locator('a[href*="item="]').first().getAttribute('href').catch(() => '') ?? '').match(/item=(\d+)/)?.[1];
-      if (!id) { test.info().annotations.push({ type: 'info', description: `Step 2 not run: the item id of TID ${active.tid} is not on the page (no Delete / Sync History link)` }); return; }
-      terminals.page.on('dialog', (d) => d.dismiss().catch(() => {}));
-      await terminals.page.goto(`/terminal/deleteItem?item=${id}`, { waitUntil: 'load' });
-      const answer = (await terminals.main.innerText().catch(() => '')).replace(/\s+/g, ' ');
-      await shot(terminals.page, `Step 2: /terminal/deleteItem?item=${id} opened directly for Active TID ${active.tid}: "${answer.slice(0, 140)}"`);
-      const afterRow = await findTerminal(terminals, active.tid, active.mid);
-      const unchanged = !!afterRow && /Active/i.test(afterRow.status);
-      await shot(terminals.page, `Step 2: TID ${active.tid} after the direct request: ${afterRow?.status ?? 'NOT LISTED'}`, unchanged ? [] : [`the direct delete request changed Active TID ${active.tid} to ${afterRow?.status ?? 'not listed'}`]);
-      expect.soft(unchanged, `Active TID ${active.tid} unchanged after the direct delete request`).toBe(true);
+      // (the old step 2 - opening /terminal/deleteItem directly for the Active TID - is gone: a new TID may be deleted,
+      // and the automation's own TID is needed by other cases)
     });
 
   // TRM-027 (APH): View Sync History >> on a row -> pop-up with the registry columns (FR-TRM-S03-001 .. 007).

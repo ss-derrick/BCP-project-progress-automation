@@ -126,15 +126,20 @@ export async function checkFormAgainstRegistry(scope: Locator, reg: Registry, ro
         const got = Array.from(e.options).map((o) => n(o.text)).filter((o) => o && !/^(select one|-- ?select)/i.test(o) || want.includes(o));
         // "…" / "... (full list not captured)" in the sheet's list = a sample: check its items before / after only
         const dots = want.findIndex((w) => /^(…|\.\.\.)/.test(w));
-        const ok = dots < 0 ? JSON.stringify(got) === JSON.stringify(want)
-          : want.slice(0, dots).every((w, i) => got[i] === w) && want.slice(dots + 1).every((w, i, a) => got[got.length - a.length + i] === w);
+        // an option cut short with "..." / "…" (sheet or portal, e.g. "1520 - General Contractors – Residential and Co...")
+        // matches by its start: the sheet and the portal cut long MCC names at different lengths
+        const cutText = (s: string) => s.replace(/\s*(…|\.\.\.)$/, '');
+        const same = (w: string, g: string | undefined) => g !== undefined && (w === g
+          || (/(…|\.\.\.)$/.test(w) && !/^(…|\.\.\.)/.test(w) && cutText(g).startsWith(cutText(w))));
+        const ok = dots < 0 ? got.length === want.length && want.every((w, i) => same(w, got[i]))
+          : want.slice(0, dots).every((w, i) => same(w, got[i])) && want.slice(dots + 1).every((w, i, a) => same(w, got[got.length - a.length + i]));
         if (want.length && !ok) {
           const cut = (a: string[]) => a.length > 8 ? `${a.slice(0, 8).join(', ')} (+${a.length - 8} more)` : a.join(', ');
-          const missing = want.filter((w) => !/^(…|\.\.\.)/.test(w) && !got.includes(w));
-          const extra = dots < 0 ? got.filter((g) => !want.includes(g)) : [];
+          const missing = want.filter((w) => !/^(…|\.\.\.)/.test(w) && !got.some((g) => same(w, g)));
+          const extra = dots < 0 ? got.filter((g) => !want.some((w) => same(w, g))) : [];
           // the portal's option to show: the first one that differs from the sheet's list, else the first extra one
           const upTo = dots >= 0 ? dots : want.length;
-          const at = want.slice(0, upTo).findIndex((w, i) => got[i] !== w);
+          const at = want.slice(0, upTo).findIndex((w, i) => !same(w, got[i]));
           const showOption = at >= 0 ? got[at] : extra[0];
           bad(r, `options (${r.options})`, cut(want), `${got.length} options${missing.length ? `; missing: ${cut(missing)}` : ''}${extra.length ? `; extra: ${cut(extra)}` : ''}${!missing.length && !extra.length ? '; same options, other order' : ''}${dots >= 0 ? `; first: ${cut(got.slice(0, dots))}` : ''}`,
             { elementId: e.id || undefined, showOption: showOption || undefined });

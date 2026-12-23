@@ -151,6 +151,11 @@ export interface EditCaseRules {
   mandatory: EditMandatoryField[];       // CMP-103: Field IDs of the sheet -> field + its error element
   newMidHost: string;                    // CMP-062: host of the MID added on edit (sheet: 15-digit UOB MID)
   referenceCheck: boolean;               // CMP-063: Reference 1 with '<' (Fassbayar only)
+  // A field the portal now requires but the edited company (TD-07) has blank: filled with this valid value when the
+  // Edit form opens, so Submit is not refused for a field the test does not change (Fassbayar, 23 Dec 2026)
+  fillIfBlank?: Record<string, string>;
+  // CMP-103: fields whose blank-error shows only on a second Submit, once the other mandatory fields are filled
+  secondRound?: string[];
 }
 
 export interface CompanySettingsRules {
@@ -661,7 +666,11 @@ export const portals: Record<Portal, PortalProfile> = {
         { name: 'maxAmountPerMonth', label: 'Maximum Charged Amount per Month', error: 'maxAmountPerMonthError' }
       ],
       newMidHost: 'UOB',
-      referenceCheck: true
+      referenceCheck: true,
+      // TD-07 has no Business Contact No.; mandatory on Fassbayar since 23 Dec 2026 (Derrick 23 Dec)
+      fillIfBlank: { businessContact: '0312345678' },
+      // Edit: BRN, Business Contact No. and Bank Account No. are flagged only once the rest is filled (run 23 Dec 2026)
+      secondRound: ['businessRegistrationNo', 'businessContact', 'businessBankAccountNo']
     },
     // FB sheet CMP-073 (TD-14 "3 rows, 3 hosts"), CMP-074 (duplicate business name, bad MID length, invalid MCC, special
     // field > 100), CMP-077 / 078 (Bulk Company Upload (Edit))
@@ -759,9 +768,12 @@ export const portals: Record<Portal, PortalProfile> = {
       // Scan 25 Nov 2026. The sheet's CMP-031 list (FR-CMP-S02-001, 004, 005, 006, 053, 055, 060, 061, 063, 065 .. 068) says
       // "confirm the full set on first run": this is what the portal flags (no BRN / Business Contact / Card Scheme message;
       // Service Provider has a default); Short Name, Address, User ID Prefix and payment type are flagged too.
+      // + BRN, Business Contact No. and Business Bank Account No.: mandatory on Fassbayar since 23 Dec 2026 (TC-COMP-013
+      // passed 22 Dec 09:08 without them; Derrick 23 Dec: the portal is right)
       requiredErrors: ['Please enter valid Business Name', 'Please enter valid Business Short Name', 'Please enter valid Address',
         'Please enter valid Postcode', 'Please enter valid City', 'Please enter valid Name', 'Please enter valid Contact',
-        'Please enter valid Email', 'Please enter valid User ID Prefix', 'Please enter valid MID', 'Please enter valid DBA', 'Invalid payment type'],
+        'Please enter valid Email', 'Please enter valid User ID Prefix', 'Please enter valid MID', 'Please enter valid DBA', 'Invalid payment type',
+        'Please enter valid Business Registration Number', 'Please enter valid Business Contact', 'Please enter a valid account number'],
       parentStatuses: ['Select One', 'Active', 'Suspended', 'Disabled'],   // FR-CMP-S05-002
       parentListMerchantType: true,   // Fassbayar list shows Master / HQ Merchant (25 Nov run)
       linkCompaniesHidden: false,
