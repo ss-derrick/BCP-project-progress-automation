@@ -36,9 +36,14 @@ export type Portal = 'aph' | 'fassbayar';
 //   BROWSER=<name> (terminal) or <ENV>_BROWSER in .env wins for one run. CI: edge / chrome -> bundled Chromium.
 export type BrowserName = 'edge' | 'chrome' | 'chromium' | 'firefox' | 'webkit';
 
-export const environments: Record<string, { portal: Portal; browser?: BrowserName }> = {
-  'UAT-APH':       { portal: 'aph',       browser: 'edge' },
-  'UAT-FASSBAYAR': { portal: 'fassbayar', browser: 'firefox' }
+// app = which product of the portal: 'system' (System Portal, the default) or 'merchant' (Merchant Portal, 23 Dec 2026:
+//   only FassBayar has one). A Merchant Portal environment runs merchantPortal/tests only (playwright.config.ts).
+export type App = 'system' | 'merchant';
+
+export const environments: Record<string, { portal: Portal; app?: App; browser?: BrowserName }> = {
+  'UAT-APH':          { portal: 'aph',       browser: 'edge' },
+  'UAT-FASSBAYAR':    { portal: 'fassbayar', browser: 'firefox' },
+  'UAT-FASSBAYAR-MP': { portal: 'fassbayar', app: 'merchant', browser: 'edge' }
 };
 
 // ==========================================
@@ -810,10 +815,13 @@ export const portals: Record<Portal, PortalProfile> = {
         expect: {   // FassBayar sheet TRM-005 .. 035 (texts the sheet gives; "rejected" without a text = any row error)
           fileError: /Please upload a valid CSV|invalid|not a valid|format/i, invalidMid: /Invalid MID/i, notRegistered: /Company not registered/i,
           invalidHost: /Invalid Service Provider/i, invalidTid: /Invalid TID/i, duplicateDb: /Duplicat/i, duplicateCsv: /Duplicated TID in CSV/i,
-          invalidType: /./, unknownPlan: /Unregistered IPP Plan Code\s*:\s*IPP999/i, noApproved: /No Approved Terminal/i,
+          // TRM-013: sheet "Unregistered IPP Plan Code : IPP999"; portal since 23 Dec 2026 "No registered MBB IPP plan code found
+          // for plan code '999' with tenure 6" - both accepted (Derrick 24 Dec 2026: follow the portal)
+          invalidType: /./, unknownPlan: /Unregistered IPP Plan Code\s*:\s*IPP999|No registered MBB IPP plan code found for plan code '?(IPP)?999'?/i, noApproved: /No Approved Terminal/i,
           cimbType: /./, ambPair: /No TID pair found or Prefix TID registered is wrong/i, ambType: /TID type must be Retail & MyDebit only/i,
           unmatchedType: /Unmatched TID type/i, superksHost: /./, tenure: /./,
-          muidNotMbb: /MUID is only applicable for MBB service provider/i, muidUnknown: /Mobile user not found for MUID/i,
+          // TRM-033: sheet "MBB service provider"; portal "MBB or CIMB service provider, current: HLB" - both accepted (Derrick 24 Dec 2026)
+          muidNotMbb: /MUID is only applicable for MBB (or CIMB )?service provider/i, muidUnknown: /Mobile user not found for MUID/i,
           muidInactive: /Mobile user is not active for MUID/i, muidOtherCompany: /Mobile user does not belong to the same company as MID/i,
           dupMbbRow: /Duplicate MBB row: same TID, MID, TIDTYPE and TENURE combination found in this file/i,
           dupMbbIpp: /Duplicate MBB IPP row: same MUID, MID, plan code and TENURE combination found in this file/i,
@@ -863,6 +871,9 @@ export const PORTAL: Portal =
 
 export const PORTAL_PROFILE = portals[PORTAL];
 
+// System Portal or Merchant Portal (environments above)
+export const APP: App = envEntry?.app ?? 'system';
+
 // Hosts the scenarios of this run should cover
 export const hostsFor = (portal: Portal = PORTAL): HostProfile[] => portals[portal].hosts;
 
@@ -883,6 +894,9 @@ export const IGNORE_HTTPS_ERRORS =
 
 // Login page path (same on both portals)
 export const LOGIN_PATH = '/auth/login';
+
+// Login page heading: "System Portal Login" / "Merchant Portal Login" (Merchant Portal sheet FR-MP-AUTH-S01-001)
+export const LOGIN_HEADING = APP === 'merchant' ? 'Merchant Portal Login' : 'System Portal Login';
 
 // Login account of the chosen environment, from .env (<ENV>_USERNAME /
 // <ENV>_PASSWORD). Never write a password in this file. APP_USERNAME /
@@ -936,6 +950,8 @@ export const TEST_ID_PREFIX = process.env.TEST_ID_PREFIX ?? 'TC-APH';
 // Text a firewall shows when it blocks automation: a failed test showing it
 // is reported as "blocked-env", not a product defect. Empty = check off.
 export const BLOCKED_PAGE_TEXT = process.env.BLOCKED_PAGE_TEXT ?? 'Web Page Blocked!';
+// The office FortiGate firewall page (24 Dec 2026): blocks SQL / script text sent to the portal. Same handling as above.
+export const FIREWALL_BLOCK_TEXT = 'Intrusion Prevention Triggered';
 
 // Normal desktop user agent for headless runs (some firewalls block "HeadlessChrome")
 export const HEADLESS_USER_AGENT =
@@ -957,3 +973,123 @@ export const Demo = {
   stepPause: DEMO_MODE ? 1000 : 0,
   viewPage: DEMO_MODE ? 5_000 : 0
 } as const;
+
+// ==========================================
+// 4. MERCHANT PORTAL (FassBayar only, ENV_NAME=UAT-FASSBAYAR-MP)
+// ==========================================
+// From the sheet FassBayar_Merchant_Portal_Baseline_Test_Cases_v1.3.xlsx (Cher Lynn, 23 Dec 2026): Test Data TD-01 / 03 / 04,
+// Screen Index, Field Registry SCR-MP-XCUT-S01 / AUTH-S01 / HOME-S01. Scan of the UAT portal 23-24 Dec 2026.
+// Every case runs as one of three levels. User IDs are the sheet's; passwords ONLY in .env:
+//   UAT_FASSBAYAR_MP_MASTER_PASSWORD / _HQ_PASSWORD / _MERCHANT_PASSWORD   (a user ID can be changed with _<LEVEL>_USERNAME)
+export type MerchantLevel = 'Master' | 'HQ' | 'Merchant';
+export interface MerchantLevelProfile {
+  level: MerchantLevel;
+  td: string;                 // Test Data ref in the sheet
+  role: string;               // "Required Role" in the sheet
+  user: string;
+  password: string;
+  allCompanies: boolean;      // All Companies menu + Home panel (Master, HQ); Merchant level: none, /company = Access Denied
+}
+const mpLevel = (level: MerchantLevel, td: string, role: string, user: string, allCompanies: boolean): MerchantLevelProfile => ({
+  level, td, role, allCompanies,
+  user: envValue(`${level.toUpperCase()}_USERNAME`) ?? user,
+  password: envValue(`${level.toUpperCase()}_PASSWORD`) ?? ''
+});
+export const MP_LEVELS: Record<MerchantLevel, MerchantLevelProfile> = {
+  Master:   mpLevel('Master',   'TD-01', 'Master Admin',   'wei001',            true),
+  HQ:       mpLevel('HQ',       'TD-03', 'HQ Admin',       'hqcompany001',      true),
+  Merchant: mpLevel('Merchant', 'TD-04', 'Merchant Admin', '48800001853662001', false)
+};
+export const MP_LEVEL_NAMES = Object.keys(MP_LEVELS) as MerchantLevel[];
+
+export interface MpLink { text: string; href: string; masterHqOnly?: boolean }
+export interface MpScreen { path: string; heading: string; title: string; masterHqOnly?: boolean; screenId: string }
+const mpScreen = (screenId: string, path: string, heading: string, title = `${heading} | Fasspay`, masterHqOnly = false): MpScreen =>
+  ({ screenId, path, heading, title, masterHqOnly });
+
+export const merchantPortal = {
+  titleSuffix: ' | Fasspay',
+  loginTitle: 'LOGIN | Fasspay',                               // Screen Index SCR-MP-AUTH-S01
+  footer: 'Copyright © Fasspay Sdn. Bhd. All Rights Reserved',
+  supportedBrowsers: 'Supported browsers: Google Chrome [Ver. 38+], Mozilla Firefox [Ver. 33+], Internet Explorer [Ver. 8+], Safari [Ver. 6+]',
+  wrongLogin: 'Invalid User Name or Password',                  // FR-MP-AUTH-S01-008 (Cher Lynn 23 Dec)
+  accessDenied: { path: '/issue/401', title: 'Access Denied | Fasspay', heading: 'Access Denied' },
+  // Main menu, in order (FR-MP-XCUT-S01-002..009)
+  menu: [
+    { text: 'Home', href: '/' },
+    { text: 'All Companies', href: '/company', masterHqOnly: true },
+    { text: 'Manage Mobile Users', href: '/mobileUser' },
+    { text: 'Readers', href: '/reader' },
+    { text: 'Transactions', href: '/transaction' },
+    { text: 'Credit Settlements', href: '/creditSettlement' },
+    { text: 'Setting', href: '/setting' },
+    { text: 'Administrator', href: '/admin' }
+  ] as MpLink[],
+  // System Portal links the Merchant Portal must NOT have (XCUT-001..003)
+  notInMenu: ['Add Mobile User', 'Register Terminal', 'Schedule Settlement', 'Add Company', 'Add a Company'],
+  // Home Quicklink panels, in order (SCR-MP-HOME-S01, HOME-001..003)
+  panels: [
+    { title: 'All Companies', masterHqOnly: true, links: [{ text: 'Company Summary', href: '/company' }, { text: 'Parent Company Summary', href: '/company/parentCompanyListing' }] },
+    { title: 'Manage Mobile Users', links: [{ text: 'Mobile User Summary', href: '/mobileUser' }] },
+    { title: 'Manage Readers', links: [{ text: 'Reader Summary', href: '/reader' }] },
+    { title: 'Manage Transactions', links: [{ text: 'Transaction Summary', href: '/transaction' }, { text: 'Bill Payment Report', href: '/transaction/billPaymentBatchList' }] },
+    { title: 'Manage Credit Settlements', links: [{ text: 'Credit Settlement Summary', href: '/creditSettlement' }] },
+    { title: 'Setting', links: [{ text: 'Change Password', href: '/setting/changePassword' }, { text: 'Support', href: '/setting/support' }] },
+    { title: 'Administrator', links: [{ text: 'Manage Web Users', href: '/admin' }, { text: 'Add Web User', href: '/admin/register' }, { text: 'Audit Trail', href: '/admin/auditTrail' }] }
+  ] as { title: string; masterHqOnly?: boolean; links: MpLink[] }[],
+  snapshotTotal: 'Total Amount (MYR)',
+  // Screens reached from the menu / Quicklinks (XCUT-007..009): heading = Screen Index name, title = "<heading> | Fasspay"
+  // unless the Screen Index says otherwise (SCR-MP-CMP-S03: heading "All Parent Companies", tab "All Companies | Fasspay").
+  screens: [
+    mpScreen('SCR-MP-HOME-S01', '/console', '', 'Home | Fasspay'),
+    mpScreen('SCR-MP-CMP-S01', '/company', 'All Companies', undefined, true),
+    mpScreen('SCR-MP-CMP-S03', '/company/parentCompanyListing', 'All Parent Companies', 'All Companies | Fasspay', true),
+    mpScreen('SCR-MP-MU-S01', '/mobileUser', 'All Mobile Users'),
+    mpScreen('SCR-MP-RDR-S01', '/reader', 'All Readers'),
+    mpScreen('SCR-MP-TXN-S01', '/transaction', 'All Transactions'),
+    mpScreen('SCR-MP-TXN-S06', '/transaction/billPaymentBatchList', 'Bill Payment Report'),
+    mpScreen('SCR-MP-STL-S01', '/creditSettlement', 'All Credit Settlements'),
+    mpScreen('SCR-MP-AUTH-S04', '/setting/changePassword', 'Change Password'),
+    mpScreen('SCR-MP-SET-S01', '/setting/support', 'Merchant Support'),
+    mpScreen('SCR-MP-ADM-S01', '/admin', 'All Users'),
+    mpScreen('SCR-MP-ADM-S02', '/admin/register', 'Add a Web User'),
+    mpScreen('SCR-MP-ADM-S05', '/admin/auditTrail', 'User Activities')
+  ]
+};
+
+// Merchant Portal records to search for and open (sheet Test Data, values as on UAT 24 Dec 2026). READ ONLY records.
+export const MP_DATA = {
+  mids: { td04: '048800001853662', td05: '128821328347823', td06: '202245', td07: '261210120926901', td15: '261210113220657', td17a: '202605245180403' },
+  td17bTid: '51804003',
+  // TD-04a: TD-04's card sale of 17 Dec 2026 (host MID 000000000102001-ACS, mobile user onn456)
+  td04a: { txn: '11071342171226001677', itemid: '125283', tid: '11071342', hostMid: '000000000102001', muid: 'onn456', status: 'Settled', date: '17 Dec 2026', company: 'Onn Parent Company' },
+  // TD-06c: TD-06 (Adaptis UAT Account) sale of 02 Dec 2026
+  td06c: { txn: '10000841021226000489', itemid: '124816', tid: '10000841', thirdPartyRef: 'SS1796205470269', status: 'Settled', date: '02 Dec 2026', company: 'Adaptis UAT Account' },
+  td07c: { txn: '00009968221226000030', tid: '00009968' },
+  companies: { td04: '6', td06: '2070' },                       // itemid (company-scoped transaction lists)
+  mobileUsers: { td06a: { id: 'fpndps1', itemid: '19260' }, td08: { id: 'hhacs', itemid: '74' } },
+  webUsers: {
+    td01: 'wei001', td02: { id: 'wei002', itemid: '2071' }, td03: 'hqcompany001', td03a: 'hqcompany009', td04: '48800001853662001',
+    td05a: 'abcauto2001', td07e: 'qsc261210120926001', td10: { id: '48800001853662013', itemid: '1892' }
+  }
+};
+
+// Merchant Portal Transactions / Administrator screens (Field Registry SCR-MP-TXN-S01 / S04 / S06, ADM-S01 / S02 / S03 / S05)
+export const mpScreens = {
+  txnStatus: ['Select One', 'Approved', 'Reversed', 'Voided', 'Pending Signature', 'Settled', 'Expired'],
+  txnFilters: [['mid', 'Merchant ID (MID)'], ['tid', 'Terminal ID (TID)'], ['muid', 'Mobile User'], ['thirdPartyReferenceNo', 'Third Party Reference No'], ['qrRefId', 'Scheme Ref Id']] as [string, string][],
+  txnColumns: ['Date/ Time', 'Transaction ID (Business Name)', 'Transaction Type Status', 'Amount (Approval Code)', 'Mobile User', 'Verification Method', 'TID (MID)', 'Scheme Ref Id', 'Quicklink'],
+  txnDetailLabels: ['Batch No.', 'Payment Status', 'Amount', 'Card Holder Name', 'Issuer / Card Application', 'Primary Account No.(PAN)', 'Expiry Date',
+    'MID', 'Business Name', 'TID', 'Approval Code', 'Invoice No.', 'Host Reference No.', 'Third Party Reference No', 'Mobile User ID', 'Payment Type'],
+  billStatus: ['Select One', 'Successful', 'Unsuccessful', 'Pending', 'Processing'],
+  webUserRoles: ['Select One', 'Merchant Admin', 'Merchant Sub Admin', 'Viewer'],     // ADM-S01-006: the same at every level (Cher Lynn 17 Dec)
+  webUserStatus: ['Select One', 'Active', 'Suspended', 'Resigned'],
+  webUserColumns: ['User ID', 'Role', 'Status', 'Created Date', 'Quicklink'],
+  addUserRoles: { Master: ['Master Sub Admin', 'Master Key Viewer', 'Master Viewer'], HQ: ['HQ Viewer'], Merchant: ['Merchant Sub Admin', 'Viewer'] } as Record<MerchantLevel, string[]>,
+  salutations: ['Mr.', 'Ms.', 'Mrs'],
+  auditColumns: ['Date/ Time', 'User ID (Role)', 'Action', 'Status', 'Description'],
+  // ADM-051: actions the Merchant Portal cannot do, so the Action filter must not offer them
+  auditNotSupported: ['Register new Mobile User', 'Register bulk Mobile Users', 'Edit Mobile User details', 'Schedule Settlement'],
+  noRecord: 'No record found',
+  monthDays: 30      // the Transactions / Bill Payment date range is limited to one month
+};

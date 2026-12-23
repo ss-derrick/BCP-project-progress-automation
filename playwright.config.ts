@@ -15,6 +15,7 @@ import {
   SYSTEM_LABEL,
   Timeouts,
   PORTAL,
+  APP,
   BROWSER
 } from './portals.config';
 
@@ -73,7 +74,8 @@ export default defineConfig({
   //   ENV_NAME=UAT-APH        -> common/tests + aph/tests
   //   ENV_NAME=UAT-Fassbayar  -> common/tests + fassbayar/tests
   testDir: '.',
-  testMatch: ['common/tests/**/*.spec.ts', `${PORTAL}/tests/**/*.spec.ts`],
+  //   ENV_NAME=UAT-FASSBAYAR-MP -> merchantPortal/tests only (the Merchant Portal, 24 Dec 2026; System Portal tests never run there)
+  testMatch: APP === 'merchant' ? ['merchantPortal/tests/**/*.spec.ts'] : ['common/tests/**/*.spec.ts', `${PORTAL}/tests/**/*.spec.ts`],
   // the other portal's results / report folders change while a parallel run is scanning for tests: never look in them
   testIgnore: ['explore/**', 'node_modules/**', 'test-results*/**', 'playwright-report*/**', 'execution-report*/**'],
   // scripts/run-ids.js: run ONLY these test titles (JSON list), so tests sharing a file:line (loops) are not re-run too.

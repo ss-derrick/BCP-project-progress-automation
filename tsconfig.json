@@ -18,6 +18,7 @@
     "common/**/*.ts",
     "aph/**/*.ts",
     "fassbayar/**/*.ts",
+    "merchantPortal/**/*.ts",
     "explore/**/*.ts"
   ]
 }

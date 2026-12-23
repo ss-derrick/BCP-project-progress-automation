@@ -20,10 +20,11 @@ from openpyxl import load_workbook
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--workbook", required=True)
-    ap.add_argument("--mapping", required=True)
+    # no --mapping: the tests use the sheet's own TC IDs (Merchant Portal, 24 Dec 2026)
+    ap.add_argument("--mapping")
     a = ap.parse_args()
 
-    links = json.load(open(a.mapping, encoding="utf8"))["links"]
+    links = json.load(open(a.mapping, encoding="utf8"))["links"] if a.mapping else None
     ws = load_workbook(a.workbook, read_only=True, data_only=True)["Test Case Library"]
     rows = ws.iter_rows(values_only=True)
     norm = lambda v: re.sub(r"\s+", " ", str(v or "")).strip()
@@ -36,6 +37,8 @@ def main():
         tc = norm(r[tc_col]) if len(r) > tc_col else ""
         if tc:
             type_of[tc] = norm(r[type_col]) if len(r) > type_col else ""
+    if links is None:
+        links = {tc: [{"sheetId": tc}] for tc in type_of}
     out = {}
     for auto_id, cases in links.items():
         types = sorted({type_of[c["sheetId"]] for c in cases if type_of.get(c["sheetId"])})

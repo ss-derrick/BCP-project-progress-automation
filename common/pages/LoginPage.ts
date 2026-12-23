@@ -1,6 +1,6 @@
 import { Page, Locator, expect } from '@playwright/test';
 import { BasePage } from './BasePage';
-import { LOGIN_PATH, Timeouts } from '../../portals.config';
+import { LOGIN_HEADING, LOGIN_PATH, Timeouts } from '../../portals.config';
 
 // System Portal - Login page (/auth/login). Same page on APH and Fassbayar.
 // Holds both projects' methods:
@@ -16,7 +16,8 @@ export class LoginPage extends BasePage {
   constructor(page: Page) {
     super(page);
 
-    this.title = page.getByText('System Portal Login');
+    // "System Portal Login", or "Merchant Portal Login" on the Merchant Portal (same form, 24 Dec 2026)
+    this.title = page.getByText(LOGIN_HEADING);
     this.usernameInput = page.locator('#t_username');
     this.passwordInput = page.locator('#t_password');
     // "Submit" is an <a> link styled as a button, not a <button>

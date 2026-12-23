@@ -394,10 +394,13 @@ test.describe('Manage Mobile Users @mobile-users', () => {
         const e = await run('MID ticked, no TID', {}, { mid: 'noTid' });
         expect.soft(e.tidError ?? '', 'MID ticked without a TID: "Please select a TID for every MID selected" or "Please select one TID" (sheet)').toMatch(SELECT_MSGS);
       });
-      await test.step('Existing Mobile User ID: "Mobile User ID already exists"', async () => {
+      await test.step('Existing Mobile User ID: "Mobile User ID already exists" (sheet) or "Duplicated. Not Available" (portal)', async () => {
         const existing = await refUser(mu);
         const e = await run(`Existing Mobile User ID ${existing}`, { mobileUserId: existing });
-        expect.soft(Object.values(e).join(' '), 'existing Mobile User ID').toContain('Mobile User ID already exists');
+        const shown = Object.values(e).join(' ');
+        // Derrick 24 Dec 2026: the portal's "Duplicated. Not Available" is accepted; the duplicate ID must still be refused
+        if (/Duplicated\.?\s*Not Available/i.test(shown)) test.info().annotations.push({ type: 'finding', description: 'Existing Mobile User ID shows "Duplicated. Not Available"; the sheet says "Mobile User ID already exists" (Derrick 24 Dec 2026: follow the portal)' });
+        expect.soft(shown, 'existing Mobile User ID refused').toMatch(/Mobile User ID already exists|Duplicated\.?\s*Not Available/i);
       });
       await test.step('Mobile User ID: 2 chars and with "-" rejected; 3 and 20 accepted; 21 cut to 20', async () => {
         expect.soft((await run('Mobile User ID 2 chars', { mobileUserId: `q${digits(1)}` })).mobileUserIdError, 'ID 2 chars').toBe('Please enter valid Mobile User ID');

@@ -33,6 +33,12 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-12-24 02:16: Merchant Portal report like the System Portal reports (sheet links, Excel expected, module names); clearer failure marks](#2026-12-24-0216-merchant-portal-report-like-the-system-portal-reports-sheet-links-excel-expected-module-names-clearer-failure-marks)
+- [2026-12-24 01:34: Merchant Portal Transactions and Administrator (64 tests, read-only)](#2026-12-24-0134-merchant-portal-transactions-and-administrator-64-tests-read-only)
+- [2026-12-24 00:55: Merchant Portal set up (UAT-FASSBAYAR-MP); first batch Login, Home, Navigation (18 tests)](#2026-12-24-0055-merchant-portal-set-up-uat-fassbayar-mp-first-batch-login-home-navigation-18-tests)
+- [2026-12-24 00:35: Portal wording accepted for TC-MU-007, TC-TRM-013, TC-TRM-033](#2026-12-24-0035-portal-wording-accepted-for-tc-mu-007-tc-trm-013-tc-trm-033)
+- [2026-12-24 00:25: Home snapshot amounts of RM 1,000+ read whole (TC-HOME-004, TC-HOME-005)](#2026-12-24-0025-home-snapshot-amounts-of-rm-1000-read-whole-tc-home-004-tc-home-005)
+- [2026-12-23 22:20: Removed the left-over test_summary_adm.html and test_summary_security.html](#2026-12-23-2220-removed-the-left-over-test_summary_admhtml-and-test_summary_securityhtml)
 - [2026-12-23 14:25: TC-COMP-100 first MID: QR or Retail only, IPP blocked as MID 1](#2026-12-23-1425-tc-comp-100-first-mid-qr-or-retail-only-ipp-blocked-as-mid-1)
 - [2026-12-23 11:40: Only MBB IPP rows fill TENURE (TC-TRM-012, 015, 029)](#2026-12-23-1140-only-mbb-ipp-rows-fill-tenure-tc-trm-012-015-029)
 - [2026-12-23 11:20: TC-TRM-031 TENURE is Maybank IPP only; one file per row; upload result read after the page settles](#2026-12-23-1120-tc-trm-031-tenure-is-maybank-ipp-only-one-file-per-row-upload-result-read-after-the-page-settles)
@@ -326,6 +332,194 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-11-18 14:25: New module: Company Summary](#2026-11-18-1425-new-module-company-summary)
 - [2026-11-18 afternoon: Old copied pages and specs removed](#2026-11-18-afternoon-old-copied-pages-and-specs-removed)
 - [2026-11-18: Structure built: one codebase, two portals](#2026-11-18-structure-built-one-codebase-two-portals)
+
+---
+
+### 2026-12-24 02:16: Merchant Portal report like the System Portal reports (sheet links, Excel expected, module names); clearer failure marks
+
+**Why:** Derrick 24 Dec 2026: the Merchant Portal report did not look like the APH / FassBayar System Portal reports (no
+Automation ID + linked "Test Case ID (Baseline)" column, failure cards said "no linked case in the Excel sheet", other module
+names). Also: the ADM-004 failure screenshot circled the users that ARE listed (wei001-003) as "THIS FAILED".
+
+| File / folder | Change |
+|---|---|
+| `report-notes/uat-fassbayar-mp/sheet_links.json` | New: all 327 cases of FassBayar_Merchant_Portal_Baseline_Test_Cases_v1.3.xlsx -> Excel row (Automation ID = sheet TC ID) |
+| `report-notes/uat-fassbayar-mp/sheet_expected.json` | New, local only (git-ignored): the sheet's Expected Result per case for the failure cards (`export_expected.py`) |
+| `merchantPortal/tests/*/` | Changed: module names as the System Portal: Login (AUTH), Cross-cutting, Manage Transactions |
+| `merchantPortal/tests/administrator/administrator.spec.ts` | Changed: ADM-004 / 005 check each user with a yes / no (the listed users are no longer quoted, so not circled) and the screenshot says "EXPECTED BUT NOT LISTED: ..."; ADM-027 same for the contact cases |
+
+**Key code:**
+```ts
+expect.soft(ids.includes(u), `${u} (in scope) is in the list of ${ids.length} users`).toBe(true);
+```
+
+**How to run / check:**
+```powershell
+python tools/workbook-results/export_expected.py --workbook <v1.3.xlsx> --mapping report-notes/uat-fassbayar-mp/sheet_links.json --out report-notes/uat-fassbayar-mp/sheet_expected.json
+$env:ENV_NAME='UAT-FASSBAYAR-MP'; npx playwright test --list   # rebuild the report (results kept)
+```
+
+---
+
+### 2026-12-24 01:34: Merchant Portal Transactions and Administrator (64 tests, read-only)
+
+**Why:** Derrick 24 Dec 2026: next Merchant Portal batch, Transactions and Administrator, read-only cases that run with the
+three main logins and the sheet's Test Data records (FassBayar_Merchant_Portal_Baseline_Test_Cases_v1.3.xlsx, sheet TC IDs).
+
+| File / folder | Change |
+|---|---|
+| `merchantPortal/tests/manageTransactions/transactions.spec.ts` | New: TC-FB-MP-TXN-001-012, 016-028, 032-033, 039-041 (30 tests) |
+| `merchantPortal/tests/administrator/administrator.spec.ts` | New: TC-FB-MP-ADM-001-012, 016-022, 026-030, 042-051 (34 tests) |
+| `merchantPortal/flows/listing.ts` | New: list / search / filter helpers (GET as the page builds it), `openDenied`, `rowItemId`, `fullPans` |
+| `portals.config.ts` | Changed: `MP_DATA` (TD-04a, TD-06c, TD-07c, MIDs, web users, itemids) and `mpScreens` (options, columns, labels per Field Registry) |
+
+Not in this batch: Search Standard cases TXN-013-015, ADM-013-015, ADM-055-057 (the Merchant Portal sheet still has the
+QA Lead 3 / 7 Dec SR-06 / SR-07 rule; the System Portal code follows the developers' 17 Dec rule: to confirm), HAR cases,
+cases that change data (edit, suspend / reinstate, void), and out-of-scope URL cases without an itemid in the Test Data
+(TXN-010, ADM-010, ADM-012 are skipped with that reason).
+
+Found on the portal (24 Dec 2026):
+- Transactions **Export to CSV emails** the list to the company authoriser (TD-04: jan.lim@softspace.com.my) instead of
+  downloading it. The trial run and a probe sent 3 such emails. TXN-023-025 now only check the button; the CSV is a
+  Human Action item. Web Users export (`/admin/export`) is a normal download.
+- As HQ / Master, the Search box finds TD-06c (02 Dec 2026, Adaptis) but the All Transactions date / TID filters do not list it.
+- As HQ, `/transaction/void?itemid=124816` (TD-06c, settled) opens the Void Review & Confirm page (Master is refused). Never submitted.
+- The company transaction list (`/transaction/company?itemid=`) has other columns than All Transactions.
+- TD-02 (wei002) was left Suspended on 23 Dec (the sheet says return to Active after each run).
+- Administrator: Master / HQ list only their own level's web users (known OQ-MP-30); Add a Web User Name maxlength 50, sheet 20 (OQ-MP-12);
+  a 6-digit contact number reaches Review & Confirm (sheet: exactly 8; never confirmed); Status History has 5 columns (sheet: 4);
+  the Action filter lists 5 Reader actions twice and offers Schedule Settlement, Edit Mobile User details, Register new / bulk Mobile User.
+
+**Key code:**
+```ts
+const r = await transactionList(page, { from: s.date, to: s.date, [name]: v });   // GET /transaction/list?...
+expect.soft(rowsWith(r, s.txn).length, `${name}: sample listed`).toBe(1);
+// Export to CSV is never clicked (it emails a real person): button + Human Action only
+```
+
+**How to run / check:**
+```powershell
+$env:ENV_NAME='UAT-FASSBAYAR-MP'; $env:WORKBOOK_SYNC='false'; $env:DEMO='false'; npx playwright test merchantPortal/tests/manageTransactions merchantPortal/tests/administrator
+```
+
+---
+
+### 2026-12-24 00:55: Merchant Portal set up (UAT-FASSBAYAR-MP); first batch Login, Home, Navigation (18 tests)
+
+**Why:** Cher Lynn (lead) 23 Dec 2026: start the FassBayar Merchant Portal (only FassBayar has one), sheet
+`Baseline/Merchant Portal/FassBayar_Merchant_Portal_Baseline_Test_Cases_v1.3.xlsx`, UAT https://mpos-uat.fasspay.com:36193, three
+logins (Master, HQ, Merchant). Derrick: scan the portal and the sheet first and reuse the System Portal code. The scan (23-24 Dec)
+showed the same login form, Home, header and list pages as the FassBayar System Portal, so the shared page objects are reused.
+
+| File / folder | Change |
+|---|---|
+| `portals.config.ts` | Changed: `App` ('system' / 'merchant'), environment `UAT-FASSBAYAR-MP`, `APP`, `LOGIN_HEADING`; new section 4 `MP_LEVELS` (TD-01 wei001, TD-03 hqcompany001, TD-04 48800001853662001; passwords from .env) and `merchantPortal` (menu, Quicklink panels, screens with heading / title from the Screen Index) |
+| `playwright.config.ts` | Changed: a Merchant Portal environment runs `merchantPortal/tests` only (never the System Portal tests) |
+| `common/pages/LoginPage.ts` | Changed: heading from `LOGIN_HEADING` ("Merchant Portal Login" on the Merchant Portal) |
+| `merchantPortal/flows/levelLogin.ts` | New: `loginAsLevel(pages, 'Master' \| 'HQ' \| 'Merchant')`, `byLevel()` (one test per level) |
+| `merchantPortal/tests/login/auth.spec.ts` | New: TC-FB-MP-AUTH-001, 002-004, 005, 020, 045-047 |
+| `merchantPortal/tests/home/home.spec.ts` | New: TC-FB-MP-HOME-001-003 |
+| `merchantPortal/tests/crossCutting/navigation.spec.ts` | New: TC-FB-MP-XCUT-001-003 (menu, Quicklinks, header), 007-009 (headings, titles) |
+| `scripts/run-all.js` | Changed: `UAT-FASSBAYAR-MP` accepted when named; the default run stays APH + FassBayar |
+| `tsconfig.json` | Changed: includes `merchantPortal/` |
+| `scripts/sheet-types.js`, `tools/workbook-results/export_types.py`, `common/testdata/sheetTypes.json` | Changed (Derrick: Security must be a report category, like the System Portals): Type column of the Merchant Portal sheet read too (sheet TC IDs, no sheet_links.json; pattern added only in sheet-types, never to the workbook sync). 56 Security cases; in this batch AUTH-020, 045, 046, 047 |
+| `common/fixtures/base.ts`, `portals.config.ts` `FIREWALL_BLOCK_TEXT` | Changed: the office FortiGate page "Intrusion Prevention Triggered" (it stopped the SQL / script text of AUTH-020 before the portal) is reported as Blocked (environment), like "Web Page Blocked!"; applies to the System Portal too |
+| `.env.example` | Changed: `UAT_FASSBAYAR_MP_URL`, `_MASTER_PASSWORD`, `_HQ_PASSWORD`, `_MERCHANT_PASSWORD`, `_WORKBOOK=off` (values only in `.env`) |
+
+Test IDs are the sheet's own TC IDs (the sheet's Automation ID column is empty). Not in this batch: AUTH-006..019 (lockout and
+suspended users TD-12a-c, TD-02, TD-03a, TD-10, TD-05a), Forgot Password / activation / Change Password, XCUT-004..006 and
+010..013 (isolation needs the TD-07 users), HOME-004..006 (HAR).
+
+```mermaid
+flowchart LR
+  E[ENV_NAME=UAT-FASSBAYAR-MP] --> A[APP = merchant]
+  A --> T[merchantPortal/tests only]
+  T --> L[loginAsLevel Master / HQ / Merchant]
+  L --> P[common/pages: LoginPage, ConsolePage, HomePage]
+```
+
+**Key code:**
+```ts
+'UAT-FASSBAYAR-MP': { portal: 'fassbayar', app: 'merchant', browser: 'edge' }
+testMatch: APP === 'merchant' ? ['merchantPortal/tests/**/*.spec.ts'] : ['common/tests/**/*.spec.ts', `${PORTAL}/tests/**/*.spec.ts`],
+for (const { level, id, profile } of byLevel({ Master: 'TC-FB-MP-XCUT-001', HQ: 'TC-FB-MP-XCUT-002', Merchant: 'TC-FB-MP-XCUT-003' })) test(...)
+```
+
+**How to run / check:**
+```powershell
+$env:ENV_NAME='UAT-FASSBAYAR-MP'; $env:WORKBOOK_SYNC='false'; $env:DEMO='false'; npx playwright test
+npm run sheet:types   # refresh the Type column (Security category) of all three sheets
+# report: execution-report-uat-fassbayar-mp\test_execution_report.html
+```
+
+---
+
+### 2026-12-24 00:35: Portal wording accepted for TC-MU-007, TC-TRM-013, TC-TRM-033
+
+**Why:** Derrick 24 Dec 2026: "yes update the 3 tests and rerun". In each case the portal refuses the input correctly but words the
+message differently from the FassBayar sheet. The sheet's text still passes too.
+
+| File | Change |
+|---|---|
+| `common/tests/manageMobileUsers/mobileUsers.spec.ts` | Changed: TC-MU-007 existing Mobile User ID accepts "Mobile User ID already exists" or "Duplicated. Not Available" (finding note on the latter) |
+| `portals.config.ts` (FassBayar `terminals.register.expect`) | Changed: `unknownPlan` (TC-TRM-013) also accepts "No registered MBB IPP plan code found for plan code '999'"; `muidNotMbb` (TC-TRM-033) also accepts "MBB or CIMB service provider" |
+
+**Key code:**
+```ts
+expect.soft(shown, 'existing Mobile User ID refused').toMatch(/Mobile User ID already exists|Duplicated\.?\s*Not Available/i);
+unknownPlan: /Unregistered IPP Plan Code\s*:\s*IPP999|No registered MBB IPP plan code found for plan code '?(IPP)?999'?/i,
+muidNotMbb: /MUID is only applicable for MBB (or CIMB )?service provider/i,
+```
+
+**How to run / check:** (24 Dec 00:35: all 3 PASS; report 228 pass / 6 fail / 69 skipped)
+```powershell
+$env:DEMO='false'; $env:WORKBOOK_SYNC='false'; $env:BROWSER='edge'
+node scripts/run-ids.js UAT-FASSBAYAR TC-MU-007 TC-TRM-013 TC-TRM-033
+```
+
+---
+
+### 2026-12-24 00:25: Home snapshot amounts of RM 1,000+ read whole (TC-HOME-004, TC-HOME-005)
+
+**Why:** the 23 Dec full run failed TC-HOME-004 ("expected 425.55, portal showed 4528.64") and TC-HOME-005 ("Unsettled expected 4107.09,
+portal showed 4"). The portal was right: Settled 421.55 + Unsettled 4,107.09 = 4,528.64. The test split the chart's label list
+`['421.55','4,107.09',...]` on every comma, so "4,107.09" became "4" and "107.09". It only shows once a slice reaches RM 1,000.
+
+| File | Change |
+|---|---|
+| `common/pages/HomePage.ts` | Changed: `snapshotAmounts()` takes each quoted label whole; comma split only for an unquoted `sparkline([...])` list |
+
+**Key code:**
+```ts
+const quoted = m[1].match(/(['"])(.*?)\1/g);
+return quoted ? quoted.map((x) => x.slice(1, -1).trim()) : m[1].split(',').map((x) => x.trim());
+```
+
+**How to run / check:**
+```powershell
+$env:DEMO='false'; $env:WORKBOOK_SYNC='false'; $env:BROWSER='edge'
+node scripts/run-ids.js UAT-FASSBAYAR TC-HOME-004 TC-HOME-005
+```
+
+---
+
+### 2026-12-23 22:20: Removed the left-over test_summary_adm.html and test_summary_security.html
+
+**Why:** Derrick asked to keep only one Test Summary in the project root. The two extra files came from side runs on 21 Dec
+(APH Administrator smoke, FassBayar security) that set `SUMMARY_FILE` to their own name; nothing reads them. They were untracked (not in git).
+
+| File / folder | Change |
+|---|---|
+| `test_summary_adm.html` | Removed (21 Dec 10:08, APH ADM smoke run) |
+| `test_summary_security.html` | Removed (21 Dec 16:08, FassBayar security run) |
+| `test_summary.html` | Unchanged: the one summary |
+
+**Key code:** none (files only). A side run that sets `$env:SUMMARY_FILE='test_summary_<name>.html'` creates such a file again.
+
+**How to run / check:**
+```powershell
+Get-ChildItem test_summary*.html   # only test_summary.html
+```
 
 ---
 
