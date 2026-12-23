@@ -33,6 +33,7 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-12-23 14:25: TC-COMP-100 first MID: QR or Retail only, IPP blocked as MID 1](#2026-12-23-1425-tc-comp-100-first-mid-qr-or-retail-only-ipp-blocked-as-mid-1)
 - [2026-12-23 11:40: Only MBB IPP rows fill TENURE (TC-TRM-012, 015, 029)](#2026-12-23-1140-only-mbb-ipp-rows-fill-tenure-tc-trm-012-015-029)
 - [2026-12-23 11:20: TC-TRM-031 TENURE is Maybank IPP only; one file per row; upload result read after the page settles](#2026-12-23-1120-tc-trm-031-tenure-is-maybank-ipp-only-one-file-per-row-upload-result-read-after-the-page-settles)
 - [2026-12-23 10:35: TC-COMP-019 Export SSO List passes on a "Successfully ..." pop-up](#2026-12-23-1035-tc-comp-019-export-sso-list-passes-on-a-successfully--pop-up)
@@ -327,6 +328,33 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-11-18: Structure built: one codebase, two portals](#2026-11-18-structure-built-one-codebase-two-portals)
 
 ---
+
+### 2026-12-23 14:25: TC-COMP-100 first MID: QR or Retail only, IPP blocked as MID 1
+
+**Why:** Derrick 23 Dec 2026: only QR or Retail can be the first MID. IPP as MID 1 is blocked ("IPP cannot be a primary MID" is
+expected); IPP works as MID 2. The test expected an IPP-only company to save, so it failed. Also, the test never filled the
+second MID row, and all its runs were built in the same second (same time stamp in names and MIDs), so the company search
+could pick the wrong company. Also: the failed-cases export now embeds its screenshots in the HTML, so the one file can be
+shared (the reader saw no images when only the .html was sent).
+
+| File / folder | Change |
+|---|---|
+| `common/tests/allCompanies/addCompany.spec.ts` | Changed: TC-COMP-100 runs 1a IPP only (blocked), 1b IPP + Retail (blocked), 1c Retail + IPP (saves), 2 QR (saves); fills MID 2 (`fillExtraMids`); data built when each run starts; Company Details opened by MID, every MID checked |
+| scratchpad `export-fails.js` (not in the repo) | Changed: screenshots embedded as base64 |
+
+**Key code:**
+```ts
+const runs: { name: string; make: () => NewHostCompany; blocked?: boolean }[] = [ /* 1a, 1b blocked; 1c, 2 save */ ];
+const run = { ...spec, data: spec.make() };
+if (run.data.extraMids?.length) await form.fillExtraMids(run.data);   // MID 2 row
+if (run.blocked) { expect.soft(ipp, '"IPP cannot be a primary MID" shown').toBe(true); expect.soft(review, 'Review & Confirm does NOT open').toBe(false); return; }
+```
+!! Creates 2 companies per run (1c and 2).
+
+**How to run / check:**
+```powershell
+$env:DEMO='false'; $env:WORKBOOK_SYNC='false'; node scripts/run-ids.js UAT-FASSBAYAR TC-COMP-100
+```
 
 ### 2026-12-23 11:40: Only MBB IPP rows fill TENURE (TC-TRM-012, 015, 029)
 

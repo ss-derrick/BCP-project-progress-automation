@@ -560,6 +560,9 @@ test.describe('Add a Company (shared)', () => {
   // Retail primary MID, so both companies save with no "Primary MID must be Retail" message. Run 1: first row Maybank IPP only
   // (HM-MBB-03); Run 2: first row Aeon Credit QR only. Page script 9 Dec 2026 (midCompanySettings.js): "Primary MID must be a
   // retail MID only" is commented out, but "IPP cannot be a primary MID" (row 1 IPP without Retail) is ACTIVE.
+  // Derrick 23 Dec 2026: only QR or Retail can be the FIRST MID. IPP as MID 1 is blocked ("IPP cannot be a primary MID" =
+  // expected), even with a Retail MID after it; IPP as MID 2 works. Run 1a IPP only (blocked), 1b IPP + Retail (blocked),
+  // 1c Retail + IPP (saves), Run 2 QR first (saves).
   // !! CREATES up to 2 companies (each run that the form accepts).
   test(
     'First MID row can be IPP or QR (no primary-Retail rule)',
@@ -571,17 +574,22 @@ test.describe('Add a Company (shared)', () => {
       const ACS = hostsFor().find((h) => h.code === ACS_CODE);
       test.skip(!MBB || !ACS, `Maybank / Aeon Credit not hosts of ${ENV_NAME}`);
       const PRIMARY = /Primary MID|IPP cannot be a primary/i;
-      const runs: { name: string; data: NewHostCompany }[] = [
-        { name: 'Run 1: first MID row = Maybank IPP only (HM-MBB-03)', data: { ...createCompanyForHost(MBB!), cardSchemes: ['MBB VISA', 'MBB Mastercard'], paymentTypes: ['ipp'] } },
-        { name: 'Run 2: first MID row = Aeon Credit QR only', data: { ...createCompanyForHost(ACS!), cardSchemes: [], paymentTypes: ['qr'] } }
+      // data is built when its run starts: runs built in the same second share the time stamp in their names and MIDs
+      const runs: { name: string; make: () => NewHostCompany; blocked?: boolean }[] = [
+        { name: 'Run 1a: only MID = Maybank IPP (HM-MBB-03) - blocked "IPP cannot be a primary MID"', blocked: true, make: () => ({ ...createCompanyForHost(MBB!), cardSchemes: ['MBB VISA', 'MBB Mastercard'], paymentTypes: ['ipp'] }) },
+        { name: 'Run 1b: MID 1 = Maybank IPP + MID 2 = Maybank Retail - blocked "IPP cannot be a primary MID"', blocked: true, make: () => withExtraMid({ ...createCompanyForHost(MBB!), cardSchemes: ['MBB VISA', 'MBB Mastercard'], paymentTypes: ['ipp'] }, { cardSchemes: ['MBB VISA', 'MBB Mastercard', 'JCB', 'UPI'].filter((c) => MBB!.cardSchemes.includes(c)), paymentTypes: ['retail'] }) },
+        { name: 'Run 1c: MID 1 = Maybank Retail + MID 2 = Maybank IPP (IPP not first: saves)', make: () => withExtraMid({ ...createCompanyForHost(MBB!), cardSchemes: ['MBB VISA', 'MBB Mastercard'], paymentTypes: ['retail'] }, { cardSchemes: ['MBB VISA', 'MBB Mastercard'], paymentTypes: ['ipp'] }) },
+        { name: 'Run 2: first MID row = Aeon Credit QR only', make: () => ({ ...createCompanyForHost(ACS!), cardSchemes: [], paymentTypes: ['qr'] }) }
       ];
       await loginAs({ loginPage, consolePage });
       await homePage.openAllCompanies();
-      for (const run of runs) {
-        await test.step(`${run.name} > Submit > Confirm: the company saves, no primary-MID message`, async () => {
+      for (const spec of runs) {
+        const run = { ...spec, data: spec.make() };
+        await test.step(`${run.name} > Submit${run.blocked ? ': refused with "IPP cannot be a primary MID"' : ' > Confirm: the company saves, no primary-MID message'}`, async () => {
           await form.page.goto('/company/register', { waitUntil: 'domcontentloaded', timeout: 90_000 });
           await form.open();
           await form.fillCompany(run.data);
+          if (run.data.extraMids?.length) await form.fillExtraMids(run.data);   // MID 2 row (fillCompany fills MID 1 only)
           await form.submitButton.scrollIntoViewIfNeeded();
           await form.submitButton.click();
           // the review slides in, or the form shows its messages (the availability check can take ~30 s)
@@ -593,6 +601,15 @@ test.describe('Add a Company (shared)', () => {
             if (k > 4 && messages.length) break;
           }
           const primary = messages.filter((m) => PRIMARY.test(m));
+          if (run.blocked) {
+            const ipp = messages.some((m) => /IPP cannot be a primary MID/i.test(m));
+            const bad = [...(!ipp ? [`expected "IPP cannot be a primary MID", portal showed ${messages.length ? `"${messages.join('" / "')}"` : 'no message'}`] : []), ...(review ? ['Review & Confirm opened: IPP as the first MID should be blocked'] : [])];
+            const shot = await markedScreenshot(form.page, { caption: `${run.name} > Submit: ${review ? 'Review & Confirm opened' : `refused - ${messages.join(' / ') || 'no message'}`} | page: Add a Company (${new URL(form.page.url()).pathname})`, failures: bad });
+            if (shot) await test.info().attach(`screen: ${bad.length ? 'FAILED - ' : ''}${run.name} > Submit`, { body: shot, contentType: 'image/jpeg' });
+            expect.soft(ipp, `${run.name}: "IPP cannot be a primary MID" shown`).toBe(true);
+            expect.soft(review, `${run.name}: Review & Confirm does NOT open`).toBe(false);
+            return;
+          }
           const problems = [
             ...(primary.length ? [`expected no primary-MID rule (QA Lead 22 Nov), portal showed "${primary.join('", "')}" on MID row 1`] : []),
             ...(!review ? [`Review & Confirm did not open${messages.length ? ` (messages: ${messages.join(' / ')})` : ''}: the company cannot be saved`] : [])
@@ -604,8 +621,9 @@ test.describe('Add a Company (shared)', () => {
           if (!review) return;
           await form.confirm();
           await form.verifyListedActiveWithAllMids(run.data);
-          await companyDetailsPage.openForCompany(run.data.business.businessName);
+          await companyDetailsPage.openFor(run.data.mid);
           await companyDetailsPage.verifyMid(run.data.host, run.data);
+          for (const extra of run.data.extraMids ?? []) await companyDetailsPage.verifyMid(extra.host ?? run.data.host, { ...run.data, ...extra });
           test.info().annotations.push({ type: 'info', description: `${run.name}: created ${run.data.business.businessName} (MID ${run.data.mid})` });
         });
       }
