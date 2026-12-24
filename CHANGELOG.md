@@ -33,6 +33,7 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-12-24 09:16: Merchant Portal re-runs no longer overwrite the FassBayar System Portal zip](#2026-12-24-0916-merchant-portal-re-runs-no-longer-overwrite-the-fassbayar-system-portal-zip)
 - [2026-12-24 02:16: Merchant Portal report like the System Portal reports (sheet links, Excel expected, module names); clearer failure marks](#2026-12-24-0216-merchant-portal-report-like-the-system-portal-reports-sheet-links-excel-expected-module-names-clearer-failure-marks)
 - [2026-12-24 01:34: Merchant Portal Transactions and Administrator (64 tests, read-only)](#2026-12-24-0134-merchant-portal-transactions-and-administrator-64-tests-read-only)
 - [2026-12-24 00:55: Merchant Portal set up (UAT-FASSBAYAR-MP); first batch Login, Home, Navigation (18 tests)](#2026-12-24-0055-merchant-portal-set-up-uat-fassbayar-mp-first-batch-login-home-navigation-18-tests)
@@ -332,6 +333,28 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-11-18 14:25: New module: Company Summary](#2026-11-18-1425-new-module-company-summary)
 - [2026-11-18 afternoon: Old copied pages and specs removed](#2026-11-18-afternoon-old-copied-pages-and-specs-removed)
 - [2026-11-18: Structure built: one codebase, two portals](#2026-11-18-structure-built-one-codebase-two-portals)
+
+---
+
+### 2026-12-24 09:16: Merchant Portal re-runs no longer overwrite the FassBayar System Portal zip
+
+**Why:** `run-ids.js UAT-FASSBAYAR-MP ...` (02:24) rebuilt `Downloads\Test_Reports_FassBayar_2026-12-24.zip` with the Merchant Portal
+report: `merge-report-parts.js` named every FASSBAYAR* environment "FassBayar". The System Portal zip was rebuilt from its
+unchanged report (303 tests: 228 pass, 6 fail, 69 skipped).
+
+| File / folder | Change |
+|---|---|
+| `scripts/merge-report-parts.js` | Changed: UAT-FASSBAYAR-MP packs into `Test_Reports_FassBayar_MerchantPortal_<date>.zip` |
+
+**Key code:**
+```js
+const portal = /FASSBAYAR-MP/i.test(env) ? 'FassBayar_MerchantPortal' : /FASSBAYAR/i.test(env) ? 'FassBayar' : env.replace(/^UAT-/i, '');
+```
+
+**How to run / check:**
+```powershell
+node scripts/run-ids.js UAT-FASSBAYAR-MP TC-FB-MP-HOME-001   # zip: Downloads\Test_Reports_FassBayar_MerchantPortal_<date>.zip
+```
 
 ---
 
