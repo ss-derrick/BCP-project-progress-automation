@@ -1068,6 +1068,34 @@ export const MP_DATA = {
   td07c: { txn: '00009968221226000030', tid: '00009968' },
   companies: { td04: '6', td06: '2070' },                       // itemid (company-scoped transaction lists)
   mobileUsers: { td06a: { id: 'fpndps1', itemid: '19260' }, td08: { id: 'hhacs', itemid: '74' } },
+  // All Companies / Mobile Users / Readers (Test Data tab v1.3; itemids read from the Merchant Portal lists 28 Dec 2026)
+  company: {
+    td04: { itemid: '6', name: 'Onn Parent Company', mid: '048800001853662', authoriser: 'Ming Han' },
+    td05: { itemid: '1672', name: 'TEST COMPANY AUTOMATION 2', mid: '128821328347823', authoriser: 'AUTOMATION' },
+    td06: { itemid: '2070', name: 'Adaptis UAT Account', mid: '202245', authoriser: 'Automation' },
+    td07: { itemid: '', name: 'TD-07', mid: '261210120926901', authoriser: 'TD-07' },
+    td15: { itemid: '2302', name: 'Bistro Kita Sdn Bhd', mid: '261210113220657', authoriser: 'TD-15' },
+    td17a: { itemid: '1900', name: '26may release test 304 bulk', mid: '202605245180403', authoriser: 'han han' },
+    td18: { itemid: '1568', name: 'Test OCBA', mid: '990018888888710', authoriser: 'Suspend Portal' }   // TD-18a / TD-18d
+  },
+  parents: { td01: { itemid: '1772', name: 'Wayne Enterprise I' }, td03: { itemid: '131', name: 'SS Parent Company' }, td17: { itemid: '106', name: 'gogoPWRGR' } },
+  mu: {
+    td05b: { id: 'automation1', itemid: '' }, td06a: { id: 'fpndps1', itemid: '19260' }, td07a: { id: 'qatrm965112', itemid: '' },
+    td08: { id: 'hhacs', itemid: '74' }, td15a: { id: 'qatrm742502', itemid: '19293' }, td17c: { id: 'mbbbulkmhd01', itemid: '19069' },
+    td18b: { id: 'test1', itemid: '8116' }
+  },
+  // Credit settlement batches (TD-04b / 06d / 07d) + known settled batches read from the lists 28 Dec 2026 (no Pending batch exists)
+  stl: {
+    td04b: { batch: '300', tid: '11071342' }, td06d: { batch: '37', tid: '10000841' }, td07d: { batch: '9', tid: '00009968' },
+    td04Known: { batch: '302', itemid: '52094', range: 'true', tid: '11071342', muid: 'onn456', date: '22 Dec 2026', status: 'Successful', company: 'Onn Parent Company' },
+    hqKnown: { batch: '35', itemid: '4306', range: 'false', tid: '00005836', muid: 'biller', date: '17 Oct 2024', status: 'Successful', company: 'SS Bill Payment UAT' }
+  },
+  // Forgot Password (AUTH-025): only disposable users (TD-10, TD-02), never the automation logins TD-01 / 03 / 04
+  forgot: { td10: '48800001853662013', td02: 'wei002', unknownUser: 'nosuchuser9x' },
+  rdr: {
+    td06b: { id: 'P302P41L10262', itemid: '391' }, td07b: { id: '5600000001', itemid: '' }, td09: { id: 'PP01E54H10012', itemid: '587' },
+    td15b: { id: '0000000000', itemid: '' }, td17d: { id: '5600990001', itemid: '1714' }, td18c: { id: '5600900001', itemid: '1713' }
+  },
   webUsers: {
     td01: 'wei001', td02: { id: 'wei002', itemid: '2071' }, td03: 'hqcompany001', td03a: 'hqcompany009', td04: '48800001853662001',
     td05a: 'abcauto2001', td07e: 'qsc261210120926001', td10: { id: '48800001853662013', itemid: '1892' }
@@ -1090,6 +1118,44 @@ export const mpScreens = {
   auditColumns: ['Date/ Time', 'User ID (Role)', 'Action', 'Status', 'Description'],
   // ADM-051: actions the Merchant Portal cannot do, so the Action filter must not offer them
   auditNotSupported: ['Register new Mobile User', 'Register bulk Mobile Users', 'Edit Mobile User details', 'Schedule Settlement'],
+  // All Companies / Mobile Users / Readers (sheet CMP-001 / 033, MU-001 / 020, RDR-001, 018, 019, 022, 031, 033)
+  cmpSearch: 'MID / Name of Business / Authoriser',
+  cmpStatus: ['Select One', 'Active', 'Suspended'],
+  cmpColumns: ['MID (Business Name)', 'Authoriser', 'Status', 'Created Date', 'Quicklink'],
+  cmpQuicklinks: ['View Details', 'View Mobile Users', 'View Readers', 'View Transactions', 'View Credit Settlements'],
+  cmpNotOffered: ['Add Company', 'Add a Company', 'Suspend Company Access', 'Reinstate Company Access'],
+  cmpSections: ['Business Details', 'Authoriser Details', 'Transactions Limit', 'Special Fields', 'Reference 1', 'Reference 5', 'MID Settings',
+    'Contactless', 'MCCS', 'Bill Payment', 'Bypass Login Level 2', 'Mobile App Settings', 'Content Validation', 'Single Sign On (SSO)',
+    'Unattended Schedule Time', 'Application Identifier', 'Types of presented QR', 'Fasstap', 'Merchant Settings', 'API Authentication Setting'],
+  parentColumns: ['Business Name', 'Authoriser', 'Status', 'Activation Date/ Suspended Date', 'Quicklink'],
+  parentSections: ['Business Details', 'Authoriser Details', 'Business Configurations', 'Merchant Type'],
+  muSearch: 'Mobile User ID / Terminal ID (TID)',
+  muStatus: ['Select One', 'Active', 'Suspended'],
+  muColumns: ['MID (Business Name)', 'Mobile User ID', 'TID', 'Status', 'Created Date', 'Quicklink'],
+  muQuicklinks: ['View Details', 'View Transactions', 'Suspend Mobile User Access|Reinstate Mobile User Access'],
+  muSections: ['Company Details', 'Mobile User Details', 'Authorisation', 'Reader Acceptance', 'Single Sign On (SSO)', 'Unattended Usage', 'Coupon Acceptance', 'Merchant ID (MID)'],
+  muDetailActions: ['View Transactions', 'Reset User PIN', 'Suspend Mobile User Access|Reinstate Mobile User Access', 'Status History', 'View Company Details'],
+  muSuspendReasons: ['Resigned', 'Others'],
+  rdrSearch: 'Serial Number',
+  rdrStatus: ['Select One', 'Active', 'Suspended', 'Permanently Suspended'],
+  rdrColumns: ['Reader Serial No.', 'Status', 'Created Date', 'MID (Business Name)', 'Quicklink'],
+  rdrSuspendReasons: ['Lost', 'Not functioning', 'Deactivate - Reassignment', 'Terminate', 'Others'],
+  historyColumns: ['Date / Time', 'User ID', 'Status', 'Reason', 'Description'],
+  descriptionMax: 250,
+  emptyDescription: 'Please enter a short description',
+  // Reinstate page of a record suspended from the System Portal (sheet CMP-031 / MU-039 / RDR-033, seen in UAT 22 Dec)
+  bankSuspended: (what: string) => `This ${what} has been suspended by the bank, please contact our Merchant Hotline at 03-9212 7900 for assistance.`,
+  pageSize: 15,
+  // Credit Settlements / Setting / Forgot & Change Password (sheet STL-001, 020, SET-001, AUTH-021, 032)
+  stlSearch: 'Batch No.',
+  stlStatus: ['Select One', 'Successful', 'Unsuccessful', 'Pending', 'Processing'],
+  stlColumns: ['Date/ Time', 'Status', 'Batch No.', 'Mobile User ID (Business Name)', 'TID (MID)', 'Quicklink'],
+  stlBatchColumns: ['Date/ Time', 'Transaction ID', 'TID', 'Approval Code', 'Status', 'Amount', 'Quicklink'],
+  stlFrom: '01 Jan 2020',               // "wide date range" of the sheet
+  support: { email: 'support@fasspay.com', phone: '+6015-4600 0188', guides: ['Merchant Portal User Guide', 'K9 Reader User Guide', 'Lighthouse User Guide', 'Fasstap Reader User Guide'] },
+  forgotTypes: ['Merchant', 'Master Merchant', 'HQ Merchant'],
+  invalidMid: 'Please enter valid MID',
+  passwordMax: 50,
   noRecord: 'No record found',
-  monthDays: 30      // the Transactions / Bill Payment date range is limited to one month
+  monthDays: 30     // the Transactions / Bill Payment date range is limited to one month
 };

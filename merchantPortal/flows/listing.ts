@@ -87,3 +87,68 @@ export function fullPans(text: string): string[] {
   const luhn = (d: string) => { let s = 0; for (let i = 0; i < d.length; i++) { let n = Number(d[d.length - 1 - i]); if (i % 2) { n *= 2; if (n > 9) n -= 9; } s += n; } return s % 10 === 0; };
   return [...new Set((text.match(/(?<![\d*])\d{13,19}(?![\d*])/g) ?? []).filter(luhn))];
 }
+
+// Every page of the listing now open ("Page 1 of N"; pager links GET <list>?page=n), rows joined
+export async function readAllPages(page: Page, maxPages = 30): Promise<ListResult & { pages: number }> {
+  const first = await readList(page);
+  const m = ((await page.locator('#totalRecord, .leftTR').first().innerText().catch(() => '')) ?? '').match(/Page\s+\d+\s+of\s+(\d+)/);
+  const pages = m ? Number(m[1]) : 1;
+  const base = first.url.replace(/([?&])page=\d+&?/, '$1').replace(/[?&]$/, '');
+  const rows = [...first.rows];
+  for (let p = 2; p <= Math.min(pages, maxPages); p++) {
+    await page.goto(`${base}${base.includes('?') ? '&' : '?'}page=${p}`);
+    rows.push(...(await readList(page)).rows);
+  }
+  return { ...first, rows, pages };
+}
+
+// Status History page / pop-up: div grid (#tblHeaderMid .col = columns; #tblWhiteMid / #tblGreyMid .col = rows), or a table
+export async function readHistory(page: Page): Promise<{ columns: string[]; rows: string[][] }> {
+  await page.waitForLoadState('load');
+  return page.evaluate(() => {
+    const cells = (el: Element) => Array.from(el.querySelectorAll(':scope > .col')).map((c) => (c as HTMLElement).innerText.replace(/\s+/g, ' ').trim());
+    const head = document.querySelector('#tblHeaderMid');
+    if (head) return { columns: cells(head).filter(Boolean), rows: Array.from(document.querySelectorAll('[id="tblWhiteMid"], [id="tblGreyMid"]')).map(cells).filter((r) => r.some(Boolean)) };
+    const all = Array.from(document.querySelectorAll('tr')).map((tr) => Array.from(tr.children).map((c) => (c as HTMLElement).innerText.replace(/\s+/g, ' ').trim()));
+    const h = all.findIndex((r) => r.some((c) => /^Date\s*\/\s*Time/i.test(c)));
+    return h < 0 ? { columns: [], rows: [] } : { columns: all[h].filter(Boolean), rows: all.slice(h + 1).filter((r) => r.some(Boolean)) };
+  });
+}
+
+// "dd Mon yyyy" (optionally "/ hh:mm:ss") -> time value, for order checks
+export const portalTime = (s: string) => { const d = Date.parse(s.replace(/\s*\/\s*(\d{2}:\d{2}(:\d{2})?)/, ' $1').trim()); return Number.isNaN(d) ? NaN : d; };
+
+// Options of the first row's Quicklink dropdown
+export async function quicklinkOptions(page: Page): Promise<string[]> {
+  return page.locator('#dataRow tr.dataListMid select').first().evaluate((s) => Array.from((s as HTMLSelectElement).options).map((o) => (o.textContent ?? '').trim())).catch(() => []);
+}
+
+// Press the form's Submit with the mandatory text empty, never letting the request reach the portal: the form's own
+// action URL is aborted first. Returns the alert / inline messages shown, and whether a request was attempted at all.
+export async function submitEmpty(page: Page, formName: string): Promise<{ messages: string[]; attempted: boolean }> {
+  const action = await page.locator(`form[name="${formName}"]`).first().evaluate((f) => (f as HTMLFormElement).action).catch(() => '');
+  let attempted = false;
+  const target = action ? new URL(action).pathname : '';
+  await page.route((u) => !!target && u.pathname === target, (route) => { attempted = true; return route.abort(); });
+  const messages: string[] = [];
+  const onDialog = (d: import('@playwright/test').Dialog) => { messages.push(d.message()); d.dismiss().catch(() => {}); };
+  page.on('dialog', onDialog);
+  await page.locator(`form[name="${formName}"] a, a`).filter({ hasText: /^\s*Submit\s*$/ }).first().click();
+  await page.waitForTimeout(1500);
+  page.off('dialog', onDialog);
+  const inline = await page.locator('.error, .errorMsg, label.error, .errMsg, [id*="error" i]').allInnerTexts().catch(() => []);
+  messages.push(...inline.map((t) => t.trim()).filter(Boolean));
+  return { messages, attempted };
+}
+
+// Visible text of the main content
+// (textContent, so collapsed sections count; inline <script> / <style> blocks are left out)
+export const mainText = async (page: Page) => (await page.locator('#rightMainContent').evaluate((el) => {
+  const c = el.cloneNode(true) as HTMLElement;
+  c.querySelectorAll('script, style, title').forEach((x) => x.remove());
+  return c.textContent ?? '';
+}).catch(() => '')).replace(/\s+/g, ' ');
+
+// Editable fields inside the main content (read-only pages must have none)
+export const editableFields = (page: Page) =>
+  page.locator('#rightMainContent').locator('input:not([type=hidden]):not([readonly]):not([type=submit]):not([type=button]), select, textarea').count();

@@ -33,6 +33,8 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-12-28 02:40: Merchant Portal Credit Settlements, Support, Forgot / Change Password screens (36 tests, read-only)](#2026-12-28-0240-merchant-portal-credit-settlements-support-forgot--change-password-screens-36-tests-read-only)
+- [2026-12-28 01:45: Merchant Portal All Companies, Mobile Users and Readers (85 tests, read-only)](#2026-12-28-0145-merchant-portal-all-companies-mobile-users-and-readers-85-tests-read-only)
 - [2026-12-24 09:16: Merchant Portal re-runs no longer overwrite the FassBayar System Portal zip](#2026-12-24-0916-merchant-portal-re-runs-no-longer-overwrite-the-fassbayar-system-portal-zip)
 - [2026-12-24 02:16: Merchant Portal report like the System Portal reports (sheet links, Excel expected, module names); clearer failure marks](#2026-12-24-0216-merchant-portal-report-like-the-system-portal-reports-sheet-links-excel-expected-module-names-clearer-failure-marks)
 - [2026-12-24 01:34: Merchant Portal Transactions and Administrator (64 tests, read-only)](#2026-12-24-0134-merchant-portal-transactions-and-administrator-64-tests-read-only)
@@ -333,6 +335,94 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-11-18 14:25: New module: Company Summary](#2026-11-18-1425-new-module-company-summary)
 - [2026-11-18 afternoon: Old copied pages and specs removed](#2026-11-18-afternoon-old-copied-pages-and-specs-removed)
 - [2026-11-18: Structure built: one codebase, two portals](#2026-11-18-structure-built-one-codebase-two-portals)
+
+---
+
+### 2026-12-28 02:40: Merchant Portal Credit Settlements, Support, Forgot / Change Password screens (36 tests, read-only)
+
+**Why:** Derrick 28 Dec 2026: build the read-only cases left in the sheet ("Group A"): STL (all but the Search Standard and
+HAR cases), SET-001-003, AUTH-021, 025, 026, 032-034. With this the two untouched modules (Credit Settlements, Setting) are covered.
+
+| File / folder | Change |
+|---|---|
+| `merchantPortal/tests/manageCreditSettlements/creditSettlements.spec.ts` | New: STL-001-012, 016-018, 020-025, 027-032 (27 tests) |
+| `merchantPortal/tests/setting/support.spec.ts` | New: SET-001-003 (each guide PDF fetched) |
+| `merchantPortal/tests/login/password.spec.ts` | New: AUTH-021, 025, 026, 032-034 (Forgot Password pop-up, Change Password page; never submitted) |
+| `portals.config.ts` | Changed: `MP_DATA.stl` (TD-04b / 06d / 07d + known settled batches), `MP_DATA.forgot`, `mpScreens` STL / SET / password entries |
+
+**Safety:** Settle Credit is never clicked (only its presence; the settleCredit URL is opened at Master / HQ to check it is
+refused). The Batch Details Export to CSV is the Transactions export (emails the authoriser): never clicked. Change Password
+is never submitted. Forgot Password uses wrong combinations of disposable users only (TD-10, TD-02), never TD-01 / 03 / 04.
+
+**Incident (28 Dec, trial run):** AUTH-025 Run 4 (Merchant type + Master user TD-02 wei002 + TD-04 MID) was ACCEPTED:
+"Email has been sent to c***@softspace.com.my" - a real reset of wei002 was opened. Run 4 is now sent only with
+`MP_FORGOT_RUN4=1`; otherwise the case records the 28 Dec result and fails. wei002's reset must be completed or abandoned.
+
+**Findings:** mismatched Forgot Password accepted (above); blank Forgot Password shows no User ID error; TD-04b (batch 000300
+of TID 11071342) does not exist (numbers jump 265 -> 301); TD-06 has no settlement batches (TD-06d not found); batch search
+= General Error (OQ-MP-15, STL-007-009). Result of the main run: 28 pass, 8 fail; the report now holds 203 tests (149 pass, 48 fail, 5 skipped, 1 blocked).
+No Pending batch exists at any level: the pending parts of STL-020-025 wait for a TD-11 sale (gap in the report).
+
+**Key code:**
+```ts
+// password.spec.ts: the accepted run is not repeated by default (it emails a real person)
+const sendRun4 = process.env.MP_FORGOT_RUN4 === '1';
+```
+
+**How to run / check:**
+```powershell
+$env:ENV_NAME='UAT-FASSBAYAR-MP'; $env:WORKBOOK_SYNC='false'; $env:DEMO='false'
+npx playwright test merchantPortal/tests/manageCreditSettlements merchantPortal/tests/setting merchantPortal/tests/login/password.spec.ts
+```
+
+---
+
+### 2026-12-28 01:45: Merchant Portal All Companies, Mobile Users and Readers (85 tests, read-only)
+
+**Why:** Derrick 28 Dec 2026: next Merchant Portal batch after Login / Home / Navigation / Transactions / Administrator:
+the sheet modules CMP (43 cases), MU (43) and RDR (34) of `FassBayar_Merchant_Portal_Baseline_Test_Cases_v1.3.xlsx`
+(Test Case Library + Test Data tab). Screens scanned read-only first (Master, HQ, Merchant).
+
+| File / folder | Change |
+|---|---|
+| `merchantPortal/tests/allCompanies/companies.spec.ts` | New: CMP-001-011, 015-026, 029-038, 040, 043 (35 tests) |
+| `merchantPortal/tests/manageMobileUsers/mobileUsers.spec.ts` | New: MU-001-012, 017-027, 031, 039, 041-043 (28 tests) |
+| `merchantPortal/tests/manageReaders/readers.spec.ts` | New: RDR-001-012, 017-022, 027-029, 033 (22 tests) |
+| `merchantPortal/flows/listing.ts` | Changed: `readAllPages` (every `?page=n`), `readHistory` (Status History div grid), `portalTime`, `quicklinkOptions`, `submitEmpty` (empty-form check; the form's own action URL is aborted, so nothing reaches the portal), `mainText` (no inline script / style), `editableFields` |
+| `portals.config.ts` | Changed: `MP_DATA.company / parents / mu / rdr` (Test Data refs with itemids read from the lists 28 Dec), `mpScreens` CMP / MU / RDR options, columns, sections, the bank-suspended message |
+
+**Not automated in this batch (and why):**
+- CMP-012-014, MU-013-016, RDR-013-016: Search Standard rule still to confirm (same as TXN-013-015).
+- CMP-027/028, MU-032-038, RDR-023-025, 030-032, 034: suspend / reinstate / terminate change data: next batch, with restore.
+- MU-028-030, MU-040: HAR (mailbox, device). CMP-041/042: link / unlink in the System Portal.
+- CMP-039, RDR-026: no TD-07 parent itemid; no reader suspended from the Merchant Portal (TD-09 is suspended by the bank).
+- Export to CSV is never clicked (the Transactions export emails the authoriser): listed as a human action.
+
+**Findings of the trial run (28 Dec):**
+- TD-15 Bistro Kita (MID 261210113220657, "not linked" in the Test Data) is listed, searchable and opens for the Master:
+  company (CMP-003/005/007/010/022) and its 13 mobile users (MU-004/007/010). Either it was linked to TD-01 or the scope is wrong.
+- `/mobileUser/updateDetails?itemid=` opens a working Edit Mobile User form at every level (MU-041-043).
+- Merchant: View Company Details is hidden (display:none) and its URL is Access Denied (CMP-024, RDR-029; OQ-MP-08 still open).
+- Reader Status History has 5 columns, the sheet says 4 (RDR-019-021; same as ADM-042-044).
+- TD-18a: the authoriser of Test OCBA is not shown Suspended and there is no Reinstate Authoriser (CMP-031).
+- TD-18b test1: Reinstate Mobile User Access answers Access Denied, not the bank-message page (MU-039). The reader page shows it correctly (RDR-033 passes).
+- Fixed since the sheet: HQ can no longer open the Master's parent details by URL (CMP-040, OQ-MP-10 passes).
+- Data: TD-05a abcauto2001 is Suspended (CMP-025/026 skipped); TD-09 PP01E54H10012 is suspended by the bank (18 Dec).
+
+**Key code:**
+```ts
+// listing.ts: an empty-form check can never change data
+const target = action ? new URL(action).pathname : '';
+await page.route((u) => !!target && u.pathname === target, (route) => { attempted = true; return route.abort(); });
+```
+
+**How to run / check:**
+```powershell
+$env:ENV_NAME='UAT-FASSBAYAR-MP'; $env:WORKBOOK_SYNC='false'; $env:DEMO='false'
+npx playwright test merchantPortal/tests/allCompanies merchantPortal/tests/manageMobileUsers merchantPortal/tests/manageReaders
+# into the main report without losing the other results:
+node scripts/run-ids.js UAT-FASSBAYAR-MP TC-FB-MP-CMP-001 TC-FB-MP-MU-001 ...
+```
 
 ---
 
