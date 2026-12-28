@@ -64,9 +64,13 @@ export async function runSearchStandard(listing: SearchListing, record: string, 
     });
   };
   await run('SR-01 full value', record, 'record');
-  await run('SR-02 1 character', middle(record, 1), 'record');
-  await run('SR-02 2 characters', middle(record, 2), 'record');
-  await run('SR-02 3+ characters from the middle', middle(record, Math.max(3, Math.floor(record.length / 2))), 'record');
+  // Kai Wen 18 Dec 2026 (same rule as searchStandardListing.ts): a middle part that is only spaces is an empty
+  // search, so "No record found" is right (the record is not expected)
+  const part = async (rule: string, q: string) =>
+    q.trim() ? run(rule, q, 'record') : run(`${rule} = only spaces`, q, 'none', 'an empty search: "No record found"');
+  await part('SR-02 1 character', middle(record, 1));
+  await part('SR-02 2 characters', middle(record, 2));
+  await part('SR-02 3+ characters from the middle', middle(record, Math.max(3, Math.floor(record.length / 2))));
   for (const [part, value] of nameParts(record)) await run(`SR-02 ${part}`, value, 'record');
   if (/[a-z]/i.test(record)) {
     await run('SR-03 UPPER case', record.toUpperCase(), 'record');

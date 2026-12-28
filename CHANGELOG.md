@@ -33,6 +33,7 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-12-28 08:40: Search Standard: a middle part that is only spaces expects "No record found" (TC-CS-020)](#2026-12-28-0840-search-standard-a-middle-part-that-is-only-spaces-expects-no-record-found-tc-cs-020)
 - [2026-12-28 02:40: Merchant Portal Credit Settlements, Support, Forgot / Change Password screens (36 tests, read-only)](#2026-12-28-0240-merchant-portal-credit-settlements-support-forgot--change-password-screens-36-tests-read-only)
 - [2026-12-28 01:45: Merchant Portal All Companies, Mobile Users and Readers (85 tests, read-only)](#2026-12-28-0145-merchant-portal-all-companies-mobile-users-and-readers-85-tests-read-only)
 - [2026-12-24 09:16: Merchant Portal re-runs no longer overwrite the FassBayar System Portal zip](#2026-12-24-0916-merchant-portal-re-runs-no-longer-overwrite-the-fassbayar-system-portal-zip)
@@ -335,6 +336,26 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-11-18 14:25: New module: Company Summary](#2026-11-18-1425-new-module-company-summary)
 - [2026-11-18 afternoon: Old copied pages and specs removed](#2026-11-18-afternoon-old-copied-pages-and-specs-removed)
 - [2026-11-18: Structure built: one codebase, two portals](#2026-11-18-structure-built-one-codebase-two-portals)
+
+---
+
+### 2026-12-28 08:40: Search Standard: a middle part that is only spaces expects "No record found" (TC-CS-020)
+
+**Why:** the 28 Dec full run failed TC-CS-020: the "1 character from the middle" of the Name of Business was a space,
+and a search for " " is an empty search, so the portal said "No record found". `searchStandardListing.ts` already
+had Kai Wen's 18 Dec rule for this; `searchStandard.ts` (used by Credit Settlements and Transaction Summary) did not.
+
+| File | Change |
+|---|---|
+| `common/utils/searchStandard.ts` | Changed: SR-02 middle parts that are only spaces expect "No record found" instead of the record |
+
+**Key code:**
+```ts
+const part = async (rule: string, q: string) =>
+  q.trim() ? run(rule, q, 'record') : run(`${rule} = only spaces`, q, 'none', 'an empty search: "No record found"');
+```
+
+**How to run / check:** `node scripts/run-ids.js UAT-FASSBAYAR TC-CS-020`
 
 ---
 
