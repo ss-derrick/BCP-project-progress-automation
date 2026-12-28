@@ -262,10 +262,13 @@ test.describe('Manage Readers @readers', () => {
           }
         });
       }
-      await test.step('RDR_07 a .xlsx file: "Please upload a valid CSV"', async () => {
+      // The sheet says "Please upload a valid CSV"; a portal whose text differs (refusal itself works) sets RULES.notCsvError
+      const notCsv = RULES.notCsvError ?? 'Please upload a valid CSV';
+      if (RULES.notCsvError) test.info().annotations.push({ type: 'finding', description: `Portal correct (decision): the .xlsx is refused with "${notCsv}" (sheet: "Please upload a valid CSV")` });
+      await test.step(`RDR_07 a .xlsx file: "${notCsv}"`, async () => {
         const sum = await rdr.upload('RDR_07-not-a-csv.xlsx', readerCsv('RDR_07-not-a-csv.xlsx'));
         expect(sum.found, 'nothing read from the file').toBeNaN();
-        await expect.soft(rdr.main, 'file error message (sheet: "Please upload a valid CSV")').toContainText('Please upload a valid CSV');
+        await expect.soft(rdr.main, `file error message "${notCsv}" (sheet: "Please upload a valid CSV")`).toContainText(notCsv);
       });
     }
   );

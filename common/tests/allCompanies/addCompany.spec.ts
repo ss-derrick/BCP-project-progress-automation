@@ -525,6 +525,9 @@ test.describe('Add a Company (shared)', () => {
       add({ host: h('TPA'), cardSchemes: h('TPA').cardSchemes, paymentTypes: ['tpa', 'preAuth', 'cashOut'] });             // HM-TPA-01 (TC-COMP-503), portal's TPA scheme name
       add({ host: h('CIMB'), cardSchemes: ['CIMB VISA', 'CIMB Mastercard'], paymentTypes: ['retail'] });                    // HM-CIMB-01
       add({ host: h('FP'), cardSchemes: [], paymentTypes: ['fasspayWallet'], qrSchemes: FP_QR_SCHEMES });                  // HM-FP-01
+      // Host Swing Priority must be unique in one form (APH: "Duplicate Host Swing Priority in form" at Submit, see TC-COMP-098):
+      // first MID 1, extra MID rows 2, 3, ... (only Retail rows show the box; Edit Company Details checks each row's value)
+      data = { ...data, hostSwingPriority: 1, extraMids: (data.extraMids ?? []).map((m, i) => ({ ...m, hostSwingPriority: i + 2 })) };
 
       await loginAs({ loginPage, consolePage });
       await test.step('Open All Companies > Add a Company', async () => {

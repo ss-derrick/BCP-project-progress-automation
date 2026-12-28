@@ -118,6 +118,9 @@ export interface ReaderRules {
   workingMid: string;                // its MID ('' = looked up from All Companies by the name)
   // RDR-005 "company B": the test reader is moved to it. '' = not named yet -> the case asks for it
   secondMid: string;
+  // RDR-004 (TC-RDR-004): the message this portal shows when a .xlsx is uploaded, where it differs from the sheet's
+  // "Please upload a valid CSV" (the file is still refused: nothing read). Unset = the sheet's message.
+  notCsvError?: string;
 }
 
 // Company Details / Edit Company Details / Parent Company Summary / Add a Company empty submit
@@ -146,6 +149,9 @@ export interface BulkUploadRules {
   cimbHost?: BulkHostRule;           // APH CMP-075: Retail-only CIMB
   invalid: BulkInvalidRule[];        // CMP-074: the sheet's bad rows
   edit: boolean;                     // Fassbayar: Bulk Company Upload (Edit), CMP-077 / 078
+  // CMP-073 / 075 (TC-COMP-074, 076): minutes to keep searching All Companies for the uploaded companies (checked every
+  // minute, stops as soon as they are listed). Unset = checked once right after the upload.
+  createdWaitMinutes?: number;
 }
 
 // Edit Company Details (baseline CMP-061, 062, 063, 103), from each portal's sheet + explore/scan/editCompany.scan.ts (2 Dec 2026)
@@ -210,6 +216,14 @@ export interface CompanyScreenRules {
   // Add a Company (CMP-007, TC-COMP-042): Field Registry rows where Kai Wen decided the PORTAL is right. Per Field ID,
   // the registry values that are replaced (e.g. default: '' = no default expected) and why (shown as a finding).
   registryDecisions: Record<string, { default?: string; options?: string; maxlength?: string; hint?: string; why: string }>;
+  // Suspend / Reinstate Authoriser (CMP-095, TC-COMP-038): set where the developers decided the authoriser's Suspended /
+  // Reinstate rows are NOT checked in the company's Status History on this portal (why = shown as a finding).
+  // Unset = checked (a row with the run's remarks must appear).
+  authoriserHistoryIgnored?: string;
+  // Edit Mobile App Settings (CMP-106, TC-COMP-027): the message this portal shows when a .js without the required method
+  // is submitted, where it differs from the sheet's "Required method not found in Javascript file" (the file is still
+  // blocked: no Review & Confirm). Unset = the sheet's message.
+  mobileAppJsMethodError?: string;
 }
 
 // Home (/console): Quicklinks panel boxes and their links (explore/scan/home.scan.ts 24 Nov 2026 + the APH
@@ -419,6 +433,8 @@ export const portals: Record<Portal, PortalProfile> = {
     // APH sheet CMP-073 (TD-14 "ACS + HLB rows"), CMP-074 (MID with letters, bad email, duplicate business name, postcode
     // with letters), CMP-075 (CIMB row)
     bulkUpload: {
+      // Kai Wen 24 Dec 2026, from the developer: the uploaded companies take 13-15 minutes to sync into the portal
+      createdWaitMinutes: 15,
       validHosts: [
         { code: 'ACS', midHeader: 'ACS Retail MID', cardSchemes: 'Aeon Visa;Aeon Mastercard' },
         { code: 'HLB', midHeader: 'HLB Retail MID', cardSchemes: 'HLB Visa;HLB Mastercard' }
@@ -445,7 +461,8 @@ export const portals: Record<Portal, PortalProfile> = {
         { id: 'businessContact', label: 'Business Contact No.', max: 20, error: 'businessContactError' },
         { id: 'fullName', label: 'Authoriser Name', max: 50, error: 'fullNameError' },
         { id: 'email', label: 'Email Address', max: 50, error: 'emailError' },
-        { id: 'partnerPrefix', label: 'User ID Prefix', max: 50, error: 'partnerPrefixError' }
+        // 47 on the form: the backend adds a 3-character suffix (001) = 50 stored (developer, Kai Wen 22 Dec 2026)
+        { id: 'partnerPrefix', label: 'User ID Prefix', max: 47, error: 'partnerPrefixError' }
       ],
       formatCases: [
         { label: 'Postcode', id: 'postcode', bad: '4000', good: '50000', error: 'postcodeError', message: 'Please enter valid Postcode' },
@@ -514,10 +531,19 @@ export const portals: Record<Portal, PortalProfile> = {
       parentRequiredErrors: ['Please enter valid Business Name', 'Please enter valid Business Short Name', 'Please enter valid Address',
         'Please enter valid Postcode', 'Please enter valid City', 'Please enter valid Name', 'Please enter valid Contact',
         'Please enter valid Email', 'Please enter valid User ID Prefix'],
+      // Kai Wen 24 Dec 2026, discussed with the developer: on APH the authoriser's Suspended / Reinstate is not checked in
+      // the company's Status History (TC-COMP-038 failed only there; suspend and reinstate themselves work)
+      authoriserHistoryIgnored: 'Kai Wen 24 Dec 2026, discussed with the developer: the authoriser\'s Suspended / Reinstate rows in the company Status History can be ignored on APH',
       registryDecisions: {
         // Kai Wen 1 Dec 2026: portal correct. Service Provider defaults to Aeon Credit; no card scheme is pre-selected
-        'FR-CMP-S02-005': { default: '', why: 'the sheet says default "VISA"; Kai Wen 1 Dec 2026: the portal is correct (Service Provider Aeon Credit, no card scheme pre-selected)' }
-      }
+        'FR-CMP-S02-005': { default: '', why: 'the sheet says default "VISA"; Kai Wen 1 Dec 2026: the portal is correct (Service Provider Aeon Credit, no card scheme pre-selected)' },
+        // User ID Prefix on Add a Company (S02) and Add a Parent Company (S20): maxlength 47, not the sheet's 50
+        'FR-CMP-S02-059': { maxlength: '47', why: 'Kai Wen 22 Dec 2026, confirmed with the developer: the form takes 47 characters and the backend adds a 3-character suffix (001), 47 + 3 = 50 stored; the sheet 50 is the stored length' },
+        'FR-CMP-S20-059': { maxlength: '47', why: 'Kai Wen 22 Dec 2026, confirmed with the developer: the form takes 47 characters and the backend adds a 3-character suffix (001), 47 + 3 = 50 stored; the sheet 50 is the stored length' }
+      },
+      // Kai Wen 22 Dec 2026: follow the portal. A .js without the required method is still blocked (no Review & Confirm);
+      // APH shows this message instead of the sheet's "Required method not found in Javascript file"
+      mobileAppJsMethodError: 'Error uploading file. Please try again'
     },
     auth: { lockoutUser: 'test180', viewerUser: 'qaautotest01', wrongPasswordUser: 'TD-03' },   // APH Test Data TD-03 / TD-02
     mobileUsers: {
@@ -558,6 +584,8 @@ export const portals: Record<Portal, PortalProfile> = {
     readers: {
       quicklinks: ['Reader Summary', 'Register New Readers'],
       detailsButtons: ['View Company Details', 'Status History >>', 'View Sync History >>', 'Retrigger Fassbayar Sync'],
+      // Kai Wen 24 Dec 2026: the .xlsx is refused (nothing read), only the text differs from the sheet: follow the portal
+      notCsvError: 'Please select a file to upload',
       workingCompany: 'testcreate888', workingMid: '202610011060002',   // Test Data TD-07 (ACS)
       secondMid: ''                                                      // not named in Test Data yet (RDR-005 asks)
     }

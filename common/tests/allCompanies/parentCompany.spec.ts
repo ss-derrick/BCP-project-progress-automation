@@ -11,7 +11,7 @@ import { createParentCompany, type MerchantType } from '../../creation/parentCom
 import { parentTestDataFor } from '../../testdata/knownCompanies';
 import { requireUatChanges, UAT_CHANGES_ALLOWED, humanAction } from '../../utils/uatChanges';
 import { sheetTestsFor } from '../../testdata/sheetTests';
-import { fieldRegistry, checkFormAgainstRegistry, formRows, ruleFor, type Registry, type RegistryRow } from '../../utils/fieldRegistry';
+import { fieldRegistry, checkFormAgainstRegistry, formRows, ruleFor, withDecisions, type Registry, type RegistryRow } from '../../utils/fieldRegistry';
 import type { AddParentCompanyFormPage } from '../../pages/AddParentCompanyFormPage';
 import type { EditParentCompanyPage } from '../../pages/EditParentCompanyPage';
 import type { ParentCompanySummaryPage } from '../../pages/ParentCompanySummaryPage';
@@ -530,7 +530,10 @@ test.describe('All Companies > Parent Company Summary', { tag: '@parent-company'
       if (hidden.length) test.info().annotations.push({ type: 'info', description: `Not on the parent form (MID block etc.), not checked: ${(hidden as unknown as RegistryRow[]).map((r) => r.fieldId).join(', ')}` });
 
       await test.step(`1. Maxlength, defaults and options of the ${shown.length} fields on the form as in the Field Registry (${screen})`, async () => {
-        const bad = await checkFormAgainstRegistry(page.locator('#rightMainContent'), reg!, shown);
+        // rows Kai Wen decided the portal is right for (portals.config companyScreens.registryDecisions): noted, not failed
+        const decided = withDecisions(shown, PORTAL_PROFILE.companyScreens.registryDecisions);
+        for (const note of decided.notes) test.info().annotations.push({ type: 'finding', description: `Portal correct (decision): ${note}` });
+        const bad = await checkFormAgainstRegistry(page.locator('#rightMainContent'), reg!, decided.rows);
         expect.soft(bad.map((b) => `${b.fieldId} ${b.label}: ${b.what} expected "${b.expected}", portal "${b.actual}"`), 'differences from the Field Registry').toEqual([]);
         await form.captureScreen('Add a Parent Company - fields vs Field Registry');
       });

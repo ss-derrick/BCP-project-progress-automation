@@ -92,6 +92,22 @@ async function listed(page: Page, name: string): Promise<string> {
   return (await row.count()) ? ((await row.innerText()).replace(/\s+/g, ' ').trim()) : '';
 }
 
+// Uploaded companies take a while to sync into the portal (APH: 13-15 minutes, developer 24 Dec 2026). Search every minute
+// until the company is listed or the deadline (upload time + BULK.createdWaitMinutes) passes; '' = still not listed.
+const createdDeadline = () => Date.now() + (BULK.createdWaitMinutes ?? 0) * 60_000;
+async function listedWithin(page: Page, name: string, deadline: number): Promise<string> {
+  const start = Date.now();
+  for (;;) {
+    const row = await listed(page, name);
+    if (row || Date.now() >= deadline) {
+      const mins = ((Date.now() - start) / 60_000).toFixed(1);
+      if (BULK.createdWaitMinutes) test.info().annotations.push({ type: 'info', description: `${name}: ${row ? `listed after ${mins} min` : `not listed after ${mins} min (waited up to ${BULK.createdWaitMinutes} min for the sync)`}` });
+      return row;
+    }
+    await page.waitForTimeout(Math.min(60_000, Math.max(1_000, deadline - Date.now())));
+  }
+}
+
 // Company Details of the company with this MID: { id (itemid = CompanyID), text }
 async function details(page: Page, mid: string): Promise<{ id: string; text: string }> {
   await page.goto(`/company/search?search=${encodeURIComponent(mid)}`);
@@ -164,7 +180,8 @@ test.describe('All Companies > Bulk Company Upload', { tag: '@bulk-upload' }, ()
     testCase({ id: 'TC-COMP-074', module: MODULE, priority: 'High' }),
     async ({ page }) => {
       requireUatChanges(`creates ${BULK.validHosts.length} companies (${BULK.validHosts.map((h) => h.code).join(', ')}) with MIDs, TIDs and mobile users`);
-      test.setTimeout(15 * 60_000);
+      test.setTimeout((15 + (BULK.createdWaitMinutes ?? 0)) * 60_000);
+      let deadline = 0;
       const tpl = parseTemplate((await downloadTemplate(page, CREATE_URL)).text);
       const rows = BULK.validHosts.map((h, i) => bulkRow(tpl, h, i + 1));
       const file = outFile('bulk-valid.csv', bulkCsv(tpl, rows.map((r) => r.values)));
@@ -172,6 +189,7 @@ test.describe('All Companies > Bulk Company Upload', { tag: '@bulk-upload' }, ()
       let result = { onChoose: '', after: '', url: '' };
       await test.step(`1. Upload ${rows.length} rows (${rows.map((r) => `${r.host} ${r.businessName}`).join('; ')})`, async () => {
         result = await upload(page, CREATE_URL, file);
+        deadline = createdDeadline();
         test.info().annotations.push({ type: 'info', description: `Result (${result.url}): ${result.after.slice(0, 600)}` });
         if (blockedIfBroken(result.after, `valid ${rows.length}-row file`)) { await shot(page, `Upload answer: "${UPLOAD_BROKEN}"`); return; }
         const refused = /fail|error|invalid|reject/i.test(result.after);
@@ -181,7 +199,7 @@ test.describe('All Companies > Bulk Company Upload', { tag: '@bulk-upload' }, ()
       if (test.info().annotations.some((a) => a.type === 'blocked-env')) return;
       for (const r of rows) {
         await test.step(`2-3. ${r.host} row: ${r.businessName} listed with MID ${r.mid}; mobile user ${r.muid} with TID ${r.tid}`, async () => {
-          const row = await listed(page, r.businessName);
+          const row = await listedWithin(page, r.businessName, deadline);
           const mu = row ? await mobileUsersOf(page, r.mid) : '';
           const problems = [...(row ? [] : [`${r.businessName} not on All Companies`]), ...(row && !row.includes(r.mid) ? [`MID ${r.mid} not shown`] : []),
             ...(row && !mu.toLowerCase().includes(r.muid.toLowerCase()) ? [`Mobile user ${r.muid} not listed`] : [])];
@@ -247,15 +265,16 @@ test.describe('All Companies > Bulk Company Upload', { tag: '@bulk-upload' }, ()
       inThisSheet('TC-COMP-076');
       test.skip(!BULK.cimbHost, 'No CIMB rule for this portal');
       requireUatChanges('creates 1 company with a CIMB MID, TID and mobile user');
-      test.setTimeout(10 * 60_000);
+      test.setTimeout((10 + (BULK.createdWaitMinutes ?? 0)) * 60_000);
       const tpl = parseTemplate((await downloadTemplate(page, CREATE_URL)).text);
       const r = bulkRow(tpl, BULK.cimbHost!, 1);
       const file = outFile('bulk-cimb.csv', bulkCsv(tpl, [r.values]));
       await test.info().attach('bulk-cimb.csv', { path: file, contentType: 'text/csv' });
       const result = await upload(page, CREATE_URL, file);
+      const deadline = createdDeadline();
       test.info().annotations.push({ type: 'info', description: `Result (${result.url}): ${result.after.slice(0, 600)}` });
       if (blockedIfBroken(result.after, 'CIMB row')) { await shot(page, `Upload answer: "${UPLOAD_BROKEN}"`); return; }
-      const row = await listed(page, r.businessName);
+      const row = await listedWithin(page, r.businessName, deadline);
       expect(row, `${r.businessName} created`).not.toBe('');
       const d = await details(page, r.mid);
       const block = d.text.split(/(?=Merchant ID \(MID\)\s*:)/).find((b) => b.includes(r.mid)) ?? '';
