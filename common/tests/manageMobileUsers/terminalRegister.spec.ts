@@ -156,7 +156,8 @@ test.describe('Manage Mobile Users > Register New Terminal (TRM)', { tag: '@term
       requireUatChanges('uses the automation\'s TRM test companies (created on first use); Upload only');
       test.setTimeout(60 * 60_000);
       await loginAs({ loginPage, consolePage });
-      const types: [MidRole, string, string?][] = [['UOB', T('retail')], ['HLB_IPP', 'IPP006', '6'], ['HLB_PA', T('preAuth')], ['ACS_RQ', T('qr')], ['ACS_MI', T('member')],
+      // Derrick 23 Dec 2026: only an MBB IPP row fills TENURE; other hosts' IPP rows leave it empty
+      const types: [MidRole, string, string?][] = [['UOB', T('retail')], ['HLB_IPP', 'IPP006'], ['HLB_PA', T('preAuth')], ['ACS_RQ', T('qr')], ['ACS_MI', T('member')],
         ['HLB_MD', T('myDebit')], ['FP', T('fasspay')], ['FP', T('duitNowStatic')], ['TPA', T('tpa')], ['TPA', T('cashOut')], ['MBB_R', T('upi')], ['MBB_AMEX', T('amex')], ['A360', T('superks')]];
       // a sheet that lists the 13 valid types (FassBayar) checks them all; the other (APH) checks the bad types only
       const full = hasCol('MUID');
@@ -224,7 +225,8 @@ test.describe('Manage Mobile Users > Register New Terminal (TRM)', { tag: '@term
   // TRM-015 CIMB: APH Retail only (QR -> "TID type must be Retail only"); FassBayar Retail + IPP accepted, QR rejected.
   matrix('TC-TRM-015', 'TIDTYPE vs host: CIMB', ['CIMB_R'], () => [['TRM-015 CIMB', [
     { tid: newTid(), role: 'CIMB_R', type: T('retail'), expect: 'ok' },
-    ...(groupAvailable('CIMB_IPP') && hasCol('TENURE') ? [{ tid: newTid(), role: 'CIMB_IPP' as MidRole, type: 'IPP006', tenure: '6', expect: 'ok' as const }] : []),
+    // Derrick 23 Dec 2026: only an MBB IPP row fills TENURE; other hosts' IPP rows leave it empty
+    ...(groupAvailable('CIMB_IPP') && hasCol('TENURE') ? [{ tid: newTid(), role: 'CIMB_IPP' as MidRole, type: 'IPP006', expect: 'ok' as const }] : []),
     { tid: newTid(), role: 'CIMB_R', type: T('qr'), expect: E('cimbType'), what: 'QR on the CIMB Retail MID' }]]]);
   // TRM-016 AMB pairs
   matrix('TC-TRM-016', 'TIDTYPE vs host: AMB – Retail (1972xxxx) and MyDebit (1472xxxx) TIDs in pairs', ['AMB'], () => {
@@ -252,12 +254,15 @@ test.describe('Manage Mobile Users > Register New Terminal (TRM)', { tag: '@term
     ['TRM-020 run 1: Retail + QR on the Retail + QR MID, Member Info on the Member Info MID', [
       { tid: newTid(), role: 'ACS_RQ', type: T('retail'), expect: 'ok' }, { tid: newTid(), role: 'ACS_RQ', type: T('qr'), expect: 'ok' }, { tid: newTid(), role: 'ACS_MI', type: T('member'), expect: 'ok' }]],
     ['TRM-020 run 2: Member Info TID on the Retail + QR MID', [{ tid: newTid(), role: 'ACS_RQ', type: T('member'), expect: E('unmatchedType') }]]]);
-  // TRM-021 GP: the same TID on the Retail MID (Retail) and the IPP MID (IPP006 + TENURE) -> registered under both
+  // TRM-021 GP: the same TID on the Retail MID (Retail) and the IPP MID (IPP006) -> registered under both. Only GP lets a
+  // TID be shared like this (Hazirah, 23 Dec 2026). The IPP row has no TENURE: FassBayar allows TENURE on MBB only ("TENURE
+  // is only applicable for MBB service provider"), which TRM-012 / 015 / 029 / 031 report; this case checks the shared TID
   matrix('TC-TRM-021', 'TIDTYPE vs host: GP – Retail and IPP MIDs share the same TID', ['GP_R', 'GP_IPP'], () => { const t = newTid(); return [['TRM-021 GP shared TID', [
-    { tid: t, role: 'GP_R', type: T('retail'), expect: 'ok', what: 'Retail MID' }, { tid: t, role: 'GP_IPP', type: 'IPP006', tenure: '6', expect: 'ok', what: 'IPP MID' }], true]]; });
+    { tid: t, role: 'GP_R', type: T('retail'), expect: 'ok', what: 'Retail MID' }, { tid: t, role: 'GP_IPP', type: 'IPP006', expect: 'ok', what: 'IPP MID' }], true]]; });
   // TRM-029 HLB: APH Retail + MyDebit / PreAuth MID, MyDebit on Retail rejected; FassBayar one TID per HLB MID, all accepted
   matrix('TC-TRM-029', 'TIDTYPE vs host: HLB', ['HLB_R'], () => groupAvailable('HLB_IPP') && hasCol('TENURE') ? [['TRM-029 one TID per HLB MID (Retail, IPP, MyDebit, Pre Auth)', [
-    { tid: newTid(), role: 'HLB_R', type: T('retail'), expect: 'ok' }, { tid: newTid(), role: 'HLB_IPP', type: 'IPP006', tenure: '6', expect: 'ok' },
+    // Derrick 23 Dec 2026: only an MBB IPP row fills TENURE; other hosts' IPP rows leave it empty
+    { tid: newTid(), role: 'HLB_R', type: T('retail'), expect: 'ok' }, { tid: newTid(), role: 'HLB_IPP', type: 'IPP006', expect: 'ok' },
     { tid: newTid(), role: 'HLB_MD', type: T('myDebit'), expect: 'ok' }, { tid: newTid(), role: 'HLB_PA', type: T('preAuth'), expect: 'ok' }]]] : [
     ['TRM-029 run 1: Retail on the Retail MID; MyDebit and PreAuth on their HLB MIDs (the APH form will not put both on one MID)', [
       { tid: newTid(), role: 'HLB_R', type: T('retail'), expect: 'ok' }, { tid: newTid(), role: 'HLB_MD', type: T('myDebit'), expect: 'ok' }, { tid: newTid(), role: 'HLB_PA', type: T('preAuth'), expect: 'ok' }]],
@@ -269,7 +274,8 @@ test.describe('Manage Mobile Users > Register New Terminal (TRM)', { tag: '@term
       { tid: newTid(), role: 'TPA', type: T('preAuth'), expect: 'ok' }, { tid: newTid(), role: 'TPA', type: T('cashOut'), expect: 'ok' }]],
     ['TRM-030 run 2: a QR row on each MID', [{ tid: newTid(), role: 'UOB', type: T('qr'), expect: E('unmatchedType') }, { tid: newTid(), role: 'TPA', type: T('qr'), expect: E('unmatchedType') }]]]);
 
-  // TRM-031: IPP rows need TENURE; TENURE not allowed on non-IPP rows; non-numeric TENURE rejected. Needs a TENURE column.
+  // TRM-031: TENURE required on Maybank IPP, not allowed on any other row (Maybank AMEX included); non-numeric rejected.
+  // Needs a TENURE column.
   test('IPP row requires TENURE; TENURE not allowed on non-IPP rows', testCase({ id: 'TC-TRM-031', module: MODULE, priority: 'Medium' }),
     async ({ loginPage, consolePage, terminalRegisterPage: reg, addCompanyFormPage: form }) => {
       inThisSheet('TC-TRM-031');
@@ -282,12 +288,25 @@ test.describe('Manage Mobile Users > Register New Terminal (TRM)', { tag: '@term
         expect.soft(REG().header, 'template has a TENURE column (QA Lead 22 Nov: TENURE required for all IPP rows)').toContain('TENURE');
         return;
       }
-      await uploadAndCheck({ reg, form }, 'TRM-031 TENURE rules', [
-        ...(groupAvailable('MBB_IPP') ? [{ tid: newTid(), role: 'MBB_IPP' as MidRole, type: 'IPP006', tenure: '', expect: E('tenure'), what: 'MBB IPP006, blank TENURE' }] : []),
-        { tid: newTid(), role: 'GP_IPP', type: 'IPP006', tenure: '', expect: E('tenure'), what: 'GP IPP006, blank TENURE' },
-        { tid: newTid(), role: 'UOB', type: T('retail'), tenure: '6', expect: E('tenure'), what: 'Retail with TENURE 6' },
-        { tid: newTid(), role: 'GP_IPP', type: 'IPP006', tenure: 'six', expect: E('tenure'), what: "IPP006 with TENURE 'six'" },
-        valid()]);
+      // Derrick 23 Dec 2026 (with Hazirah): TENURE belongs to Maybank IPP only - required there, not allowed on any other
+      // row (Maybank AMEX included) (another host's IPP row goes without TENURE, as the portal's
+      // register_terminal_sample does: "GP;IPP006;;")
+      const mbbIpp = groupAvailable('MBB_IPP');
+      const rows: Row[] = [
+        ...(mbbIpp ? [
+          { tid: newTid(), role: 'MBB_IPP' as MidRole, type: 'IPP006', tenure: '', expect: E('tenure'), what: 'Maybank IPP006, blank TENURE (required)' },
+          { tid: newTid(), role: 'MBB_IPP' as MidRole, type: 'IPP006', tenure: 'six', expect: E('tenure'), what: "Maybank IPP006 with TENURE 'six' (not a number)" }] : []),
+        // Derrick 23 Dec 2026: Maybank AMEX takes no TENURE (portal: "TENURE is only applicable for IPP plan type, current: AMEX")
+        ...(groupAvailable('MBB_AMEX') ? [{ tid: newTid(), role: 'MBB_AMEX' as MidRole, type: T('amex'), tenure: '6', expect: E('tenure'), what: 'Maybank AMEX with TENURE 6 (not allowed)' }] : []),
+        { tid: newTid(), role: 'GP_IPP', type: 'IPP006', tenure: '', expect: 'ok', what: 'GP IPP006, blank TENURE (not Maybank: no TENURE)' },
+        { tid: newTid(), role: 'GP_IPP', type: 'IPP006', tenure: '6', expect: E('tenure'), what: 'GP IPP006 with TENURE 6 (TENURE is Maybank only)' },
+        { tid: newTid(), role: 'UOB', type: T('retail'), tenure: '6', expect: E('tenure'), what: 'UOB Retail with TENURE 6' }];
+      // each row in its own file: one bad row can refuse the whole file ("Invalid CSV format."), which counts as rejected
+      for (const [n, row] of rows.entries()) {
+        await test.step(`${n + 1}. ${row.what}: ${row.expect === 'ok' ? 'approved' : 'rejected'}`, async () => {
+          await uploadAndCheck({ reg, form }, `TRM-031 ${n + 1} ${row.what}`, [row], { fileRejectCounts: true });
+        });
+      }
     });
 
   // ---------- FassBayar: MBB MUID & TENURE (TRM-032 .. 035) ----------

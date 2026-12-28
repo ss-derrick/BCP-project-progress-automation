@@ -59,7 +59,11 @@ export class HomePage extends BasePage {
     const labels = await this.page.evaluate(() => {
       const js = Array.from(document.scripts).map((s) => s.textContent ?? '').find((t) => /sliceLabels|sparkline\(/.test(t)) ?? '';
       const m = js.match(/sliceLabels\s*=\s*\[([^\]]*)\]/) ?? js.match(/sparkline\(\s*\[([^\]]*)\]/);
-      return m ? m[1].split(',').map((x) => x.replace(/['"\s]/g, '')) : [];
+      if (!m) return [];
+      // quoted labels ('421.55','4,107.09',...) may hold a thousands comma: take each quoted value whole;
+      // unquoted numbers (sparkline([421.55,4107.09,...])) have none, so a comma split is safe there
+      const quoted = m[1].match(/(['"])(.*?)\1/g);
+      return quoted ? quoted.map((x) => x.slice(1, -1).trim()) : m[1].split(',').map((x) => x.trim());
     });
     const n = (v: string | undefined) => Number((v ?? '').replace(/,/g, '')) || 0;
     return { Settled: n(labels[0]), Unsettled: n(labels[1]), Voided: n(labels[2]) };

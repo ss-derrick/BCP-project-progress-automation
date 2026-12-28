@@ -1687,5 +1687,988 @@
   "TC-XCUT-008": [
    "UI"
   ]
+ },
+ "UAT-FASSBAYAR-MP": {
+  "TC-FB-MP-ADM-001": [
+   "UI"
+  ],
+  "TC-FB-MP-ADM-002": [
+   "UI"
+  ],
+  "TC-FB-MP-ADM-003": [
+   "UI"
+  ],
+  "TC-FB-MP-ADM-004": [
+   "Positive"
+  ],
+  "TC-FB-MP-ADM-005": [
+   "Positive"
+  ],
+  "TC-FB-MP-ADM-006": [
+   "Positive"
+  ],
+  "TC-FB-MP-ADM-007": [
+   "Security"
+  ],
+  "TC-FB-MP-ADM-008": [
+   "Security"
+  ],
+  "TC-FB-MP-ADM-009": [
+   "Security"
+  ],
+  "TC-FB-MP-ADM-010": [
+   "Security"
+  ],
+  "TC-FB-MP-ADM-011": [
+   "Security"
+  ],
+  "TC-FB-MP-ADM-012": [
+   "Security"
+  ],
+  "TC-FB-MP-ADM-013": [
+   "Positive"
+  ],
+  "TC-FB-MP-ADM-014": [
+   "Positive"
+  ],
+  "TC-FB-MP-ADM-015": [
+   "Positive"
+  ],
+  "TC-FB-MP-ADM-016": [
+   "Positive"
+  ],
+  "TC-FB-MP-ADM-017": [
+   "Positive"
+  ],
+  "TC-FB-MP-ADM-018": [
+   "Positive"
+  ],
+  "TC-FB-MP-ADM-019": [
+   "Boundary"
+  ],
+  "TC-FB-MP-ADM-020": [
+   "UI"
+  ],
+  "TC-FB-MP-ADM-021": [
+   "UI"
+  ],
+  "TC-FB-MP-ADM-022": [
+   "UI"
+  ],
+  "TC-FB-MP-ADM-023": [
+   "Positive"
+  ],
+  "TC-FB-MP-ADM-024": [
+   "Positive"
+  ],
+  "TC-FB-MP-ADM-025": [
+   "Positive"
+  ],
+  "TC-FB-MP-ADM-026": [
+   "Negative"
+  ],
+  "TC-FB-MP-ADM-027": [
+   "Boundary"
+  ],
+  "TC-FB-MP-ADM-028": [
+   "UI"
+  ],
+  "TC-FB-MP-ADM-029": [
+   "UI"
+  ],
+  "TC-FB-MP-ADM-030": [
+   "UI"
+  ],
+  "TC-FB-MP-ADM-031": [
+   "Positive"
+  ],
+  "TC-FB-MP-ADM-032": [
+   "Positive"
+  ],
+  "TC-FB-MP-ADM-033": [
+   "Positive"
+  ],
+  "TC-FB-MP-ADM-034": [
+   "Boundary"
+  ],
+  "TC-FB-MP-ADM-035": [
+   "Positive"
+  ],
+  "TC-FB-MP-ADM-036": [
+   "Positive"
+  ],
+  "TC-FB-MP-ADM-037": [
+   "Positive"
+  ],
+  "TC-FB-MP-ADM-038": [
+   "Positive"
+  ],
+  "TC-FB-MP-ADM-039": [
+   "Positive"
+  ],
+  "TC-FB-MP-ADM-040": [
+   "Positive"
+  ],
+  "TC-FB-MP-ADM-041": [
+   "UI"
+  ],
+  "TC-FB-MP-ADM-042": [
+   "Positive"
+  ],
+  "TC-FB-MP-ADM-043": [
+   "Positive"
+  ],
+  "TC-FB-MP-ADM-044": [
+   "Positive"
+  ],
+  "TC-FB-MP-ADM-045": [
+   "UI"
+  ],
+  "TC-FB-MP-ADM-046": [
+   "UI"
+  ],
+  "TC-FB-MP-ADM-047": [
+   "UI"
+  ],
+  "TC-FB-MP-ADM-048": [
+   "Security"
+  ],
+  "TC-FB-MP-ADM-049": [
+   "Security"
+  ],
+  "TC-FB-MP-ADM-050": [
+   "Security"
+  ],
+  "TC-FB-MP-ADM-051": [
+   "Negative"
+  ],
+  "TC-FB-MP-ADM-052": [
+   "Audit"
+  ],
+  "TC-FB-MP-ADM-053": [
+   "Audit"
+  ],
+  "TC-FB-MP-ADM-054": [
+   "Audit"
+  ],
+  "TC-FB-MP-ADM-055": [
+   "Positive"
+  ],
+  "TC-FB-MP-ADM-056": [
+   "Positive"
+  ],
+  "TC-FB-MP-ADM-057": [
+   "Positive"
+  ],
+  "TC-FB-MP-ADM-058": [
+   "Security"
+  ],
+  "TC-FB-MP-ADM-059": [
+   "Security"
+  ],
+  "TC-FB-MP-ADM-060": [
+   "Security"
+  ],
+  "TC-FB-MP-AUTH-001": [
+   "UI"
+  ],
+  "TC-FB-MP-AUTH-002": [
+   "Positive"
+  ],
+  "TC-FB-MP-AUTH-003": [
+   "Positive"
+  ],
+  "TC-FB-MP-AUTH-004": [
+   "Positive"
+  ],
+  "TC-FB-MP-AUTH-005": [
+   "Negative"
+  ],
+  "TC-FB-MP-AUTH-006": [
+   "Positive"
+  ],
+  "TC-FB-MP-AUTH-007": [
+   "Positive"
+  ],
+  "TC-FB-MP-AUTH-008": [
+   "Positive"
+  ],
+  "TC-FB-MP-AUTH-009": [
+   "Positive"
+  ],
+  "TC-FB-MP-AUTH-010": [
+   "Positive"
+  ],
+  "TC-FB-MP-AUTH-011": [
+   "Positive"
+  ],
+  "TC-FB-MP-AUTH-012": [
+   "Negative"
+  ],
+  "TC-FB-MP-AUTH-013": [
+   "Negative"
+  ],
+  "TC-FB-MP-AUTH-014": [
+   "Negative"
+  ],
+  "TC-FB-MP-AUTH-015": [
+   "Negative"
+  ],
+  "TC-FB-MP-AUTH-016": [
+   "Negative"
+  ],
+  "TC-FB-MP-AUTH-017": [
+   "Negative"
+  ],
+  "TC-FB-MP-AUTH-018": [
+   "Negative"
+  ],
+  "TC-FB-MP-AUTH-019": [
+   "Negative"
+  ],
+  "TC-FB-MP-AUTH-020": [
+   "Security"
+  ],
+  "TC-FB-MP-AUTH-021": [
+   "UI"
+  ],
+  "TC-FB-MP-AUTH-022": [
+   "Positive"
+  ],
+  "TC-FB-MP-AUTH-023": [
+   "Positive"
+  ],
+  "TC-FB-MP-AUTH-024": [
+   "Positive"
+  ],
+  "TC-FB-MP-AUTH-025": [
+   "Negative"
+  ],
+  "TC-FB-MP-AUTH-026": [
+   "Boundary"
+  ],
+  "TC-FB-MP-AUTH-027": [
+   "UI"
+  ],
+  "TC-FB-MP-AUTH-028": [
+   "Positive"
+  ],
+  "TC-FB-MP-AUTH-029": [
+   "Positive"
+  ],
+  "TC-FB-MP-AUTH-030": [
+   "Positive"
+  ],
+  "TC-FB-MP-AUTH-031": [
+   "Boundary"
+  ],
+  "TC-FB-MP-AUTH-032": [
+   "UI"
+  ],
+  "TC-FB-MP-AUTH-033": [
+   "UI"
+  ],
+  "TC-FB-MP-AUTH-034": [
+   "UI"
+  ],
+  "TC-FB-MP-AUTH-035": [
+   "Positive"
+  ],
+  "TC-FB-MP-AUTH-036": [
+   "Positive"
+  ],
+  "TC-FB-MP-AUTH-037": [
+   "Positive"
+  ],
+  "TC-FB-MP-AUTH-038": [
+   "Boundary"
+  ],
+  "TC-FB-MP-AUTH-039": [
+   "Negative"
+  ],
+  "TC-FB-MP-AUTH-040": [
+   "Negative"
+  ],
+  "TC-FB-MP-AUTH-041": [
+   "Negative"
+  ],
+  "TC-FB-MP-AUTH-042": [
+   "Negative"
+  ],
+  "TC-FB-MP-AUTH-043": [
+   "Negative"
+  ],
+  "TC-FB-MP-AUTH-044": [
+   "Negative"
+  ],
+  "TC-FB-MP-AUTH-045": [
+   "Security"
+  ],
+  "TC-FB-MP-AUTH-046": [
+   "Security"
+  ],
+  "TC-FB-MP-AUTH-047": [
+   "Security"
+  ],
+  "TC-FB-MP-AUTH-048": [
+   "Negative"
+  ],
+  "TC-FB-MP-AUTH-049": [
+   "Negative"
+  ],
+  "TC-FB-MP-CMP-001": [
+   "UI"
+  ],
+  "TC-FB-MP-CMP-002": [
+   "UI"
+  ],
+  "TC-FB-MP-CMP-003": [
+   "Positive"
+  ],
+  "TC-FB-MP-CMP-004": [
+   "Positive"
+  ],
+  "TC-FB-MP-CMP-005": [
+   "Security"
+  ],
+  "TC-FB-MP-CMP-006": [
+   "Security"
+  ],
+  "TC-FB-MP-CMP-007": [
+   "Security"
+  ],
+  "TC-FB-MP-CMP-008": [
+   "Security"
+  ],
+  "TC-FB-MP-CMP-009": [
+   "Security"
+  ],
+  "TC-FB-MP-CMP-010": [
+   "Positive"
+  ],
+  "TC-FB-MP-CMP-011": [
+   "Positive"
+  ],
+  "TC-FB-MP-CMP-012": [
+   "Positive"
+  ],
+  "TC-FB-MP-CMP-013": [
+   "Positive"
+  ],
+  "TC-FB-MP-CMP-014": [
+   "Boundary"
+  ],
+  "TC-FB-MP-CMP-015": [
+   "Positive"
+  ],
+  "TC-FB-MP-CMP-016": [
+   "Positive"
+  ],
+  "TC-FB-MP-CMP-017": [
+   "Positive"
+  ],
+  "TC-FB-MP-CMP-018": [
+   "UI"
+  ],
+  "TC-FB-MP-CMP-019": [
+   "UI"
+  ],
+  "TC-FB-MP-CMP-020": [
+   "Positive"
+  ],
+  "TC-FB-MP-CMP-021": [
+   "Positive"
+  ],
+  "TC-FB-MP-CMP-022": [
+   "Positive"
+  ],
+  "TC-FB-MP-CMP-023": [
+   "Positive"
+  ],
+  "TC-FB-MP-CMP-024": [
+   "Positive"
+  ],
+  "TC-FB-MP-CMP-025": [
+   "UI"
+  ],
+  "TC-FB-MP-CMP-026": [
+   "UI"
+  ],
+  "TC-FB-MP-CMP-027": [
+   "Positive"
+  ],
+  "TC-FB-MP-CMP-028": [
+   "Positive"
+  ],
+  "TC-FB-MP-CMP-029": [
+   "UI"
+  ],
+  "TC-FB-MP-CMP-030": [
+   "UI"
+  ],
+  "TC-FB-MP-CMP-031": [
+   "Negative"
+  ],
+  "TC-FB-MP-CMP-032": [
+   "Negative"
+  ],
+  "TC-FB-MP-CMP-033": [
+   "UI"
+  ],
+  "TC-FB-MP-CMP-034": [
+   "UI"
+  ],
+  "TC-FB-MP-CMP-035": [
+   "Positive"
+  ],
+  "TC-FB-MP-CMP-036": [
+   "Positive"
+  ],
+  "TC-FB-MP-CMP-037": [
+   "UI"
+  ],
+  "TC-FB-MP-CMP-038": [
+   "UI"
+  ],
+  "TC-FB-MP-CMP-039": [
+   "Security"
+  ],
+  "TC-FB-MP-CMP-040": [
+   "Security"
+  ],
+  "TC-FB-MP-CMP-041": [
+   "Integration"
+  ],
+  "TC-FB-MP-CMP-042": [
+   "Integration"
+  ],
+  "TC-FB-MP-CMP-043": [
+   "Positive"
+  ],
+  "TC-FB-MP-HOME-001": [
+   "UI"
+  ],
+  "TC-FB-MP-HOME-002": [
+   "UI"
+  ],
+  "TC-FB-MP-HOME-003": [
+   "UI"
+  ],
+  "TC-FB-MP-HOME-004": [
+   "Positive"
+  ],
+  "TC-FB-MP-HOME-005": [
+   "Positive"
+  ],
+  "TC-FB-MP-HOME-006": [
+   "Positive"
+  ],
+  "TC-FB-MP-MU-001": [
+   "UI"
+  ],
+  "TC-FB-MP-MU-002": [
+   "UI"
+  ],
+  "TC-FB-MP-MU-003": [
+   "UI"
+  ],
+  "TC-FB-MP-MU-004": [
+   "Positive"
+  ],
+  "TC-FB-MP-MU-005": [
+   "Positive"
+  ],
+  "TC-FB-MP-MU-006": [
+   "Positive"
+  ],
+  "TC-FB-MP-MU-007": [
+   "Security"
+  ],
+  "TC-FB-MP-MU-008": [
+   "Security"
+  ],
+  "TC-FB-MP-MU-009": [
+   "Security"
+  ],
+  "TC-FB-MP-MU-010": [
+   "Security"
+  ],
+  "TC-FB-MP-MU-011": [
+   "Security"
+  ],
+  "TC-FB-MP-MU-012": [
+   "Security"
+  ],
+  "TC-FB-MP-MU-013": [
+   "Positive"
+  ],
+  "TC-FB-MP-MU-014": [
+   "Positive"
+  ],
+  "TC-FB-MP-MU-015": [
+   "Positive"
+  ],
+  "TC-FB-MP-MU-016": [
+   "Boundary"
+  ],
+  "TC-FB-MP-MU-017": [
+   "Positive"
+  ],
+  "TC-FB-MP-MU-018": [
+   "Positive"
+  ],
+  "TC-FB-MP-MU-019": [
+   "Positive"
+  ],
+  "TC-FB-MP-MU-020": [
+   "Positive"
+  ],
+  "TC-FB-MP-MU-021": [
+   "Positive"
+  ],
+  "TC-FB-MP-MU-022": [
+   "UI"
+  ],
+  "TC-FB-MP-MU-023": [
+   "UI"
+  ],
+  "TC-FB-MP-MU-024": [
+   "UI"
+  ],
+  "TC-FB-MP-MU-025": [
+   "Positive"
+  ],
+  "TC-FB-MP-MU-026": [
+   "Positive"
+  ],
+  "TC-FB-MP-MU-027": [
+   "Positive"
+  ],
+  "TC-FB-MP-MU-028": [
+   "Positive"
+  ],
+  "TC-FB-MP-MU-029": [
+   "Positive"
+  ],
+  "TC-FB-MP-MU-030": [
+   "Positive"
+  ],
+  "TC-FB-MP-MU-031": [
+   "UI"
+  ],
+  "TC-FB-MP-MU-032": [
+   "Positive"
+  ],
+  "TC-FB-MP-MU-033": [
+   "Positive"
+  ],
+  "TC-FB-MP-MU-034": [
+   "Positive"
+  ],
+  "TC-FB-MP-MU-035": [
+   "UI"
+  ],
+  "TC-FB-MP-MU-036": [
+   "Positive"
+  ],
+  "TC-FB-MP-MU-037": [
+   "Positive"
+  ],
+  "TC-FB-MP-MU-038": [
+   "Positive"
+  ],
+  "TC-FB-MP-MU-039": [
+   "Negative"
+  ],
+  "TC-FB-MP-MU-040": [
+   "Integration"
+  ],
+  "TC-FB-MP-MU-041": [
+   "Negative"
+  ],
+  "TC-FB-MP-MU-042": [
+   "Negative"
+  ],
+  "TC-FB-MP-MU-043": [
+   "Negative"
+  ],
+  "TC-FB-MP-RDR-001": [
+   "UI"
+  ],
+  "TC-FB-MP-RDR-002": [
+   "UI"
+  ],
+  "TC-FB-MP-RDR-003": [
+   "UI"
+  ],
+  "TC-FB-MP-RDR-004": [
+   "Positive"
+  ],
+  "TC-FB-MP-RDR-005": [
+   "Positive"
+  ],
+  "TC-FB-MP-RDR-006": [
+   "Positive"
+  ],
+  "TC-FB-MP-RDR-007": [
+   "Security"
+  ],
+  "TC-FB-MP-RDR-008": [
+   "Security"
+  ],
+  "TC-FB-MP-RDR-009": [
+   "Security"
+  ],
+  "TC-FB-MP-RDR-010": [
+   "Security"
+  ],
+  "TC-FB-MP-RDR-011": [
+   "Security"
+  ],
+  "TC-FB-MP-RDR-012": [
+   "Security"
+  ],
+  "TC-FB-MP-RDR-013": [
+   "Positive"
+  ],
+  "TC-FB-MP-RDR-014": [
+   "Positive"
+  ],
+  "TC-FB-MP-RDR-015": [
+   "Positive"
+  ],
+  "TC-FB-MP-RDR-016": [
+   "Boundary"
+  ],
+  "TC-FB-MP-RDR-017": [
+   "Positive"
+  ],
+  "TC-FB-MP-RDR-018": [
+   "Positive"
+  ],
+  "TC-FB-MP-RDR-019": [
+   "UI"
+  ],
+  "TC-FB-MP-RDR-020": [
+   "UI"
+  ],
+  "TC-FB-MP-RDR-021": [
+   "UI"
+  ],
+  "TC-FB-MP-RDR-022": [
+   "UI"
+  ],
+  "TC-FB-MP-RDR-023": [
+   "Positive"
+  ],
+  "TC-FB-MP-RDR-024": [
+   "Positive"
+  ],
+  "TC-FB-MP-RDR-025": [
+   "Positive"
+  ],
+  "TC-FB-MP-RDR-026": [
+   "UI"
+  ],
+  "TC-FB-MP-RDR-027": [
+   "Negative"
+  ],
+  "TC-FB-MP-RDR-028": [
+   "Negative"
+  ],
+  "TC-FB-MP-RDR-029": [
+   "Negative"
+  ],
+  "TC-FB-MP-RDR-030": [
+   "Positive"
+  ],
+  "TC-FB-MP-RDR-031": [
+   "Positive"
+  ],
+  "TC-FB-MP-RDR-032": [
+   "Positive"
+  ],
+  "TC-FB-MP-RDR-033": [
+   "Negative"
+  ],
+  "TC-FB-MP-RDR-034": [
+   "Positive"
+  ],
+  "TC-FB-MP-SET-001": [
+   "UI"
+  ],
+  "TC-FB-MP-SET-002": [
+   "UI"
+  ],
+  "TC-FB-MP-SET-003": [
+   "UI"
+  ],
+  "TC-FB-MP-STL-001": [
+   "UI"
+  ],
+  "TC-FB-MP-STL-002": [
+   "UI"
+  ],
+  "TC-FB-MP-STL-003": [
+   "UI"
+  ],
+  "TC-FB-MP-STL-004": [
+   "Positive"
+  ],
+  "TC-FB-MP-STL-005": [
+   "Positive"
+  ],
+  "TC-FB-MP-STL-006": [
+   "Positive"
+  ],
+  "TC-FB-MP-STL-007": [
+   "Security"
+  ],
+  "TC-FB-MP-STL-008": [
+   "Security"
+  ],
+  "TC-FB-MP-STL-009": [
+   "Security"
+  ],
+  "TC-FB-MP-STL-010": [
+   "Security"
+  ],
+  "TC-FB-MP-STL-011": [
+   "Security"
+  ],
+  "TC-FB-MP-STL-012": [
+   "Security"
+  ],
+  "TC-FB-MP-STL-013": [
+   "Positive"
+  ],
+  "TC-FB-MP-STL-014": [
+   "Positive"
+  ],
+  "TC-FB-MP-STL-015": [
+   "Positive"
+  ],
+  "TC-FB-MP-STL-016": [
+   "Positive"
+  ],
+  "TC-FB-MP-STL-017": [
+   "Positive"
+  ],
+  "TC-FB-MP-STL-018": [
+   "Positive"
+  ],
+  "TC-FB-MP-STL-019": [
+   "Boundary"
+  ],
+  "TC-FB-MP-STL-020": [
+   "UI"
+  ],
+  "TC-FB-MP-STL-021": [
+   "UI"
+  ],
+  "TC-FB-MP-STL-022": [
+   "UI"
+  ],
+  "TC-FB-MP-STL-023": [
+   "Negative"
+  ],
+  "TC-FB-MP-STL-024": [
+   "Negative"
+  ],
+  "TC-FB-MP-STL-025": [
+   "Positive"
+  ],
+  "TC-FB-MP-STL-026": [
+   "Positive"
+  ],
+  "TC-FB-MP-STL-027": [
+   "Positive"
+  ],
+  "TC-FB-MP-STL-028": [
+   "Positive"
+  ],
+  "TC-FB-MP-STL-029": [
+   "Positive"
+  ],
+  "TC-FB-MP-STL-030": [
+   "Positive"
+  ],
+  "TC-FB-MP-STL-031": [
+   "Positive"
+  ],
+  "TC-FB-MP-STL-032": [
+   "Positive"
+  ],
+  "TC-FB-MP-TXN-001": [
+   "UI"
+  ],
+  "TC-FB-MP-TXN-002": [
+   "UI"
+  ],
+  "TC-FB-MP-TXN-003": [
+   "UI"
+  ],
+  "TC-FB-MP-TXN-004": [
+   "Positive"
+  ],
+  "TC-FB-MP-TXN-005": [
+   "Positive"
+  ],
+  "TC-FB-MP-TXN-006": [
+   "Positive"
+  ],
+  "TC-FB-MP-TXN-007": [
+   "Security"
+  ],
+  "TC-FB-MP-TXN-008": [
+   "Security"
+  ],
+  "TC-FB-MP-TXN-009": [
+   "Security"
+  ],
+  "TC-FB-MP-TXN-010": [
+   "Security"
+  ],
+  "TC-FB-MP-TXN-011": [
+   "Security"
+  ],
+  "TC-FB-MP-TXN-012": [
+   "Security"
+  ],
+  "TC-FB-MP-TXN-013": [
+   "Positive"
+  ],
+  "TC-FB-MP-TXN-014": [
+   "Positive"
+  ],
+  "TC-FB-MP-TXN-015": [
+   "Positive"
+  ],
+  "TC-FB-MP-TXN-016": [
+   "Positive"
+  ],
+  "TC-FB-MP-TXN-017": [
+   "Positive"
+  ],
+  "TC-FB-MP-TXN-018": [
+   "Positive"
+  ],
+  "TC-FB-MP-TXN-019": [
+   "Boundary"
+  ],
+  "TC-FB-MP-TXN-020": [
+   "Positive"
+  ],
+  "TC-FB-MP-TXN-021": [
+   "Positive"
+  ],
+  "TC-FB-MP-TXN-022": [
+   "Positive"
+  ],
+  "TC-FB-MP-TXN-023": [
+   "Security"
+  ],
+  "TC-FB-MP-TXN-024": [
+   "Security"
+  ],
+  "TC-FB-MP-TXN-025": [
+   "Security"
+  ],
+  "TC-FB-MP-TXN-026": [
+   "UI"
+  ],
+  "TC-FB-MP-TXN-027": [
+   "UI"
+  ],
+  "TC-FB-MP-TXN-028": [
+   "UI"
+  ],
+  "TC-FB-MP-TXN-029": [
+   "Positive"
+  ],
+  "TC-FB-MP-TXN-030": [
+   "Positive"
+  ],
+  "TC-FB-MP-TXN-031": [
+   "Positive"
+  ],
+  "TC-FB-MP-TXN-032": [
+   "Negative"
+  ],
+  "TC-FB-MP-TXN-033": [
+   "Negative"
+  ],
+  "TC-FB-MP-TXN-034": [
+   "Positive"
+  ],
+  "TC-FB-MP-TXN-035": [
+   "Positive"
+  ],
+  "TC-FB-MP-TXN-036": [
+   "UI"
+  ],
+  "TC-FB-MP-TXN-037": [
+   "Positive"
+  ],
+  "TC-FB-MP-TXN-038": [
+   "Negative"
+  ],
+  "TC-FB-MP-TXN-039": [
+   "UI"
+  ],
+  "TC-FB-MP-TXN-040": [
+   "UI"
+  ],
+  "TC-FB-MP-TXN-041": [
+   "UI"
+  ],
+  "TC-FB-MP-TXN-042": [
+   "Positive"
+  ],
+  "TC-FB-MP-TXN-043": [
+   "Positive"
+  ],
+  "TC-FB-MP-TXN-044": [
+   "Positive"
+  ],
+  "TC-FB-MP-XCUT-001": [
+   "UI"
+  ],
+  "TC-FB-MP-XCUT-002": [
+   "UI"
+  ],
+  "TC-FB-MP-XCUT-003": [
+   "UI"
+  ],
+  "TC-FB-MP-XCUT-004": [
+   "Security"
+  ],
+  "TC-FB-MP-XCUT-005": [
+   "Security"
+  ],
+  "TC-FB-MP-XCUT-006": [
+   "Security"
+  ],
+  "TC-FB-MP-XCUT-007": [
+   "UI"
+  ],
+  "TC-FB-MP-XCUT-008": [
+   "UI"
+  ],
+  "TC-FB-MP-XCUT-009": [
+   "UI"
+  ],
+  "TC-FB-MP-XCUT-010": [
+   "Positive"
+  ],
+  "TC-FB-MP-XCUT-011": [
+   "Security"
+  ],
+  "TC-FB-MP-XCUT-012": [
+   "Security"
+  ],
+  "TC-FB-MP-XCUT-013": [
+   "Security"
+  ]
  }
 }

@@ -33,6 +33,15 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-12-24 16:28: TC-RDR-004 on APH: .xlsx refusal message follows the portal](#2026-12-24-1628-tc-rdr-004-on-aph-xlsx-refusal-message-follows-the-portal)
+- [2026-12-24 15:57: TC-COMP-074 / 076 on APH wait up to 15 minutes for the bulk-uploaded companies](#2026-12-24-1557-tc-comp-074--076-on-aph-wait-up-to-15-minutes-for-the-bulk-uploaded-companies)
+- [2026-12-24 15:49: TC-COMP-038 on APH: authoriser Status History not checked (developer decision)](#2026-12-24-1549-tc-comp-038-on-aph-authoriser-status-history-not-checked-developer-decision)
+- [2026-12-24 15:22: TC-COMP-004 on APH searches the FacePay company (authoriser "facepay one")](#2026-12-24-1522-tc-comp-004-on-aph-searches-the-facepay-company-authoriser-facepay-one)
+- [2026-12-24 10:13: APH User ID Prefix 47 (backend adds 001): TC-COMP-042, 021, 516](#2026-12-24-1013-aph-user-id-prefix-47-backend-adds-001-tc-comp-042-021-516)
+- [2026-12-24 09:17: Merge Derrick 770ba0a + cb2a2c4 + 7624f20: FassBayar fixes, TC-COMP-100, Merchant Portal suite](#2026-12-24-0917-merge-derrick-770ba0a--cb2a2c4--7624f20-fassbayar-fixes-tc-comp-100-merchant-portal-suite)
+- [2026-12-22 16:12: TC-COMP-030 / 038: Status History checked by this run's unique remarks, not the last row](#2026-12-22-1612-tc-comp-030--038-status-history-checked-by-this-runs-unique-remarks-not-the-last-row)
+- [2026-12-22 16:03: TC-COMP-027: follow APH's message for a .js without the required method](#2026-12-22-1603-tc-comp-027-follow-aphs-message-for-a-js-without-the-required-method)
+- [2026-12-22 14:10: TC-COMP-509: a unique Host Swing Priority on every MID row](#2026-12-22-1410-tc-comp-509-a-unique-host-swing-priority-on-every-mid-row)
 - [2026-12-21 16:19: Merge Derrick 68b9593 + 0963c47: run-ids prints results; Security test category](#2026-12-21-1619-merge-derrick-68b9593--0963c47-run-ids-prints-results-security-test-category)
 - [2026-12-21 14:22: Merge Derrick 466c6fe: TC-TRX-008 skips the MID / TID in the PAN check; run-all takes --module](#2026-12-21-1422-merge-derrick-466c6fe-tc-trx-008-skips-the-mid--tid-in-the-pan-check-run-all-takes---module)
 - [2026-12-21 09:12: Merge Derrick 6e76efa: sheet links to the new Excel rows, newer report and workbook code](#2026-12-21-0912-merge-derrick-6e76efa-sheet-links-to-the-new-excel-rows-newer-report-and-workbook-code)
@@ -249,6 +258,225 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-11-18 14:25: New module: Company Summary](#2026-11-18-1425-new-module-company-summary)
 
 ---
+
+### 2026-12-24 16:28: TC-RDR-004 on APH: .xlsx refusal message follows the portal
+
+**Why:** TC-RDR-004 failed on APH (24 Dec 11:31) only on the .xlsx step: the file is refused (nothing read, nothing registered), but APH shows "Please select a file to upload", not the sheet's "Please upload a valid CSV". Kai Wen (24 Dec 2026): the validation works, only the message differs, so follow the portal.
+
+| File | Change |
+|---|---|
+| `portals.config.ts` | Changed: `ReaderRules` gets optional `notCsvError`; APH sets "Please select a file to upload" (FassBayar unset: the sheet's "Please upload a valid CSV") |
+| `common/tests/manageReaders/readers.spec.ts` | Changed: TC-RDR-004 step RDR_07 expects `RULES.notCsvError` when set and adds a finding "Portal correct (decision): ..."; "nothing read from the file" is still checked |
+
+No structure change.
+
+**Key code:**
+```ts
+const notCsv = RULES.notCsvError ?? 'Please upload a valid CSV';
+await expect.soft(rdr.main, `file error message "${notCsv}" ...`).toContainText(notCsv);
+```
+
+**How to run / check:** (uploads bad reader rows: needs ADM_ALLOW_UAT_CHANGES=true)
+```powershell
+$env:ENV_NAME='UAT-APH'; $env:DEMO='false'; $env:WORKBOOK_SYNC='false'; $env:ADM_ALLOW_UAT_CHANGES='true'
+$env:REPORT_DIR='execution-report-aph-rdr004'; $env:RESULTS_DIR='test-results-aph-rdr004'; $env:SUMMARY_FILE='test_summary_rdr004.html'
+npx playwright test common/tests/manageReaders/readers.spec.ts -g "Reader CSV row errors and file errors"
+```
+
+### 2026-12-24 15:57: TC-COMP-074 / 076 on APH wait up to 15 minutes for the bulk-uploaded companies
+
+**Why:** TC-COMP-074 (valid bulk file creates every company) and TC-COMP-076 (CIMB row) failed on APH on 24 Dec: the upload was accepted but the companies were not on All Companies when the test searched right after. Kai Wen (24 Dec 2026), from the developer: the uploaded data takes 13-15 minutes to sync into the portal, so wait 15 minutes.
+
+| File | Change |
+|---|---|
+| `portals.config.ts` | Changed: `BulkUploadRules` gets optional `createdWaitMinutes`; APH sets 15 (FassBayar unset: checked once, as before) |
+| `common/tests/allCompanies/bulkUpload.spec.ts` | Changed: new `listedWithin` (search All Companies every minute until listed or upload time + `createdWaitMinutes`), used by TC-COMP-074 (one deadline for all its rows) and TC-COMP-076; their time limits grow by the wait (074: 30 min, 076: 25 min on APH); the report notes how long each company took to appear |
+
+No structure change. The wait ends as soon as the company is listed, so 15 minutes is only the longest it waits.
+
+**Key code:**
+```ts
+const createdDeadline = () => Date.now() + (BULK.createdWaitMinutes ?? 0) * 60_000;
+const row = await listedWithin(page, r.businessName, deadline);   // every minute until listed or the deadline
+```
+
+**How to run / check:** (creates companies: needs ADM_ALLOW_UAT_CHANGES=true)
+```powershell
+$env:ENV_NAME='UAT-APH'; $env:DEMO='false'; $env:WORKBOOK_SYNC='false'; $env:ADM_ALLOW_UAT_CHANGES='true'
+$env:REPORT_DIR='execution-report-aph-bulk'; $env:RESULTS_DIR='test-results-aph-bulk'; $env:SUMMARY_FILE='test_summary_bulk.html'
+npx playwright test common/tests/allCompanies/bulkUpload.spec.ts -g "valid CSV creates all companies|CIMB row in bulk upload"
+```
+
+### 2026-12-24 15:49: TC-COMP-038 on APH: authoriser Status History not checked (developer decision)
+
+**Why:** TC-COMP-038 (Suspend Authoriser, then reinstate) failed on APH only on the company's Status History: no row with the run's remarks, "Suspended" / "Reinstate" not shown. The suspend and reinstate themselves work. Kai Wen (24 Dec 2026), discussed with the developer: this can be ignored on APH.
+
+| File | Change |
+|---|---|
+| `portals.config.ts` | Changed: `CompanyScreenRules` gets optional `authoriserHistoryIgnored` (reason text); APH sets it, FassBayar does not (still checked) |
+| `common/tests/allCompanies/companyStatusForms.spec.ts` | Changed: TC-COMP-038 skips the two Status History checks when `authoriserHistoryIgnored` is set and adds a finding "Status History not checked (decision): ..."; suspend, the Reinstate Authoriser button, company still Active and reinstate are still checked |
+
+No structure change.
+
+**Key code:**
+```ts
+const historyIgnored = PORTAL_PROFILE.companyScreens.authoriserHistoryIgnored;
+if (historyIgnored) return;   // before each Status History check
+```
+
+**How to run / check:** (suspends and reinstates the suspend test company's authoriser: needs ADM_ALLOW_UAT_CHANGES=true)
+```powershell
+$env:ENV_NAME='UAT-APH'; $env:DEMO='false'; $env:WORKBOOK_SYNC='false'; $env:ADM_ALLOW_UAT_CHANGES='true'
+$env:REPORT_DIR='execution-report-aph-comp038'; $env:RESULTS_DIR='test-results-aph-comp038'; $env:SUMMARY_FILE='test_summary_comp038.html'
+npx playwright test common/tests/allCompanies/companyStatusForms.spec.ts -g "Suspend Authoriser with reason and remarks, then reinstate"
+```
+
+### 2026-12-24 15:22: TC-COMP-004 on APH searches the FacePay company (authoriser "facepay one")
+
+**Why:** TC-COMP-004 (APH sheet TC-APH-BP-CMP-002) searched "Test APH Sync FB" by MID and checked its authoriser, but many people edit that record, so the authoriser kept changing ("Nur Hazirah" -> "Hazirah Razali", 24 Dec) and the test failed. Kai Wen (24 Dec): use the FacePay company (authoriser "facepay one") on APH instead. Its business name has brackets inside ("EISR GS (Q) FIVKEH"), which the list reader returned as blank.
+
+| File | Change |
+|---|---|
+| `common/testdata/knownCompanies.ts` | Changed: new `searchByMidCompanies` (UAT-APH: MID 000458010028044, shown 000458010028044-ACS, EISR GS (Q) FIVKEH, facepay one, ACTIVE; read from the APH list 24 Dec 2026); `syncCompanyFor` returns it for APH, else the sync company as before (FassBayar unchanged) |
+| `common/pages/CompanySummaryPage.ts` | Changed (added): `readRow` reads a business name with brackets inside from the whole last line of the MID cell, only when the usual "(...)" match finds nothing |
+
+No structure change. Only TC-COMP-004 uses `syncCompanyFor`.
+
+**Key code:**
+```ts
+export const searchByMidCompanies: Record<string, KnownCompany> = {
+  'UAT-APH': { mid: '000458010028044', midShown: '000458010028044-ACS', businessName: 'EISR GS (Q) FIVKEH', authoriser: 'facepay one', status: 'ACTIVE' }
+};
+if (!nameMatch && lines.length > 1 && /^\(.*\)$/.test(last)) { businessName = last.slice(1, -1).trim(); ... }
+```
+
+**How to run / check:** (dry run 24 Dec 15:22: passed)
+```powershell
+$env:ENV_NAME='UAT-APH'; $env:DEMO='false'; $env:WORKBOOK_SYNC='false'; $env:ADM_ALLOW_UAT_CHANGES='false'
+$env:REPORT_DIR='execution-report-aph-comp004'; $env:RESULTS_DIR='test-results-aph-comp004'; $env:SUMMARY_FILE='test_summary_comp004.html'
+npx playwright test common/tests/allCompanies/companySummary.spec.ts -g "Search the sync company by MID"
+```
+
+### 2026-12-24 10:13: APH User ID Prefix 47 (backend adds 001): TC-COMP-042, 021, 516
+
+**Why:** TC-COMP-042, 021 and 516 failed on APH on User ID Prefix maxlength 47 vs the sheet's 50. Kai Wen (22 / 24 Dec), confirmed with the developer: the form takes 47 characters and the backend adds a 3-character suffix (`001`), 47 + 3 = 50 stored. The portal is right; the Field Registry's 50 is the stored length.
+
+| File | Change |
+|---|---|
+| `portals.config.ts` | Changed (APH only): `companyValidation` User ID Prefix `max: 47` (TC-COMP-021); `companyScreens.registryDecisions` adds `FR-CMP-S02-059` (Add a Company) and `FR-CMP-S20-059` (Add a Parent Company) `maxlength: '47'` with the reason |
+| `common/tests/allCompanies/parentCompany.spec.ts` | Changed: TC-COMP-516 applies `registryDecisions` to the Add a Parent Company registry check (as TC-COMP-042 does), noted as "Portal correct (decision)" |
+
+FassBayar unchanged (50). No structure change. TC-COMP-516 still checks Business Name against regex_businessName (25 vs 50 accepted, MPOS-6429): that part is not changed and can still fail.
+
+**Key code:**
+```ts
+'FR-CMP-S02-059': { maxlength: '47', why: '... backend adds a 3-character suffix (001), 47 + 3 = 50 stored ...' },
+const decided = withDecisions(shown, PORTAL_PROFILE.companyScreens.registryDecisions);
+```
+
+**How to run / check:**
+```powershell
+npx tsc --noEmit -p .
+$env:ENV_NAME='UAT-APH'; $env:DEMO='false'; $env:ADM_ALLOW_UAT_CHANGES='false'
+npx playwright test common/tests/allCompanies -g "default as in the Field Registry|max accepted, max\+1 blocked|Add a Parent Company: field format and length"
+```
+
+### 2026-12-24 09:17: Merge Derrick 770ba0a + cb2a2c4 + 7624f20: FassBayar fixes, TC-COMP-100, Merchant Portal suite
+
+**Why:** Derrick's three new commits (23 Dec 11:51, 23 Dec 14:54, 24 Dec 02:28). Kai Wen (24 Dec): merge them into TRYOUTII. (His b4339db only merged our 2a19274 CHANGELOG entries into his repo: nothing to take.)
+
+| File / folder | Change |
+|---|---|
+| `common/tests/allCompanies/*.spec.ts` (bulkUpload, companyDetails, companySummary, editCompany, parentLink, addCompany) | Changed: TC-COMP-004 authoriser per portal; TC-COMP-042 options cut with "..." matched by their start; TC-COMP-084 any-length MID; FassBayar BRN / Business Contact / Bank Account No. mandatory (013, 065-068, 071); TC-COMP-066 other card scheme; TC-COMP-019 SSO export pop-up; TC-COMP-079 bulk edit all-or-nothing; TC-COMP-100 first MID QR or Retail only |
+| `common/tests/manageMobileUsers/mobileUsers.spec.ts` | Changed: TC-MU-007 expects "Please select at least one MID" and accepts "Duplicated. Not Available" (finding); Contact No. 7-8 digits (MPOS-6447: 7 accepted, 6 rejected on both portals). Replaces our uncommitted `registerMessages` change of 22 Dec 16:59 (same result on APH) |
+| `common/tests/manageMobileUsers/terminalActions.spec.ts`, `terminalRegister.spec.ts`, `common/pages/TerminalRegisterPage.ts`, `common/utils/terminalFlows.ts` | Changed: TC-TRM-023 Delete shown on a new TID with no transaction; TENURE only on MBB IPP rows (012, 015, 021, 029, 031); upload result read again after a navigation; TC-TRM-013 / 033 wording |
+| `common/fixtures/base.ts`, `portals.config.ts` | Changed: FortiGate "Intrusion Prevention Triggered" page reported as Blocked (`FIREWALL_BLOCK_TEXT`); new environment `UAT-FASSBAYAR-MP` (app: merchant) and its profile; per-portal test data |
+| `merchantPortal/` | **New** (third app, FassBayar Merchant Portal): `flows/` (levelLogin, listing) and `tests/` login, home, crossCutting, manageTransactions, administrator - 82 tests, sheet TC IDs. Export to CSV never clicked (emails the authoriser) |
+| `report-notes/uat-fassbayar-mp/sheet_links.json`, `common/testdata/sheetTypes.json` | New / Changed: Merchant Portal sheet links and Security types |
+| `common/pages/HomePage.ts`, `LoginPage.ts`, `common/testdata/knownCompanies.ts`, `common/utils/explainFailure.ts`, `fieldRegistry.ts` | Changed: Home snapshot amounts RM 1,000+, Merchant Portal login levels, test data, failure notes, option matching |
+| `playwright.config.ts`, `tsconfig.json`, `scripts/run-all.js`, `scripts/sheet-types.js`, `tools/workbook-results/export_types.py`, `.env.example` | Changed: run `merchantPortal/tests` only for UAT-FASSBAYAR-MP; Merchant Portal passwords in `.env` |
+
+Not taken: his CHANGELOG, `explore/`, `reports/`. `base.ts` merged by hand (our file has no failTargets). Kept ours: TC-COMP-509 Host Swing Priority, TC-COMP-027 APH `.js` message, TC-COMP-030 / 038 unique history remarks.
+
+**Structure:** `merchantPortal/` is a new top-level app folder next to `aph/` and `fassbayar/`, used only when `ENV_NAME=UAT-FASSBAYAR-MP`; System Portal tests are unchanged.
+
+**How to run / check:**
+```powershell
+npx tsc --noEmit -p .
+$env:ENV_NAME='UAT-APH'; npx playwright test --list            # 320
+$env:ENV_NAME='UAT-FASSBAYAR'; npx playwright test --list      # 322
+$env:ENV_NAME='UAT-FASSBAYAR-MP'; npx playwright test --list   # 82 (Merchant Portal)
+```
+
+### 2026-12-22 16:12: TC-COMP-030 / 038: Status History checked by this run's unique remarks, not the last row
+
+**Why:** TC-COMP-038 (Suspend Authoriser, then reinstate) failed on 22 Dec 14:02 although the suspend worked (Authoriser badge Suspended, Reinstate Authoriser button shown): the test read only the LAST Status History row and expected "QA baseline suspend" in it, but the last row was an older "Reinstate | QA baseline reinstate" entry. The pop-up keeps every entry of the shared suspend test company (earlier runs, cleanups, company suspends) with the same remarks, so "last row" is not reliably this run's. Kai Wen (22 Dec): make it unique so it passes consistently.
+
+| File | Change |
+|---|---|
+| `common/tests/allCompanies/companyStatusForms.spec.ts` | Changed: `lastHistory()` replaced by `runStamp()` + `historyRowWith(rf, tag)`. TC-COMP-038 and TC-COMP-030 put a run stamp (YYMMDDHHmmss) in their suspend / reinstate remarks, look for the row with that text in ANY row of the history (reopened up to 3 times), then check Status Suspended / Reinstate and the reason on that row |
+
+Unchanged: the main checks (badge, buttons, list Status, Quicklink), the cleanup in `finally`. No structure change. If the tagged row is in no row at all, the test still fails: that is then a real finding (the portal did not log it).
+
+**Key code:**
+```ts
+const suspendRemarks = `QA baseline suspend ${stamp}`;
+const hist = await historyRowWith(rf, suspendRemarks);
+expect.soft(hist, `Status History: a row with this run's remarks "${suspendRemarks}"`).not.toBe('');
+```
+
+**How to run / check** (both REALLY suspend and reinstate the suspend test company):
+```powershell
+npx tsc --noEmit -p .
+$env:ENV_NAME='UAT-APH'; $env:DEMO='false'; $env:ADM_ALLOW_UAT_CHANGES='true'
+npx playwright test common/tests/allCompanies/companyStatusForms.spec.ts -g "Suspend Authoriser with reason and remarks"
+```
+
+### 2026-12-22 16:03: TC-COMP-027: follow APH's message for a .js without the required method
+
+**Why:** TC-COMP-027 (Edit Mobile App Settings) failed on APH only on the message text (22 Dec 14:01 and earlier): a `.js` without the required method is still blocked (Review & Confirm does not open, every other check passed), but APH shows "Error uploading file. Please try again" instead of the sheet's "Required method not found in Javascript file". Kai Wen (22 Dec): not a functional issue, follow the portal's message.
+
+| File | Change |
+|---|---|
+| `portals.config.ts` | Changed: new optional `companyScreens.mobileAppJsMethodError`; APH = `'Error uploading file. Please try again'`. FassBayar unset (keeps the sheet's message) |
+| `common/tests/allCompanies/companyStatusForms.spec.ts` | Changed: TC-COMP-027 expects the portal's message from the config (default: the sheet's) and adds a finding when it differs from the sheet |
+
+No structure change: the portal difference is in `portals.config.ts`, the test does not branch on the portal.
+
+**Key code:**
+```ts
+const methodError = PORTAL_PROFILE.companyScreens.mobileAppJsMethodError ?? MOBILE_APP_JS_METHOD_ERROR;
+expect.soft(await ma.jsError(), 'required method error').toBe(methodError);
+```
+
+**How to run / check:**
+```powershell
+npx tsc --noEmit -p .
+$env:ENV_NAME='UAT-APH'; $env:DEMO='false'; $env:ADM_ALLOW_UAT_CHANGES='false'
+npx playwright test common/tests/allCompanies/companyStatusForms.spec.ts -g "Edit Mobile App Settings: defaults"
+```
+
+### 2026-12-22 14:10: TC-COMP-509: a unique Host Swing Priority on every MID row
+
+**Why:** TC-COMP-509 ("Create one company with a MID on every host") failed on APH at step 1 Submit with "Duplicate Host Swing Priority in form" under all 7 Retail MID rows (22 Dec 13:40, also 18 Dec). The script typed the company's one value (`1`) into every row's Host Swing Priority box; the portal rightly needs each priority to be unique in the form (TC-COMP-098 checks that rule). Kai Wen (22 Dec): give each row its own value so the scenario can pass.
+
+| File | Change |
+|---|---|
+| `common/tests/allCompanies/addCompany.spec.ts` | Changed: TC-COMP-509 sets Host Swing Priority 1 on the first MID and 2, 3, ... on the extra MID rows. Edit Company Details checks each row's value. TC-COMP-098 (duplicate rule) still fills `1` on every row on purpose |
+
+No structure change: the value is test data (`hostSwingPriority` per MID row, already in `NewHostCompany` / `ExtraMid`); FassBayar has no such box, so it ignores it.
+
+**Key code:**
+```ts
+data = { ...data, hostSwingPriority: 1, extraMids: (data.extraMids ?? []).map((m, i) => ({ ...m, hostSwingPriority: i + 2 })) };
+```
+
+**How to run / check:**
+```powershell
+npx tsc --noEmit -p .
+$env:DEMO='false'; $env:ADM_ALLOW_UAT_CHANGES='false'   # TC-COMP-509 creates one company even with this off
+node scripts/run-ids.js UAT-APH TC-COMP-509
+```
 
 ### 2026-12-21 16:19: Merge Derrick 68b9593 + 0963c47: run-ids prints results; Security test category
 

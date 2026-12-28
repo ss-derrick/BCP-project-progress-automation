@@ -22,6 +22,32 @@ export const syncCompany: KnownCompany = {
   status: 'ACTIVE'
 };
 
+// The authoriser no longer matches on both portals: someone changed it on UAT-Fassbayar.
+// Seen 22 Dec 2026 on UAT-APH (JDK8 run): "Nur Hazirah"; seen 23 Dec 2026 on UAT-Fassbayar: "Testing".
+export const syncCompanyAuthoriser: Record<string, string> = {
+  'UAT-APH': 'Nur Hazirah',
+  'UAT-FASSBAYAR': 'Testing'
+};
+
+// TC-COMP-004 company per portal, where it is not the sync company (Kai Wen 24 Dec 2026): on UAT-APH many people
+// edit "Test APH Sync FB", so its authoriser keeps changing. APH uses the FacePay company instead (authoriser
+// "facepay one"), read from the APH list on 24 Dec 2026. Its business name has brackets inside: "EISR GS (Q) FIVKEH".
+export const searchByMidCompanies: Record<string, KnownCompany> = {
+  'UAT-APH': {
+    mid: '000458010028044',
+    midShown: '000458010028044-ACS',
+    businessName: 'EISR GS (Q) FIVKEH',
+    authoriser: 'facepay one',
+    status: 'ACTIVE'
+  }
+};
+
+export const syncCompanyFor = (env: string): KnownCompany =>
+  Object.entries(searchByMidCompanies).find(([name]) => name.toUpperCase() === env.toUpperCase())?.[1] ?? {
+    ...syncCompany,
+    authoriser: Object.entries(syncCompanyAuthoriser).find(([name]) => name.toUpperCase() === env.toUpperCase())?.[1] ?? syncCompany.authoriser
+  };
+
 // Reference company = Test Data TD-06 of each baseline workbook (v1.1, 24 Nov 2026): READ ONLY, never
 // edited, suspended or toggled. Used by the Company Summary search case (CMP-002). The sheet names only
 // the company, so the test finds it by part of its name and reads its MID and authoriser from the list.

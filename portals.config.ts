@@ -36,9 +36,14 @@ export type Portal = 'aph' | 'fassbayar';
 //   BROWSER=<name> (terminal) or <ENV>_BROWSER in .env wins for one run. CI: edge / chrome -> bundled Chromium.
 export type BrowserName = 'edge' | 'chrome' | 'chromium' | 'firefox' | 'webkit';
 
-export const environments: Record<string, { portal: Portal; browser?: BrowserName }> = {
-  'UAT-APH':       { portal: 'aph',       browser: 'edge' },
-  'UAT-FASSBAYAR': { portal: 'fassbayar', browser: 'firefox' }
+// app = which product of the portal: 'system' (System Portal, the default) or 'merchant' (Merchant Portal, 23 Dec 2026:
+//   only FassBayar has one). A Merchant Portal environment runs merchantPortal/tests only (playwright.config.ts).
+export type App = 'system' | 'merchant';
+
+export const environments: Record<string, { portal: Portal; app?: App; browser?: BrowserName }> = {
+  'UAT-APH':          { portal: 'aph',       browser: 'edge' },
+  'UAT-FASSBAYAR':    { portal: 'fassbayar', browser: 'firefox' },
+  'UAT-FASSBAYAR-MP': { portal: 'fassbayar', app: 'merchant', browser: 'edge' }
 };
 
 // ==========================================
@@ -110,6 +115,9 @@ export interface ReaderRules {
   workingMid: string;                // its MID ('' = looked up from All Companies by the name)
   // RDR-005 "company B": the test reader is moved to it. '' = not named yet -> the case asks for it
   secondMid: string;
+  // RDR-004 (TC-RDR-004): the message this portal shows when a .xlsx is uploaded, where it differs from the sheet's
+  // "Please upload a valid CSV" (the file is still refused: nothing read). Unset = the sheet's message.
+  notCsvError?: string;
 }
 
 // Company Details / Edit Company Details / Parent Company Summary / Add a Company empty submit
@@ -138,6 +146,9 @@ export interface BulkUploadRules {
   cimbHost?: BulkHostRule;           // APH CMP-075: Retail-only CIMB
   invalid: BulkInvalidRule[];        // CMP-074: the sheet's bad rows
   edit: boolean;                     // Fassbayar: Bulk Company Upload (Edit), CMP-077 / 078
+  // CMP-073 / 075 (TC-COMP-074, 076): minutes to keep searching All Companies for the uploaded companies (checked every
+  // minute, stops as soon as they are listed). Unset = checked once right after the upload.
+  createdWaitMinutes?: number;
 }
 
 // Edit Company Details (baseline CMP-061, 062, 063, 103), from each portal's sheet + explore/scan/editCompany.scan.ts (2 Dec 2026)
@@ -148,6 +159,11 @@ export interface EditCaseRules {
   mandatory: EditMandatoryField[];       // CMP-103: Field IDs of the sheet -> field + its error element
   newMidHost: string;                    // CMP-062: host of the MID added on edit (sheet: 15-digit UOB MID)
   referenceCheck: boolean;               // CMP-063: Reference 1 with '<' (Fassbayar only)
+  // A field the portal now requires but the edited company (TD-07) has blank: filled with this valid value when the
+  // Edit form opens, so Submit is not refused for a field the test does not change (Fassbayar, 23 Dec 2026)
+  fillIfBlank?: Record<string, string>;
+  // CMP-103: fields whose blank-error shows only on a second Submit, once the other mandatory fields are filled
+  secondRound?: string[];
 }
 
 export interface CompanySettingsRules {
@@ -197,6 +213,14 @@ export interface CompanyScreenRules {
   // Add a Company (CMP-007, TC-COMP-042): Field Registry rows where Kai Wen decided the PORTAL is right. Per Field ID,
   // the registry values that are replaced (e.g. default: '' = no default expected) and why (shown as a finding).
   registryDecisions: Record<string, { default?: string; options?: string; maxlength?: string; hint?: string; why: string }>;
+  // Suspend / Reinstate Authoriser (CMP-095, TC-COMP-038): set where the developers decided the authoriser's Suspended /
+  // Reinstate rows are NOT checked in the company's Status History on this portal (why = shown as a finding).
+  // Unset = checked (a row with the run's remarks must appear).
+  authoriserHistoryIgnored?: string;
+  // Edit Mobile App Settings (CMP-106, TC-COMP-027): the message this portal shows when a .js without the required method
+  // is submitted, where it differs from the sheet's "Required method not found in Javascript file" (the file is still
+  // blocked: no Review & Confirm). Unset = the sheet's message.
+  mobileAppJsMethodError?: string;
 }
 
 // Home (/console): Quicklinks panel boxes and their links (explore/scan/home.scan.ts 24 Nov 2026 + the APH
@@ -405,6 +429,8 @@ export const portals: Record<Portal, PortalProfile> = {
     // APH sheet CMP-073 (TD-14 "ACS + HLB rows"), CMP-074 (MID with letters, bad email, duplicate business name, postcode
     // with letters), CMP-075 (CIMB row)
     bulkUpload: {
+      // Kai Wen 24 Dec 2026, from the developer: the uploaded companies take 13-15 minutes to sync into the portal
+      createdWaitMinutes: 15,
       validHosts: [
         { code: 'ACS', midHeader: 'ACS Retail MID', cardSchemes: 'Aeon Visa;Aeon Mastercard' },
         { code: 'HLB', midHeader: 'HLB Retail MID', cardSchemes: 'HLB Visa;HLB Mastercard' }
@@ -431,7 +457,8 @@ export const portals: Record<Portal, PortalProfile> = {
         { id: 'businessContact', label: 'Business Contact No.', max: 20, error: 'businessContactError' },
         { id: 'fullName', label: 'Authoriser Name', max: 50, error: 'fullNameError' },
         { id: 'email', label: 'Email Address', max: 50, error: 'emailError' },
-        { id: 'partnerPrefix', label: 'User ID Prefix', max: 50, error: 'partnerPrefixError' }
+        // 47 on the form: the backend adds a 3-character suffix (001) = 50 stored (developer, Kai Wen 22 Dec 2026)
+        { id: 'partnerPrefix', label: 'User ID Prefix', max: 47, error: 'partnerPrefixError' }
       ],
       formatCases: [
         { label: 'Postcode', id: 'postcode', bad: '4000', good: '50000', error: 'postcodeError', message: 'Please enter valid Postcode' },
@@ -500,10 +527,19 @@ export const portals: Record<Portal, PortalProfile> = {
       parentRequiredErrors: ['Please enter valid Business Name', 'Please enter valid Business Short Name', 'Please enter valid Address',
         'Please enter valid Postcode', 'Please enter valid City', 'Please enter valid Name', 'Please enter valid Contact',
         'Please enter valid Email', 'Please enter valid User ID Prefix'],
+      // Kai Wen 24 Dec 2026, discussed with the developer: on APH the authoriser's Suspended / Reinstate is not checked in
+      // the company's Status History (TC-COMP-038 failed only there; suspend and reinstate themselves work)
+      authoriserHistoryIgnored: 'Kai Wen 24 Dec 2026, discussed with the developer: the authoriser\'s Suspended / Reinstate rows in the company Status History can be ignored on APH',
       registryDecisions: {
         // Kai Wen 1 Dec 2026: portal correct. Service Provider defaults to Aeon Credit; no card scheme is pre-selected
-        'FR-CMP-S02-005': { default: '', why: 'the sheet says default "VISA"; Kai Wen 1 Dec 2026: the portal is correct (Service Provider Aeon Credit, no card scheme pre-selected)' }
-      }
+        'FR-CMP-S02-005': { default: '', why: 'the sheet says default "VISA"; Kai Wen 1 Dec 2026: the portal is correct (Service Provider Aeon Credit, no card scheme pre-selected)' },
+        // User ID Prefix on Add a Company (S02) and Add a Parent Company (S20): maxlength 47, not the sheet's 50
+        'FR-CMP-S02-059': { maxlength: '47', why: 'Kai Wen 22 Dec 2026, confirmed with the developer: the form takes 47 characters and the backend adds a 3-character suffix (001), 47 + 3 = 50 stored; the sheet 50 is the stored length' },
+        'FR-CMP-S20-059': { maxlength: '47', why: 'Kai Wen 22 Dec 2026, confirmed with the developer: the form takes 47 characters and the backend adds a 3-character suffix (001), 47 + 3 = 50 stored; the sheet 50 is the stored length' }
+      },
+      // Kai Wen 22 Dec 2026: follow the portal. A .js without the required method is still blocked (no Review & Confirm);
+      // APH shows this message instead of the sheet's "Required method not found in Javascript file"
+      mobileAppJsMethodError: 'Error uploading file. Please try again'
     },
     auth: { lockoutUser: 'test180', viewerUser: 'qaautotest01', wrongPasswordUser: 'TD-03' },   // APH Test Data TD-03 / TD-02
     mobileUsers: {
@@ -544,6 +580,8 @@ export const portals: Record<Portal, PortalProfile> = {
     readers: {
       quicklinks: ['Reader Summary', 'Register New Readers'],
       detailsButtons: ['View Company Details', 'Status History >>', 'View Sync History >>', 'Retrigger Fassbayar Sync'],
+      // Kai Wen 24 Dec 2026: the .xlsx is refused (nothing read), only the text differs from the sheet: follow the portal
+      notCsvError: 'Please select a file to upload',
       workingCompany: 'testcreate888', workingMid: '202610011060002',   // Test Data TD-07 (ACS)
       secondMid: ''                                                      // not named in Test Data yet (RDR-005 asks)
     }
@@ -656,7 +694,11 @@ export const portals: Record<Portal, PortalProfile> = {
         { name: 'maxAmountPerMonth', label: 'Maximum Charged Amount per Month', error: 'maxAmountPerMonthError' }
       ],
       newMidHost: 'UOB',
-      referenceCheck: true
+      referenceCheck: true,
+      // TD-07 has no Business Contact No.; mandatory on Fassbayar since 23 Dec 2026 (Derrick 23 Dec)
+      fillIfBlank: { businessContact: '0312345678' },
+      // Edit: BRN, Business Contact No. and Bank Account No. are flagged only once the rest is filled (run 23 Dec 2026)
+      secondRound: ['businessRegistrationNo', 'businessContact', 'businessBankAccountNo']
     },
     // FB sheet CMP-073 (TD-14 "3 rows, 3 hosts"), CMP-074 (duplicate business name, bad MID length, invalid MCC, special
     // field > 100), CMP-077 / 078 (Bulk Company Upload (Edit))
@@ -754,9 +796,12 @@ export const portals: Record<Portal, PortalProfile> = {
       // Scan 25 Nov 2026. The sheet's CMP-031 list (FR-CMP-S02-001, 004, 005, 006, 053, 055, 060, 061, 063, 065 .. 068) says
       // "confirm the full set on first run": this is what the portal flags (no BRN / Business Contact / Card Scheme message;
       // Service Provider has a default); Short Name, Address, User ID Prefix and payment type are flagged too.
+      // + BRN, Business Contact No. and Business Bank Account No.: mandatory on Fassbayar since 23 Dec 2026 (TC-COMP-013
+      // passed 22 Dec 09:08 without them; Derrick 23 Dec: the portal is right)
       requiredErrors: ['Please enter valid Business Name', 'Please enter valid Business Short Name', 'Please enter valid Address',
         'Please enter valid Postcode', 'Please enter valid City', 'Please enter valid Name', 'Please enter valid Contact',
-        'Please enter valid Email', 'Please enter valid User ID Prefix', 'Please enter valid MID', 'Please enter valid DBA', 'Invalid payment type'],
+        'Please enter valid Email', 'Please enter valid User ID Prefix', 'Please enter valid MID', 'Please enter valid DBA', 'Invalid payment type',
+        'Please enter valid Business Registration Number', 'Please enter valid Business Contact', 'Please enter a valid account number'],
       parentStatuses: ['Select One', 'Active', 'Suspended', 'Disabled'],   // FR-CMP-S05-002
       parentListMerchantType: true,   // Fassbayar list shows Master / HQ Merchant (25 Nov run)
       linkCompaniesHidden: false,
@@ -793,10 +838,13 @@ export const portals: Record<Portal, PortalProfile> = {
         expect: {   // FassBayar sheet TRM-005 .. 035 (texts the sheet gives; "rejected" without a text = any row error)
           fileError: /Please upload a valid CSV|invalid|not a valid|format/i, invalidMid: /Invalid MID/i, notRegistered: /Company not registered/i,
           invalidHost: /Invalid Service Provider/i, invalidTid: /Invalid TID/i, duplicateDb: /Duplicat/i, duplicateCsv: /Duplicated TID in CSV/i,
-          invalidType: /./, unknownPlan: /Unregistered IPP Plan Code\s*:\s*IPP999/i, noApproved: /No Approved Terminal/i,
+          // TRM-013: sheet "Unregistered IPP Plan Code : IPP999"; portal since 23 Dec 2026 "No registered MBB IPP plan code found
+          // for plan code '999' with tenure 6" - both accepted (Derrick 24 Dec 2026: follow the portal)
+          invalidType: /./, unknownPlan: /Unregistered IPP Plan Code\s*:\s*IPP999|No registered MBB IPP plan code found for plan code '?(IPP)?999'?/i, noApproved: /No Approved Terminal/i,
           cimbType: /./, ambPair: /No TID pair found or Prefix TID registered is wrong/i, ambType: /TID type must be Retail & MyDebit only/i,
           unmatchedType: /Unmatched TID type/i, superksHost: /./, tenure: /./,
-          muidNotMbb: /MUID is only applicable for MBB service provider/i, muidUnknown: /Mobile user not found for MUID/i,
+          // TRM-033: sheet "MBB service provider"; portal "MBB or CIMB service provider, current: HLB" - both accepted (Derrick 24 Dec 2026)
+          muidNotMbb: /MUID is only applicable for MBB (or CIMB )?service provider/i, muidUnknown: /Mobile user not found for MUID/i,
           muidInactive: /Mobile user is not active for MUID/i, muidOtherCompany: /Mobile user does not belong to the same company as MID/i,
           dupMbbRow: /Duplicate MBB row: same TID, MID, TIDTYPE and TENURE combination found in this file/i,
           dupMbbIpp: /Duplicate MBB IPP row: same MUID, MID, plan code and TENURE combination found in this file/i,
@@ -846,6 +894,9 @@ export const PORTAL: Portal =
 
 export const PORTAL_PROFILE = portals[PORTAL];
 
+// System Portal or Merchant Portal (environments above)
+export const APP: App = envEntry?.app ?? 'system';
+
 // Hosts the scenarios of this run should cover
 export const hostsFor = (portal: Portal = PORTAL): HostProfile[] => portals[portal].hosts;
 
@@ -866,6 +917,9 @@ export const IGNORE_HTTPS_ERRORS =
 
 // Login page path (same on both portals)
 export const LOGIN_PATH = '/auth/login';
+
+// Login page heading: "System Portal Login" / "Merchant Portal Login" (Merchant Portal sheet FR-MP-AUTH-S01-001)
+export const LOGIN_HEADING = APP === 'merchant' ? 'Merchant Portal Login' : 'System Portal Login';
 
 // Login account of the chosen environment, from .env (<ENV>_USERNAME /
 // <ENV>_PASSWORD). Never write a password in this file. APP_USERNAME /
@@ -919,6 +973,8 @@ export const TEST_ID_PREFIX = process.env.TEST_ID_PREFIX ?? 'TC-APH';
 // Text a firewall shows when it blocks automation: a failed test showing it
 // is reported as "blocked-env", not a product defect. Empty = check off.
 export const BLOCKED_PAGE_TEXT = process.env.BLOCKED_PAGE_TEXT ?? 'Web Page Blocked!';
+// The office FortiGate firewall page (24 Dec 2026): blocks SQL / script text sent to the portal. Same handling as above.
+export const FIREWALL_BLOCK_TEXT = 'Intrusion Prevention Triggered';
 
 // Normal desktop user agent for headless runs (some firewalls block "HeadlessChrome")
 export const HEADLESS_USER_AGENT =
@@ -940,3 +996,123 @@ export const Demo = {
   stepPause: DEMO_MODE ? 1000 : 0,
   viewPage: DEMO_MODE ? 5_000 : 0
 } as const;
+
+// ==========================================
+// 4. MERCHANT PORTAL (FassBayar only, ENV_NAME=UAT-FASSBAYAR-MP)
+// ==========================================
+// From the sheet FassBayar_Merchant_Portal_Baseline_Test_Cases_v1.3.xlsx (Cher Lynn, 23 Dec 2026): Test Data TD-01 / 03 / 04,
+// Screen Index, Field Registry SCR-MP-XCUT-S01 / AUTH-S01 / HOME-S01. Scan of the UAT portal 23-24 Dec 2026.
+// Every case runs as one of three levels. User IDs are the sheet's; passwords ONLY in .env:
+//   UAT_FASSBAYAR_MP_MASTER_PASSWORD / _HQ_PASSWORD / _MERCHANT_PASSWORD   (a user ID can be changed with _<LEVEL>_USERNAME)
+export type MerchantLevel = 'Master' | 'HQ' | 'Merchant';
+export interface MerchantLevelProfile {
+  level: MerchantLevel;
+  td: string;                 // Test Data ref in the sheet
+  role: string;               // "Required Role" in the sheet
+  user: string;
+  password: string;
+  allCompanies: boolean;      // All Companies menu + Home panel (Master, HQ); Merchant level: none, /company = Access Denied
+}
+const mpLevel = (level: MerchantLevel, td: string, role: string, user: string, allCompanies: boolean): MerchantLevelProfile => ({
+  level, td, role, allCompanies,
+  user: envValue(`${level.toUpperCase()}_USERNAME`) ?? user,
+  password: envValue(`${level.toUpperCase()}_PASSWORD`) ?? ''
+});
+export const MP_LEVELS: Record<MerchantLevel, MerchantLevelProfile> = {
+  Master:   mpLevel('Master',   'TD-01', 'Master Admin',   'wei001',            true),
+  HQ:       mpLevel('HQ',       'TD-03', 'HQ Admin',       'hqcompany001',      true),
+  Merchant: mpLevel('Merchant', 'TD-04', 'Merchant Admin', '48800001853662001', false)
+};
+export const MP_LEVEL_NAMES = Object.keys(MP_LEVELS) as MerchantLevel[];
+
+export interface MpLink { text: string; href: string; masterHqOnly?: boolean }
+export interface MpScreen { path: string; heading: string; title: string; masterHqOnly?: boolean; screenId: string }
+const mpScreen = (screenId: string, path: string, heading: string, title = `${heading} | Fasspay`, masterHqOnly = false): MpScreen =>
+  ({ screenId, path, heading, title, masterHqOnly });
+
+export const merchantPortal = {
+  titleSuffix: ' | Fasspay',
+  loginTitle: 'LOGIN | Fasspay',                               // Screen Index SCR-MP-AUTH-S01
+  footer: 'Copyright © Fasspay Sdn. Bhd. All Rights Reserved',
+  supportedBrowsers: 'Supported browsers: Google Chrome [Ver. 38+], Mozilla Firefox [Ver. 33+], Internet Explorer [Ver. 8+], Safari [Ver. 6+]',
+  wrongLogin: 'Invalid User Name or Password',                  // FR-MP-AUTH-S01-008 (Cher Lynn 23 Dec)
+  accessDenied: { path: '/issue/401', title: 'Access Denied | Fasspay', heading: 'Access Denied' },
+  // Main menu, in order (FR-MP-XCUT-S01-002..009)
+  menu: [
+    { text: 'Home', href: '/' },
+    { text: 'All Companies', href: '/company', masterHqOnly: true },
+    { text: 'Manage Mobile Users', href: '/mobileUser' },
+    { text: 'Readers', href: '/reader' },
+    { text: 'Transactions', href: '/transaction' },
+    { text: 'Credit Settlements', href: '/creditSettlement' },
+    { text: 'Setting', href: '/setting' },
+    { text: 'Administrator', href: '/admin' }
+  ] as MpLink[],
+  // System Portal links the Merchant Portal must NOT have (XCUT-001..003)
+  notInMenu: ['Add Mobile User', 'Register Terminal', 'Schedule Settlement', 'Add Company', 'Add a Company'],
+  // Home Quicklink panels, in order (SCR-MP-HOME-S01, HOME-001..003)
+  panels: [
+    { title: 'All Companies', masterHqOnly: true, links: [{ text: 'Company Summary', href: '/company' }, { text: 'Parent Company Summary', href: '/company/parentCompanyListing' }] },
+    { title: 'Manage Mobile Users', links: [{ text: 'Mobile User Summary', href: '/mobileUser' }] },
+    { title: 'Manage Readers', links: [{ text: 'Reader Summary', href: '/reader' }] },
+    { title: 'Manage Transactions', links: [{ text: 'Transaction Summary', href: '/transaction' }, { text: 'Bill Payment Report', href: '/transaction/billPaymentBatchList' }] },
+    { title: 'Manage Credit Settlements', links: [{ text: 'Credit Settlement Summary', href: '/creditSettlement' }] },
+    { title: 'Setting', links: [{ text: 'Change Password', href: '/setting/changePassword' }, { text: 'Support', href: '/setting/support' }] },
+    { title: 'Administrator', links: [{ text: 'Manage Web Users', href: '/admin' }, { text: 'Add Web User', href: '/admin/register' }, { text: 'Audit Trail', href: '/admin/auditTrail' }] }
+  ] as { title: string; masterHqOnly?: boolean; links: MpLink[] }[],
+  snapshotTotal: 'Total Amount (MYR)',
+  // Screens reached from the menu / Quicklinks (XCUT-007..009): heading = Screen Index name, title = "<heading> | Fasspay"
+  // unless the Screen Index says otherwise (SCR-MP-CMP-S03: heading "All Parent Companies", tab "All Companies | Fasspay").
+  screens: [
+    mpScreen('SCR-MP-HOME-S01', '/console', '', 'Home | Fasspay'),
+    mpScreen('SCR-MP-CMP-S01', '/company', 'All Companies', undefined, true),
+    mpScreen('SCR-MP-CMP-S03', '/company/parentCompanyListing', 'All Parent Companies', 'All Companies | Fasspay', true),
+    mpScreen('SCR-MP-MU-S01', '/mobileUser', 'All Mobile Users'),
+    mpScreen('SCR-MP-RDR-S01', '/reader', 'All Readers'),
+    mpScreen('SCR-MP-TXN-S01', '/transaction', 'All Transactions'),
+    mpScreen('SCR-MP-TXN-S06', '/transaction/billPaymentBatchList', 'Bill Payment Report'),
+    mpScreen('SCR-MP-STL-S01', '/creditSettlement', 'All Credit Settlements'),
+    mpScreen('SCR-MP-AUTH-S04', '/setting/changePassword', 'Change Password'),
+    mpScreen('SCR-MP-SET-S01', '/setting/support', 'Merchant Support'),
+    mpScreen('SCR-MP-ADM-S01', '/admin', 'All Users'),
+    mpScreen('SCR-MP-ADM-S02', '/admin/register', 'Add a Web User'),
+    mpScreen('SCR-MP-ADM-S05', '/admin/auditTrail', 'User Activities')
+  ]
+};
+
+// Merchant Portal records to search for and open (sheet Test Data, values as on UAT 24 Dec 2026). READ ONLY records.
+export const MP_DATA = {
+  mids: { td04: '048800001853662', td05: '128821328347823', td06: '202245', td07: '261210120926901', td15: '261210113220657', td17a: '202605245180403' },
+  td17bTid: '51804003',
+  // TD-04a: TD-04's card sale of 17 Dec 2026 (host MID 000000000102001-ACS, mobile user onn456)
+  td04a: { txn: '11071342171226001677', itemid: '125283', tid: '11071342', hostMid: '000000000102001', muid: 'onn456', status: 'Settled', date: '17 Dec 2026', company: 'Onn Parent Company' },
+  // TD-06c: TD-06 (Adaptis UAT Account) sale of 02 Dec 2026
+  td06c: { txn: '10000841021226000489', itemid: '124816', tid: '10000841', thirdPartyRef: 'SS1796205470269', status: 'Settled', date: '02 Dec 2026', company: 'Adaptis UAT Account' },
+  td07c: { txn: '00009968221226000030', tid: '00009968' },
+  companies: { td04: '6', td06: '2070' },                       // itemid (company-scoped transaction lists)
+  mobileUsers: { td06a: { id: 'fpndps1', itemid: '19260' }, td08: { id: 'hhacs', itemid: '74' } },
+  webUsers: {
+    td01: 'wei001', td02: { id: 'wei002', itemid: '2071' }, td03: 'hqcompany001', td03a: 'hqcompany009', td04: '48800001853662001',
+    td05a: 'abcauto2001', td07e: 'qsc261210120926001', td10: { id: '48800001853662013', itemid: '1892' }
+  }
+};
+
+// Merchant Portal Transactions / Administrator screens (Field Registry SCR-MP-TXN-S01 / S04 / S06, ADM-S01 / S02 / S03 / S05)
+export const mpScreens = {
+  txnStatus: ['Select One', 'Approved', 'Reversed', 'Voided', 'Pending Signature', 'Settled', 'Expired'],
+  txnFilters: [['mid', 'Merchant ID (MID)'], ['tid', 'Terminal ID (TID)'], ['muid', 'Mobile User'], ['thirdPartyReferenceNo', 'Third Party Reference No'], ['qrRefId', 'Scheme Ref Id']] as [string, string][],
+  txnColumns: ['Date/ Time', 'Transaction ID (Business Name)', 'Transaction Type Status', 'Amount (Approval Code)', 'Mobile User', 'Verification Method', 'TID (MID)', 'Scheme Ref Id', 'Quicklink'],
+  txnDetailLabels: ['Batch No.', 'Payment Status', 'Amount', 'Card Holder Name', 'Issuer / Card Application', 'Primary Account No.(PAN)', 'Expiry Date',
+    'MID', 'Business Name', 'TID', 'Approval Code', 'Invoice No.', 'Host Reference No.', 'Third Party Reference No', 'Mobile User ID', 'Payment Type'],
+  billStatus: ['Select One', 'Successful', 'Unsuccessful', 'Pending', 'Processing'],
+  webUserRoles: ['Select One', 'Merchant Admin', 'Merchant Sub Admin', 'Viewer'],     // ADM-S01-006: the same at every level (Cher Lynn 17 Dec)
+  webUserStatus: ['Select One', 'Active', 'Suspended', 'Resigned'],
+  webUserColumns: ['User ID', 'Role', 'Status', 'Created Date', 'Quicklink'],
+  addUserRoles: { Master: ['Master Sub Admin', 'Master Key Viewer', 'Master Viewer'], HQ: ['HQ Viewer'], Merchant: ['Merchant Sub Admin', 'Viewer'] } as Record<MerchantLevel, string[]>,
+  salutations: ['Mr.', 'Ms.', 'Mrs'],
+  auditColumns: ['Date/ Time', 'User ID (Role)', 'Action', 'Status', 'Description'],
+  // ADM-051: actions the Merchant Portal cannot do, so the Action filter must not offer them
+  auditNotSupported: ['Register new Mobile User', 'Register bulk Mobile Users', 'Edit Mobile User details', 'Schedule Settlement'],
+  noRecord: 'No record found',
+  monthDays: 30      // the Transactions / Bill Payment date range is limited to one month
+};

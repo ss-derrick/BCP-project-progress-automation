@@ -139,10 +139,18 @@ export class CompanySummaryPage extends AdministratorPage {
     const cells = row.locator('td');
     const midCell = (await cells.nth(0).innerText()).trim();
     const nameMatch = midCell.match(/\(([^)]*)\)\s*$/);
-    const midText = midCell.replace(/\([^)]*\)\s*$/, '');
+    let midText = midCell.replace(/\([^)]*\)\s*$/, '');
+    let businessName = nameMatch ? nameMatch[1].trim() : '';
+    // A business name with brackets inside, e.g. "(EISR GS (Q) FIVKEH)" (24 Dec 2026): the name is the whole last line
+    const lines = midCell.split('\n').map((l) => l.trim()).filter(Boolean);
+    const last = lines[lines.length - 1] ?? '';
+    if (!nameMatch && lines.length > 1 && /^\(.*\)$/.test(last)) {
+      businessName = last.slice(1, -1).trim();
+      midText = lines.slice(0, -1).join('\n');
+    }
     return {
       mids: midText.split(/[,\n]/).map((m) => m.trim()).filter(Boolean),
-      businessName: nameMatch ? nameMatch[1].trim() : '',
+      businessName,
       authoriser: (await cells.nth(1).innerText()).trim(),
       status: (await cells.nth(2).innerText()).trim(),
       date: (await cells.nth(3).innerText()).trim()

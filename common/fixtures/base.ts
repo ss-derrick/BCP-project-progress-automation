@@ -1,5 +1,5 @@
 import { test as base, expect } from '@playwright/test';
-import { BLOCKED_PAGE_TEXT, ENV_NAME, PORTAL_PROFILE, type PortalProfile } from '../../portals.config';
+import { BLOCKED_PAGE_TEXT, FIREWALL_BLOCK_TEXT, ENV_NAME, PORTAL_PROFILE, type PortalProfile } from '../../portals.config';
 
 // Shared page objects (same screens on every portal)
 import { LoginPage } from '../pages/LoginPage';
@@ -211,11 +211,14 @@ export const test = base.extend<SharedPages & AutoFixtures>({
     async ({ page }, use, testInfo) => {
       await use();
       if (!BLOCKED_PAGE_TEXT || testInfo.status === testInfo.expectedStatus) return;
-      const blocked = await page.getByText(BLOCKED_PAGE_TEXT).isVisible().catch(() => false);
+      // also the office FortiGate firewall's "Intrusion Prevention Triggered" page (24 Dec 2026: it blocks SQL / script
+      // text typed into a form, Merchant Portal TC-FB-MP-AUTH-020) - the request never reached the portal
+      const blockText = new RegExp(`${BLOCKED_PAGE_TEXT.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}|${FIREWALL_BLOCK_TEXT}`);
+      const blocked = await page.getByText(blockText).first().isVisible().catch(() => false);
       if (blocked) {
         testInfo.annotations.push({
           type: 'blocked-env',
-          description: `Environment returned "${BLOCKED_PAGE_TEXT}"`
+          description: `Environment returned "${(await page.getByText(blockText).first().innerText().catch(() => BLOCKED_PAGE_TEXT)).trim()}" (a firewall page, not the portal)`
         });
         console.log('Environment issue detected: page blocked');
       }

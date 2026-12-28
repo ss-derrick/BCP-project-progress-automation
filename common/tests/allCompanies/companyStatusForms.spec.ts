@@ -1,7 +1,7 @@
 import { test, expect } from '../../fixtures/base';
 import { testCase } from '../../utils/testCase';
 import { loginAs } from '../../flows/loginFlow';
-import { ENV_NAME } from '../../../portals.config';
+import { ENV_NAME, PORTAL_PROFILE } from '../../../portals.config';
 import { editViewCompanyFor, referenceCompanyFor, reinstateAuthoriserCompanyFor, suspendTestCompanyFor, suspendedCompanyFor } from '../../testdata/knownCompanies';
 import { REINSTATE_REMARKS_ERROR, REINSTATE_REMARKS_MAX, SUSPEND_REASONS, type ReinstateForm, type ReinstateFormPage, type SuspendForm } from '../../pages/ReinstateFormPage';
 import type { CompanyDetailsPage } from '../../pages/CompanyDetailsPage';
@@ -129,13 +129,18 @@ test.describe('All Companies > Reinstate forms and Edit Mobile App Settings', { 
         expect.soft(await ma.chooseFile('not-a-validator.txt', 'not javascript', 'text/plain'), '.txt dropped from the box').toBe('');
         expect.soft(await ma.jsError(), 'file type error').toBe(MOBILE_APP_JS_TYPE_ERROR);
       });
-      await test.step(`A .js without the required method: kept in the box, Submit -> "${MOBILE_APP_JS_METHOD_ERROR}", stays on the form`, async () => {
+      // the portal's own message where it differs from the sheet (portals.config.ts companyScreens.mobileAppJsMethodError)
+      const methodError = PORTAL_PROFILE.companyScreens.mobileAppJsMethodError ?? MOBILE_APP_JS_METHOD_ERROR;
+      if (methodError !== MOBILE_APP_JS_METHOD_ERROR) {
+        test.info().annotations.push({ type: 'finding', description: `${PORTAL_PROFILE.name}: a .js without the required method is blocked with "${methodError}"; the sheet says "${MOBILE_APP_JS_METHOD_ERROR}" (Kai Wen 22 Dec 2026: follow the portal)` });
+      }
+      await test.step(`A .js without the required method: kept in the box, Submit -> "${methodError}", stays on the form`, async () => {
         expect.soft(await ma.chooseFile('no-method.js', 'var notTheRequiredMethod = 1;', 'application/javascript'), '.js kept in the box').toBe('no-method.js');
         await ma.submit();
         const review = await ma.reviewShown();
         if (review) await ma.backFromReview();     // never Confirm
         expect.soft(review, 'no Review & Confirm with a .js lacking the required method').toBe(false);
-        expect.soft(await ma.jsError(), 'required method error').toBe(MOBILE_APP_JS_METHOD_ERROR);
+        expect.soft(await ma.jsError(), 'required method error').toBe(methodError);
       });
     }
   );
@@ -201,10 +206,23 @@ async function blankSubmitOnTestCompany(rf: ReinstateFormPage, cd: CompanyDetail
 }
 
 // The newest Status History entry as one line
-async function lastHistory(rf: ReinstateFormPage): Promise<string> {
-  const h = await rf.statusHistory();
-  const rows = h.rows.map((r) => Object.values(r).join(' | '));
-  return rows[rows.length - 1] ?? '';
+// A stamp (YYMMDDHHmmss) put in this run's remarks, so its Status History rows can be told apart from older entries
+function runStamp(): string {
+  const d = new Date();
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${String(d.getFullYear()).slice(2)}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
+}
+
+// The Status History row that contains `tag` (this run's unique remarks). Any row, not only the last one: the pop-up
+// keeps every older entry of the test company (other runs, cleanups) and the last row was not always this run's
+// (TC-COMP-038, 22 Dec 2026). Reopened up to 3 times in case the entry shows late. '' = not found.
+async function historyRowWith(rf: ReinstateFormPage, tag: string): Promise<string> {
+  for (let i = 0; i < 3; i++) {
+    const row = (await rf.statusHistory()).rows.map((r) => Object.values(r).join(' | ')).find((t) => t.includes(tag));
+    if (row) return row;
+    await rf.page.waitForTimeout(3000);
+  }
+  return '';
 }
 
 // Never leave the test company (or its authoriser) suspended
@@ -246,9 +264,11 @@ test.describe('All Companies > Status & authoriser (suspend / reinstate)', { tag
       test.skip(!company, `Test data: no suspend test company for ${ENV_NAME} yet (knownCompanies.ts suspendTestCompanies; Kai Wen to provide)`);
       const { mid } = company!;
       await loginAs({ loginPage, consolePage });
+      const stamp = runStamp();
       try {
         for (const reason of SUSPEND_REASONS['Suspend Company Access']) {
-          const remarks = `QA baseline suspend (${reason})`;
+          const remarks = `QA baseline suspend (${reason}) ${stamp}`;
+          const reinstateRemarks = `QA baseline reinstate (${reason}) ${stamp}`;
           await test.step(`Suspend Company Access: Reason ${reason}, remarks "${remarks}", Submit`, async () => {
             await cd.openFor(mid);
             await rf.openForm('Suspend Company Access');
@@ -261,9 +281,10 @@ test.describe('All Companies > Status & authoriser (suspend / reinstate)', { tag
             expect.soft(text, `Suspended Date: ${portalDate()}`).toContain(`Suspended Date: ${portalDate()}`);
             await expect.soft(cd.button('Reinstate Company Access'), 'Reinstate Company Access').toBeVisible();
             await expect.soft(cd.button('Suspend Company Access'), 'no Suspend Company Access').toHaveCount(0);
-            const hist = await lastHistory(rf);
+            const hist = await historyRowWith(rf, remarks);
+            expect.soft(hist, `Status History: a row with this run's remarks "${remarks}"`).not.toBe('');
+            expect.soft(hist, 'Status History: Suspended').toContain('Suspended');
             expect.soft(hist, `Status History: ${reason}`).toContain(reason);
-            expect.soft(hist, 'Status History: remarks').toContain(remarks);
             await homePage.openAllCompanies();
             await cs.search(mid);
             const row = cs.row(mid).first();
@@ -274,11 +295,13 @@ test.describe('All Companies > Status & authoriser (suspend / reinstate)', { tag
             await cd.openFor(mid);
             await rf.openForm('Reinstate Company Access');
             expect.soft(await rf.headerText(), '"Suspended" badge on the reinstate form').toContain('Suspended');
-            await rf.submitWith('Reinstate Company Access', 'Reinstate', 'QA baseline reinstate');
+            await rf.submitWith('Reinstate Company Access', 'Reinstate', reinstateRemarks);
             await cd.openFor(mid);
             await expect.soft(cd.button('Suspend Company Access'), 'Suspend Company Access back').toBeVisible();
             expect.soft(await cd.text(), 'header no longer Suspended').not.toContain(`MID: ${mid} Suspended`);
-            expect.soft(await lastHistory(rf), 'Status History: Reinstate').toContain('Reinstate');
+            const back = await historyRowWith(rf, reinstateRemarks);
+            expect.soft(back, `Status History: a row with this run's remarks "${reinstateRemarks}"`).not.toBe('');
+            expect.soft(back, 'Status History: Reinstate').toContain('Reinstate');
           });
         }
       } finally {
@@ -386,26 +409,39 @@ test.describe('All Companies > Status & authoriser (suspend / reinstate)', { tag
       const company = suspendTestCompanyFor(ENV_NAME);
       test.skip(!company, `Test data: no suspend test company for ${ENV_NAME} yet (knownCompanies.ts suspendTestCompanies)`);
       const { mid } = company!;
+      // unique remarks per run: the Status History check looks for THIS run's rows, whatever older entries it holds
+      const stamp = runStamp();
+      const suspendRemarks = `QA baseline suspend ${stamp}`;
+      const reinstateRemarks = `QA baseline reinstate ${stamp}`;
+      // Developers' decision per portal (portals.config.ts): the authoriser's Status History rows are not checked
+      const historyIgnored = PORTAL_PROFILE.companyScreens.authoriserHistoryIgnored;
+      if (historyIgnored) test.info().annotations.push({ type: 'finding', description: `Status History not checked (decision): ${historyIgnored}` });
       await loginAs({ loginPage, consolePage });
       try {
-        await test.step('Suspend Authoriser: Reason Others, remarks, Submit', async () => {
+        await test.step(`Suspend Authoriser: Reason Others, remarks "${suspendRemarks}", Submit`, async () => {
           await cd.openFor(mid);
           await rf.openForm('Suspend Authoriser');
-          await rf.submitWith('Suspend Authoriser', 'Others', 'QA baseline suspend');
+          await rf.submitWith('Suspend Authoriser', 'Others', suspendRemarks);
         });
         await test.step('Authoriser suspended: Reinstate Authoriser button, company itself still Active, Status History', async () => {
           await cd.openFor(mid);
           await expect.soft(cd.button('Reinstate Authoriser'), 'Reinstate Authoriser').toBeVisible();
           await expect.soft(cd.button('Suspend Authoriser'), 'no Suspend Authoriser').toHaveCount(0);
           await expect.soft(cd.button('Suspend Company Access'), 'company itself stays Active').toBeVisible();
-          expect.soft(await lastHistory(rf), 'Status History: remarks').toContain('QA baseline suspend');
+          if (historyIgnored) return;
+          const hist = await historyRowWith(rf, suspendRemarks);
+          expect.soft(hist, `Status History: a row with this run's remarks "${suspendRemarks}"`).not.toBe('');
+          expect.soft(hist, 'Status History: Suspended').toContain('Suspended');
         });
         await test.step('Reinstate Authoriser: Reason Reinstate, Submit -> Suspend Authoriser back', async () => {
           await rf.openForm('Reinstate Authoriser');
-          await rf.submitWith('Reinstate Authoriser', 'Reinstate', 'QA baseline reinstate');
+          await rf.submitWith('Reinstate Authoriser', 'Reinstate', reinstateRemarks);
           await cd.openFor(mid);
           await expect.soft(cd.button('Suspend Authoriser'), 'Suspend Authoriser back').toBeVisible();
-          expect.soft(await lastHistory(rf), 'Status History: Reinstate').toContain('Reinstate');
+          if (historyIgnored) return;
+          const back = await historyRowWith(rf, reinstateRemarks);
+          expect.soft(back, `Status History: a row with this run's remarks "${reinstateRemarks}"`).not.toBe('');
+          expect.soft(back, 'Status History: Reinstate').toContain('Reinstate');
         });
       } finally {
         await reinstateIfSuspended(rf, cd, mid, 'Reinstate Authoriser');

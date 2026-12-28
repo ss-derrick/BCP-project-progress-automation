@@ -111,9 +111,20 @@ test.describe('All Companies > Company Details', { tag: '@company-details' }, ()
         expect.soft((await cd.valueOf('Business Name')).toLowerCase(), 'Business Name').toBe(ref.businessName.toLowerCase());
       });
 
+      // Labels shown only while another setting is on (portals.config.ts: "Enable Bypass Confirm Void is shown only
+      // while Bypass Void is on"): required only when that setting is shown as on. Derrick 22 Dec 2026: TD-06 has
+      // Bypass Void off, so the label is rightly hidden - it was reported as a failure.
+      // label -> the checkbox of the setting that must be on for it to show (companyDetailsCases.toggles ids)
+      const CONDITIONAL: Record<string, string> = { 'Enable Bypass Confirm Void': '#canDisableBypassLoginVoid' };
       const labels = [...DETAILS_LABELS, ...rules.detailsLabels];
       await test.step(`Sections and labels (${labels.length})`, async () => {
-        expect.soft(labels.filter((l) => !text.includes(l)), 'labels missing from Company Details').toEqual([]);
+        const settingOn = async (sel: string) => cd.page.locator(sel).first().isChecked().catch(() => false);
+        const required: string[] = [];
+        for (const l of labels) {
+          if (!CONDITIONAL[l] || await settingOn(CONDITIONAL[l])) required.push(l);
+          else if (!text.includes(l)) test.info().annotations.push({ type: 'info', description: `"${l}" not shown: it appears only while ${CONDITIONAL[l]} (Enable Bypass Void) is on, which is off on ${ref.businessName}` });
+        }
+        expect.soft(required.filter((l) => !text.includes(l)), 'labels missing from Company Details').toEqual([]);
         for (const label of ['Maximum Charged Amount per Transaction', 'Maximum Charged Amount per Day', 'Maximum Charged Amount per Month']) {
           expect.soft(await cd.valueOf(label), `${label}: "${rules.limitCurrency} <amount>"`).toMatch(new RegExp(`^${rules.limitCurrency}\\s*[\\d,.]+$`));
         }

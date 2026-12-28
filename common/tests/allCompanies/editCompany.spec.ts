@@ -86,6 +86,17 @@ async function openEditOf({ loginPage, consolePage, homePage, cd }: Fx, mid: str
   await homePage.openAllCompanies();
   await cd.openFor(mid);
   await cd.openEdit();
+  await fillBlanks(cd.page);
+}
+// A field the portal now requires but the company has blank (EDIT.fillIfBlank): give it a valid value so Submit is not
+// refused for a field the test does not change. Saved with the edit when a test confirms.
+async function fillBlanks(page: Page): Promise<void> {
+  for (const [name, value] of Object.entries(EDIT.fillIfBlank ?? {})) {
+    const box = page.locator(`#step1 [name="${name}"]`).first();
+    if (!(await box.count()) || (await box.inputValue()).trim()) continue;
+    await type(page, name, value);
+    test.info().annotations.push({ type: 'info', description: `${name} was blank on the company (now mandatory on this portal): filled with ${value}` });
+  }
 }
 function td07() {
   const c = workingCompanyFor(ENV_NAME);
@@ -248,7 +259,10 @@ test.describe('All Companies > Edit Company Details', { tag: '@edit-company' }, 
       const page = cd.page;
       const host = hostsFor().find((h) => h.code === EDIT.newMidHost) ?? hostsFor()[0];
       const base = createCompanyForHost(host);
-      const data = withExtraMid(base, { cardSchemes: base.cardSchemes, paymentTypes: base.paymentTypes });
+      // The new MID takes another of the host's card schemes: the same scheme on two MIDs is refused with "Duplicate card
+      // scheme in form" (Fassbayar, run 23 Dec 2026)
+      const otherSchemes = host.cardSchemes.filter((s) => !base.cardSchemes.includes(s));
+      const data = withExtraMid(base, { cardSchemes: otherSchemes.length ? otherSchemes.slice(0, 1) : base.cardSchemes, paymentTypes: base.paymentTypes });
       // APH: each MID needs its own Host Swing Priority ("Duplicate Host Swing Priority in form", 2 Dec 2026)
       data.extraMids![0].hostSwingPriority = base.hostSwingPriority + 1;
       const added = data.extraMids![0].mid;
@@ -355,6 +369,9 @@ test.describe('All Companies > Edit Company Details', { tag: '@edit-company' }, 
       test.setTimeout(10 * 60_000);
       const page = cd.page;
       const fields = EDIT.mandatory;
+      // fields the portal checks only on a second Submit, once the rest is filled (EDIT.secondRound)
+      const later = fields.filter((f) => EDIT.secondRound?.includes(f.name));
+      const firstRound = fields.filter((f) => !later.includes(f));
       const original: Record<string, string> = {};
       await openEditOf({ loginPage, consolePage, homePage, cd }, company.mid);
       await test.step(`1-2. Clear every mandatory field (${fields.length}) > Submit: each shows its error, no review`, async () => {
@@ -366,23 +383,41 @@ test.describe('All Companies > Edit Company Details', { tag: '@edit-company' }, 
         }
         const review = await submitEdit(page);
         const missing: string[] = [];
-        for (const f of fields) if (f.name in original && !(await errorOf(page, f.error))) missing.push(`${f.label} (#${f.error})`);
-        await shot(page, `All mandatory fields blank > Submit: ${review ? 'Review & Confirm OPENED' : `${fields.length - missing.length} of ${fields.length} errors shown`}`,
+        for (const f of firstRound) if (f.name in original && !(await errorOf(page, f.error))) missing.push(`${f.label} (#${f.error})`);
+        await shot(page, `All mandatory fields blank > Submit: ${review ? 'Review & Confirm OPENED' : `${firstRound.length - missing.length} of ${firstRound.length} errors shown`}`,
           [...(review ? ['The review must not open with blank mandatory fields'] : []), ...(missing.length ? [`No error for: ${missing.join(', ')}`] : [])]);
         expect.soft(review, 'review must not open').toBe(false);
         expect.soft(missing, 'every blank mandatory field shows its error').toEqual([]);
         test.info().annotations.push({ type: 'info', description: `Errors shown: ${(await visibleErrors(page)).join(' / ')}` });
         if (review) await backToForm(page);
       });
+      if (later.length) await test.step(`2b. Fill the others back, leave ${later.map((f) => f.label).join(', ')} blank > Submit: each shows its error`, async () => {
+        for (const f of firstRound) if (f.name in original) await type(page, f.name, original[f.name]);
+        const review = await submitEdit(page);
+        const missing: string[] = [];
+        for (const f of later) if (f.name in original && !(await errorOf(page, f.error))) missing.push(`${f.label} (#${f.error})`);
+        await shot(page, `Only ${later.map((f) => f.label).join(', ')} blank > Submit: ${review ? 'Review & Confirm OPENED' : `${later.length - missing.length} of ${later.length} errors shown`}`,
+          [...(review ? ['The review must not open with blank mandatory fields'] : []), ...(missing.length ? [`No error for: ${missing.join(', ')}`] : [])]);
+        expect.soft(review, 'review must not open (second Submit)').toBe(false);
+        expect.soft(missing, 'every blank mandatory field shows its error (second Submit)').toEqual([]);
+        if (review) await backToForm(page);
+      });
       await test.step('3. Fill the fields back one at a time: each error clears', async () => {
         const stuck: string[] = [];
-        for (const f of fields) {
+        for (const f of (later.length ? later : fields)) {
           if (!(f.name in original)) continue;
           const had = await errorOf(page, f.error);
           await type(page, f.name, original[f.name]);
           if (had && await errorOf(page, f.error)) stuck.push(f.label);
         }
         const review = await submitEdit(page);
+        // a second-round field (EDIT.secondRound) is checked on Submit: its error may stay while typing and clear on
+        // Submit (Business Contact No., Fassbayar run 23 Dec 2026). The review opening = every error cleared.
+        if (review && later.length) {
+          const onSubmit = stuck.filter((l) => later.some((f) => f.label === l));
+          if (onSubmit.length) test.info().annotations.push({ type: 'info', description: `Error cleared on Submit, not while typing: ${onSubmit.join(', ')}` });
+          stuck.splice(0, stuck.length, ...stuck.filter((l) => !onSubmit.includes(l)));
+        }
         await shot(page, `Fields filled back > Submit: ${review ? 'Review & Confirm opened' : (await visibleErrors(page)).join(' / ')}`,
           [...(stuck.length ? [`Error stays after filling: ${stuck.join(', ')}`] : []), ...(review ? [] : ['With every field filled the review should open'])]);
         expect.soft(stuck, 'errors clear once filled').toEqual([]);

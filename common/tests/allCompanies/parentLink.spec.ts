@@ -372,7 +372,9 @@ test.describe('All Companies > Parent / child company link', { tag: '@parent-lin
       await test.step('Sub company list: every entry "{Business Name} ({MID})" or "{Business Name} (N/A)", nothing selected', async () => {
         const all = await options(available(page));
         // Kai Wen 15 Dec 2026 (CMP-113 review): a company with no MID is listed as "{Business Name} (N/A)": accepted
-        const bad = all.filter((o) => !/^.+ \((\d{10,16}|N\/A)\)$/.test(o)).slice(0, 5);
+        // 23 Dec 2026: UAT-Fassbayar has companies with 6-digit MIDs ("Adaptis Card and QR (202284)"); the sheet asks
+        // for "{Business Name} ({MID})" with no MID length, so any all-digit MID is accepted
+        const bad = all.filter((o) => !/^.+ \((\d+|N\/A)\)$/.test(o)).slice(0, 5);
         await shot(page, `Sub company list: ${all.length} companies, ${bad.length ? `${bad.length}+ not "{Business Name} ({MID})"` : 'all "{Business Name} ({MID})"'}`, bad.length ? [`Not in the "{Business Name} ({MID})" form: ${bad.join(' | ')}`] : []);
         expect.soft(bad, 'entries "{Business Name} ({MID})"').toEqual([]);
         expect.soft(await options(selected(page)), 'nothing selected by default').toEqual([]);

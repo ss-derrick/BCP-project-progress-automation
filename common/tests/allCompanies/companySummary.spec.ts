@@ -1,7 +1,7 @@
 import { test, expect } from '../../fixtures/base';
 import { testCase } from '../../utils/testCase';
 import { loginAs } from '../../flows/loginFlow';
-import { syncCompany, referenceCompanyFor } from '../../testdata/knownCompanies';
+import { syncCompanyFor, referenceCompanyFor } from '../../testdata/knownCompanies';
 import { ENV_NAME, PORTAL_PROFILE } from '../../../portals.config';
 import { portalDate } from '../../pages/AdministratorPage';
 import {
@@ -11,6 +11,9 @@ import {
 import type { Locator } from '@playwright/test';
 import * as fs from 'node:fs';
 import { markedScreenshot } from '../../utils/screenMarks';
+
+// TC-COMP-004: the sync company, with this portal's authoriser (they differ since Dec 2026)
+const syncCompany = syncCompanyFor(ENV_NAME);
 
 // MID(Business Name) cell layout (CMP-002 expected result): "{MID}-{HOST}" on the first line,
 // the business name on its own line under it (the portal shows it in brackets)
@@ -360,11 +363,34 @@ test.describe('All Companies > Company Summary', { tag: '@company-summary' }, ()
         await test.info().attach(`${button} (first lines)`, { body: text.split(/\r?\n/).slice(0, 6).join('\n'), contentType: 'text/plain' });
         return text;
       };
-      const parse = (line: string) => (line.match(/"([^"]*)"|[^,]+/g) ?? []).map((c) => c.replace(/^"|"$/g, '').trim());
+      // one CSV line -> its cells, EMPTY cells kept (e.g. the blank "AEON ID" column: ,,) so every column stays in place
+      // (Derrick 22 Dec 2026: the old match skipped empty cells and shifted "Business Name" onto "Business Short Name")
+      const parse = (line: string) => {
+        const cells: string[] = [];
+        let cell = '', quoted = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (quoted) {
+            if (ch === '"' && line[i + 1] === '"') { cell += '"'; i++; } else if (ch === '"') quoted = false; else cell += ch;
+          } else if (ch === '"') quoted = true;
+          else if (ch === ',') { cells.push(cell.trim()); cell = ''; } else cell += ch;
+        }
+        cells.push(cell.trim());
+        return cells;
+      };
 
-      // first MID of a row, number only: the screen writes "{MID}-{HOST}", the CSV "{MID}({HOST})"
-      const firstMid = (text: string) => (text.match(/\d{10,15}/) ?? [''])[0];
-      const pageMids = () => cs.rows.evaluateAll((trs) => trs.map((tr) => tr.querySelector('td')?.textContent ?? '')).then((a) => a.map(firstMid).filter(Boolean));
+      // key of a company row, the same on the screen and in the CSV: its first MID, number only (the screen writes
+      // "{MID}-{HOST}", the CSV "{MID}({HOST})"), of ANY length (NDPS MIDs have 6 digits), else its business name
+      // (some companies have no MID). Derrick 22 Dec 2026: the old 10-15-digit filter skipped NDPS / no-MID rows, so
+      // full pages of 15 looked short (MPOS-6438 was a test error, not a portal bug).
+      const keyOf = (midText: string, name: string) => {
+        const mid = midText.match(/\d+/);
+        const n = name.replace(/\s+/g, ' ').trim().toLowerCase();
+        return mid ? mid[0] : n ? `name:${n}` : '';
+      };
+      // screen cell: "{MID}-{HOST}, {MID}-{HOST}" then "({Business Name})"; every row gets a key, so every row is counted
+      const pageMids = () => cs.rows.evaluateAll((trs) => trs.map((tr) => tr.querySelector('td')?.textContent ?? ''))
+        .then((a) => a.map((t, i) => keyOf(t.split('(')[0], (t.match(/\(([^()]*)\)\s*$/) ?? ['', ''])[1]) || `row ${i + 1} (no MID or name)`));
       await cs.firstRowWithStatus('Active');
       const total = await cs.getTotalRecords();
       const pageCount = Number(((await cs.main.innerText()).match(/Page\s+\d+\s+of\s+(\d+)/) ?? ['', '1'])[1]);
@@ -379,7 +405,11 @@ test.describe('All Companies > Company Summary', { tag: '@company-summary' }, ()
           [[cs.button('Export to CSV'), `CLICKED: ${lines.length - 1} ROWS IN THE CSV`]]);
         const header = parse(lines[0] ?? '');
         const midCol = header.indexOf('MID');
-        const csvRows = lines.slice(1).map((l, i) => ({ line: i + 2, cells: parse(l), mid: firstMid(midCol >= 0 ? (parse(l)[midCol] ?? l) : l) }));
+        const nameCol = header.indexOf('Business Name');
+        const csvRows = lines.slice(1).map((l, i) => {
+          const cells = parse(l);
+          return { line: i + 2, cells, mid: keyOf(midCol >= 0 ? (cells[midCol] ?? '') : l, nameCol >= 0 ? (cells[nameCol] ?? '') : '') };
+        });
         const csvMids = csvRows.map((r) => r.mid).filter(Boolean);
         test.info().annotations.push({ type: 'info', description: `CSV columns: ${header.join(' | ')}` });
 
@@ -415,8 +445,8 @@ test.describe('All Companies > Company Summary', { tag: '@company-summary' }, ()
         // CSV companies that are not on the screen: search each one (up to 3) to show the portal cannot find it
         const notOnScreen = csvRows.filter((r) => r.mid && !screen.includes(r.mid));
         for (const r of notOnScreen.slice(0, 3)) {
-          await cs.search(r.mid);
-          const name = midCol >= 0 ? (r.cells[header.indexOf('Business Name')] ?? '') : '';
+          const name = nameCol >= 0 ? (r.cells[nameCol] ?? '') : '';
+          await cs.search(r.mid.startsWith('name:') ? name : r.mid);
           // what the search shows: the count the portal gives vs the rows it actually draws
           const counted = Number((((await cs.main.innerText()).match(/Total Records:\s*([\d,]+)/) ?? ['', '0'])[1]).replace(/,/g, ''));
           const drawn = await cs.rows.count();
@@ -466,7 +496,7 @@ test.describe('All Companies > Company Summary', { tag: '@company-summary' }, ()
       });
 
       if (PORTAL_PROFILE.companySummary.exportButtons.includes('Export SSO List')) {
-        await test.step('3. Export SSO List: a CSV of SSO-enabled companies (Fassbayar)', async () => {
+        await test.step('3. Export SSO List: the list is sent ("Successfully ..." pop-up) or a CSV downloads (Fassbayar)', async () => {
           await cs.firstRowWithStatus('Active');
           // Seen 30 Nov 2026: Fassbayar does not download a file, it E-MAILS the list and shows a pop-up
           // "Successfully Send SSO List - Merchant SSO Identifier has been successfully sent to <mailbox>".
@@ -476,13 +506,15 @@ test.describe('All Companies > Company Summary', { tag: '@company-summary' }, ()
           const file = cs.page.waitForEvent('download', { timeout: 60_000 }).catch(() => null);
           await cs.button('Export SSO List').click({ noWaitAfter: true });
           const outcome = await Promise.race([file.then((d) => (d ? 'download' : 'none')), popup.waitFor({ timeout: 60_000 }).then(() => 'popup').catch(() => 'none')]);
+          // Derrick 23 Dec 2026: the e-mail is the expected result - a pop-up saying "Successfully ..." passes the step
           if (outcome === 'popup') {
             const text = (await dialog.getByText(/has been successfully sent to/i).first().innerText().catch(() => '')).replace(/\s+/g, ' ').trim()
               || (await popup.innerText());
-            await evidence(cs, 'FAILED - Export SSO List: no CSV is downloaded; the portal e-mails the list instead',
-              [`The sheet expects "CSV of SSO-enabled companies downloads"; the portal shows: "${text.slice(0, 160)}"`], [[cs.page.locator('iframe').last(), 'E-MAILED, NOT DOWNLOADED']]);
-            test.info().annotations.push({ type: 'finding', description: `Export SSO List e-mails the list (pop-up: "${text.slice(0, 160)}") instead of downloading a CSV` });
-            expect.soft(outcome, 'Export SSO List downloads a CSV (sheet step 3)').toBe('download');
+            const ok = /successful/i.test(`${await popup.innerText().catch(() => '')} ${text}`);
+            await evidence(cs, `Export SSO List: pop-up "${text.slice(0, 120)}"`,
+              ok ? [] : [`The pop-up should say the SSO list was sent successfully; it shows: "${text.slice(0, 160)}"`], [[cs.page.locator('iframe').last(), ok ? 'SSO LIST SENT' : 'NOT SUCCESSFUL']]);
+            test.info().annotations.push({ type: 'info', description: `Export SSO List e-mails the list (pop-up: "${text.slice(0, 160)}"); a "Successfully" pop-up passes (Derrick 23 Dec 2026)` });
+            expect.soft(ok, `Export SSO List pop-up says "Successfully ..." (pop-up: "${text.slice(0, 160)}")`).toBe(true);
             await dialog.getByRole('link', { name: /^Ok$/i }).first().click().catch(() => {});
             return;
           }

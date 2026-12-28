@@ -25,13 +25,15 @@ const modules = args.filter((a) => a.startsWith('--module=')).flatMap((a) => a.s
 const categories = args.filter((a) => a.startsWith('--') && a !== '--parallel' && !a.startsWith('--module=')).map((a) => a.slice(2));
 const named = args.filter((a) => !a.startsWith('--'));
 // a word without -- is a PORTAL; a module given that way ran smoke on a non-existent portal (21 Dec 2026)
-const knownEnvs = ['UAT-APH', 'UAT-FASSBAYAR'];
+// UAT-FASSBAYAR-MP (Merchant Portal, 24 Dec 2026) runs only when named: npm run test:all -- UAT-FASSBAYAR-MP
+const knownEnvs = ['UAT-APH', 'UAT-FASSBAYAR', 'UAT-FASSBAYAR-MP'];
+const defaultEnvs = ['UAT-APH', 'UAT-FASSBAYAR'];
 const unknown = named.filter((n) => !knownEnvs.includes(n.toUpperCase()));
 if (unknown.length) {
   console.error(`[run-all] not a portal: ${unknown.join(', ')} (portals: ${knownEnvs.join(', ')}). For a module use --module=${unknown[0].toLowerCase()}`);
   process.exit(1);
 }
-const envs = named.length ? named : knownEnvs;
+const envs = named.length ? named : defaultEnvs;
 const anyOf = (tags) => `@(${tags.join('|')})`;
 const pattern = modules.length
   ? `(?=.*${anyOf(modules)}(?:\\s|$))${categories.length ? `(?=.*${anyOf(categories)}(?:\\s|$))` : ''}`
