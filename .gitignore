@@ -22,7 +22,7 @@ Test_Execution_Report_*.html
 /test_summary.html
 /explore-dumps/
 
-# Site-map crawl output: contains real MIDs / merchant names (repo is public)
+# Site-map crawl output: contains real MIDs / merchant names (keep out of git)
 /explore/scan/results/site-map-*.json
 
 # HTML made from Markdown by npm run md (regenerate any time)

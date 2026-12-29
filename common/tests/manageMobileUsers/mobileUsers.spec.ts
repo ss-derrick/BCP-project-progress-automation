@@ -775,14 +775,18 @@ test.describe('Manage Mobile Users @mobile-users', () => {
         expect((await mu.rowCells(row))['Status']).toBe('Suspended');
         expect(await mu.quicklinkOptions(row)).toContain('Reinstate Mobile User Access');
         await mu.quicklinkGo(row, 'View Details');
+        // Kai Wen 28 Dec 2026: on a mobile user the sheet's "Suspended" badge is the "Suspended Date : <date>" banner of
+        // the record details. Only a suspended COMPANY shows "Suspended" beside the MID (company details); the mobile
+        // user details and the Reinstate Mobile User Access form do not (checked 28 Dec, APH)
+        await expect.soft(mu.main, '"Suspended" badge = "Suspended Date" banner in the record details').toContainText(/Suspended Date\s*:/);
+        test.info().annotations.push({ type: 'finding', description: 'Portal correct (decision 28 Dec): mobile user shows the "Suspended Date" banner in its details as the Suspended badge; no badge beside the MID or on the Reinstate form (only a suspended company shows one)' });
         await expect.soft(mu.main, 'Suspended Date: today').toContainText(portalDate());
         await expect(mu.button('Reinstate Mobile User Access')).toBeVisible();
         const rows = (await mu.statusHistory()).rows;
         expect.soft(rows.some((r) => Object.values(r).join(' ').includes('Others') && Object.values(r).join(' ').includes('QA baseline suspend')), 'history: Others / QA baseline suspend').toBe(true);
       });
-      await test.step('Reinstate: "Suspended" badge on the form; remarks "QA baseline reinstate"; Active again', async () => {
+      await test.step('Reinstate: remarks "QA baseline reinstate"; Active again', async () => {
         await mu.quicklinkGo(await mu.findUser(muid), 'Reinstate Mobile User Access');
-        await expect.soft(mu.main, '"Suspended" shown on the Reinstate form').toContainText('Suspended');
         await mu.fillCounted('description', 'QA baseline reinstate');
         await mu.button('Submit').click();
         await mu.page.waitForLoadState('networkidle', { timeout: 30_000 }).catch(() => {});
@@ -919,11 +923,18 @@ test.describe('Manage Mobile Users @mobile-users', () => {
       inSheet('022');
       const muid = await refUser(mu);
       await mu.openDetails(muid);
-      await test.step('Status History >>: columns, entries newest first', async () => {
+      const oldestFirst = !!PORTAL_PROFILE.mobileUsers.statusHistoryOldestFirst;
+      await test.step(`Status History >>: columns, entries ${oldestFirst ? 'oldest first (portal decision)' : 'newest first'}`, async () => {
         const h = await mu.statusHistory();
         expect(h.columns.map((c) => c.replace(/\s+/g, '')), 'columns').toEqual(['Date / Time', 'User ID(Role)', 'Status', 'Reason', 'Description'].map((c) => c.replace(/\s+/g, '')));
         const times = h.rows.map((r) => Date.parse((r[h.columns[0]] ?? '').replace(' / ', ' ')));
-        if (times.length > 1) expect.soft(times.every((t, i) => i === 0 || t <= times[i - 1]), `newest first: ${h.rows.map((r) => r[h.columns[0]]).join(' | ')}`).toBe(true);
+        const list = h.rows.map((r) => r[h.columns[0]]).join(' | ');
+        expect.soft(h.rows.length, 'Status History has entries').toBeGreaterThan(0);
+        if (oldestFirst) {
+          // APH (Kai Wen 28 Dec 2026): every action is recorded, oldest first, the newest at the bottom
+          test.info().annotations.push({ type: 'finding', description: `Portal correct (decision 28 Dec): Status History is oldest first, newest action at the bottom (sheet: newest first); ${h.rows.length} entries, last: ${Object.values(h.rows[h.rows.length - 1] ?? {}).join(' / ')}` });
+          if (times.length > 1) expect.soft(times.every((t, i) => i === 0 || t >= times[i - 1]), `oldest first: ${list}`).toBe(true);
+        } else if (times.length > 1) expect.soft(times.every((t, i) => i === 0 || t <= times[i - 1]), `newest first: ${list}`).toBe(true);
       });
       await test.step('View Sync History >>: columns', async () => {
         const frame = await mu.openPopup('View Sync History');

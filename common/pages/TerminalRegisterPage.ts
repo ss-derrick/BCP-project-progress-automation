@@ -100,6 +100,13 @@ export class TerminalRegisterPage extends AdministratorPage {
     await expect(this.registerButton, `${what}: the register button is offered (something approved)`).toBeVisible();
     await this.registerButton.click();
     await this.page.waitForLoadState('networkidle', { timeout: 90_000 }).catch(() => {});
+    // Wait for the Complete step: on APH 29 Dec 2026 a 10-row Submit (/terminal/doRegister) was still running after
+    // the network went quiet, and the next page.goto was interrupted by it (TC-TRM-004). A refused registration shows
+    // no Complete step: the wait then ends after 3 minutes and the caller's checks report it.
+    await this.page.getByText(/Your registration is successful/i).first()
+      .waitFor({ state: 'visible', timeout: 180_000 })
+      .catch(() => {});
+    await this.page.waitForLoadState('load', { timeout: 90_000 }).catch(() => {});
     const text = (await this.main.innerText().catch(() => '')).replace(/\s+/g, ' ');
     await this.captureStep(`After registering (${what})`);
     return text;

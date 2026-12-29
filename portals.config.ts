@@ -167,6 +167,8 @@ export interface EditCaseRules {
   fillIfBlank?: Record<string, string>;
   // CMP-103: fields whose blank-error shows only on a second Submit, once the other mandatory fields are filled
   secondRound?: string[];
+  // CMP-103: fields whose error stays while typing the value back and clears on Submit (the review then opens)
+  clearOnSubmit?: string[];
 }
 
 export interface CompanySettingsRules {
@@ -200,7 +202,11 @@ export interface CompanyScreenRules {
   linkCompaniesHidden: boolean;
   // Edit Parent Company (CMP-081): what the portal does with a 9-digit authoriser contact (the box allows 12 there).
   // Dry run 2 Dec 2026: APH refuses it, Fassbayar accepts it; Kai Wen 2 Dec: follow the portal, remark on Fassbayar.
-  parentEditContact9: 'refused' | 'accepted';
+  // stopsAt8 (APH, 29 Dec 2026): the box keeps only 8 digits, so Review opens with 8 (as on Add a Parent Company).
+  parentEditContact9: 'refused' | 'accepted' | 'stopsAt8';
+  // Edit Parent Company (CMP-081): City 16 characters. Dry run 2 Dec 2026: accepted on both portals (Add refuses it).
+  // APH 29 Dec 2026 (full run + rerun): refused "Please enter valid City" = City 15 as on Add (QA Lead 19/22 Nov). Not set = accepted.
+  parentEditCity16?: 'refused' | 'accepted';
   // Parent Company Details (CMP-082): Field Registry labels this portal does not show. Kai Wen 2 Dec 2026: follow the
   // portal, reported as a finding.
   parentDetailsNotShown: string[];
@@ -216,6 +222,9 @@ export interface CompanyScreenRules {
   // Add a Company (CMP-007, TC-COMP-042): Field Registry rows where Kai Wen decided the PORTAL is right. Per Field ID,
   // the registry values that are replaced (e.g. default: '' = no default expected) and why (shown as a finding).
   registryDecisions: Record<string, { default?: string; options?: string; maxlength?: string; hint?: string; why: string }>;
+  // Parent company forms (TC-COMP-516 / 518): per field id, the Validation Rule's max length the PORTAL follows instead of
+  // the workbook's (Kai Wen's decision); the value is judged with that max and noted as "Portal correct (decision)"
+  ruleDecisions?: Record<string, { max: number; why: string }>;
   // Suspend / Reinstate Authoriser (CMP-095, TC-COMP-038): set where the developers decided the authoriser's Suspended /
   // Reinstate rows are NOT checked in the company's Status History on this portal (why = shown as a finding).
   // Unset = checked (a row with the run's remarks must appear).
@@ -286,6 +295,9 @@ export interface MobileUserRules {
   counterNo: boolean;                // Counter No field (Fassbayar)
   fasstap: boolean;                  // Enable Fasstap flag (Fassbayar)
   contactMandatoryOnEdit: boolean;   // Edit form shows a contact error when blank
+  // Status History >> order. Sheet: newest first. APH (Kai Wen 28 Dec 2026): oldest first, each new action added at the
+  // bottom (mobile user itemid=74). Not set = newest first.
+  statusHistoryOldestFirst?: boolean;
 }
 
 // Add a Company field validation (baseline CMP-033 / 034 / 035), each portal from ITS OWN sheet + Field Registry.
@@ -425,8 +437,12 @@ export const portals: Record<Portal, PortalProfile> = {
         { name: 'maxAmountPerTransac', label: 'Maximum Charged Amount per Transaction', error: 'maxAmountPerTransacError' },
         { name: 'maxAmountPerDay', label: 'Maximum Charged Amount per Day', error: 'maxAmountPerDayError' },
         { name: 'maxAmountPerMonth', label: 'Maximum Charged Amount per Month', error: 'maxAmountPerMonthError' },
-        { name: 'hostSwingPriority0', label: 'Host Swing Priority (MID row 1)', error: 'hostSwingPriorityError' }
+        // MID row 1's message is #hostSwingPriority0Error in the form ("Please enter valid priority"); #hostSwingPriorityError
+        // is the hidden row template outside #step1 (read-only check 28 Dec 2026, TC-COMP-068)
+        { name: 'hostSwingPriority0', label: 'Host Swing Priority (MID row 1)', error: 'hostSwingPriority0Error' }
       ],
+      // Dry run 28 Dec 2026: Host Swing Priority's error clears on Submit, not while typing (Review & Confirm opens)
+      clearOnSubmit: ['hostSwingPriority0'],
       newMidHost: 'UOB',
       referenceCheck: false
     },
@@ -512,33 +528,54 @@ export const portals: Record<Portal, PortalProfile> = {
       // Scan 25 Nov 2026 (the sheet marks the MID-row fields Mandatory (*); Service Provider has a default)
       requiredErrors: ['Please enter valid Business Name', 'Please enter valid Business Short Name', 'Please enter valid Address',
         'Please enter valid Postcode', 'Please enter valid City', 'Please enter valid Name', 'Please enter valid Contact',
-        'Please enter valid Email', 'Please enter valid User ID Prefix', 'Please enter valid MID', 'Invalid payment type'],
+        'Please enter valid Email', 'Please enter valid User ID Prefix', 'Please enter valid MID', 'Invalid payment type',
+        // Kai Wen 28 Dec 2026: expected - BRN and Business Contact No. have error elements in the Field Registry
+        // (FR-CMP-S02-046 businessRegistrationNoError, FR-CMP-S02-052 businessContactError); APH flags them on an empty Submit
+        'Please enter valid Business Registration Number', 'Please enter valid Business Contact'],
       parentStatuses: ['Select One', 'Active', 'Suspended'],   // FR-CMP-S19-004
       // APH list leaves Merchant Type blank; each parent's View Details shows it. Kai Wen 30 Nov 2026: portal correct (CMP-079)
       parentListMerchantType: false,
       linkCompaniesHidden: true,      // Kai Wen 18 Dec 2026: Link Companies hidden on APH (CMP-120 not run)
-      parentEditContact9: 'refused',   // "Please enter valid Contact" (dry run 2 Dec 2026)
+      // 29 Dec 2026: the box stops at 8 digits (was: 9 refused, 2 Dec); City 16 refused (was accepted). Kai Wen 29 Dec: follow the portal
+      parentEditContact9: 'stopsAt8', parentEditCity16: 'refused',
       parentDetailsNotShown: ['Application Identifier'],   // FR-CMP-S22-021 (dry run 2 Dec 2026)
       parentScreens: { summary: 'SCR-CMP-S19', add: 'SCR-CMP-S20', edit: 'SCR-CMP-S23', suspend: 'SCR-CMP-S26', reinstate: 'SCR-CMP-S27' },
       // APH CMP-111 Field IDs: FR-CMP-S23-006-008, 011-012, 014, 017, 020
       parentEditMandatoryFieldIds: ['FR-CMP-S23-006', 'FR-CMP-S23-007', 'FR-CMP-S23-008', 'FR-CMP-S23-011', 'FR-CMP-S23-012', 'FR-CMP-S23-014',
         'FR-CMP-S23-017', 'FR-CMP-S23-020'],
       parentEditRequiredErrors: ['Please enter valid Business Name', 'Please enter valid Business Short Name', 'Please enter valid Address',
-        'Please enter valid Name', 'Please enter valid Contact', 'Please enter valid Email'],
+        'Please enter valid Name', 'Please enter valid Contact', 'Please enter valid Email',
+        // Kai Wen 28 Dec 2026: expected - BRN, Postcode, City and Business Contact No. are in the sheet's Field IDs
+        // (FR-CMP-S23-008, 011, 012, 014) with error elements; APH flags them on an empty Submit (TC-COMP-517 / CMP-111)
+        'Please enter valid Business Registration Number', 'Please enter valid Postcode', 'Please enter valid City',
+        'Please enter valid Business Contact'],
       // APH CMP-108 Field IDs: FR-CMP-S20-001, 004, 029, 044-046, 049-050, 052, 055, 058-059
       parentMandatoryFieldIds: ['FR-CMP-S20-001', 'FR-CMP-S20-004', 'FR-CMP-S20-029', 'FR-CMP-S20-044', 'FR-CMP-S20-045', 'FR-CMP-S20-046',
         'FR-CMP-S20-049', 'FR-CMP-S20-050', 'FR-CMP-S20-052', 'FR-CMP-S20-055', 'FR-CMP-S20-058', 'FR-CMP-S20-059'],
       parentRequiredErrors: ['Please enter valid Business Name', 'Please enter valid Business Short Name', 'Please enter valid Address',
         'Please enter valid Postcode', 'Please enter valid City', 'Please enter valid Name', 'Please enter valid Contact',
-        'Please enter valid Email', 'Please enter valid User ID Prefix'],
+        'Please enter valid Email', 'Please enter valid User ID Prefix',
+        // Kai Wen 28 Dec 2026: expected - BRN and Business Contact No. are in the sheet's Field IDs (FR-CMP-S20-046, 052) and
+        // the Field Registry gives them error elements; APH flags them on an empty Submit (TC-COMP-515 / CMP-108)
+        'Please enter valid Business Registration Number', 'Please enter valid Business Contact'],
       // Kai Wen 24 Dec 2026, discussed with the developer: on APH the authoriser's Suspended / Reinstate is not checked in
       // the company's Status History (TC-COMP-038 failed only there; suspend and reinstate themselves work)
       authoriserHistoryIgnored: 'Kai Wen 24 Dec 2026, discussed with the developer: the authoriser\'s Suspended / Reinstate rows in the company Status History can be ignored on APH',
+      // Kai Wen 28 Dec 2026: portal correct. The developer raised these limits in MPOS-6429 (fixed in a80ef02f, build 5.2.35; Kai Wen retest Pass 28 Dec 2026);
+      // the workbook's Validation Rules still say 25 / 20 / 20 (to be updated by the workbook owner)
+      ruleDecisions: {
+        businessName: { max: 50, why: 'Business Name 1-50 (workbook regex_businessName 1-25): MPOS-6429 (fixed in a80ef02f, build 5.2.35; Kai Wen retest Pass 28 Dec 2026)' },
+        fullName: { max: 50, why: 'Authoriser Name 3-50 (workbook regex_name 3-20): MPOS-6429 (fixed in a80ef02f, build 5.2.35; Kai Wen retest Pass 28 Dec 2026)' },
+        partnerPrefix: { max: 47, why: 'User ID Prefix 3-47, the backend adds 001 = 50 (workbook regex_name 3-20): MPOS-6429 (fixed in a80ef02f, build 5.2.35; Kai Wen retest Pass 28 Dec 2026)' }
+      },
       registryDecisions: {
         // Kai Wen 1 Dec 2026: portal correct. Service Provider defaults to Aeon Credit; no card scheme is pre-selected
         'FR-CMP-S02-005': { default: '', why: 'the sheet says default "VISA"; Kai Wen 1 Dec 2026: the portal is correct (Service Provider Aeon Credit, no card scheme pre-selected)' },
         // User ID Prefix on Add a Company (S02) and Add a Parent Company (S20): maxlength 47, not the sheet's 50
         'FR-CMP-S02-059': { maxlength: '47', why: 'Kai Wen 22 Dec 2026, confirmed with the developer: the form takes 47 characters and the backend adds a 3-character suffix (001), 47 + 3 = 50 stored; the sheet 50 is the stored length' },
+        // Kai Wen 28 Dec 2026: portal correct (TC-COMP-518) - Edit Parent's mobile number box is 8, as on Add a Parent Company
+        // (FR-CMP-S20-057) and the Validation Rule regex_contact_body (7-8 digits); the registry's 12 for S23-019 is out of step
+        'FR-CMP-S23-019': { maxlength: '8', why: 'Kai Wen 28 Dec 2026: Contact No. takes 8 digits, as on Add a Parent Company (FR-CMP-S20-057) and regex_contact_body (7-8); the registry says 12' },
         'FR-CMP-S20-059': { maxlength: '47', why: 'Kai Wen 22 Dec 2026, confirmed with the developer: the form takes 47 characters and the backend adds a 3-character suffix (001), 47 + 3 = 50 stored; the sheet 50 is the stored length' }
       },
       // Kai Wen 22 Dec 2026: follow the portal. A .js without the required method is still blocked (no Review & Confirm);
@@ -550,6 +587,7 @@ export const portals: Record<Portal, PortalProfile> = {
       sheetCases: ['001', '002', '003', '004', '005', '006', '007', '008', '010', '011', '012', '013', '014', '015', '016', '017', '018', '019', '020', '021', '022', '023', '024', '025', '026', '027', '028', '029'],
       refCompany: { name: 'onn parent company', mid: '048800001853662' },      // Test Data TD-06 (read only)
       workCompany: { name: 'testcreate888', mid: '202610011060002' },           // Test Data TD-07
+      statusHistoryOldestFirst: true,   // Status History lists oldest first, newest action at the bottom (TC-MU-022, 28 Dec)
       quicklinks: ['Mobile User Summary', 'Add a Mobile User', 'Terminal Summary', 'Register New Terminal'],
       failover: true, counterNo: false, fasstap: false, contactMandatoryOnEdit: true
     },

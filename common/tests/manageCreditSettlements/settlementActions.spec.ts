@@ -183,8 +183,19 @@ test.describe('Manage Credit Settlements > Settle Credit / Schedule', { tag: '@s
       test.info().annotations.push({ type: 'test data', description: `Batch ${row.batchNo} / TID ${row.tid} / MID ${row.mid} (${row.mobileUserId})` });
       const trxs = await cs.batchTransactions();
       const pageTotal = await cs.batchTotalAmount();
-      const sum = trxs.reduce((a, t) => a + Number((t['Amount'] ?? '0').replace(/,/g, '')), 0);
-      await cs.captureScreen(`Batch ${row.batchNo}: ${trxs.length} transactions, Total Amount MYR${pageTotal}`);
+      // Kai Wen 28 Dec 2026: only "Successful" transactions count in the settlement total; "Voided" / "Reversed" ones are
+      // listed in the batch but their amount is not counted (24 Dec: batch 000070, 1 Reversed 0.58, Total Amount 0.00)
+      const amountOf = (t: Record<string, string>) => Number((t['Amount'] ?? '0').replace(/,/g, ''));
+      const statusOf = (t: Record<string, string>) => (t['Status'] ?? '').trim();
+      const counted = trxs.filter((t) => /^success/i.test(statusOf(t)));
+      const excluded = trxs.filter((t) => !counted.includes(t));
+      const sum = counted.reduce((a, t) => a + amountOf(t), 0);
+      const excludedText = excluded.map((t) => `${t['Transaction ID'] ?? '?'} ${statusOf(t) || '(no status)'} ${amountOf(t).toFixed(2)}`).join(', ');
+      await cs.captureScreen(`Batch ${row.batchNo}: ${trxs.length} transactions (${counted.length} Successful counted${excluded.length ? `; not counted: ${excludedText}` : ''}), Total Amount MYR${pageTotal}`);
+      // a status that is neither Successful nor Voided / Reversed is not counted either, but recorded for review
+      const otherStatus = excluded.filter((t) => !/void|revers/i.test(statusOf(t)));
+      if (excluded.length) findings.push(`not counted in the total (only Successful): ${excludedText}`);
+      if (otherStatus.length) findings.push(`statuses other than Successful / Voided / Reversed (not counted, check): ${otherStatus.map(statusOf).join(', ')}`);
       let texts: string[] = [];
 
       await test.step('1. Open the settled batch -> Download Settlement Report: a PDF', async () => {
@@ -214,16 +225,16 @@ test.describe('Manage Credit Settlements > Settle Credit / Schedule', { tag: '@s
         const t = texts.indexOf('TOTAL');
         const totalCount = Number(texts[t + 1]);
         const totalAmount = Number((texts[t + 2] ?? '').replace(/,/g, ''));
-        expect.soft(totalCount, 'TOTAL count = transactions in the batch').toBe(trxs.length);
+        expect.soft(totalCount, 'TOTAL count = Successful transactions in the batch (Voided / Reversed not counted)').toBe(counted.length);
         expect.soft(totalAmount, 'TOTAL amount = batch Total Amount').toBeCloseTo(pageTotal, 2);
-        expect.soft(sum, 'batch Total Amount = sum of its transactions').toBeCloseTo(pageTotal, 2);
+        expect.soft(sum, 'batch Total Amount = sum of its Successful transactions (Voided / Reversed not counted)').toBeCloseTo(pageTotal, 2);
         // card numbers masked (no 13 - 19 digit run that is not an ID shown on the page)
         const ids = new Set([row.mid, row.tid, ...trxs.map((x) => x['Transaction ID'])]);
         expect.soft(texts.filter((s) => /^\d{13,19}$/.test(s) && !ids.has(s)), 'no full card number').toEqual([]);
         // the registry's table columns vs the report's headings: recorded
         const tables = (reg?.lines ?? []).filter((l) => /^Table columns/i.test(l.label)).map((l) => l.label.replace(/^Table columns:\s*/i, ''));
         findings.push(`RPT-01 tables (sheet): ${tables.join(' || ')}; report headings: ${texts.slice(texts.indexOf('Issuer'), texts.indexOf('MASTERCARD') > 0 ? texts.indexOf('MASTERCARD') : texts.indexOf('Issuer') + 8).join(' ')} / ${texts.slice(texts.indexOf('No.'), texts.indexOf('No.') + 8).join(' ')}`);
-        findings.push(`TOTAL ${totalCount} / ${totalAmount.toFixed(2)}, batch ${trxs.length} / ${pageTotal.toFixed(2)}`);
+        findings.push(`TOTAL ${totalCount} / ${totalAmount.toFixed(2)}, batch ${counted.length} Successful of ${trxs.length} / ${pageTotal.toFixed(2)}`);
       });
       test.info().annotations.push({ type: 'finding', description: findings.join('; ') });
     }

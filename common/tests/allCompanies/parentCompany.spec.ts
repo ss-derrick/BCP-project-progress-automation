@@ -154,8 +154,9 @@ test.describe('All Companies > Parent Company Summary', { tag: '@parent-company'
   // Baseline TC-APH-BP-CMP-081 / TC-FB-BP-CMP-081 (Tier F (Full), Boundary). Submit only: Confirm is never clicked.
   // Decisions Kai Wen 2 Dec 2026 (dry run): follow the portal, with a remark, where it differs from the sheet:
   //   - contact 7 digits accepted (Add + Edit, both portals; sheet: 8 digits)
-  //   - Edit Parent City 16 accepted (Add refuses it; QA Lead: City 15 for both)
-  //   - Edit Parent contact: behaviour only (APH refuses 9 digits, Fassbayar accepts them); maxlength 12 noted, not failed
+  //   - Edit Parent City 16 accepted (Add refuses it; QA Lead: City 15 for both); APH refuses it since 29 Dec 2026 (parentEditCity16)
+  //   - Edit Parent contact: behaviour only (APH refused 9 digits, Fassbayar accepts them); maxlength 12 noted, not failed.
+  //     APH since 29 Dec 2026: the box stops at 8 digits, as on Add (parentEditContact9 'stopsAt8')
   test(
     'Parent company field rules: City 15, Postcode 5, contact digits, duplicate name',
     testCase({ id: 'TC-COMP-511', module: MODULE, priority: 'Medium' }),
@@ -213,15 +214,18 @@ test.describe('All Companies > Parent Company Summary', { tag: '@parent-company'
         return;
       }
       const contact9 = PORTAL_PROFILE.companyScreens.parentEditContact9;
-      const editRuns: { label: string; id: string; value: string; accepted: boolean; message?: string; remark?: string }[] = [
+      const city16 = PORTAL_PROFILE.companyScreens.parentEditCity16 ?? 'accepted';
+      const editRuns: { label: string; id: string; value: string; accepted: boolean; message?: string; typed?: string; remark?: string }[] = [
         { label: 'City 15 characters', id: 'city', value: 'Kuala Lumpur Ab', accepted: true },
-        { label: 'City 16 characters', id: 'city', value: 'Kuala Lumpur Abc', accepted: true,
-          remark: 'Edit Parent Company accepts City 16 characters (Add refuses it; QA Lead 19/22 Nov: City 15 for both). Kai Wen 2 Dec 2026: follow the portal' },
+        { label: 'City 16 characters', id: 'city', value: 'Kuala Lumpur Abc', accepted: city16 === 'accepted', message: 'Please enter valid City',
+          remark: city16 === 'accepted' ? 'Edit Parent Company accepts City 16 characters (Add refuses it; QA Lead 19/22 Nov: City 15 for both). Kai Wen 2 Dec 2026: follow the portal' : undefined },
         { label: 'Contact 7 digits', id: 'contact_body', value: '7654321', accepted: true,
           remark: 'Contact 7 digits is accepted (Edit Parent Company); the sheet expects 8 digits. Kai Wen 2 Dec 2026: follow the portal' },
         { label: 'Contact 8 digits', id: 'contact_body', value: '12345678', accepted: true },
-        { label: 'Contact 9 digits', id: 'contact_body', value: '123456789', accepted: contact9 === 'accepted', message: 'Please enter valid Contact',
-          remark: contact9 === 'accepted' ? 'Edit Parent Company accepts a 9-digit contact on this portal (contact 8 digits expected). Kai Wen 2 Dec 2026: follow the portal' : undefined }
+        contact9 === 'stopsAt8'
+          ? { label: 'Contact 9 digits (box stops at 8)', id: 'contact_body', value: '123456789', accepted: true, typed: '12345678' }
+          : { label: 'Contact 9 digits', id: 'contact_body', value: '123456789', accepted: contact9 === 'accepted', message: 'Please enter valid Contact',
+              remark: contact9 === 'accepted' ? 'Edit Parent Company accepts a 9-digit contact on this portal (contact 8 digits expected). Kai Wen 2 Dec 2026: follow the portal' : undefined }
       ];
       for (const run of editRuns) {
         await test.step(`Edit Parent Company - ${run.label}: ${run.accepted ? 'accepted' : `"${run.message}"`}`, async () => {
@@ -233,7 +237,8 @@ test.describe('All Companies > Parent Company Summary', { tag: '@parent-company'
             const max = await edit.maxLength('contact_body');
             if (max !== '8') note(`Edit Parent Company: contact box maxlength ${max} (Add: 8). Behaviour checked only (Kai Wen 2 Dec 2026)`);
           }
-          await edit.setField(run.id, run.value);
+          const typed = await edit.setField(run.id, run.value);
+          if (run.typed) expect.soft(typed, `Edit ${run.label}: the box keeps`).toBe(run.typed);
           const r = await edit.submitParent();
           await edit.captureScreen(`Edit Parent Company - ${run.label}: ${r.review ? 'Review & Confirm' : r.errors.join(' / ')}`);
           expectRun(`Edit ${run.label}`, r, run.accepted, run.message);
@@ -488,11 +493,15 @@ test.describe('All Companies > Parent Company Summary', { tag: '@parent-company'
 
       await test.step('2. Fill the fields one at a time: each message clears once its field is valid', async () => {
         const d = createParentCompany('Master Merchant');
+        // BRN and Business Contact No.: mandatory on APH since 28 Dec 2026 (FR-CMP-S20-046 / 052); filled only where the form has them
         const valid: [string, string][] = [['businessName', d.business.businessName], ['businessShortName', d.business.businessShortName],
-          ['address1', d.business.address1], ['postcode', d.business.postcode], ['city', d.business.city], ['fullName', d.authoriser.fullName],
+          ['businessRegistrationNo', d.business.registrationNo],
+          ['address1', d.business.address1], ['postcode', d.business.postcode], ['city', d.business.city],
+          ['businessContact', d.business.businessContact], ['fullName', d.authoriser.fullName],
           ['contact_prefix', d.authoriser.contactPrefix], ['contact_body', d.authoriser.contactBody], ['email', d.authoriser.email],
           ['partnerPrefix', d.authoriser.userIdPrefix ?? `qa${Date.now()}`.slice(0, 15)]];
         for (const [id, value] of valid) {
+          if (!(await form.page.locator(`#${id}:visible`).count())) continue;   // not on this portal's parent form
           await form.setField(id, value);
           if (id === 'contact_prefix') continue;   // shares "contactError" with the number
           expect.soft(await form.errorText(SHARED_ERROR[id] ?? `${id}Error`), `${id}: message cleared once filled`).toBe('');
@@ -624,7 +633,10 @@ test.describe('All Companies > Parent Company Summary', { tag: '@parent-company'
 
       await test.step(`1. Maxlength and options of the ${shown.length} fields as in the Field Registry (${screen}); values are the record's`, async () => {
         // Edit shows the parent's own values: the registry's "(pre-filled from record)" / sample defaults are not compared
-        const bad = await checkFormAgainstRegistry(edit.page.locator('#rightMainContent'), reg!, shown.map((r) => ({ ...r, default: '' })));
+        // rows Kai Wen decided the portal is right for (portals.config companyScreens.registryDecisions): noted, not failed
+        const decided = withDecisions(shown, PORTAL_PROFILE.companyScreens.registryDecisions);
+        for (const note of decided.notes) test.info().annotations.push({ type: 'finding', description: `Portal correct (decision): ${note}` });
+        const bad = await checkFormAgainstRegistry(edit.page.locator('#rightMainContent'), reg!, decided.rows.map((r) => ({ ...r, default: '' })));
         expect.soft(bad.map((b) => `${b.fieldId} ${b.label}: ${b.what} expected "${b.expected}", portal "${b.actual}"`), 'differences from the Field Registry').toEqual([]);
         await edit.captureScreen('Edit Parent Company - fields vs Field Registry');
       });
@@ -727,9 +739,15 @@ async function judgeByValidationRules(form: AddParentCompanyFormPage, reg: Regis
   contact: { prefix: string; body: string }): Promise<void> {
   const findings: string[] = [];
   const unjudged: string[] = [];
+  const decided: string[] = [];
   for (const r of shown.filter((x) => /^\d+$/.test(x.maxlength))) {
     const id = r.id || r.name;
-    const rule = ruleFor(reg, id, screen);
+    // portals.config companyScreens.ruleDecisions: the portal's max length replaces the workbook rule's (Kai Wen's decision)
+    const base = ruleFor(reg, id, screen);
+    const decision = PORTAL_PROFILE.companyScreens.ruleDecisions?.[id];
+    const widened = base && decision ? base.re.source.replace(/\{(\d+),(\d+)\}(\)?\$)$/, `{$1,${decision.max}}$3`) : '';
+    const rule = base && decision && widened !== base.re.source ? { ...base, re: new RegExp(widened), max: decision.max } : base;
+    if (rule !== base && base && decision) decided.push(decision.why);
     const box = Number(r.maxlength);
     const isEmail = !!rule && rule.rule.regex.includes('@');
     await test.step(`2. ${r.label} (${r.fieldId}, box ${box}${rule ? `, ${rule.rule.rule}` : ', no Validation Rule'}): values judged by the rule`, async () => {
@@ -759,6 +777,13 @@ async function judgeByValidationRules(form: AddParentCompanyFormPage, reg: Regis
   }
   if (findings.length) test.info().annotations.push({ type: 'finding', description: `Box maxlength longer than the Validation Rule (sheet: "Max length accepted"): ${findings.join('; ')}. Kai Wen 3 Dec 2026: the Validation Rules decide` });
   if (unjudged.length) test.info().annotations.push({ type: 'info', description: `No Validation Rule bound (recorded, not judged): ${unjudged.join('; ')}` });
+  // the report shows one finding per test: added to an earlier finding if there is one
+  if (decided.length) {
+    const note = `Portal correct (decision): ${decided.join('; ')}`;
+    const earlier = test.info().annotations.find((x) => x.type === 'finding');
+    if (earlier) earlier.description = `${earlier.description} | ${note}`;
+    else test.info().annotations.push({ type: 'finding', description: note });
+  }
 }
 
 // Parent Company Summary > the parent > View Details > Edit Company Details (TC-COMP-517 / 518)
