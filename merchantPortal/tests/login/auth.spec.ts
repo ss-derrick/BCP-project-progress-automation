@@ -3,6 +3,7 @@ import type { Page } from '@playwright/test';
 import { testCase } from '../../../common/utils/testCase';
 import { loginAsLevel, byLevel } from '../../flows/levelLogin';
 import { FIREWALL_BLOCK_TEXT, LOGIN_HEADING, LOGIN_PATH, MP_LEVELS, merchantPortal as MP } from '../../../portals.config';
+import { mpStep } from '../../flows/mpStep';
 
 // Merchant Portal - Login and logout (sheet module AUTH, areas 1.1 Login and 1.5 Logout).
 //   TC-FB-MP-AUTH-001             login page elements
@@ -10,8 +11,9 @@ import { FIREWALL_BLOCK_TEXT, LOGIN_HEADING, LOGIN_PATH, MP_LEVELS, merchantPort
 //   TC-FB-MP-AUTH-005             wrong password / unknown User ID / blank refused
 //   TC-FB-MP-AUTH-020             script and SQL text in the login fields is plain text
 //   TC-FB-MP-AUTH-045 / 046 / 047 logout ends the session - Master / HQ / Merchant
-// Not in this batch: AUTH-006..019 (lockout users TD-12a-c, suspended users TD-02 / TD-03a / TD-10 / TD-05a), Forgot Password,
-// activation and Change Password (AUTH-021..044).
+// The other cases of this module (28 Dec 2026): Search Standard in crossCutting/searchStandard.spec.ts, HAR in
+// humanAction/humanAction.spec.ts, change-data cases in the *Changes.spec.ts files, logins as disposable users in
+// login/disposableUsers.spec.ts (skipped until their passwords are confirmed).
 // Run:  $env:ENV_NAME='UAT-FASSBAYAR-MP'; npx playwright test merchantPortal/tests/login
 
 const MODULE = 'Login (AUTH)';
@@ -33,11 +35,11 @@ test.describe('Merchant Portal login', { tag: '@login' }, () => {
     testCase({ id: 'TC-FB-MP-AUTH-001', module: MODULE, priority: 'Medium', suite: ['smoke'] }),
     async ({ loginPage }) => {
       await loginPage.open();
-      await test.step(`Browser title "${MP.loginTitle}", heading "${LOGIN_HEADING}"`, async () => {
+      await mpStep(`Browser title "${MP.loginTitle}", heading "${LOGIN_HEADING}"`, async () => {
         await expect.soft(loginPage.page).toHaveTitle(MP.loginTitle);
         await expect.soft(loginPage.title).toBeVisible();
       });
-      await test.step('User ID, Password, Submit, Forgot Password', async () => {
+      await mpStep('User ID, Password, Submit, Forgot Password', async () => {
         await expect.soft(loginPage.usernameInput).toBeVisible();
         await expect.soft(loginPage.passwordInput).toBeVisible();
         await expect.soft(loginPage.passwordInput, 'password is masked').toHaveAttribute('type', 'password');
@@ -46,7 +48,7 @@ test.describe('Merchant Portal login', { tag: '@login' }, () => {
         await expect.soft(loginPage.page.getByText('Password', { exact: true })).toBeVisible();
         await expect.soft(loginPage.page.getByText('Forgot Password', { exact: true })).toBeVisible();
       });
-      await test.step('Footer: copyright and supported browsers', async () => {
+      await mpStep('Footer: copyright and supported browsers', async () => {
         await expect.soft(loginPage.page.getByText(MP.footer)).toBeVisible();
         await expect.soft(loginPage.page.getByText(MP.supportedBrowsers)).toBeVisible();
         await loginPage.captureStep('Merchant Portal Login page');
@@ -61,13 +63,13 @@ test.describe('Merchant Portal login', { tag: '@login' }, () => {
       async ({ loginPage, consolePage, homePage: home, page }) => {
         const started = Date.now();
         await loginAsLevel({ loginPage, consolePage }, level);
-        await test.step(`Home opens: "Good Day, ${profile.user}", menu ${profile.allCompanies ? 'with' : 'without'} All Companies`, async () => {
+        await mpStep(`Home opens: "Good Day, ${profile.user}", menu ${profile.allCompanies ? 'with' : 'without'} All Companies`, async () => {
           await expect(page).toHaveURL(/\/console/);
           await expect.soft(home.header).toContainText(`Good Day, ${profile.user}`);
           await expect.soft(home.page.locator('#topNavi a[href="/company"]'), 'All Companies menu').toHaveCount(profile.allCompanies ? 1 : 0);
           await home.captureStep(`${level}: Home after login`);
         });
-        await test.step('"Login to System" for this user in the Audit Trail', async () => {
+        await mpStep('"Login to System" for this user in the Audit Trail', async () => {
           await page.goto('/admin/auditTrail');
           await page.waitForLoadState('domcontentloaded');
           const row = page.locator('table tbody tr').filter({ hasText: profile.user }).filter({ hasText: /Login to System/i }).first();
@@ -92,7 +94,7 @@ test.describe('Merchant Portal login', { tag: '@login' }, () => {
         { name: 'Run 3: User ID and password blank', user: '', password: '' }
       ];
       for (const r of runs) {
-        await test.step(`${r.name}: stays on the login page with "${MP.wrongLogin}", no session`, async () => {
+        await mpStep(`${r.name}: stays on the login page with "${MP.wrongLogin}", no session`, async () => {
           await submitLogin(page, r.user, r.password);
           expect.soft(page.url(), `${r.name}: still on the login page`).toContain(LOGIN_PATH);
           await expect.soft(page.getByText(MP.wrongLogin), `${r.name}: message`).toBeVisible();
@@ -102,7 +104,7 @@ test.describe('Merchant Portal login', { tag: '@login' }, () => {
         });
       }
       // Run 1 counted one failed login for the main Merchant user (TD-04, never to be suspended): a good login resets it to 0
-      await test.step(`Reset ${merchant.td}'s failed-login counter: log in with the right password, then log out`, async () => {
+      await mpStep(`Reset ${merchant.td}'s failed-login counter: log in with the right password, then log out`, async () => {
         await loginAsLevel({ loginPage, consolePage }, 'Merchant');
         await consolePage.logout();
       });
@@ -116,7 +118,7 @@ test.describe('Merchant Portal login', { tag: '@login' }, () => {
       const dialogs: string[] = [];
       page.on('dialog', async (d) => { dialogs.push(d.message()); await d.dismiss(); });
       for (const [name, user] of [['SQL', "' OR '1'='1"], ['Script', '<script>alert(1)</script>']] as const) {
-        await test.step(`${name}: User ID = ${user} -> refused like a wrong login, no script runs, no error page`, async () => {
+        await mpStep(`${name}: User ID = ${user} -> refused like a wrong login, no script runs, no error page`, async () => {
           await submitLogin(page, user, "' OR '1'='1");
           // the office firewall (FortiGate IPS) may stop the request before it reaches the portal: Blocked (environment)
           if (await page.getByText(FIREWALL_BLOCK_TEXT).isVisible().catch(() => false)) {
@@ -141,19 +143,19 @@ test.describe('Merchant Portal login', { tag: '@login' }, () => {
       testCase({ id, module: MODULE, priority: 'High', suite: ['smoke'] }),
       async ({ page, loginPage, consolePage }) => {
         await loginAsLevel({ loginPage, consolePage }, level);
-        await test.step('LOGOUT -> login page', async () => {
+        await mpStep('LOGOUT -> login page', async () => {
           await consolePage.logout();
           await page.waitForURL(/\/auth\/login/, { timeout: 60_000 });
           await loginPage.captureStep(`${level}: after LOGOUT`);
         });
-        await test.step('Back -> login page, no data', async () => {
+        await mpStep('Back -> login page, no data', async () => {
           await page.goBack();
           await page.waitForLoadState('domcontentloaded');
           if (!/\/auth\/login/.test(page.url())) await page.reload();   // a page from the browser cache: reload asks the server
           expect.soft(page.url(), 'Back after logout').toMatch(/\/auth\/login/);
           await loginPage.captureStep(`${level}: Back after logout`);
         });
-        await test.step('Open /transaction directly -> login page', async () => {
+        await mpStep('Open /transaction directly -> login page', async () => {
           await page.goto('/transaction');
           await page.waitForLoadState('domcontentloaded');
           expect(page.url(), '/transaction without logging in').toMatch(/\/auth\/login/);

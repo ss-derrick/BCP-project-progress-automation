@@ -1,0 +1,185 @@
+[
+  {
+    "id": "DEC-01",
+    "cases": [
+      "TC-FB-MP-ADM-013",
+      "TC-FB-MP-ADM-014",
+      "TC-FB-MP-ADM-015",
+      "TC-FB-MP-ADM-055",
+      "TC-FB-MP-ADM-056",
+      "TC-FB-MP-ADM-057",
+      "TC-FB-MP-CMP-012",
+      "TC-FB-MP-CMP-013",
+      "TC-FB-MP-MU-013",
+      "TC-FB-MP-MU-014",
+      "TC-FB-MP-MU-015",
+      "TC-FB-MP-RDR-013",
+      "TC-FB-MP-RDR-014",
+      "TC-FB-MP-RDR-015",
+      "TC-FB-MP-TXN-013",
+      "TC-FB-MP-TXN-014",
+      "TC-FB-MP-TXN-015"
+    ],
+    "objective": "Blank search (SR-07). Sheet: a blank search lists every record in the level's scope.",
+    "outcome": "Waiting for Cher Lynn",
+    "observation": "Portal: a blank or spaces-only search shows \"No record found\". Development (Hazirah 29 Dec): by design since MPOS-6468; the full list comes from the filters, not the search box.",
+    "evidence": "",
+    "gap_ref": "",
+    "notes": "Accept MPOS-6468 and change SR-07 in the sheet to \"No record found\"? Kept as Fail until then.",
+    "case_note": "blank search gives No record found: development says by design (MPOS-6468), sheet says list every record"
+  },
+  {
+    "id": "DEC-02",
+    "cases": [
+      "TC-FB-MP-CMP-012",
+      "TC-FB-MP-CMP-013"
+    ],
+    "objective": "Leading space (SR-04). Sheet: a value with a space in front finds nothing.",
+    "outcome": "Waiting for Cher Lynn",
+    "observation": "Portal: the leading space is trimmed and the authoriser name is found. Development: ignored on purpose.",
+    "evidence": "",
+    "gap_ref": "",
+    "notes": "Change SR-04 in the sheet to \"leading space ignored\"?",
+    "case_note": "leading space is trimmed on purpose (development), sheet says find nothing"
+  },
+  {
+    "id": "DEC-03",
+    "cases": [
+      "TC-FB-MP-TXN-013",
+      "TC-FB-MP-TXN-014",
+      "TC-FB-MP-TXN-015"
+    ],
+    "objective": "Step 8: Transaction ID search with a Date range that excludes the transaction (OQ-MP-20, Open).",
+    "outcome": "Waiting for Cher Lynn",
+    "observation": "Portal: the search box finds the transaction whatever the Date filter. Development: by design.",
+    "evidence": "",
+    "gap_ref": "",
+    "notes": "Close OQ-MP-20 as \"search ignores the Date range\" and update step 8?",
+    "case_note": "search ignores the Date filter (OQ-MP-20 open)"
+  },
+  {
+    "id": "DEC-04",
+    "cases": [
+      "TC-FB-MP-ADM-004",
+      "TC-FB-MP-ADM-005",
+      "TC-FB-MP-ADM-013",
+      "TC-FB-MP-ADM-014"
+    ],
+    "objective": "Master / HQ list and search the web users of their linked companies (OQ-MP-30).",
+    "outcome": "Waiting for Cher Lynn",
+    "observation": "Portal: only users of the logged-in company's own level are listed. Development says OQ-MP-30 is still open, but the sheet has it Resolved by Cher Lynn on 18 Dec: \"Master and HQ must view and search the web users and activities of their linked companies. Current behaviour is a defect.\"",
+    "evidence": "",
+    "gap_ref": "",
+    "notes": "Please confirm the 18 Dec decision to development (defect stands). Kept as Fail.",
+    "case_note": "linked-company web users not listed: OQ-MP-30 resolved as a defect on 18 Dec, development still treats it as open"
+  },
+  {
+    "id": "DEC-05",
+    "cases": [
+      "TC-FB-MP-ADM-042",
+      "TC-FB-MP-ADM-043",
+      "TC-FB-MP-ADM-044",
+      "TC-FB-MP-RDR-019",
+      "TC-FB-MP-RDR-020",
+      "TC-FB-MP-RDR-021"
+    ],
+    "objective": "Status History pop-up. Sheet: 4 columns.",
+    "outcome": "Waiting for Cher Lynn",
+    "observation": "Portal: 5 columns (Date / Time, User ID (Role), Status, Reason, Description), the same on every Status History pop-up. Development: by design.",
+    "evidence": "",
+    "gap_ref": "",
+    "notes": "Update the sheet to 5 columns?",
+    "case_note": "Status History has 5 columns: development says update the sheet (sheet says 4)"
+  },
+  {
+    "id": "DEC-06",
+    "cases": [
+      "TC-FB-MP-CMP-027",
+      "TC-FB-MP-CMP-028"
+    ],
+    "objective": "Authoriser suspend / reinstate. Sheet step 2: a Suspended row (actor = this user) in Status History.",
+    "outcome": "Waiting for Cher Lynn",
+    "observation": "Portal: the change is saved to the authoriser's own history; the company Status History pop-up shows company status changes only (same as the System Portal). Development: check the authoriser status instead.",
+    "evidence": "",
+    "gap_ref": "",
+    "notes": "Change step 2 to \"authoriser status Suspended / Active\" (no Status History row)?",
+    "case_note": "authoriser change not in company Status History: development says by design"
+  },
+  {
+    "id": "DEC-07",
+    "cases": [
+      "TC-FB-MP-CMP-024",
+      "TC-FB-MP-RDR-029"
+    ],
+    "objective": "Merchant opens its own Company Details from View Company Details on Mobile User / Reader Details (CMP-024) and on the Suspend / Reinstate Reader pages (RDR-029). Sheet: opens, read-only.",
+    "outcome": "Waiting for Cher Lynn",
+    "observation": "Portal: merchant-level users have no access to company details. Since the 29 Dec deploy the button is no longer shown to them on the Suspend / Reinstate Reader pages either. Development: by design; a role change request if merchants should see it.",
+    "evidence": "",
+    "gap_ref": "",
+    "notes": "Keep the cases (raise a change request) or change them to \"View Company Details not shown to Merchant\"?",
+    "case_note": "merchant has no company-details access: development says by design or a change request"
+  },
+  {
+    "id": "DEC-08",
+    "cases": [
+      "TC-FB-MP-AUTH-039",
+      "TC-FB-MP-AUTH-040",
+      "TC-FB-MP-AUTH-041"
+    ],
+    "objective": "Change Password Run 2: wrong current password. Sheet: an error that the current password is wrong; the attempt in the Audit Trail (OQ-MP-16, Open).",
+    "outcome": "Waiting for Cher Lynn",
+    "observation": "Portal: refused and nothing saved, but a general failure message, not a specific one. Development: OQ-MP-16 needs the business to confirm the message text.",
+    "evidence": "",
+    "gap_ref": "",
+    "notes": "Which message text should it show, and must the attempt be in the Audit Trail?",
+    "case_note": "wrong current password gives a general message: OQ-MP-16 open (message text)"
+  },
+  {
+    "id": "DEC-09",
+    "cases": [
+      "TC-FB-MP-TXN-020",
+      "TC-FB-MP-TXN-021",
+      "TC-FB-MP-TXN-022"
+    ],
+    "objective": "Company- and mobile-user-scoped transaction lists. Sheet: same filters and columns as All Transactions.",
+    "outcome": "Waiting for Cher Lynn",
+    "observation": "Portal: separate older pages with their own columns (Amount, Approval Code, TID (Mobile User ID)). Development: align the sheet or raise a change request.",
+    "evidence": "",
+    "gap_ref": "",
+    "notes": "Update the sheet to these pages' columns, or raise a change request?",
+    "case_note": "these pages have their own columns: development says align the sheet or a change request"
+  },
+  {
+    "id": "DEC-10",
+    "cases": [
+      "TC-FB-MP-CMP-003",
+      "TC-FB-MP-CMP-005",
+      "TC-FB-MP-CMP-007",
+      "TC-FB-MP-CMP-010",
+      "TC-FB-MP-CMP-022",
+      "TC-FB-MP-MU-004",
+      "TC-FB-MP-MU-007",
+      "TC-FB-MP-MU-010"
+    ],
+    "objective": "Out-of-scope company (TD-15) is never listed for the Master.",
+    "outcome": "Waiting for Cher Lynn",
+    "observation": "Bistro Kita Sdn Bhd (MID 261210113220657) was linked under the Master Wayne Enterprise I in the System Portal on 22 Dec 2026 (by superadmin), so the portal is right to list it.",
+    "evidence": "",
+    "gap_ref": "",
+    "notes": "Unlink Bistro Kita in the System Portal, or give another company that is not linked to this Master as TD-15?",
+    "case_note": "test data: Bistro Kita was linked to the Master on 22 Dec, TD-15 needs another company"
+  },
+  {
+    "id": "DEC-11",
+    "cases": [
+      "TC-FB-MP-CMP-031"
+    ],
+    "objective": "An authoriser suspended by the bank cannot be reinstated in the Merchant Portal (TD-18a).",
+    "outcome": "Waiting for Cher Lynn",
+    "observation": "The TD-18a authoriser testplm001 is Active; \"Suspended\" on the page is the company's own status since 23 Dec.",
+    "evidence": "",
+    "gap_ref": "",
+    "notes": "Which authoriser is suspended by the bank (or can it be suspended from the System Portal)?",
+    "case_note": "test data: TD-18a authoriser is Active, needs one suspended by the bank"
+  }
+]

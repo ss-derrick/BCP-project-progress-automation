@@ -24,9 +24,10 @@ export const syncCompany: KnownCompany = {
 
 // The authoriser no longer matches on both portals: someone changed it on UAT-Fassbayar.
 // Seen 22 Dec 2026 on UAT-APH (JDK8 run): "Nur Hazirah"; seen 23 Dec 2026 on UAT-Fassbayar: "Testing".
+// 28 Dec 2026 on UAT-Fassbayar: "Hazirah Razali" (changed by a later APH sync; dev retest notes say test data, not a bug).
 export const syncCompanyAuthoriser: Record<string, string> = {
   'UAT-APH': 'Nur Hazirah',
-  'UAT-FASSBAYAR': 'Testing'
+  'UAT-FASSBAYAR': 'Hazirah Razali'
 };
 
 // TC-COMP-004 company per portal, where it is not the sync company (Kai Wen 24 Dec 2026): on UAT-APH many people

@@ -46,7 +46,9 @@ export interface SearchCheck { rule: string; value: string; expected: string; ac
 
 const middle = (v: string, n: number) => v.slice(Math.floor((v.length - n) / 2), Math.floor((v.length - n) / 2) + n);
 
-export async function runSearchStandard(listing: SearchListing, record: string, opts: { noMatch?: string } = {}): Promise<SearchCheck[]> {
+// opts.standard: 'plain' (default, System Portal 17 Dec rule above) or 'wildcard' (the Merchant Portal sheet's rule:
+// portals.config mpScreens.searchStandard)
+export async function runSearchStandard(listing: SearchListing, record: string, opts: { noMatch?: string; standard?: 'plain' | 'wildcard'; afterEach?: (check: SearchCheck) => Promise<void> } = {}): Promise<SearchCheck[]> {
   const out: SearchCheck[] = [];
   // noRecord: expect the listing's "No record found" message, not only zero rows
   const run = async (rule: string, value: string, expected: 'record' | 'none' | 'plain', note = '', noRecord = false) => {
@@ -62,6 +64,8 @@ export async function runSearchStandard(listing: SearchListing, record: string, 
       actual: r.errorPage ? 'ERROR PAGE' : `${r.rows} row(s)${r.hasRecord ? ', record listed' : ''}${r.message ? `, "${r.message}"` : ''}`,
       ok
     });
+    // the result of this search is still on the screen: a failure card taken now shows it (opts.afterEach)
+    if (opts.afterEach) await opts.afterEach(out[out.length - 1]);
   };
   await run('SR-01 full value', record, 'record');
   // Kai Wen 18 Dec 2026 (same rule as searchStandardListing.ts): a middle part that is only spaces is an empty
@@ -79,9 +83,22 @@ export async function runSearchStandard(listing: SearchListing, record: string, 
   await run('SR-04 leading space', ` ${record}`, 'none', 'spaces not trimmed', true);
   await run('SR-05 no match', opts.noMatch ?? `${record}ZZ9`, 'none', '', true);
   const plain = 'plain text';
+  const i = Math.floor(record.length / 2);
+  if (opts.standard === 'wildcard') {
+    // Merchant Portal sheet "Search Standard" (QA Lead 3 / 7 Dec 2026): % = any characters, _ = any one character,
+    // * and ? plain text, blank = the default listing (every record within the filters)
+    const wild = 'wildcard';
+    await run('SR-06 % alone', '%', 'record', `${wild}: every record within the filters`);
+    await run('SR-06 _ alone', '_', 'record', `${wild}: any one character`);
+    await run('SR-06 one character replaced by _', `${record.slice(0, i)}_${record.slice(i + 1)}`, 'record', wild);
+    await run('SR-06 % in the middle', `${record.slice(0, i)}%${record.slice(i + 1)}`, 'record', wild);
+    await run('SR-06 * alone', '*', 'plain', plain);
+    await run('SR-06 ? alone', '?', 'plain', plain);
+    await run('SR-07 blank', '', 'record', 'the default listing: every record within the filters');
+    return out;
+  }
   await run('SR-06 % alone', '%', 'plain', plain);
   await run('SR-06 _ alone', '_', 'plain', plain);
-  const i = Math.floor(record.length / 2);
   await run('SR-06 one character replaced by _', `${record.slice(0, i)}_${record.slice(i + 1)}`, 'plain', plain);
   await run('SR-06 % in the middle', `${record.slice(0, i)}%${record.slice(i + 1)}`, 'plain', plain);
   await run('SR-06 * alone', '*', 'plain', plain);

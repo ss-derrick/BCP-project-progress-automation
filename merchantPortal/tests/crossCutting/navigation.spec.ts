@@ -2,6 +2,7 @@ import { test, expect } from '../../../common/fixtures/base';
 import { testCase } from '../../../common/utils/testCase';
 import { loginAsLevel, byLevel } from '../../flows/levelLogin';
 import { merchantPortal as MP } from '../../../portals.config';
+import { mpStep } from '../../flows/mpStep';
 
 // Merchant Portal - Navigation (sheet module XCUT, area 0.1 Navigation and 0.3 Page titles).
 //   TC-FB-MP-XCUT-001 / 002 / 003  main menu, Quicklinks and header - Master / HQ / Merchant
@@ -25,7 +26,7 @@ test.describe('Merchant Portal navigation', { tag: '@navigation' }, () => {
         await loginAsLevel({ loginPage, consolePage }, level);
         const menu = MP.menu.filter((m) => profile.allCompanies || !m.masterHqOnly);
 
-        await test.step(`Header: "Good Day, ${profile.user}", today's date / time, "Your last log in was ..."`, async () => {
+        await mpStep(`Header: "Good Day, ${profile.user}", today's date / time, "Your last log in was ..."`, async () => {
           const header = sp(await home.header.innerText());
           expect.soft(header, 'greeting').toContain(`Good Day, ${profile.user}`);
           expect.soft(header, 'date / time').toMatch(CLOCK);
@@ -33,7 +34,7 @@ test.describe('Merchant Portal navigation', { tag: '@navigation' }, () => {
           await expect.soft(consolePage.logoutButton, 'LOGOUT button').toBeVisible();
         });
 
-        await test.step(`Main menu: ${menu.map((m) => m.text).join(', ')}${profile.allCompanies ? '' : ' (NO All Companies)'}`, async () => {
+        await mpStep(`Main menu: ${menu.map((m) => m.text).join(', ')}${profile.allCompanies ? '' : ' (NO All Companies)'}`, async () => {
           // innerText: a two-line item ("All<br>Companies") reads "All Companies" (textContent would give "AllCompanies")
           const shown = await home.topMenuLinks.evaluateAll((as) => as.map((a) => ({
             text: (a as HTMLElement).innerText.replace(/\s+/g, ' ').trim(), href: a.getAttribute('href') ?? '' })));
@@ -42,20 +43,20 @@ test.describe('Merchant Portal navigation', { tag: '@navigation' }, () => {
           await home.captureStep(`${level}: header and main menu`);
         });
 
-        await test.step(`No System Portal-only links: ${MP.notInMenu.join(', ')}`, async () => {
+        await mpStep(`No System Portal-only links: ${MP.notInMenu.join(', ')}`, async () => {
           for (const text of MP.notInMenu) {
             await expect.soft(home.page.getByRole('link', { name: text, exact: true }), `"${text}" not shown`).toHaveCount(0);
           }
         });
 
-        await test.step('Quicklinks as in the Field Registry', async () => {
+        await mpStep('Quicklinks as in the Field Registry', async () => {
           const expected = MP.panels.filter((p) => profile.allCompanies || !p.masterHqOnly).flatMap((p) => p.links);
           const shown = (await home.panels()).flatMap((p) => p.links);
           expect.soft(shown, 'Quicklinks (text and link), in order').toEqual(expected.map((l) => ({ text: l.text, href: l.href })));
         });
 
         for (const m of menu.filter((x) => x.href !== '/')) {
-          await test.step(`Menu "${m.text}" opens its page (not Access Denied / an error)`, async () => {
+          await mpStep(`Menu "${m.text}" opens its page (not Access Denied / an error)`, async () => {
             await home.page.locator(`#topNavi a[href="${m.href}"]`).first().click();
             await home.page.waitForLoadState('domcontentloaded');
             await home.failIfLoggedOut();
@@ -79,7 +80,7 @@ test.describe('Merchant Portal navigation', { tag: '@navigation' }, () => {
       async ({ loginPage, consolePage, homePage: home }) => {
         await loginAsLevel({ loginPage, consolePage }, level);
         for (const s of MP.screens.filter((x) => profile.allCompanies || !x.masterHqOnly)) {
-          await test.step(`${s.path} (${s.screenId}): heading "${s.heading || '(none)'}", title "${s.title}"`, async () => {
+          await mpStep(`${s.path} (${s.screenId}): heading "${s.heading || '(none)'}", title "${s.title}"`, async () => {
             await home.page.goto(s.path);
             await home.page.waitForLoadState('domcontentloaded');
             await home.failIfLoggedOut();

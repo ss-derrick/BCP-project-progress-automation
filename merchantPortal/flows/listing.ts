@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import { merchantPortal as MP, mpScreens } from '../../portals.config';
 import { portalDaysAgo, portalToday } from '../../common/utils/portalDate';
+import type { SearchListing } from '../../common/utils/searchStandard';
 
 // Merchant Portal listings (Transactions, Web Users, Audit Trail ...): same page layout as the System Portal
 // (form searchForm + filterForm, table #dataRow, "Total Records: n", "No record found. Please try again").
@@ -129,13 +130,17 @@ export async function submitEmpty(page: Page, formName: string): Promise<{ messa
   const action = await page.locator(`form[name="${formName}"]`).first().evaluate((f) => (f as HTMLFormElement).action).catch(() => '');
   let attempted = false;
   const target = action ? new URL(action).pathname : '';
-  await page.route((u) => !!target && u.pathname === target, (route) => { attempted = true; return route.abort(); });
+  const matcher = (u: URL) => !!target && u.pathname === target;
+  const blocker = (route: import('@playwright/test').Route) => { attempted = true; return route.abort(); };
+  await page.route(matcher, blocker);
   const messages: string[] = [];
   const onDialog = (d: import('@playwright/test').Dialog) => { messages.push(d.message()); d.dismiss().catch(() => {}); };
   page.on('dialog', onDialog);
   await page.locator(`form[name="${formName}"] a, a`).filter({ hasText: /^\s*Submit\s*$/ }).first().click();
   await page.waitForTimeout(1500);
   page.off('dialog', onDialog);
+  // the block is lifted again, so a later real Submit on this page goes through (28 Dec 2026: it stayed and blocked ADM-038)
+  await page.unroute(matcher, blocker);
   const inline = await page.locator('.error, .errorMsg, label.error, .errMsg, [id*="error" i]').allInnerTexts().catch(() => []);
   messages.push(...inline.map((t) => t.trim()).filter(Boolean));
   return { messages, attempted };
@@ -152,3 +157,20 @@ export const mainText = async (page: Page) => (await page.locator('#rightMainCon
 // Editable fields inside the main content (read-only pages must have none)
 export const editableFields = (page: Page) =>
   page.locator('#rightMainContent').locator('input:not([type=hidden]):not([readonly]):not([type=submit]):not([type=button]), select, textarea').count();
+
+// The Search Standard (common/utils/searchStandard.ts) on a Merchant Portal listing: types the value in the page's own
+// search box (searchBox above) and reads the result. The known record may be on a later page (% alone, blank, one
+// character): then up to scanPages pages are read. listPath may carry filters, e.g. a date range.
+export function mpSearchListing(page: Page, listPath: string, scanPages = 30): SearchListing {
+  return {
+    search: async (value) => { await searchBox(page, listPath, value); },
+    read: async (record) => {
+      const r = await readList(page);
+      const texts = r.rows.map((c) => c.join(' '));
+      const has = (rows: string[]) => rows.some((t) => t.toLowerCase().includes(record.toLowerCase()));
+      let hasRecord = has(texts);
+      if (!hasRecord && r.rows.length && !r.error && scanPages > 1) hasRecord = has((await readAllPages(page, scanPages)).rows.map((c) => c.join(' ')));
+      return { rows: r.rows.length, hasRecord, errorPage: r.error || /\/issue\//.test(r.url), message: r.noRecord ? 'No record found' : '', texts };
+    }
+  };
+}

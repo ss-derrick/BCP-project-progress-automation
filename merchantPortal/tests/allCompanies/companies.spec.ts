@@ -6,6 +6,7 @@ import {
   rowsWith, searchBox, selectOptions, squash, submitEmpty
 } from '../../flows/listing';
 import { MP_DATA as D, mpScreens as S, type MerchantLevel } from '../../../portals.config';
+import { mpStep } from '../../flows/mpStep';
 
 // Merchant Portal - All Companies (sheet module CMP). Master and HQ only; Merchant has no company pages.
 //   001-002 page elements | 003-004 own scope listed | 005-006 out-of-scope not found | 007-009 URL refused
@@ -13,8 +14,9 @@ import { MP_DATA as D, mpScreens as S, type MerchantLevel } from '../../../porta
 //   022-023 Switch Company | 024 merchant's own details | 025-026 Suspend Authoriser form | 029-030 Reinstate form
 //   031-032 suspended by the bank | 033-038 parent companies | 040 parent URL refused | 043 parent filter
 // Read-only: no suspend / reinstate is ever submitted (empty-form checks abort the request), Export to CSV is never clicked.
-// Not here: 012-014 (Search Standard rule to confirm), 027-028 (suspend + reinstate: change data), 039 (TD-07 parent itemid
-// not in the Test Data), 041-042 (link / unlink in the System Portal).
+// The other cases of this module (28 Dec 2026): Search Standard in crossCutting/searchStandard.spec.ts, HAR in
+// humanAction/humanAction.spec.ts, change-data cases in the *Changes.spec.ts files, logins as disposable users in
+// login/disposableUsers.spec.ts (skipped until their passwords are confirmed).
 // Run:  $env:ENV_NAME='UAT-FASSBAYAR-MP'; npx playwright test merchantPortal/tests/allCompanies
 
 const MODULE = 'All Companies';
@@ -44,17 +46,17 @@ test.describe('Merchant Portal All Companies', { tag: '@companies' }, () => {
         await loginAsLevel({ loginPage, consolePage }, level);
         await page.goto('/company');
         const r = await readList(page);
-        await test.step(`Search "${S.cmpSearch}"; Status ${S.cmpStatus.join(' / ')}; Date from / to`, async () => {
+        await mpStep(`Search "${S.cmpSearch}"; Status ${S.cmpStatus.join(' / ')}; Date from / to`, async () => {
           await expect.soft(page.locator('#search'), 'search box text').toHaveValue(S.cmpSearch);
           expect.soft(await selectOptions(page, 'status'), 'Status options').toEqual(S.cmpStatus);
           for (const n of ['from', 'to']) await expect.soft(page.locator(`form[name="filterForm"] [name="${n}"]`), `Date ${n}`).toBeVisible();
         });
-        await test.step(`Columns ${S.cmpColumns.join(', ')}; Quicklink ${S.cmpQuicklinks.join(', ')}; Export to CSV`, async () => {
+        await mpStep(`Columns ${S.cmpColumns.join(', ')}; Quicklink ${S.cmpQuicklinks.join(', ')}; Export to CSV`, async () => {
           expect.soft(squash(r.columns), 'columns').toEqual(squash(S.cmpColumns));
           expect.soft(await quicklinkOptions(page), 'Quicklink options').toEqual(S.cmpQuicklinks);
           await expect.soft(page.locator('a').filter({ hasText: /^\s*Export to CSV\s*$/ }), 'Export to CSV').toHaveCount(1);
         });
-        await test.step(`No ${S.cmpNotOffered.join(' / ')}`, async () => {
+        await mpStep(`No ${S.cmpNotOffered.join(' / ')}`, async () => {
           const text = await mainText(page);
           for (const a of S.cmpNotOffered) expect.soft(text.includes(a), `"${a}" offered`).toBe(false);
           await homePage.captureStep(`${level}: All Companies`);
@@ -73,10 +75,10 @@ test.describe('Merchant Portal All Companies', { tag: '@companies' }, () => {
         await page.goto('/company');
         const r = await readAllPages(page);
         test.info().annotations.push({ type: 'info', description: `${level}: Total Records ${r.total}: ${r.rows.map((c) => midOf(c).replace(/^.*\(/, '(')).join(', ')}` });
-        await test.step(`In-scope companies listed (${sc.note}): ${sc.inScope.map((c) => c.name).join(', ')}`, async () => {
+        await mpStep(`In-scope companies listed (${sc.note}): ${sc.inScope.map((c) => c.name).join(', ')}`, async () => {
           for (const c of sc.inScope) expect.soft(rowsWith(r, c.mid).length > 0, `${c.name} (${c.mid}) listed`).toBe(true);
         });
-        await test.step(`Out-of-scope companies NOT listed: ${sc.out.map((c) => `${c.name} ${c.mid}`).join(', ')}`, async () => {
+        await mpStep(`Out-of-scope companies NOT listed: ${sc.out.map((c) => `${c.name} ${c.mid}`).join(', ')}`, async () => {
           for (const c of sc.out) {
             const hit = rowsWith(r, c.mid).length > 0;
             if (hit) await homePage.captureStep(`OUT-OF-SCOPE LISTED: ${c.name} (${c.mid})`);
@@ -94,7 +96,7 @@ test.describe('Merchant Portal All Companies', { tag: '@companies' }, () => {
         await loginAsLevel({ loginPage, consolePage }, level);
         for (const c of sc.out) {
           for (const v of [c.mid, c.authoriser]) {
-            await test.step(`Search "${v}" (${c.name}) -> no row of ${c.mid}`, async () => {
+            await mpStep(`Search "${v}" (${c.name}) -> no row of ${c.mid}`, async () => {
               const r = await searchBox(page, '/company', v);
               const hit = rowsWith(r, c.mid).length > 0;
               expect.soft(r.error, 'no error page').toBe(false);
@@ -117,13 +119,13 @@ test.describe('Merchant Portal All Companies', { tag: '@companies' }, () => {
       async ({ page, loginPage, consolePage, homePage }) => {
         await loginAsLevel({ loginPage, consolePage }, level);
         for (const c of ids) {
-          await test.step(`/company/viewDetails?itemid=${c.itemid} (${c.name}) -> Access Denied`, async () => {
+          await mpStep(`/company/viewDetails?itemid=${c.itemid} (${c.name}) -> Access Denied`, async () => {
             const r = await openDenied(page, `/company/viewDetails?itemid=${c.itemid}`);
             if (!r.denied) await homePage.captureStep(`OPENED: ${c.name} details`);
             expect.soft(r.denied, `${c.name}: Access Denied (got ${r.url})`).toBe(true);
           });
         }
-        await test.step(`Own-scope ${sc.own.name} opens normally`, async () => {
+        await mpStep(`Own-scope ${sc.own.name} opens normally`, async () => {
           const r = await openDenied(page, `/company/viewDetails?itemid=${sc.own.itemid}`);
           expect.soft(r.denied, 'own company not refused').toBe(false);
           await expect.soft(page.locator('#rightMainContent')).toContainText(`MID: ${sc.own.mid}`);
@@ -135,11 +137,11 @@ test.describe('Merchant Portal All Companies', { tag: '@companies' }, () => {
   test('Merchant level has no company or parent company listings - Merchant', testCase({ id: 'TC-FB-MP-CMP-009', module: MODULE, priority: 'High' }),
     async ({ page, loginPage, consolePage, homePage }) => {
       await loginAsLevel({ loginPage, consolePage }, 'Merchant');
-      await test.step('No All Companies menu', async () => {
+      await mpStep('No All Companies menu', async () => {
         await expect.soft(page.locator('#topNavi a[href="/company"]'), 'All Companies menu').toHaveCount(0);
       });
       for (const p of ['/company', '/company/parentCompanyListing', '/company/searchCompany']) {
-        await test.step(`${p} -> Access Denied`, async () => {
+        await mpStep(`${p} -> Access Denied`, async () => {
           const r = await openDenied(page, p);
           expect.soft(r.denied, `${p}: Access Denied (got ${r.url})`).toBe(true);
           await homePage.captureStep(`Merchant: ${p}`);
@@ -152,7 +154,7 @@ test.describe('Merchant Portal All Companies', { tag: '@companies' }, () => {
     test(`Filter companies by Status and Created Date range - ${level}`, testCase({ id, module: MODULE, priority: 'Medium' }),
       async ({ page, loginPage, consolePage, homePage }) => {
         await loginAsLevel({ loginPage, consolePage }, level);
-        await test.step('Status = Suspended: only suspended companies of the scope (or "No record found")', async () => {
+        await mpStep('Status = Suspended: only suspended companies of the scope (or "No record found")', async () => {
           await page.goto('/company');
           const r = await filterOnPage(page, { status: 'Suspended' });
           expect.soft(r.error, 'no error page').toBe(false);
@@ -162,7 +164,7 @@ test.describe('Merchant Portal All Companies', { tag: '@companies' }, () => {
           await homePage.captureStep(`${level}: Status Suspended - ${r.total}`);
         });
         const k = C.td05;
-        await test.step(`Status = Active, Created Date 01 Sep 2025 - 30 Sep 2025 (covers ${k.name}, created 09 Sep 2025)`, async () => {
+        await mpStep(`Status = Active, Created Date 01 Sep 2025 - 30 Sep 2025 (covers ${k.name}, created 09 Sep 2025)`, async () => {
           await page.goto('/company');
           const r = await filterOnPage(page, { status: 'Active', from: '01 Sep 2025', to: '30 Sep 2025' });
           expect.soft(rowsWith(r, k.mid).length, `${k.name} listed`).toBe(1);
@@ -180,7 +182,7 @@ test.describe('Merchant Portal All Companies', { tag: '@companies' }, () => {
       async ({ page, loginPage, consolePage, homePage }) => {
         await loginAsLevel({ loginPage, consolePage }, level);
         for (const option of S.cmpQuicklinks) {
-          await test.step(`${co.name}: Quicklink "${option}" > Go`, async () => {
+          await mpStep(`${co.name}: Quicklink "${option}" > Go`, async () => {
             await page.goto('/company');
             const form = page.locator(`form[name="go${co.itemid}"], form#go${co.itemid}`).first();
             await form.locator('select').selectOption({ label: option });
@@ -209,7 +211,7 @@ test.describe('Merchant Portal All Companies', { tag: '@companies' }, () => {
       await page.goto('/company');
       const first = await readList(page);
       const all = await readAllPages(page);
-      await test.step(`Newest first (Created Date); at most ${S.pageSize} rows a page`, async () => {
+      await mpStep(`Newest first (Created Date); at most ${S.pageSize} rows a page`, async () => {
         const t = all.rows.map((c) => portalTime(c[3] ?? ''));
         const bad = t.findIndex((v, i) => i > 0 && v > t[i - 1]);
         expect.soft(bad, bad < 0 ? 'order' : `row ${bad + 1} (${all.rows[bad]?.[3]}) is newer than the row above (${all.rows[bad - 1]?.[3]})`).toBe(-1);
@@ -230,11 +232,11 @@ test.describe('Merchant Portal All Companies', { tag: '@companies' }, () => {
         await loginAsLevel({ loginPage, consolePage }, level);
         await page.goto(`/company/viewDetails?itemid=${co.itemid}`);
         const text = await mainText(page);
-        await test.step(`${co.name}: ${S.cmpSections.length} sections`, async () => {
+        await mpStep(`${co.name}: ${S.cmpSections.length} sections`, async () => {
           expect.soft(text, 'header').toContain(`MID: ${co.mid}`);
           for (const s of S.cmpSections) expect.soft(text.includes(s), `section "${s}"`).toBe(true);
         });
-        await test.step('Nothing editable; no Edit action', async () => {
+        await mpStep('Nothing editable; no Edit action', async () => {
           expect.soft(await editableFields(page), 'editable fields').toBe(0);
           await expect.soft(page.locator('#rightMainContent a').filter({ hasText: /^\s*Edit/ }), 'Edit link').toHaveCount(0);
           await homePage.captureStep(`${level}: ${co.name} Company Details`);
@@ -251,7 +253,7 @@ test.describe('Merchant Portal All Companies', { tag: '@companies' }, () => {
         await expect.soft(page.locator('a').filter({ hasText: /Status History/ }), 'Status History >>').toHaveCount(1);
         await page.goto(`/company/statusHistory?itemid=${co.itemid}`);
         const h = await readHistory(page);
-        await test.step('Date / Time, acting user, Status, Reason, Description; oldest first', async () => {
+        await mpStep('Date / Time, acting user, Status, Reason, Description; oldest first', async () => {
           for (const c of S.historyColumns) expect.soft(h.columns.some((x) => x.startsWith(c)), `column "${c}" (got ${h.columns.join(' | ')})`).toBe(true);
           const t = h.rows.map((r) => portalTime(r[0] ?? ''));
           const bad = t.findIndex((v, i) => i > 0 && v < t[i - 1]);
@@ -277,7 +279,7 @@ test.describe('Merchant Portal All Companies', { tag: '@companies' }, () => {
           await Promise.all([page.waitForNavigation({ timeout: 60_000 }).catch(() => {}), box.press('Enter')]);
           return readList(page);
         };
-        await test.step('Company Details > Switch Company: pop-up "Switch Company" with "Search for a Company"', async () => {
+        await mpStep('Company Details > Switch Company: pop-up "Switch Company" with "Search for a Company"', async () => {
           await page.goto(`/company/viewDetails?itemid=${sc.own.itemid}`);
           await expect.soft(page.locator('a').filter({ hasText: /^\s*Switch Company\s*$/ }).first(), 'Switch Company opens /company/searchCompany').toHaveAttribute('href', '/company/searchCompany');
           await page.goto('/company/searchCompany');
@@ -286,13 +288,13 @@ test.describe('Merchant Portal All Companies', { tag: '@companies' }, () => {
           await homePage.captureStep(`${level}: Switch Company`);
         });
         for (const c of sc.inScope) {
-          await test.step(`${c.name} (${c.mid}) found`, async () => {
+          await mpStep(`${c.name} (${c.mid}) found`, async () => {
             const r = await search(c.mid);
             expect.soft(rowsWith(r, c.mid).length > 0, `${c.name} found`).toBe(true);
           });
         }
         for (const c of sc.out) {
-          await test.step(`${c.name} (${c.mid}) NOT found`, async () => {
+          await mpStep(`${c.name} (${c.mid}) NOT found`, async () => {
             const r = await search(c.mid);
             const hit = rowsWith(r, c.mid).length > 0;
             if (hit) await homePage.captureStep(`OUT-OF-SCOPE FOUND: ${c.name}`);
@@ -300,7 +302,7 @@ test.describe('Merchant Portal All Companies', { tag: '@companies' }, () => {
           });
         }
         const pick = sc.inScope.find((c) => c !== sc.own) ?? sc.own;
-        await test.step(`Select ${pick.name}: its details open`, async () => {
+        await mpStep(`Select ${pick.name}: its details open`, async () => {
           await search(pick.mid);
           const form = page.locator(`form[name="go${pick.itemid}"], form#go${pick.itemid}`).first();
           await Promise.all([page.waitForNavigation({ timeout: 60_000 }).catch(() => {}), form.locator('[type=submit], a').filter({ hasText: /Go/ }).first().click().catch(() => form.evaluate((f) => (f as HTMLFormElement).submit()))]);
@@ -314,7 +316,7 @@ test.describe('Merchant Portal All Companies', { tag: '@companies' }, () => {
     async ({ page, loginPage, consolePage, homePage }) => {
       await loginAsLevel({ loginPage, consolePage }, 'Merchant');
       for (const [what, url] of [['Mobile User Details', `/mobileUser/details?itemid=${D.mu.td08.itemid}`], ['Reader Details', `/reader/details?itemid=${D.rdr.td09.itemid}`]] as const) {
-        await test.step(`${what} > View Company Details: own Company Details (${C.td04.name}) opens read-only`, async () => {
+        await mpStep(`${what} > View Company Details: own Company Details (${C.td04.name}) opens read-only`, async () => {
           await page.goto(url);
           const link = page.locator('#rightMainContent a').filter({ hasText: 'View Company Details' }).first();
           const href = (await link.getAttribute('href').catch(() => '')) ?? '';
@@ -349,7 +351,7 @@ test.describe('Merchant Portal All Companies', { tag: '@companies' }, () => {
         }
         await Promise.all([page.waitForNavigation({ timeout: 60_000 }).catch(() => {}), suspendLink.first().click()]);
         const text = await mainText(page);
-        await test.step(`Header "MID: ${co.mid}" + View Company Details; Details > Complete; Effective Date today; Reason Resigned / Others; Remarks 250 + counter`, async () => {
+        await mpStep(`Header "MID: ${co.mid}" + View Company Details; Details > Complete; Effective Date today; Reason Resigned / Others; Remarks 250 + counter`, async () => {
           expect.soft(text).toContain(co.mid);
           await expect.soft(page.locator('#rightMainContent a').filter({ hasText: 'View Company Details' })).not.toHaveCount(0);
           expect.soft(text).toMatch(/Details\s*Complete/);
@@ -358,7 +360,7 @@ test.describe('Merchant Portal All Companies', { tag: '@companies' }, () => {
           await expect.soft(page.locator('textarea').first(), 'Remarks maxlength').toHaveAttribute('maxlength', String(S.descriptionMax));
           await homePage.captureStep(`${level}: Suspend Authoriser form`);
         });
-        await test.step(`Submit with Remarks empty -> "${S.emptyDescription}"`, async () => {
+        await mpStep(`Submit with Remarks empty -> "${S.emptyDescription}"`, async () => {
           const formName = await page.locator('#rightMainContent form').filter({ has: page.locator('textarea') }).first().getAttribute('name') ?? '';
           const r = await submitEmpty(page, formName);
           expect.soft(r.messages.join(' | '), 'message').toContain(S.emptyDescription);
@@ -379,14 +381,14 @@ test.describe('Merchant Portal All Companies', { tag: '@companies' }, () => {
         await Promise.all([page.waitForNavigation({ timeout: 60_000 }).catch(() => {}), link.first().click()]);
         await page.waitForLoadState('load');
         const text = await mainText(page);
-        await test.step('Reason "Reinstate"; Remarks 250 with counter', async () => {
+        await mpStep('Reason "Reinstate"; Remarks 250 with counter', async () => {
           expect.soft(text, 'page heading').toContain('Reinstate Authoriser');
           const opts = await selectOptions(page, 'reason').catch(() => [] as string[]);
           expect.soft(opts, 'Reason options').toEqual(['Reinstate']);
           await expect.soft(page.locator('textarea').first(), 'Remarks maxlength').toHaveAttribute('maxlength', String(S.descriptionMax));
           await homePage.captureStep(`${level}: Reinstate Authoriser form`);
         });
-        await test.step(`Submit with Remarks empty -> "${S.emptyDescription}"`, async () => {
+        await mpStep(`Submit with Remarks empty -> "${S.emptyDescription}"`, async () => {
           const formName = await page.locator('#rightMainContent form').filter({ has: page.locator('textarea') }).first().getAttribute('name') ?? '';
           const r = await submitEmpty(page, formName);
           expect.soft(r.messages.join(' | '), 'message').toContain(S.emptyDescription);
@@ -404,11 +406,11 @@ test.describe('Merchant Portal All Companies', { tag: '@companies' }, () => {
       const co = C.td18;
       await loginAsLevel({ loginPage, consolePage }, 'Master');
       await page.goto(`/company/viewDetails?itemid=${co.itemid}`);
-      await test.step(`${co.name}: authoriser "${co.authoriser}" Suspended`, async () => {
+      await mpStep(`${co.name}: authoriser "${co.authoriser}" Suspended`, async () => {
         expect.soft(await mainText(page)).toMatch(/Authoriser Details\s*Suspended/);
         await homePage.captureStep(`Master: ${co.name} details`);
       });
-      await test.step(`Reinstate Authoriser: header "MID: ${co.mid}", heading, ONLY the bank message; no Effective Date / Reason / Remarks / Submit`, async () => {
+      await mpStep(`Reinstate Authoriser: header "MID: ${co.mid}", heading, ONLY the bank message; no Effective Date / Reason / Remarks / Submit`, async () => {
         const link = page.locator('#rightMainContent a').filter({ hasText: /^\s*Reinstate Authoriser\s*$/ });
         expect.soft(await link.count(), 'Reinstate Authoriser shown').toBeGreaterThan(0);
         if (await link.count()) {
@@ -423,7 +425,7 @@ test.describe('Merchant Portal All Companies', { tag: '@companies' }, () => {
         await expect.soft(page.locator('#rightMainContent a').filter({ hasText: /^\s*Submit\s*$/ }), 'Submit').toHaveCount(0);
         await homePage.captureStep('Master: Reinstate Authoriser (suspended by the bank)');
       });
-      await test.step('Still Suspended after opening the page', async () => {
+      await mpStep('Still Suspended after opening the page', async () => {
         await page.goto(`/company/viewDetails?itemid=${co.itemid}`);
         expect.soft(await mainText(page)).toMatch(/Authoriser Details\s*Suspended/);
       });
@@ -437,7 +439,7 @@ test.describe('Merchant Portal All Companies', { tag: '@companies' }, () => {
     async ({ page, loginPage, consolePage, homePage }) => {
       const co = C.td18;
       await loginAsLevel({ loginPage, consolePage }, 'Master');
-      await test.step(`Status = Suspended lists ${co.name} as Suspended`, async () => {
+      await mpStep(`Status = Suspended lists ${co.name} as Suspended`, async () => {
         await page.goto('/company');
         const r = await filterOnPage(page, { status: 'Suspended' });
         const row = rowsWith(r, co.mid)[0] ?? [];
@@ -446,7 +448,7 @@ test.describe('Merchant Portal All Companies', { tag: '@companies' }, () => {
         expect.soft(await quicklinkOptions(page), 'Quicklink: no company access action').toEqual(S.cmpQuicklinks);
         await homePage.captureStep(`Master: Suspended companies`);
       });
-      await test.step('Details read-only; Status History shows the bank suspension; no suspend / reinstate company access action', async () => {
+      await mpStep('Details read-only; Status History shows the bank suspension; no suspend / reinstate company access action', async () => {
         await page.goto(`/company/viewDetails?itemid=${co.itemid}`);
         const text = await mainText(page);
         expect.soft(await editableFields(page), 'editable fields').toBe(0);
@@ -467,7 +469,7 @@ test.describe('Merchant Portal All Companies', { tag: '@companies' }, () => {
         await loginAsLevel({ loginPage, consolePage }, level);
         await page.goto('/company/parentCompanyListing');
         const r = await readList(page);
-        await test.step('Heading "All Parent Companies"; no search box; Status, Date; columns; Quicklink View Details; Export to CSV', async () => {
+        await mpStep('Heading "All Parent Companies"; no search box; Status, Date; columns; Quicklink View Details; Export to CSV', async () => {
           await expect.soft(page.locator('.barPaddTitle').first()).toHaveText(/All Parent Companies/);
           await expect.soft(page.locator('#search'), 'no search box').toHaveCount(0);
           expect.soft(await selectOptions(page, 'status'), 'Status options').toEqual(S.cmpStatus);
@@ -489,7 +491,7 @@ test.describe('Merchant Portal All Companies', { tag: '@companies' }, () => {
         const r = await readAllPages(page);
         const names = r.rows.map((c) => c[0] ?? '');
         test.info().annotations.push({ type: 'info', description: `${level}: ${names.join(', ')}` });
-        await test.step(`Listed: ${sc.parentsIn.join(', ')}${sc.parentsOut.length ? `; not listed: ${sc.parentsOut.join(', ')}` : ''}; nothing else`, async () => {
+        await mpStep(`Listed: ${sc.parentsIn.join(', ')}${sc.parentsOut.length ? `; not listed: ${sc.parentsOut.join(', ')}` : ''}; nothing else`, async () => {
           for (const n of sc.parentsIn) expect.soft(names.includes(n), `${n} listed`).toBe(true);
           for (const n of sc.parentsOut) expect.soft(names.includes(n), `${n} must not be listed`).toBe(false);
           expect.soft(names.filter((n) => !sc.parentsIn.includes(n)), 'parents outside the scope').toEqual([]);
@@ -504,7 +506,7 @@ test.describe('Merchant Portal All Companies', { tag: '@companies' }, () => {
       async ({ page, loginPage, consolePage, homePage }) => {
         await loginAsLevel({ loginPage, consolePage }, level);
         for (const p of parents) {
-          await test.step(`${p.name}: ${S.parentSections.join(', ')}; Status History; no edit / link / suspend`, async () => {
+          await mpStep(`${p.name}: ${S.parentSections.join(', ')}; Status History; no edit / link / suspend`, async () => {
             await page.goto(`/company/viewParentCompanyDetails?itemid=${p.itemid}`);
             const text = await mainText(page);
             expect.soft(text, 'business name').toContain(p.name);
@@ -525,7 +527,7 @@ test.describe('Merchant Portal All Companies', { tag: '@companies' }, () => {
     async ({ page, loginPage, consolePage, homePage }) => {
       await loginAsLevel({ loginPage, consolePage }, 'HQ');
       for (const p of [D.parents.td01, D.parents.td17]) {
-        await test.step(`/company/viewParentCompanyDetails?itemid=${p.itemid} (${p.name}) -> Access Denied`, async () => {
+        await mpStep(`/company/viewParentCompanyDetails?itemid=${p.itemid} (${p.name}) -> Access Denied`, async () => {
           const r = await openDenied(page, `/company/viewParentCompanyDetails?itemid=${p.itemid}`);
           if (!r.denied) await homePage.captureStep(`OPENED: ${p.name}`);
           expect.soft(r.denied, `${p.name}: Access Denied (got ${r.url})`).toBe(true);
@@ -539,7 +541,7 @@ test.describe('Merchant Portal All Companies', { tag: '@companies' }, () => {
       await loginAsLevel({ loginPage, consolePage }, 'Master');
       await page.goto('/company/parentCompanyListing');
       const r = await filterOnPage(page, { status: 'Active' });
-      await test.step('Status = Active: only active parents of the scope', async () => {
+      await mpStep('Status = Active: only active parents of the scope', async () => {
         expect.soft(r.rows.length, 'parents listed').toBeGreaterThan(0);
         expect.soft(r.rows.filter((c) => !/active/i.test(c[2] ?? '')).length, 'rows not Active').toBe(0);
         expect.soft(r.rows.filter((c) => !SCOPE.Master.parentsIn.includes(c[0] ?? '')).length, 'parents outside the scope').toBe(0);

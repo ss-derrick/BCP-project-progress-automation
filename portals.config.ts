@@ -1104,11 +1104,13 @@ export const MP_DATA = {
     td07: { itemid: '', name: 'TD-07', mid: '261210120926901', authoriser: 'TD-07' },
     td15: { itemid: '2302', name: 'Bistro Kita Sdn Bhd', mid: '261210113220657', authoriser: 'TD-15' },
     td17a: { itemid: '1900', name: '26may release test 304 bulk', mid: '202605245180403', authoriser: 'han han' },
-    td18: { itemid: '1568', name: 'Test OCBA', mid: '990018888888710', authoriser: 'Suspend Portal' }   // TD-18a / TD-18d
+    td18: { itemid: '1568', name: 'Test OCBA', mid: '990018888888710', authoriser: 'Suspend Portal' },   // TD-18a / TD-18d
+    // TD-16: disposable company for the System Portal link / unlink cases (CMP-041 / 042); not linked to any parent
+    td16: { itemid: '', name: 'Delima Store Holdings', mid: '261218165735398', authoriser: '' }
   },
   parents: { td01: { itemid: '1772', name: 'Wayne Enterprise I' }, td03: { itemid: '131', name: 'SS Parent Company' }, td17: { itemid: '106', name: 'gogoPWRGR' } },
   mu: {
-    td05b: { id: 'automation1', itemid: '' }, td06a: { id: 'fpndps1', itemid: '19260' }, td07a: { id: 'qatrm965112', itemid: '' },
+    td05b: { id: 'automation1', itemid: '8330' }, td06a: { id: 'fpndps1', itemid: '19260' }, td07a: { id: 'qatrm965112', itemid: '' },
     td08: { id: 'hhacs', itemid: '74' }, td15a: { id: 'qatrm742502', itemid: '19293' }, td17c: { id: 'mbbbulkmhd01', itemid: '19069' },
     td18b: { id: 'test1', itemid: '8116' }
   },
@@ -1122,11 +1124,14 @@ export const MP_DATA = {
   forgot: { td10: '48800001853662013', td02: 'wei002', unknownUser: 'nosuchuser9x' },
   rdr: {
     td06b: { id: 'P302P41L10262', itemid: '391' }, td07b: { id: '5600000001', itemid: '' }, td09: { id: 'PP01E54H10012', itemid: '587' },
-    td15b: { id: '0000000000', itemid: '' }, td17d: { id: '5600990001', itemid: '1714' }, td18c: { id: '5600900001', itemid: '1713' }
+    td15b: { id: '0000000000', itemid: '' }, td17d: { id: '5600990001', itemid: '1714' }, td18c: { id: '5600900001', itemid: '1713' },
+    // TD-05c disposable reader (HQ-level suspend / reinstate); TD-09b may be terminated (not found in UAT on 28 Dec 2026)
+    td05c: { id: '5608990001', itemid: '1715' }, td09b: { id: '5608990401', itemid: '' }
   },
   webUsers: {
     td01: 'wei001', td02: { id: 'wei002', itemid: '2071' }, td03: 'hqcompany001', td03a: 'hqcompany009', td04: '48800001853662001',
-    td05a: 'abcauto2001', td07e: 'qsc261210120926001', td10: { id: '48800001853662013', itemid: '1892' }
+    td05a: 'abcauto2001', td07e: 'qsc261210120926001', td10: { id: '48800001853662013', itemid: '1892' },
+    td03aItem: '2072'     // itemid of TD-03a hqcompany009 (HQ list, 28 Dec 2026)
   }
 };
 
@@ -1184,6 +1189,9 @@ export const mpScreens = {
   forgotTypes: ['Merchant', 'Master Merchant', 'HQ Merchant'],
   invalidMid: 'Please enter valid MID',
   passwordMax: 50,
+  // Search Standard of the Merchant Portal sheet (QA Lead 3 / 7 Dec 2026): partial from 1 character, no trim, % and _
+  // wildcards, * and ? plain text, blank = the default listing (common/utils/searchStandard.ts opts.standard)
+  searchStandard: 'wildcard' as const,
   noRecord: 'No record found',
   monthDays: 30     // the Transactions / Bill Payment date range is limited to one month
 };

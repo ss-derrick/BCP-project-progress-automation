@@ -3,6 +3,7 @@ import { testCase } from '../../../common/utils/testCase';
 import { loginAsLevel, byLevel } from '../../flows/levelLogin';
 import { mainText } from '../../flows/listing';
 import { mpScreens as S } from '../../../portals.config';
+import { mpStep } from '../../flows/mpStep';
 
 // Merchant Portal - Setting > Support (sheet module SET). Read-only: each guide is fetched, not opened in a tab.
 // Run:  $env:ENV_NAME='UAT-FASSBAYAR-MP'; npx playwright test merchantPortal/tests/setting
@@ -17,7 +18,7 @@ test.describe('Merchant Portal Setting', { tag: '@setting' }, () => {
         test.setTimeout(6 * 60_000);    // four guide PDFs of several MB each
         await loginAsLevel({ loginPage, consolePage }, level);
         await page.goto('/setting/support');
-        await test.step(`${SP.email}, ${SP.phone}, ${SP.guides.join(' / ')}`, async () => {
+        await mpStep(`${SP.email}, ${SP.phone}, ${SP.guides.join(' / ')}`, async () => {
           const text = await mainText(page);
           expect.soft(text, 'email').toContain(SP.email);
           await expect.soft(page.locator(`a[href="mailto:${SP.email}"]`), 'email link').toHaveCount(1);
@@ -26,7 +27,7 @@ test.describe('Merchant Portal Setting', { tag: '@setting' }, () => {
           await homePage.captureStep(`${level}: Merchant Support`);
         });
         for (const g of SP.guides) {
-          await test.step(`${g}: the PDF opens`, async () => {
+          await mpStep(`${g}: the PDF opens`, async () => {
             const href = (await page.locator('a').filter({ hasText: g }).first().getAttribute('href').catch(() => '')) ?? '';
             expect.soft(href, `${g} link`).toMatch(/\.pdf$/i);
             if (!href) return;

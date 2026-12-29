@@ -17,6 +17,19 @@ export interface FailTarget {
 let targets: FailTarget[] = [];
 
 export function resetFailTargets(): void { targets = []; }
+
+// The element(s) a check on a VALUE is about (e.g. the search box and the "No record found" message of a failed search),
+// so the failure card circles them although the check itself had no element (Derrick 28 Dec 2026: circle what failed)
+// Fallback element(s) for a failed step whose checks named no element and whose values are not found on the screen:
+// outlined only when nothing else is (merchantPortal/flows/mpStep.ts sets them from the failure type)
+let fallback: FailTarget[] = [];
+export function setFailFallback(t: FailTarget[]): void { fallback = t; }
+export function takeFailFallback(): FailTarget[] { const f = fallback; fallback = []; return f; }
+
+export function markFailTarget(locator: Locator, label?: string): void {
+  if (targets.some((x) => x.locator === locator)) return;
+  targets.push({ locator, label: label ?? String(locator) });
+}
 export function takeFailTargets(): FailTarget[] { const t = targets; targets = []; return t; }
 
 const isLocator = (x: unknown): x is Locator =>

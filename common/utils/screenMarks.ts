@@ -102,6 +102,7 @@ export function cssFailMarks(caption: string, failures: string[]): string {
 // (red), with the screen at that moment under it. Built in a SEPARATE blank tab from a plain screenshot,
 // so the portal page is never touched (safe while the test is still acting).
 export interface FailureCard {
+  fallback?: FailTarget[];                                 // outlined when the checks name no element (mpStep)
   testTitle: string;
   automationId: string;
   where: string;                                            // page path
@@ -117,12 +118,15 @@ export interface FailureCard {
 
 // Where each failed element is on the full-page screenshot, as % of the page (so the circle stays on it at any
 // image size). Not on the screen any more (hidden / page moved on) -> listed as "not on this screen".
-interface Circle { n: number; label: string; name: string; left: number; top: number; width: number; height: number }
+interface Circle { n: number; label: string; name: string; box?: boolean; px?: { x: number; y: number; w: number; h: number }; left: number; top: number; width: number; height: number }
 // ring around a box (page px): an ellipse touching the box's corners is sqrt(2) x its size; + 8 px margin so the
 // ring never covers the text. Returned as % of the page, so it stays on the element at any image width.
+// A wide or flat element (a search box, a message bar: wider than 3 x its height) gets a padded rounded BOX around it: an oval
+// that flat runs through the text (Derrick 28 Dec 2026). Other elements keep the oval ring.
 function ring(x: number, y: number, w: number, h: number, doc: { w: number; h: number }) {
-  const rw = w * 1.42 + 16, rh = Math.max(h * 1.42 + 16, 30);
-  return { left: ((x + w / 2 - rw / 2) / doc.w) * 100, top: ((y + h / 2 - rh / 2) / doc.h) * 100, width: (rw / doc.w) * 100, height: (rh / doc.h) * 100 };
+  const box = w > 3 * h;
+  const rw = box ? w + 28 : w * 1.42 + 16, rh = box ? Math.max(h + 28, 48) : Math.max(h * 1.42 + 16, 30);
+  return { box, px: { x: x + w / 2 - rw / 2, y: y + h / 2 - rh / 2, w: rw, h: rh }, left: ((x + w / 2 - rw / 2) / doc.w) * 100, top: ((y + h / 2 - rh / 2) / doc.h) * 100, width: (rw / doc.w) * 100, height: (rh / doc.h) * 100 };
 }
 async function locateTargets(page: Page, targets: FailTarget[], shownTexts: { text: string; check: string }[] = []): Promise<{ circles: Circle[]; missing: { n: number; label: string }[] }> {
   const circles: Circle[] = [];
@@ -207,8 +211,56 @@ function shownTextsOf(checks: FailureCard['checks']): { text: string; check: str
 const ERROR_BOXES = `[id$="Error"]:not(:empty), .errorMsg:not(:empty) { outline:3px solid #d32f2f !important; outline-offset:2px; }`;
 
 export async function failureCardShot(page: Page, card: FailureCard): Promise<Buffer | null> {
-  const located = await locateTargets(page, card.targets ?? [], shownTextsOf(card.checks));
+  let located = await locateTargets(page, card.targets ?? [], shownTextsOf(card.checks));
+  // nothing outlined by the checks themselves: the fallback component of this failure type (card.fallback)
+  let fromFallback = false;
+  if (!located.circles.length && card.fallback?.length) {
+    const fb = await locateTargets(page, card.fallback);
+    if (fb.circles.length) { located = fb; fromFallback = true; }
+  }
+  // The failing elements are marked ON THE ELEMENT itself (red outline + glow, and a "N. THIS FAILED" tag placed at the
+  // element), so the browser paints the mark exactly where the element is, then the screenshot is taken and every mark is
+  // removed again. 28 Dec 2026: rings placed by coordinates sat 20-45 px off in Firefox (the measured box and the painted
+  // element differ there). Values found by their text (no element to style) still get a ring at their measured place.
+  const targets = card.targets ?? [];
+  for (const c of located.circles) {
+    const t = /^found on the screen/.test(c.label) ? undefined : (fromFallback ? card.fallback ?? [] : targets)[c.n - 1];
+    if (t) {
+      await t.locator.first().evaluate((el, n) => {
+        const h = el as HTMLElement;
+        if (h.dataset.qaFailOld === undefined) h.dataset.qaFailOld = h.getAttribute('style') ?? '';
+        h.style.outline = '5px solid #ff1744';
+        h.style.outlineOffset = '6px';
+        h.style.boxShadow = '0 0 0 11px rgba(255,255,255,.85), 0 0 24px 12px rgba(255,23,68,.7)';
+        const tag = document.createElement('span');
+        tag.className = 'qa-fail-ring';
+        tag.textContent = `\u274C ${n}. THIS FAILED`;
+        // absolute without top / left = at the element's own place; moved up above its outline
+        tag.style.cssText = 'position:absolute;margin-top:-36px;margin-left:-8px;background:#ff1744;color:#fff;font:bold 15px Arial;line-height:1.3;padding:3px 9px;border-radius:4px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.4);z-index:2147483647;pointer-events:none';
+        h.parentNode?.insertBefore(tag, h);
+      }, c.n, { timeout: 1_500 }).catch(() => {});
+    } else if (c.px) {
+      await page.evaluate((m) => {
+        const r = document.createElement('div');
+        r.className = 'qa-fail-ring';
+        r.style.cssText = `position:absolute;left:${m.x}px;top:${m.y}px;width:${m.w}px;height:${m.h}px;border:5px solid #ff1744;border-radius:${m.box ? '14px' : '50%'};box-shadow:0 0 0 4px rgba(255,255,255,.85),0 0 18px 6px rgba(255,23,68,.75);box-sizing:border-box;z-index:2147483646;pointer-events:none`;
+        const tag = document.createElement('div');
+        tag.className = 'qa-fail-ring';
+        tag.textContent = `\u274C ${m.n}. THIS FAILED`;
+        tag.style.cssText = `position:absolute;left:${m.x}px;top:${Math.max(0, m.y - 30)}px;background:#ff1744;color:#fff;font:bold 15px Arial;padding:3px 9px;border-radius:4px;white-space:nowrap;z-index:2147483647;pointer-events:none`;
+        document.body.append(r, tag);
+      }, { n: c.n, box: !!c.box, ...c.px }).catch(() => {});
+    }
+  }
   const shot = await page.screenshot({ fullPage: true, type: 'jpeg', quality: 70, style: ERROR_BOXES }).catch(() => null);
+  await page.evaluate(() => {
+    document.querySelectorAll('.qa-fail-ring').forEach((e) => e.remove());
+    document.querySelectorAll<HTMLElement>('[data-qa-fail-old]').forEach((h) => {
+      const old = h.dataset.qaFailOld ?? '';
+      if (old) h.setAttribute('style', old); else h.removeAttribute('style');
+      delete h.dataset.qaFailOld;
+    });
+  }).catch(() => {});
   if (!shot) return null;
   const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\n/g, '<br>');
   const time = new Date().toLocaleString('en-GB', { timeZone: 'Asia/Kuala_Lumpur' });
@@ -222,8 +274,6 @@ export async function failureCardShot(page: Page, card: FailureCard): Promise<Bu
        <div class="row"><span class="bad">&#10008; Portal shows:</span> ${esc(c.actual || '-')}</div>` : '') + `</li>`).join('');
   // the failing element(s): a thick red ring on the screenshot + a numbered tag, and the same list in words
   const { circles, missing } = located;
-  const rings = circles.map((c) => `<div class="ring" style="left:${c.left}%;top:${c.top}%;width:${c.width}%;height:${c.height}%"></div>
-      <div class="ringtag" style="left:${c.left}%;top:${c.top}%">&#10060; ${c.n}. THIS FAILED</div>`).join('');
   const targetsHtml = circles.length || missing.length
     ? `<div class="targets"><b>&#11093; Failing element${circles.length + missing.length > 1 ? 's' : ''} (circled in red on the screen below):</b><ol>` +
       circles.map((c) => `<li><b>${esc(c.name || c.label)}</b> <span class="loc">${esc(c.label)}</span></li>`).join('') +
@@ -249,6 +299,7 @@ export async function failureCardShot(page: Page, card: FailureCard): Promise<Bu
     .cap{margin:0 18px 4px;font-size:12px;color:#b71c1c;font-weight:bold}
     .pic{position:relative}
     .ring{position:absolute;border:5px solid #ff1744;border-radius:50%;box-shadow:0 0 0 4px rgba(255,255,255,.85),0 0 18px 6px rgba(255,23,68,.75);box-sizing:border-box}
+    .ring.box{border-radius:14px}
     .ringtag{position:absolute;transform:translateY(calc(-100% - 6px));background:#ff1744;color:#fff;font:bold 15px Arial;padding:3px 9px;border-radius:4px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.4)}
     .targets{margin:0 18px 10px;padding:8px 12px;background:#fff3e0;border:2px solid #ff1744;border-radius:6px;font-size:14px}
     .targets ol{margin:4px 0 0 20px;padding:0}.loc{font-family:Consolas,monospace;font-size:12px;color:#555}
@@ -264,7 +315,7 @@ export async function failureCardShot(page: Page, card: FailureCard): Promise<Bu
     ${circles.length
       // the failing element is on the current screen: show THAT screen first, circled; the last step shot under it
       ? `<div class="cap">1. Screen at the failure: the failing element is circled in red</div>
-    <div class="screen"><div class="pic"><img src="data:image/jpeg;base64,${shot.toString('base64')}">${rings}</div></div>
+    <div class="screen"><div class="pic"><img src="data:image/jpeg;base64,${shot.toString('base64')}"></div></div>
     ${card.before ? `<div class="cap">2. Last step screenshot before the failure: ${esc(card.before.caption)}</div>
     <div class="screen"><img src="data:${card.before.contentType};base64,${card.before.body.toString('base64')}"></div>` : ''}`
       : `${card.before ? `<div class="cap">1. Last screen before the failure (where the check was made): ${esc(card.before.caption)}</div>

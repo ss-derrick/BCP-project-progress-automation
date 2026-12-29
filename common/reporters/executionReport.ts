@@ -50,6 +50,9 @@ interface GalleryEntry {
   caption: string;   // e.g. "Home page loaded"
 }
 
+// report-notes/<env>/investigation_items.json (the report's Investigation card); cases / case_note are optional
+type Investigation = { id: string; objective?: string; outcome?: string; notes?: string; cases?: string[]; case_note?: string };
+
 // Attachment name prefix used by BasePage.captureScreen()
 const SCREEN_PREFIX = 'screen: ';
 // skip reasons of a case that belongs to another portal (also used by summaryReport.ts)
@@ -210,6 +213,7 @@ export default class ExecutionReportReporter implements Reporter {
     } else {
       return;
     }
+    this.applyWaitingNotes(dataDir);
 
     const configPath = path.join(outputDir, 'report_config.json');
 
@@ -470,9 +474,56 @@ export default class ExecutionReportReporter implements Reporter {
     console.log(`[execution-report] Human action items: ${humanActions.length}, gaps / limitations: ${gaps.length}`);
 
     const cards: Record<string, string> = { human_action_path: humanPath, gaps_path: gapsPath };
-    const investigation = path.join(notesDir, 'investigation_items.json');
-    if (readList(investigation).length) cards.investigation_path = investigation;
+    // investigation_items.json: the card does not list "cases", so they go in front of the objective (copy in data/)
+    const investigation = readList<Investigation>(path.join(notesDir, 'investigation_items.json'));
+    if (investigation.length) {
+      const invPath = path.join(dataDir, 'investigation_items.json');
+      this.writeJson(invPath, investigation.map((it) => ({
+        ...it,
+        objective: it.cases?.length ? `${it.cases.join(', ')}: ${it.objective ?? ''}` : it.objective
+      })));
+      cards.investigation_path = invPath;
+    }
     return cards;
+  }
+
+  // Notes of a case that is not passing + listed in an investigation item's "cases" get
+  // " | <outcome> (<item id>): <case_note>", e.g. "Waiting for Cher Lynn (DEC-05): ...".
+  // After a real run AND a rebuild (merge-report-parts.js), so cases that were not re-run get it too;
+  // an earlier such note is replaced, never repeated.
+  private applyWaitingNotes(dataDir: string): void {
+    const file = path.join(dataDir, 'last_execution_results.json');
+    const waiting = this.waitingDecisions();
+    let results: { id: string; status: string; notes?: string }[];
+    try { results = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return; }
+    let changed = 0;
+    // only this file's item ids are cleaned (a failure note can hold "(TD-10): ..." of its own)
+    const ids = [...new Set([...waiting.values()].flatMap((v) => [...v.matchAll(/\(([\w-]+)\): /g)].map((m) => m[1])))];
+    const old = ids.length ? new RegExp(`(^| \\| )[^|]*\\((?:${ids.join('|')})\\): [^|]*`, 'g') : null;
+    for (const r of results) {
+      const base = (old ? (r.notes ?? '').replace(old, '') : (r.notes ?? '')).replace(/^ \| /, '').trim();
+      const add = r.status !== 'pass' ? waiting.get(r.id) : undefined;
+      const notes = [base, add].filter(Boolean).join(' | ');
+      if (notes !== (r.notes ?? '')) { r.notes = notes; changed++; }
+    }
+    if (changed) this.writeJson(file, results);
+    if (waiting.size) console.log(`[execution-report] decision notes on ${results.filter((r) => r.status !== 'pass' && waiting.has(r.id)).length} case(s)`);
+  }
+
+  // report-notes/<env>/investigation_items.json items with "cases": case id -> "<outcome> (<id>): <case_note>"
+  private waitingDecisions(): Map<string, string> {
+    const out = new Map<string, string>();
+    const file = path.resolve(this.rootDir, this.options.notesDir ?? 'report-notes', 'investigation_items.json');
+    let items: Investigation[] = [];
+    try { items = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return out; }
+    if (!Array.isArray(items)) return out;
+    for (const it of items) {
+      for (const c of it.cases ?? []) {
+        const line = `${it.outcome ?? 'Open'} (${it.id}): ${it.case_note ?? it.notes ?? ''}`;
+        out.set(c, out.has(c) ? `${out.get(c)}; ${line}` : line);
+      }
+    }
+    return out;
   }
 
   // Used only when a test has no testCase({ id }) metadata

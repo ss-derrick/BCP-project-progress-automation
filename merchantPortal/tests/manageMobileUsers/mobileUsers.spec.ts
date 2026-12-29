@@ -7,13 +7,16 @@ import {
   selectOptions, squash, submitEmpty
 } from '../../flows/listing';
 import { MP_DATA as D, mpScreens as S, type MerchantLevel } from '../../../portals.config';
+import { mpStep } from '../../flows/mpStep';
 
 // Merchant Portal - Manage Mobile Users (sheet module MU).
 //   001-003 page elements | 004-006 own scope listed | 007-009 out-of-scope not found | 010-012 out-of-scope URL refused
 //   017-019 filters | 020-021 company-scoped list | 022-024 details | 025-027 Status History | 031 Suspend form
 //   039 suspended by the bank | 041-043 no register / edit
 // Read-only: no suspend / reinstate / Reset User PIN is submitted (the empty-form check aborts the request), Export never clicked.
-// Not here: 013-016 (Search Standard rule to confirm), 028-030 / 040 (HAR: mailbox, device), 032-038 (suspend / reinstate: change data).
+// The other cases of this module (28 Dec 2026): Search Standard in crossCutting/searchStandard.spec.ts, HAR in
+// humanAction/humanAction.spec.ts, change-data cases in the *Changes.spec.ts files, logins as disposable users in
+// login/disposableUsers.spec.ts (skipped until their passwords are confirmed).
 // Run:  $env:ENV_NAME='UAT-FASSBAYAR-MP'; npx playwright test merchantPortal/tests/manageMobileUsers
 
 const MODULE = 'Manage Mobile Users';
@@ -44,12 +47,12 @@ test.describe('Merchant Portal Mobile Users', { tag: '@mobileUsers' }, () => {
         await loginAsLevel({ loginPage, consolePage }, level);
         await page.goto('/mobileUser');
         const r = await readList(page);
-        await test.step(`Search "${S.muSearch}"; Status ${S.muStatus.join(' / ')}; Date from / to`, async () => {
+        await mpStep(`Search "${S.muSearch}"; Status ${S.muStatus.join(' / ')}; Date from / to`, async () => {
           await expect.soft(page.locator('#search'), 'search box text').toHaveValue(S.muSearch);
           expect.soft(await selectOptions(page, 'status'), 'Status options').toEqual(S.muStatus);
           for (const n of ['from', 'to']) await expect.soft(page.locator(`form[name="filterForm"] [name="${n}"]`), `Date ${n}`).toBeVisible();
         });
-        await test.step(`Columns ${S.muColumns.join(', ')}; Quicklink View Details / View Transactions / Suspend or Reinstate; Export; no Add Mobile User`, async () => {
+        await mpStep(`Columns ${S.muColumns.join(', ')}; Quicklink View Details / View Transactions / Suspend or Reinstate; Export; no Add Mobile User`, async () => {
           expect.soft(squash(r.columns), 'columns').toEqual(squash(S.muColumns));
           const q = await quicklinkOptions(page);
           expect.soft(q.length, `Quicklink options (${q.join(', ')})`).toBe(S.muQuicklinks.length);
@@ -73,11 +76,11 @@ test.describe('Merchant Portal Mobile Users', { tag: '@mobileUsers' }, () => {
         const r = await readAllPages(page);
         const companies = [...new Set(r.rows.map((c) => (c[0] ?? '').match(/\(([^)]*)\)\s*$/)?.[1] ?? ''))].filter(Boolean);
         test.info().annotations.push({ type: 'info', description: `${level}: ${r.total} mobile users; companies: ${companies.join(', ')}` });
-        await test.step(`In-scope samples listed (${sc.note}): ${sc.inScope.map((u) => u.id).join(', ')}`, async () => {
+        await mpStep(`In-scope samples listed (${sc.note}): ${sc.inScope.map((u) => u.id).join(', ')}`, async () => {
           const col = userCol(r);
           for (const u of sc.inScope) expect.soft(r.rows.some((c) => c[col] === u.id), `${u.id} listed`).toBe(true);
         });
-        await test.step(`No row of an out-of-scope MID (${sc.outMids.join(', ')})`, async () => {
+        await mpStep(`No row of an out-of-scope MID (${sc.outMids.join(', ')})`, async () => {
           for (const mid of sc.outMids) {
             const hit = rowsWith(r, mid);
             if (hit.length) {
@@ -98,7 +101,7 @@ test.describe('Merchant Portal Mobile Users', { tag: '@mobileUsers' }, () => {
       async ({ page, loginPage, consolePage, homePage }) => {
         await loginAsLevel({ loginPage, consolePage }, level);
         for (const u of sc.outUsers) {
-          await test.step(`Search "${u.id}" -> "No record found"`, async () => {
+          await mpStep(`Search "${u.id}" -> "No record found"`, async () => {
             const r = await searchBox(page, '/mobileUser', u.id);
             const hit = r.rows.filter((c) => c[userCol(r)] === u.id);
             expect.soft(r.error, 'no error page').toBe(false);
@@ -122,14 +125,14 @@ test.describe('Merchant Portal Mobile Users', { tag: '@mobileUsers' }, () => {
         await loginAsLevel({ loginPage, consolePage }, level);
         for (const u of known) {
           for (const path of [`/mobileUser/details?itemid=${u.itemid}`, `/mobileUser/suspend?itemid=${u.itemid}`]) {
-            await test.step(`${path} (${u.id}) -> Access Denied`, async () => {
+            await mpStep(`${path} (${u.id}) -> Access Denied`, async () => {
               const r = await openDenied(page, path);
               if (!r.denied) await homePage.captureStep(`OPENED: ${path} (${u.id})`);
               expect.soft(r.denied, `${path}: Access Denied (got ${r.url})`).toBe(true);
             });
           }
         }
-        await test.step(`Own-scope ${sc.own.id} opens normally`, async () => {
+        await mpStep(`Own-scope ${sc.own.id} opens normally`, async () => {
           const r = await openDenied(page, `/mobileUser/details?itemid=${sc.own.itemid}`);
           expect.soft(r.denied, 'own record not refused').toBe(false);
           await expect.soft(page.locator('#rightMainContent')).toContainText(sc.own.id);
@@ -144,7 +147,7 @@ test.describe('Merchant Portal Mobile Users', { tag: '@mobileUsers' }, () => {
     test(`Filter by Status and Date; export - ${level}`, testCase({ id, module: MODULE, priority: 'Medium', manual: [exportManual('Mobile User Summary')] }),
       async ({ page, loginPage, consolePage, homePage }) => {
         await loginAsLevel({ loginPage, consolePage }, level);
-        await test.step(`Status = Active, ${from} - ${to} (covers ${sample.id}): only active users of the scope created in the range`, async () => {
+        await mpStep(`Status = Active, ${from} - ${to} (covers ${sample.id}): only active users of the scope created in the range`, async () => {
           await page.goto('/mobileUser');
           const r = await filterOnPage(page, { status: 'Active', from, to });
           expect.soft(r.rows.some((c) => c[userCol(r)] === sample.id), `${sample.id} listed`).toBe(true);
@@ -166,7 +169,7 @@ test.describe('Merchant Portal Mobile Users', { tag: '@mobileUsers' }, () => {
         await loginAsLevel({ loginPage, consolePage }, level);
         await page.goto(`/mobileUser/company?itemid=${co.itemid}`);
         const r = await readAllPages(page);
-        await test.step(`Only ${co.name} users (${M.td06a.id}); View Company Details; no search box`, async () => {
+        await mpStep(`Only ${co.name} users (${M.td06a.id}); View Company Details; no search box`, async () => {
           expect.soft(await mainText(page), 'header').toContain(`MID: ${co.mid}`);
           expect.soft(r.rows.some((c) => c[userCol(r)] === M.td06a.id), `${M.td06a.id} listed`).toBe(true);
           await expect.soft(page.locator('#rightMainContent a').filter({ hasText: 'View Company Details' })).not.toHaveCount(0);
@@ -184,11 +187,11 @@ test.describe('Merchant Portal Mobile Users', { tag: '@mobileUsers' }, () => {
         await loginAsLevel({ loginPage, consolePage }, level);
         await page.goto(`/mobileUser/details?itemid=${u.itemid}`);
         const text = await mainText(page);
-        await test.step(`${u.id}: ${S.muSections.join(', ')}`, async () => {
+        await mpStep(`${u.id}: ${S.muSections.join(', ')}`, async () => {
           expect.soft(text).toContain(u.id);
           for (const s of S.muSections) expect.soft(text.includes(s), `section "${s}"`).toBe(true);
         });
-        await test.step(`Actions ${S.muDetailActions.join(', ')}; no Edit`, async () => {
+        await mpStep(`Actions ${S.muDetailActions.join(', ')}; no Edit`, async () => {
           const links = (await page.locator('#rightMainContent a').allInnerTexts()).map((t) => t.replace(/\s+/g, ' ').trim());
           for (const a of S.muDetailActions) expect.soft(links.some((l) => new RegExp(`^(${a})`).test(l)), `"${a}"`).toBe(true);
           expect.soft(links.filter((l) => /^Edit/i.test(l)), 'Edit link').toEqual([]);
@@ -204,7 +207,7 @@ test.describe('Merchant Portal Mobile Users', { tag: '@mobileUsers' }, () => {
         await loginAsLevel({ loginPage, consolePage }, level);
         await page.goto(`/mobileUser/statusHistory?itemid=${u.itemid}`);
         const h = await readHistory(page);
-        await test.step(`${u.id}: Date / Time + user, Status, Reason, Description; oldest first`, async () => {
+        await mpStep(`${u.id}: Date / Time + user, Status, Reason, Description; oldest first`, async () => {
           for (const c of S.historyColumns) expect.soft(h.columns.some((x) => x.startsWith(c)), `column "${c}" (got ${h.columns.join(' | ')})`).toBe(true);
           const t = h.rows.map((r) => portalTime(r[0] ?? ''));
           const bad = t.findIndex((v, i) => i > 0 && v < t[i - 1]);
@@ -222,7 +225,7 @@ test.describe('Merchant Portal Mobile Users', { tag: '@mobileUsers' }, () => {
       await loginAsLevel({ loginPage, consolePage }, 'Merchant');
       await page.goto(`/mobileUser/suspend?itemid=${u.itemid}`);
       const text = await mainText(page);
-      await test.step(`Mobile User ID ${u.id}, Effective Date today, Reason ${S.muSuspendReasons.join(' / ')}, Description 250 + counter`, async () => {
+      await mpStep(`Mobile User ID ${u.id}, Effective Date today, Reason ${S.muSuspendReasons.join(' / ')}, Description 250 + counter`, async () => {
         expect.soft(text).toMatch(new RegExp(`Mobile User ID\\s*:?\\s*${u.id}`));
         expect.soft(text).toContain(`Effective Date : ${portalToday()}`);
         expect.soft(await selectOptions(page, 'reason'), 'Reason options').toEqual(S.muSuspendReasons);
@@ -230,13 +233,13 @@ test.describe('Merchant Portal Mobile Users', { tag: '@mobileUsers' }, () => {
         await expect.soft(page.locator('[name="countdown"]'), 'counter').toHaveValue(String(S.descriptionMax));
         await homePage.captureStep('Merchant: Suspend Mobile User Access form');
       });
-      await test.step(`Submit with Description empty -> "${S.emptyDescription}"`, async () => {
+      await mpStep(`Submit with Description empty -> "${S.emptyDescription}"`, async () => {
         const r = await submitEmpty(page, 'suspendForm');
         expect.soft(r.messages.join(' | '), 'message').toContain(S.emptyDescription);
         expect.soft(r.attempted, 'the empty form was not sent').toBe(false);
         await homePage.captureStep('Merchant: empty description');
       });
-      await test.step('Type 251 characters: stops at 250', async () => {
+      await mpStep('Type 251 characters: stops at 250', async () => {
         const box = page.locator('textarea[name="description"]');
         await box.fill('');
         await box.pressSequentially('a'.repeat(S.descriptionMax + 1), { delay: 0 });
@@ -261,14 +264,15 @@ test.describe('Merchant Portal Mobile Users', { tag: '@mobileUsers' }, () => {
           return;
         }
         const text = await mainText(page);
-        expect.soft(text, `${how}: header MID`).toContain(`MID: ${C.td18.mid}`);
+        // the mobile user page prints "MID : <mid>" (space before the colon), the sheet "MID: <mid>": same header
+        expect.soft(text, `${how}: header MID`).toMatch(new RegExp(`MID\\s*:\\s*${C.td18.mid}`));
         expect.soft(text, `${how}: heading`).toContain('Reinstate Mobile User Access');
         expect.soft(text, `${how}: bank message`).toContain(S.bankSuspended('mobile user'));
         await expect.soft(page.locator('#rightMainContent select, #rightMainContent textarea'), `${how}: Reason / Description fields`).toHaveCount(0);
         await expect.soft(page.locator('#rightMainContent a').filter({ hasText: /^\s*Submit\s*$/ }), `${how}: Submit`).toHaveCount(0);
         await homePage.captureStep(`Master: Reinstate ${u.id} (${how})`);
       };
-      await test.step(`${u.id} (${C.td18.name}) is Suspended; latest Status History row by the bank`, async () => {
+      await mpStep(`${u.id} (${C.td18.name}) is Suspended; latest Status History row by the bank`, async () => {
         await page.goto(`/mobileUser/details?itemid=${u.itemid}`);
         expect.soft(await mainText(page)).toMatch(/Suspended/);
         await homePage.captureStep(`Master: ${u.id} details`);
@@ -276,16 +280,16 @@ test.describe('Merchant Portal Mobile Users', { tag: '@mobileUsers' }, () => {
         const last = (await readHistory(page)).rows.at(-1) ?? [];
         expect.soft(last.join(' '), 'latest row Suspended by a BANK USER').toMatch(/BANK USER.*Suspended/i);
       });
-      await test.step('Reinstate Mobile User Access from the details page: ONLY the bank message', async () => {
+      await mpStep('Reinstate Mobile User Access from the details page: ONLY the bank message', async () => {
         await page.goto(`/mobileUser/details?itemid=${u.itemid}`);
         await Promise.all([page.waitForNavigation({ timeout: 60_000 }).catch(() => {}), page.locator('#rightMainContent a').filter({ hasText: /^\s*Reinstate Mobile User Access\s*$/ }).first().click()]);
         await checkPage('details page');
       });
-      await test.step(`/mobileUser/unsuspend?itemid=${u.itemid} opened directly: the same`, async () => {
+      await mpStep(`/mobileUser/unsuspend?itemid=${u.itemid} opened directly: the same`, async () => {
         await page.goto(`/mobileUser/unsuspend?itemid=${u.itemid}`);
         await checkPage('direct URL');
       });
-      await test.step('Still Suspended', async () => {
+      await mpStep('Still Suspended', async () => {
         await page.goto(`/mobileUser/details?itemid=${u.itemid}`);
         expect.soft(await mainText(page)).toMatch(/Suspended/);
       });
@@ -296,7 +300,7 @@ test.describe('Merchant Portal Mobile Users', { tag: '@mobileUsers' }, () => {
     test(`No register, bulk upload or edit for mobile users - ${level}`, testCase({ id, module: MODULE, priority: 'High' }),
       async ({ page, loginPage, consolePage, homePage }) => {
         await loginAsLevel({ loginPage, consolePage }, level);
-        await test.step('No Add / Register / Bulk upload / Edit on the list and the details page', async () => {
+        await mpStep('No Add / Register / Bulk upload / Edit on the list and the details page', async () => {
           for (const p of ['/mobileUser', `/mobileUser/details?itemid=${u.itemid}`]) {
             await page.goto(p);
             const links = (await page.locator('#rightMainContent a, #leftContent a, .quicklinkBox a').allInnerTexts()).map((t) => t.trim());
@@ -304,7 +308,7 @@ test.describe('Merchant Portal Mobile Users', { tag: '@mobileUsers' }, () => {
           }
         });
         for (const p of ['/mobileUser/register', `/mobileUser/updateDetails?itemid=${u.itemid}`]) {
-          await test.step(`${p} -> Access Denied or an error page, never a working form`, async () => {
+          await mpStep(`${p} -> Access Denied or an error page, never a working form`, async () => {
             await page.goto(p);
             await page.waitForLoadState('load');
             const refused = page.url().includes('/issue/');

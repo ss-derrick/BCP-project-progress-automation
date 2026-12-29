@@ -3,6 +3,7 @@ import { test, expect } from '../../../common/fixtures/base';
 import { testCase } from '../../../common/utils/testCase';
 import { loginAsLevel, byLevel } from '../../flows/levelLogin';
 import { LOGIN_PATH, MP_DATA as D, mpScreens as S } from '../../../portals.config';
+import { mpStep } from '../../flows/mpStep';
 
 // Merchant Portal - Forgot Password and Change Password screens (sheet module AUTH, areas 1.2 and 1.4). Read-only.
 //   TC-FB-MP-AUTH-021             Forgot Password pop-up elements; MID only for Merchant
@@ -29,12 +30,12 @@ test.describe('Merchant Portal Forgot / Change Password', { tag: '@login' }, () 
 
   test('Forgot Password pop-up shows Merchant Type, User ID and MID', testCase({ id: 'TC-FB-MP-AUTH-021', module: MODULE, priority: 'Medium' }),
     async ({ page, loginPage }) => {
-      await test.step('Login page: Forgot Password opens the pop-up', async () => {
+      await mpStep('Login page: Forgot Password opens the pop-up', async () => {
         await page.goto(LOGIN_PATH);
         await expect.soft(page.locator('a').filter({ hasText: 'Forgot Password' }).first()).toHaveAttribute('href', FP);
       });
       await page.goto(FP);
-      await test.step(`Merchant Type ${S.forgotTypes.join(' | ')} (default Merchant), User ID, MID (15), Cancel, Submit`, async () => {
+      await mpStep(`Merchant Type ${S.forgotTypes.join(' | ')} (default Merchant), User ID, MID (15), Cancel, Submit`, async () => {
         const opts = await page.locator('#merchantType option').allInnerTexts();
         expect.soft(opts.map((o) => o.trim()), 'Merchant Type options').toEqual(S.forgotTypes);
         await expect.soft(page.locator('#merchantType'), 'default').toHaveValue('Merchant');
@@ -46,7 +47,7 @@ test.describe('Merchant Portal Forgot / Change Password', { tag: '@login' }, () 
         await loginPage.captureStep('Forgot Password (Merchant)');
       });
       for (const t of ['Master Merchant', 'HQ Merchant', 'Merchant']) {
-        await test.step(`Merchant Type ${t}: MID ${t === 'Merchant' ? 'shown' : 'hidden'}`, async () => {
+        await mpStep(`Merchant Type ${t}: MID ${t === 'Merchant' ? 'shown' : 'hidden'}`, async () => {
           await setType(page, t);
           if (t === 'Merchant') await expect.soft(page.locator('#mid'), `${t}: MID shown`).toBeVisible();
           else await expect.soft(page.locator('#mid'), `${t}: MID hidden`).toBeHidden();
@@ -70,7 +71,7 @@ test.describe('Merchant Portal Forgot / Change Password', { tag: '@login' }, () 
       // So it is only sent again when MP_FORGOT_RUN4=1 (each run would email a real person and open a reset on TD-02).
       const sendRun4 = process.env.MP_FORGOT_RUN4 === '1';
       for (const [what, type, user, mid] of sendRun4 ? [...runs, run4] : runs) {
-        await test.step(`${what}: error message, no email`, async () => {
+        await mpStep(`${what}: error message, no email`, async () => {
           await page.goto(FP);
           await setType(page, type);
           await page.locator('#userId').fill(user);
@@ -86,7 +87,7 @@ test.describe('Merchant Portal Forgot / Change Password', { tag: '@login' }, () 
         });
       }
       if (!sendRun4) {
-        await test.step(`${run4[0]}: not sent again (accepted on 28 Dec 2026)`, async () => {
+        await mpStep(`${run4[0]}: not sent again (accepted on 28 Dec 2026)`, async () => {
           const seen = 'On 28 Dec 2026 (01:5x MYT) the portal accepted it: "Email has been sent to c***@softspace.com.my. Kindly follow the instructions in the email to reset your merchant portal password." It opened a real password reset of TD-02 wei002. Not re-sent on every run (it emails a real person); set MP_FORGOT_RUN4=1 to send it again.';
           test.info().annotations.push({ type: 'info', description: seen });
           expect.soft(false, `${run4[0]}: refused with an error - ${seen}`).toBe(true);
@@ -96,7 +97,7 @@ test.describe('Merchant Portal Forgot / Change Password', { tag: '@login' }, () 
 
   test('Forgot Password field validation and Cancel', testCase({ id: 'TC-FB-MP-AUTH-026', module: MODULE, priority: 'Medium' }),
     async ({ page, loginPage }) => {
-      await test.step('Submit blank: #userIdError and #midError', async () => {
+      await mpStep('Submit blank: #userIdError and #midError', async () => {
         await page.goto(FP);
         await page.locator('#submitForm').click();
         await page.waitForTimeout(800);
@@ -108,7 +109,7 @@ test.describe('Merchant Portal Forgot / Change Password', { tag: '@login' }, () 
         await loginPage.captureStep('Forgot Password: blank');
       });
       for (const mid of ['12345678901234', 'ABCDEFGHIJKLMNO']) {
-        await test.step(`MID "${mid}" -> "${S.invalidMid}" (15 digits)`, async () => {
+        await mpStep(`MID "${mid}" -> "${S.invalidMid}" (15 digits)`, async () => {
           await page.goto(FP);
           await page.locator('#userId').fill(D.forgot.unknownUser);
           await page.locator('#mid').fill(mid);
@@ -118,7 +119,7 @@ test.describe('Merchant Portal Forgot / Change Password', { tag: '@login' }, () 
           await loginPage.captureStep(`Forgot Password: MID ${mid}`);
         });
       }
-      await test.step('Cancel closes the pop-up, nothing sent', async () => {
+      await mpStep('Cancel closes the pop-up, nothing sent', async () => {
         await page.goto(LOGIN_PATH);
         await page.locator('a').filter({ hasText: 'Forgot Password' }).first().click();
         const frame = page.locator('iframe.fancybox-iframe, .fancybox-wrap iframe, iframe[src*="forgotPassword"]').first();
@@ -134,7 +135,7 @@ test.describe('Merchant Portal Forgot / Change Password', { tag: '@login' }, () 
       async ({ page, loginPage, consolePage, homePage }) => {
         await loginAsLevel({ loginPage, consolePage }, level);
         await page.goto('/setting/changePassword');
-        await test.step(`Current / New / Retype Password (maxlength ${S.passwordMax}), Submit; Quicklinks Change Password, Support`, async () => {
+        await mpStep(`Current / New / Retype Password (maxlength ${S.passwordMax}), Submit; Quicklinks Change Password, Support`, async () => {
           for (const [n, l] of [['currPass', 'Current Password'], ['newPass', 'New Password'], ['retypePass', 'Retype Password']]) {
             const f = page.locator(`[name="${n}"]`);
             await expect.soft(f, l).toBeVisible();

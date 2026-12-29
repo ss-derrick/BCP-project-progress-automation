@@ -3,14 +3,16 @@ import { testCase } from '../../../common/utils/testCase';
 import { loginAsLevel, byLevel } from '../../flows/levelLogin';
 import { filterOnPage, mainText, openDenied, quicklinkOptions, readAllPages, readHistory, readList, rowsWith, searchBox, selectOptions, squash, submitEmpty } from '../../flows/listing';
 import { MP_DATA as D, mpScreens as S, type MerchantLevel } from '../../../portals.config';
+import { mpStep } from '../../flows/mpStep';
 
 // Merchant Portal - Readers (sheet module RDR).
 //   001-003 page elements | 004-006 own scope listed | 007-009 out-of-scope not found | 010-012 out-of-scope URL refused
 //   017-018 company-scoped list | 019-021 details + Status History | 022 Suspend form | 027-029 View Company Details
 //   033 suspended by the bank
 // Read-only: no suspend / reinstate is submitted (the empty-form check aborts the request), Export never clicked.
-// Not here: 013-016 (Search Standard rule to confirm), 023-025 / 030-032 / 034 (suspend, reinstate, terminate: change data),
-// 026 (needs a reader suspended in the Merchant Portal).
+// The other cases of this module (28 Dec 2026): Search Standard in crossCutting/searchStandard.spec.ts, HAR in
+// humanAction/humanAction.spec.ts, change-data cases in the *Changes.spec.ts files, logins as disposable users in
+// login/disposableUsers.spec.ts (skipped until their passwords are confirmed).
 // Run:  $env:ENV_NAME='UAT-FASSBAYAR-MP'; npx playwright test merchantPortal/tests/manageReaders
 
 const MODULE = 'Manage Readers';
@@ -41,12 +43,12 @@ test.describe('Merchant Portal Readers', { tag: '@readers' }, () => {
         await loginAsLevel({ loginPage, consolePage }, level);
         await page.goto('/reader');
         const r = await readList(page);
-        await test.step(`Search "${S.rdrSearch}"; Status ${S.rdrStatus.join(' / ')}; Date from / to`, async () => {
+        await mpStep(`Search "${S.rdrSearch}"; Status ${S.rdrStatus.join(' / ')}; Date from / to`, async () => {
           await expect.soft(page.locator('#search'), 'search box text').toHaveValue(S.rdrSearch);
           expect.soft(await selectOptions(page, 'status'), 'Status options').toEqual(S.rdrStatus);
           for (const n of ['from', 'to']) await expect.soft(page.locator(`form[name="filterForm"] [name="${n}"]`), `Date ${n}`).toBeVisible();
         });
-        await test.step(`Columns ${S.rdrColumns.join(', ')}; Quicklink; Export to CSV`, async () => {
+        await mpStep(`Columns ${S.rdrColumns.join(', ')}; Quicklink; Export to CSV`, async () => {
           expect.soft(squash(r.columns), 'columns').toEqual(squash(S.rdrColumns));
           const q = await quicklinkOptions(page);
           expect.soft(q[0] ?? '', 'Quicklink View Details').toBe('View Details');
@@ -69,10 +71,10 @@ test.describe('Merchant Portal Readers', { tag: '@readers' }, () => {
         const r = await readAllPages(page);
         const companies = [...new Set(r.rows.map((c) => (c[3] ?? '').match(/\(([^)]*)\)\s*$/)?.[1] ?? ''))].filter(Boolean);
         test.info().annotations.push({ type: 'info', description: `${level}: ${r.total} readers; companies: ${companies.join(', ')}` });
-        await test.step(`In-scope samples listed (${sc.note}): ${sc.inScope.map((x) => x.id).join(', ')}`, async () => {
+        await mpStep(`In-scope samples listed (${sc.note}): ${sc.inScope.map((x) => x.id).join(', ')}`, async () => {
           for (const x of sc.inScope) expect.soft(r.rows.some((c) => c[0] === x.id), `${x.id} listed`).toBe(true);
         });
-        await test.step(`No row of an out-of-scope MID (${sc.outMids.join(', ')})`, async () => {
+        await mpStep(`No row of an out-of-scope MID (${sc.outMids.join(', ')})`, async () => {
           for (const mid of sc.outMids) {
             const hit = rowsWith(r, mid);
             if (hit.length) {
@@ -94,7 +96,7 @@ test.describe('Merchant Portal Readers', { tag: '@readers' }, () => {
         await loginAsLevel({ loginPage, consolePage }, level);
         for (const x of sc.out) {
           // Reader serials are not unique across companies (Test Data): a row found must belong to the own scope
-          await test.step(`Search "${x.id}": no row of an out-of-scope company (a row of the own scope is allowed: serials are not unique)`, async () => {
+          await mpStep(`Search "${x.id}": no row of an out-of-scope company (a row of the own scope is allowed: serials are not unique)`, async () => {
             const r = await searchBox(page, '/reader', x.id);
             const hit = r.rows.filter((c) => c[0] === x.id);
             const bad = hit.filter((c) => sc.outMids.some((m) => (c[3] ?? '').includes(m)));
@@ -120,14 +122,14 @@ test.describe('Merchant Portal Readers', { tag: '@readers' }, () => {
         await loginAsLevel({ loginPage, consolePage }, level);
         for (const x of known) {
           for (const path of [`/reader/details?itemid=${x.itemid}`, `/reader/suspend?itemid=${x.itemid}`]) {
-            await test.step(`${path} (${x.id}) -> Access Denied`, async () => {
+            await mpStep(`${path} (${x.id}) -> Access Denied`, async () => {
               const r = await openDenied(page, path);
               if (!r.denied) await homePage.captureStep(`OPENED: ${path} (${x.id})`);
               expect.soft(r.denied, `${path}: Access Denied (got ${r.url})`).toBe(true);
             });
           }
         }
-        await test.step(`Own-scope ${sc.own.id} opens normally`, async () => {
+        await mpStep(`Own-scope ${sc.own.id} opens normally`, async () => {
           const r = await openDenied(page, `/reader/details?itemid=${sc.own.itemid}`);
           expect.soft(r.denied, 'own record not refused').toBe(false);
           await expect.soft(page.locator('#rightMainContent')).toContainText(sc.own.id);
@@ -143,14 +145,14 @@ test.describe('Merchant Portal Readers', { tag: '@readers' }, () => {
         await loginAsLevel({ loginPage, consolePage }, level);
         await page.goto(`/reader/company?itemid=${co.itemid}`);
         const r = await readAllPages(page);
-        await test.step(`Only ${co.name} readers; View Company Details`, async () => {
+        await mpStep(`Only ${co.name} readers; View Company Details`, async () => {
           expect.soft(await mainText(page), 'header').toContain(`MID: ${co.mid}`);
           expect.soft(r.rows.length, 'readers listed').toBeGreaterThan(0);
           expect.soft(r.rows.filter((c) => !(c[3] ?? '').includes(co.mid)).length, 'rows of another company').toBe(0);
           await expect.soft(page.locator('#rightMainContent a').filter({ hasText: 'View Company Details' })).not.toHaveCount(0);
           await homePage.captureStep(`${level}: ${co.name} readers`);
         });
-        await test.step('Status = Active: only active readers of the company', async () => {
+        await mpStep('Status = Active: only active readers of the company', async () => {
           const f = await filterOnPage(page, { status: 'Active' });
           expect.soft(f.error, 'no error page').toBe(false);
           expect.soft(f.rows.filter((c) => !/^active$/i.test(c[1] ?? '')).length, 'rows not Active').toBe(0);
@@ -167,7 +169,7 @@ test.describe('Merchant Portal Readers', { tag: '@readers' }, () => {
         await loginAsLevel({ loginPage, consolePage }, level);
         await page.goto(`/reader/details?itemid=${x.itemid}`);
         const status = await statusOf(page);
-        await test.step(`${x.id}: Serial No., Status, date, Suspend Reader, View Company Details`, async () => {
+        await mpStep(`${x.id}: Serial No., Status, date, Suspend Reader, View Company Details`, async () => {
           const text = await mainText(page);
           expect.soft(text).toContain(`Reader Serial No. ${x.id}`);
           expect.soft(status, 'Status shown').not.toBe('');
@@ -180,7 +182,7 @@ test.describe('Merchant Portal Readers', { tag: '@readers' }, () => {
           }
           await homePage.captureStep(`${level}: ${x.id} details (${status})`);
         });
-        await test.step('Status History >>: 4 columns', async () => {
+        await mpStep('Status History >>: 4 columns', async () => {
           await expect.soft(page.locator('a').filter({ hasText: /Status History/ }), 'Status History >>').toHaveCount(1);
           await page.goto(`/reader/statusHistory?itemid=${x.itemid}`);
           const h = await readHistory(page);
@@ -198,14 +200,14 @@ test.describe('Merchant Portal Readers', { tag: '@readers' }, () => {
       await loginAsLevel({ loginPage, consolePage }, 'Merchant');
       await page.goto(`/reader/suspend?itemid=${x.itemid}`);
       const text = await mainText(page);
-      await test.step(`Serial Number ${x.id}, Effective Date, Reason ${S.rdrSuspendReasons.join(' / ')}, Description 250`, async () => {
+      await mpStep(`Serial Number ${x.id}, Effective Date, Reason ${S.rdrSuspendReasons.join(' / ')}, Description 250`, async () => {
         expect.soft(text).toMatch(new RegExp(`Serial Number\\s*:?\\s*${x.id}`));
         expect.soft(text).toMatch(/Effective Date\s*:\s*\d{2} \w{3} \d{4}/);
         expect.soft(await selectOptions(page, 'reason'), 'Reason options').toEqual(S.rdrSuspendReasons);
         await expect.soft(page.locator('textarea[name="description"]'), 'maxlength').toHaveAttribute('maxlength', String(S.descriptionMax));
         await homePage.captureStep('Merchant: Suspend Reader form');
       });
-      await test.step(`Submit with Description empty -> "${S.emptyDescription}"`, async () => {
+      await mpStep(`Submit with Description empty -> "${S.emptyDescription}"`, async () => {
         const r = await submitEmpty(page, 'suspendForm');
         expect.soft(r.messages.join(' | '), 'message').toContain(S.emptyDescription);
         expect.soft(r.attempted, 'the empty form was not sent').toBe(false);
@@ -226,7 +228,7 @@ test.describe('Merchant Portal Readers', { tag: '@readers' }, () => {
         const pages: [string, string][] = [['Suspend Reader form', `/reader/suspend?itemid=${x.itemid}`]];
         if (status === 'Suspended') pages.push(['Reinstate Reader page', `/reader/unsuspend?itemid=${x.itemid}`]);
         for (const [what, url] of pages) {
-          await test.step(`${what} (${x.id}) > View Company Details: the reader's company details open`, async () => {
+          await mpStep(`${what} (${x.id}) > View Company Details: the reader's company details open`, async () => {
             await page.goto(url);
             const link = page.locator('#rightMainContent a').filter({ hasText: 'View Company Details' }).first();
             const href = (await link.getAttribute('href').catch(() => '')) ?? '';
@@ -261,7 +263,7 @@ test.describe('Merchant Portal Readers', { tag: '@readers' }, () => {
         await expect.soft(page.locator('#rightMainContent a').filter({ hasText: /^\s*Submit\s*$/ }), `${how}: Submit`).toHaveCount(0);
         await homePage.captureStep(`Master: Reinstate ${x.id} (${how})`);
       };
-      await test.step(`${x.id} (${C.td18.name}) is Suspended; latest Status History row by the bank`, async () => {
+      await mpStep(`${x.id} (${C.td18.name}) is Suspended; latest Status History row by the bank`, async () => {
         await page.goto(`/reader/details?itemid=${x.itemid}`);
         expect.soft(await statusOf(page)).toBe('Suspended');
         await homePage.captureStep(`Master: ${x.id} details`);
@@ -269,12 +271,12 @@ test.describe('Merchant Portal Readers', { tag: '@readers' }, () => {
         const last = (await readHistory(page)).rows.at(-1) ?? [];
         expect.soft(last.join(' '), 'latest row Suspended by a BANK USER').toMatch(/BANK USER.*Suspended/i);
       });
-      await test.step('Reinstate Reader from the details page: ONLY the bank message', async () => {
+      await mpStep('Reinstate Reader from the details page: ONLY the bank message', async () => {
         await page.goto(`/reader/details?itemid=${x.itemid}`);
         await Promise.all([page.waitForNavigation({ timeout: 60_000 }).catch(() => {}), page.locator('#rightMainContent a').filter({ hasText: /^\s*Reinstate Reader\s*$/ }).first().click()]);
         await checkPage('details page');
       });
-      await test.step('Reinstate Reader from the listing Quicklink: the same', async () => {
+      await mpStep('Reinstate Reader from the listing Quicklink: the same', async () => {
         await searchBox(page, '/reader', x.id);
         const form = page.locator(`form[name="go${x.itemid}"], form#go${x.itemid}`).first();
         await form.locator('select').selectOption({ label: 'Reinstate Reader' });
@@ -282,11 +284,11 @@ test.describe('Merchant Portal Readers', { tag: '@readers' }, () => {
         await page.waitForLoadState('load');
         await checkPage('Quicklink');
       });
-      await test.step(`/reader/unsuspend?itemid=${x.itemid} opened directly: the same`, async () => {
+      await mpStep(`/reader/unsuspend?itemid=${x.itemid} opened directly: the same`, async () => {
         await page.goto(`/reader/unsuspend?itemid=${x.itemid}`);
         await checkPage('direct URL');
       });
-      await test.step('Still Suspended', async () => {
+      await mpStep('Still Suspended', async () => {
         await page.goto(`/reader/details?itemid=${x.itemid}`);
         expect.soft(await statusOf(page)).toBe('Suspended');
       });

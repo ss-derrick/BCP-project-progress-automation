@@ -1,5 +1,5 @@
 import { test as base, expect as playwrightExpect } from '@playwright/test';
-import { trackFailTargets, resetFailTargets, takeFailTargets } from '../utils/failTargets';
+import { trackFailTargets, resetFailTargets, takeFailTargets, takeFailFallback } from '../utils/failTargets';
 // expect that remembers the element of a failed check, so the failure card circles it (common/utils/failTargets.ts)
 const expect = trackFailTargets(playwrightExpect);
 import { BLOCKED_PAGE_TEXT, FIREWALL_BLOCK_TEXT, ENV_NAME, PORTAL_PROFILE, type PortalProfile } from '../../portals.config';
@@ -81,6 +81,22 @@ type AutoFixtures = {
   finalScreen: void;
   failureScreen: void;
 };
+
+// captureFailuresHere(): take the red failure card of any check that just failed NOW, on the screen shown now (Derrick
+// 28 Dec 2026: the failure screenshot must show where it failed). The 200 ms timer below can be too late when the test moves
+// to another page right after a soft check; a test or step helper calls this before it moves on. Does nothing when no check
+// failed, or outside a test.
+let flushFailures: (() => Promise<void>) | null = null;
+// the page of the running test (for helpers that mark the failing component, e.g. merchantPortal/flows/mpStep.ts)
+let activePage: import('@playwright/test').Page | null = null;
+export function currentTestPage(): import('@playwright/test').Page | null { return activePage; }
+// While a step helper will take the card itself at the end of its step (mpStep), the 200 ms timer waits, so the card is
+// made once, on the step's screen, with its component outlined
+let deferShots = 0;
+export function deferFailureShots(on: boolean): void { deferShots = Math.max(0, deferShots + (on ? 1 : -1)); }
+export async function captureFailuresHere(): Promise<void> {
+  if (flushFailures) await flushFailures();
+}
 
 export const test = base.extend<SharedPages & AutoFixtures>({
   // Leave chosen tests out of ONE run by their test ID (Derrick 17 Dec 2026: the session-timeout tests TC-AUTH-010 /
@@ -194,7 +210,8 @@ export const test = base.extend<SharedPages & AutoFixtures>({
         const body = await failureCardShot(page, {
           testTitle: `${testInfo.title}${stopped ? (testInfo.status === 'timedOut' ? ' (timed out here)' : ' (test stopped here)') : ''}`,
           automationId, where: where(), checks, sheet, before: lastShot(),
-          targets: takeFailTargets()                               // elements of the failed checks: circled in red
+          targets: takeFailTargets(),                              // elements of the failed checks: circled in red
+          fallback: takeFailFallback()                             // else: the component of this failure type (mpStep)
         });
         if (body) await testInfo.attach(`screen: FAILED - ${(lines[0] ?? '').slice(0, 80)}`, { body, contentType: 'image/jpeg' }).catch(() => {});
       };
@@ -206,9 +223,14 @@ export const test = base.extend<SharedPages & AutoFixtures>({
         seen = testInfo.errors.length;
         busy = busy.then(() => card(fresh, false)).catch(() => {});
       };
-      const timer = setInterval(shootNew, 200);
+      const timer = setInterval(() => { if (!deferShots) shootNew(); }, 200);
+      flushFailures = async () => { shootNew(); await busy; };
+      activePage = page;
       await use();
       clearInterval(timer);
+      flushFailures = null;
+      activePage = null;
+      deferShots = 0;
       await busy;
       if (testInfo.status === testInfo.expectedStatus || testInfo.status === 'skipped' || page.isClosed()) return;
       if (testInfo.errors.length <= seen) return;                  // every failure already shot where it happened

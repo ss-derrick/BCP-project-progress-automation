@@ -5,6 +5,7 @@ import { portalToday } from '../../../common/utils/portalDate';
 import { loginAsLevel, byLevel } from '../../flows/levelLogin';
 import { filterOnPage, mainText, openDenied, readAllPages, readList, searchBox, selectOptions, squash, type ListResult } from '../../flows/listing';
 import { MP_DATA as D, mpScreens as S, type MerchantLevel } from '../../../portals.config';
+import { mpStep } from '../../flows/mpStep';
 
 // Merchant Portal - Credit Settlements (sheet module STL). Read-only.
 //   001-003 page elements | 004-006 own scope listed | 007-009 out-of-scope not found | 010-012 out-of-scope URL refused
@@ -12,7 +13,9 @@ import { MP_DATA as D, mpScreens as S, type MerchantLevel } from '../../../porta
 //   030-032 company-scoped list
 // Settle Credit is never clicked; the Batch Details Export to CSV is never clicked (it is the Transactions export, which
 // emails the company authoriser). No Pending batch exists (28 Dec 2026): the pending parts wait for a TD-11 sale.
-// Not here: 013-015, 019 (Search Standard rule to confirm; OQ-MP-15 General Error), 026 (HAR: settle a pending batch).
+// The other cases of this module (28 Dec 2026): Search Standard in crossCutting/searchStandard.spec.ts, HAR in
+// humanAction/humanAction.spec.ts, change-data cases in the *Changes.spec.ts files, logins as disposable users in
+// login/disposableUsers.spec.ts (skipped until their passwords are confirmed).
 // Run:  $env:ENV_NAME='UAT-FASSBAYAR-MP'; npx playwright test merchantPortal/tests/manageCreditSettlements
 
 const MODULE = 'Manage Credit Settlements';
@@ -56,13 +59,13 @@ test.describe('Merchant Portal Credit Settlements', { tag: '@creditSettlements' 
       async ({ page, loginPage, consolePage, homePage }) => {
         await loginAsLevel({ loginPage, consolePage }, level);
         await page.goto('/creditSettlement');
-        await test.step(`Search "${S.stlSearch}"; TID, Mobile User ID, Status ${S.stlStatus.join(' / ')}, Date`, async () => {
+        await mpStep(`Search "${S.stlSearch}"; TID, Mobile User ID, Status ${S.stlStatus.join(' / ')}, Date`, async () => {
           await expect.soft(page.locator('#search'), 'search box text').toHaveValue(S.stlSearch);
           for (const n of ['tid', 'muid', 'from']) await expect.soft(page.locator(`form[name="filterForm"] [name="${n}"]`).first(), `${n} filter`).toBeVisible();
           expect.soft(await selectOptions(page, 'status'), 'Status options').toEqual(S.stlStatus);
           await homePage.captureStep(`${level}: All Credit Settlements`);
         });
-        await test.step(`Columns ${S.stlColumns.join(', ')}; Quicklink View all credit settlements / View Details (wide date range)`, async () => {
+        await mpStep(`Columns ${S.stlColumns.join(', ')}; Quicklink View all credit settlements / View Details (wide date range)`, async () => {
           const r = await stlList(page);
           expect.soft(r.rows.length, 'batches listed').toBeGreaterThan(0);
           expect.soft(squash(r.columns), 'columns').toEqual(squash(S.stlColumns));
@@ -82,7 +85,7 @@ test.describe('Merchant Portal Credit Settlements', { tag: '@creditSettlements' 
     }] }),
       async ({ page, loginPage, consolePage, homePage }) => {
         await loginAsLevel({ loginPage, consolePage }, level);
-        await test.step(`Companies shown (first 10 pages): none of ${sc.outNames.join(', ') || '(no named out-of-scope company)'}`, async () => {
+        await mpStep(`Companies shown (first 10 pages): none of ${sc.outNames.join(', ') || '(no named out-of-scope company)'}`, async () => {
           await stlList(page);
           const r = await readAllPages(page, 10);
           const names = [...new Set(r.rows.map((c) => (c[col(r, /^MobileUserID/)] ?? '').match(/\(([^)]*)\)\s*$/)?.[1] ?? '').filter(Boolean))];
@@ -91,7 +94,7 @@ test.describe('Merchant Portal Credit Settlements', { tag: '@creditSettlements' 
           await homePage.captureStep(`${level}: ${r.total} batches`);
         });
         for (const s of sc.samples) {
-          await test.step(`In-scope sample ${s.ref}: batch ${s.batch} of TID ${s.tid} listed (${sc.note})`, async () => {
+          await mpStep(`In-scope sample ${s.ref}: batch ${s.batch} of TID ${s.tid} listed (${sc.note})`, async () => {
             const r = await stlList(page, { tid: s.tid }, true);
             const hit = rowsOfBatch(r, s.batch, s.tid).length > 0;
             const nums = r.rows.map((c) => batchOf(r, c)).filter((n) => !Number.isNaN(n));
@@ -110,14 +113,14 @@ test.describe('Merchant Portal Credit Settlements', { tag: '@creditSettlements' 
       async ({ page, loginPage, consolePage, homePage }) => {
         await loginAsLevel({ loginPage, consolePage }, level);
         for (const [tid, ref] of sc.outTids) {
-          await test.step(`Filter TID ${tid} (${ref}), wide date range -> "No record found"`, async () => {
+          await mpStep(`Filter TID ${tid} (${ref}), wide date range -> "No record found"`, async () => {
             const r = await stlList(page, { tid });
             if (r.rows.length) await homePage.captureStep(`OUT-OF-SCOPE LISTED: TID ${tid}`);
             expect.soft(r.rows.length, `TID ${tid} (${ref}): rows`).toBe(0);
           });
         }
         const td07 = T.td07d;
-        await test.step(`Search "${td07.batch.padStart(6, '0')}" (TD-07d batch; batch numbers are not unique): no error, no TD-07 row`, async () => {
+        await mpStep(`Search "${td07.batch.padStart(6, '0')}" (TD-07d batch; batch numbers are not unique): no error, no TD-07 row`, async () => {
           const r = await searchBox(page, '/creditSettlement', td07.batch.padStart(6, '0'));
           await homePage.captureStep(`${level}: search ${td07.batch.padStart(6, '0')}${r.error ? ' - ERROR PAGE' : ''}`);
           expect.soft(r.error || page.url().includes('/issue/'), `search: no error page (got ${page.url()}; OQ-MP-15)`).toBe(false);
@@ -137,14 +140,14 @@ test.describe('Merchant Portal Credit Settlements', { tag: '@creditSettlements' 
         for (const ref of sc.outBatchIds) {
           const [itemid, range] = ref.split(':');
           const path = `/creditSettlement/batch?itemid=${itemid}&batchId=${itemid}&withinRange=${range}`;
-          await test.step(`${path} (out of scope) -> Access Denied`, async () => {
+          await mpStep(`${path} (out of scope) -> Access Denied`, async () => {
             const r = await openDenied(page, path);
             if (!r.denied) await homePage.captureStep(`OPENED: ${path}`);
             expect.soft(r.denied, `${path}: Access Denied (got ${r.url})`).toBe(true);
             await homePage.captureStep(`${level}: out-of-scope batch by URL`);
           });
         }
-        await test.step(`Own batch ${sc.known.batch} (${sc.known.company}) opens normally`, async () => {
+        await mpStep(`Own batch ${sc.known.batch} (${sc.known.company}) opens normally`, async () => {
           const r = await openDenied(page, batchUrl(sc.known));
           expect.soft(r.denied, 'own batch not refused').toBe(false);
           expect.soft(await mainText(page)).toContain(`Batch No. : ${sc.known.batch.padStart(6, '0')}`);
@@ -167,7 +170,7 @@ test.describe('Merchant Portal Credit Settlements', { tag: '@creditSettlements' 
           [`Date ${k.date}`, day, (r, c) => { const m = (c[0] ?? '').match(/^(\d{2}) (\d{2}) (\d{4})/); return !!m && new Date(`${m[3]}-${m[2]}-${m[1]}`).toDateString() === new Date(k.date).toDateString(); }]
         ];
         for (const [what, f, ok] of checks) {
-          await test.step(`${what}: batch ${k.batch} listed; every row matches; only ${sc.note}`, async () => {
+          await mpStep(`${what}: batch ${k.batch} listed; every row matches; only ${sc.note}`, async () => {
             const r = await stlList(page, f);
             expect.soft(rowsOfBatch(r, k.batch, k.tid).length, `${what}: batch ${k.batch} listed`).toBe(1);
             expect.soft(r.rows.filter((c) => !ok(r, c)).length, `${what}: rows not matching`).toBe(0);
@@ -185,7 +188,7 @@ test.describe('Merchant Portal Credit Settlements', { tag: '@creditSettlements' 
         await loginAsLevel({ loginPage, consolePage }, level);
         await page.goto(batchUrl(k));
         const text = await mainText(page);
-        await test.step(`Header "Batch No. : ${k.batch.padStart(6, '0')}"; Back; settlement message; totals; Total Refunded; Total`, async () => {
+        await mpStep(`Header "Batch No. : ${k.batch.padStart(6, '0')}"; Back; settlement message; totals; Total Refunded; Total`, async () => {
           expect.soft(text).toContain(`Batch No. : ${k.batch.padStart(6, '0')}`);
           await expect.soft(page.locator('#rightMainContent a').filter({ hasText: /Back/ }), 'Back').not.toHaveCount(0);
           expect.soft(text, 'settlement status message').toMatch(/The credit settlement for this batch (was|is)/);
@@ -195,7 +198,7 @@ test.describe('Merchant Portal Credit Settlements', { tag: '@creditSettlements' 
           test.info().annotations.push({ type: 'info', description: `Batch ${k.batch}: per-scheme totals ${schemes.join(', ') || '(none)'}` });
           await homePage.captureStep(`${level}: Batch Details ${k.batch}`);
         });
-        await test.step('Filters TID, Status, Date; columns; Export to CSV shown (not clicked)', async () => {
+        await mpStep('Filters TID, Status, Date; columns; Export to CSV shown (not clicked)', async () => {
           for (const n of ['tid', 'status', 'from']) await expect.soft(page.locator(`form[name="filterForm"] [name="${n}"]`).first(), `${n} filter`).toBeVisible();
           expect.soft(await selectOptions(page, 'status'), 'Status options').toEqual(S.txnStatus);
           const r = await readList(page);
@@ -205,7 +208,7 @@ test.describe('Merchant Portal Credit Settlements', { tag: '@creditSettlements' 
             await expect.soft(page.locator('a').filter({ hasText: /^\s*Export to CSV\s*$/ }), 'Export to CSV').toHaveCount(1);
           }
         });
-        await test.step('Status filter: only rows of that status', async () => {
+        await mpStep('Status filter: only rows of that status', async () => {
           const before = await readList(page);
           const st = before.rows[0]?.[col(before, /^Status/)];
           if (!st) { test.info().annotations.push({ type: 'info', description: 'No transaction row to filter on.' }); return; }
@@ -221,12 +224,12 @@ test.describe('Merchant Portal Credit Settlements', { tag: '@creditSettlements' 
     test(`Settle Credit shown only at merchant level on a pending batch - ${level}`, testCase({ id, module: MODULE, priority: 'High', gaps: [pendingGap] }),
       async ({ page, loginPage, consolePage, homePage }) => {
         await loginAsLevel({ loginPage, consolePage }, level);
-        await test.step(`Settled batch ${k.batch}: no "Settle Credit"`, async () => {
+        await mpStep(`Settled batch ${k.batch}: no "Settle Credit"`, async () => {
           await page.goto(batchUrl(k));
           await expect.soft(page.locator('a, input[type=button], button').filter({ hasText: /Settle Credit/ }), 'Settle Credit').toHaveCount(0);
           await homePage.captureStep(`${level}: batch ${k.batch} without Settle Credit`);
         });
-        await test.step(`/creditSettlement/settleCredit?itemid=${k.itemid} opened directly is refused`, async () => {
+        await mpStep(`/creditSettlement/settleCredit?itemid=${k.itemid} opened directly is refused`, async () => {
           await page.goto(`/creditSettlement/settleCredit?itemid=${k.itemid}`);
           await page.waitForLoadState('load');
           const refused = page.url().includes('/issue/');
@@ -241,13 +244,13 @@ test.describe('Merchant Portal Credit Settlements', { tag: '@creditSettlements' 
     async ({ page, loginPage, consolePage, homePage }) => {
       const k = T.td04Known;
       await loginAsLevel({ loginPage, consolePage }, 'Merchant');
-      await test.step(`Step 2: settled batch ${k.batch}: no Settle Credit; Download Sale Report offered`, async () => {
+      await mpStep(`Step 2: settled batch ${k.batch}: no Settle Credit; Download Sale Report offered`, async () => {
         await page.goto(batchUrl(k));
         await expect.soft(page.locator('a, input[type=button], button').filter({ hasText: /Settle Credit/ }), 'Settle Credit').toHaveCount(0);
         await expect.soft(page.locator('a').filter({ hasText: 'Download Sale Report' }), 'Download Sale Report').toHaveCount(1);
         await homePage.captureStep(`Merchant: settled batch ${k.batch}`);
       });
-      await test.step('Pending batches (Status = Pending, wide range): none to check', async () => {
+      await mpStep('Pending batches (Status = Pending, wide range): none to check', async () => {
         const r = await stlList(page, { status: 'Pending' });
         test.info().annotations.push({ type: 'info', description: `Pending batches at Merchant level: ${r.total}` });
         await homePage.captureStep(`Merchant: Pending batches (${r.total})`);
@@ -263,7 +266,7 @@ test.describe('Merchant Portal Credit Settlements', { tag: '@creditSettlements' 
       async ({ page, loginPage, consolePage, homePage }) => {
         await loginAsLevel({ loginPage, consolePage }, level);
         await page.goto(batchUrl(k));
-        await test.step(`Batch ${k.batch} > Download Sale Report: PDF receipt_${k.batch.padStart(6, '0')}.pdf`, async () => {
+        await mpStep(`Batch ${k.batch} > Download Sale Report: PDF receipt_${k.batch.padStart(6, '0')}.pdf`, async () => {
           const href = (await page.locator('a').filter({ hasText: 'Download Sale Report' }).first().getAttribute('href').catch(() => '')) ?? '';
           expect.soft(href, 'Download Sale Report link').toMatch(/doPrintSettlementReport\?itemid=/);
           if (!href) return;
@@ -286,14 +289,14 @@ test.describe('Merchant Portal Credit Settlements', { tag: '@creditSettlements' 
       async ({ page, loginPage, consolePage, homePage }) => {
         await loginAsLevel({ loginPage, consolePage }, level);
         if (level === 'Merchant') {
-          await test.step('Quicklink "View all credit settlements" opens the own company list', async () => {
+          await mpStep('Quicklink "View all credit settlements" opens the own company list', async () => {
             await stlList(page);
             const link = page.locator('#dataRow a').filter({ hasText: 'View all credit settlements' }).first();
             await expect.soft(link, 'View all credit settlements').toHaveAttribute('href', new RegExp(`company\\?itemid=${C.td04.itemid}$`));
           });
         }
         for (const co of companies) {
-          await test.step(`${co.name}: only its batches (wide date range, first 5 pages)`, async () => {
+          await mpStep(`${co.name}: only its batches (wide date range, first 5 pages)`, async () => {
             const r = await stlList(page, {}, 5, `/creditSettlement/company?itemid=${co.itemid}`);   // first 5 pages
             expect.soft(await mainText(page), 'header').toContain(`MID: ${co.mid}`);
             const others = r.rows.filter((c) => { const m = c.join(' ').match(/\(([^)]*)\)/); return m && !/^\d+$/.test(m[1]) && m[1] !== co.name; });

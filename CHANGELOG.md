@@ -33,6 +33,10 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-12-29 11:00: Merchant Portal: Hazirah's retest notes (automation fixes) and "Waiting for Cher Lynn" in the report](#2026-12-29-1100-merchant-portal-hazirahs-retest-notes-automation-fixes-and-waiting-for-cher-lynn-in-the-report)
+- [2026-12-29 08:18: TC-COMP-004 on FassBayar expects authoriser "Hazirah Razali"](#2026-12-29-0818-tc-comp-004-on-fassbayar-expects-authoriser-hazirah-razali)
+- [2026-12-28 16:30: Failure screenshots show where it failed: the failing component outlined on the screen of the failure](#2026-12-28-1630-failure-screenshots-show-where-it-failed-the-failing-component-outlined-on-the-screen-of-the-failure)
+- [2026-12-28 12:40: Merchant Portal: every sheet case has a test (124 more: Search Standard, change data, HAR)](#2026-12-28-1240-merchant-portal-every-sheet-case-has-a-test-124-more-search-standard-change-data-har)
 - [2026-12-28 09:20: Merge Kai Wen d1c37a3 (kaiwen/main): his 22-24 Dec APH fixes](#2026-12-28-0920-merge-kai-wen-d1c37a3-kaiwenmain-his-22-24-dec-aph-fixes)
 - [2026-12-28 08:40: Search Standard: a middle part that is only spaces expects "No record found" (TC-CS-020)](#2026-12-28-0840-search-standard-a-middle-part-that-is-only-spaces-expects-no-record-found-tc-cs-020)
 - [2026-12-28 02:40: Merchant Portal Credit Settlements, Support, Forgot / Change Password screens (36 tests, read-only)](#2026-12-28-0240-merchant-portal-credit-settlements-support-forgot--change-password-screens-36-tests-read-only)
@@ -346,6 +350,155 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-11-18 14:25: New module: Company Summary](#2026-11-18-1425-new-module-company-summary)
 - [2026-11-18 afternoon: Old copied pages and specs removed](#2026-11-18-afternoon-old-copied-pages-and-specs-removed)
 - [2026-11-18: Structure built: one codebase, two portals](#2026-11-18-structure-built-one-codebase-two-portals)
+
+---
+
+### 2026-12-29 11:00: Merchant Portal: Hazirah's retest notes (automation fixes) and "Waiting for Cher Lynn" in the report
+
+**Why:** Hazirah's retest notes on the 28 Dec Merchant Portal run (List 2, "QA side"). Derrick: fix in code what the
+automation can fix; whatever needs Cher Lynn's opinion is stated in the report. Each item was checked against the sheet
+(Test Case Library and Open Questions) before it was sorted.
+
+| File / folder | Change |
+|---|---|
+| `merchantPortal/tests/administrator/administrator.spec.ts` | Changed: ADM-027 "Name 21 characters" checks that the field stops at 20 (sheet: "invalid values refused"); no error message expected |
+| `merchantPortal/tests/administrator/webUserChanges.spec.ts` | Changed: ADM-031 - 033 click View Web User Details (a button under the result box) and check it opens the user, instead of an itemid in the link (OQ-MP-14, by design); ADM-033 enters a valid contact 012 3456789 when the saved one breaks the rule (TD-10 had 342 23541345, which cannot be saved again) |
+| `merchantPortal/tests/manageTransactions/transactions.spec.ts` | Changed: TXN-020 - 022 find the "TID (Mobile User ID)" column of the older mobile-user page (was not found, so every row counted as another user's); TXN-016 - 018 Third Party Ref filter checks the row is the sample sale (the list has no Third Party Ref column) |
+| `merchantPortal/tests/humanAction/humanAction.spec.ts` | Changed: TXN-034 / 036 "ask Ming Han" -> "ask Cher Lynn" (Derrick: only the lead, Cher Lynn, is named in the reports) |
+| `merchantPortal/tests/manageMobileUsers/mobileUsers.spec.ts` | Changed: MU-039 header check accepts "MID : <mid>" (the mobile user page puts a space before the colon) - after the 29 Dec deploy the bank message page is shown as the sheet expects |
+| `report-notes/uat-fassbayar-mp/investigation_items.json` | New: DEC-01 - 11, the items waiting for Cher Lynn (sheet vs development's answer, test data) with their cases |
+| `common/reporters/executionReport.ts` | Changed: an investigation item's `cases` are shown in the card (copy in `data/`), and `applyWaitingNotes()` adds "Waiting for Cher Lynn (DEC-nn): ..." to each listed case's Notes while it is not passing. Runs after a real run AND a rebuild (so cases not re-run get it too); an earlier note of those ids is replaced, never repeated. Other portals: no file, no change |
+
+Waiting for Cher Lynn (not changed in code): blank search (MPOS-6468), leading space, search vs Date filter (OQ-MP-20),
+linked-company web users (OQ-MP-30 resolved as a defect on 18 Dec, development says open), Status History 5 columns,
+authoriser change in company Status History, merchant company details, wrong current password message (OQ-MP-16),
+older transaction list columns, Bistro Kita linked to the Master (TD-15), bank-suspended authoriser (TD-18a).
+
+**Key code:**
+```ts
+// executionReport.ts
+status !== 'pass' ? waiting.get(id) : ''      // "Waiting for Cher Lynn (DEC-05): Status History has 5 columns ..."
+// transactions.spec.ts
+const col = iCol(r.columns, /MobileUser/);   // "TID (Mobile User ID)" on /transaction/mobileUser
+```
+
+**How to run / check:**
+```powershell
+$env:WORKBOOK_SYNC='false'; $env:DEMO='false'; $env:ADM_ALLOW_UAT_CHANGES='true'
+node scripts/run-ids.js UAT-FASSBAYAR-MP TC-FB-MP-ADM-027,TC-FB-MP-ADM-031,TC-FB-MP-ADM-032,TC-FB-MP-ADM-033,TC-FB-MP-TXN-017,TC-FB-MP-TXN-020,TC-FB-MP-TXN-021,TC-FB-MP-TXN-022,TC-FB-MP-STL-009,TC-FB-MP-AUTH-020
+```
+The report's "Investigation / Evidence-Gathering Results" card lists DEC-01 - 11.
+
+Result (29 Dec 11:00 - 11:20): ADM-027, ADM-031, ADM-032, ADM-033, TXN-017 pass (names put back; TD-10's contact is now
+012 3456789). TXN-020 - 022 fail only on the columns (DEC-09). STL-009 now fails on the Credit Settlement search error page
+(fixed by development, not deployed yet). AUTH-020 blocked again by the firewall. Report: 191 pass, 61 fail, 74 skipped,
+1 blocked-env; 43 failed cases carry a "Waiting for Cher Lynn" note.
+
+Retest after development's 29 Dec deploy (15:03 - 15:25): 201 pass, 51 fail (was 191 / 61). Now pass: STL-004 - 006,
+MU-039, MU-041 - 043, ADM-051, AUTH-025 (Run 4 refused), AUTH-026. ADM-055 - 057 fail only on the blank search (DEC-01).
+RDR-029 added to DEC-07 (button no longer shown to Merchant). Credit Settlement search (STL-007 - 009, 013 - 015, 019)
+still shows the General Error page.
+
+---
+
+### 2026-12-29 08:18: TC-COMP-004 on FassBayar expects authoriser "Hazirah Razali"
+
+**Why:** The 28 Dec FassBayar run failed TC-COMP-004 only on the authoriser name (expected "Testing", portal shows
+"Hazirah Razali"). The sync company's authoriser comes from APH and was changed there by a later sync. Hazirah's
+retest notes mark it as test data (QA side, no code change).
+
+| File / folder | Change |
+|---|---|
+| `common/testdata/knownCompanies.ts` | Changed: `syncCompanyAuthoriser['UAT-FASSBAYAR']` "Testing" -> "Hazirah Razali" |
+
+**Key code**
+```ts
+export const syncCompanyAuthoriser: Record<string, string> = {
+  'UAT-APH': 'Nur Hazirah',
+  'UAT-FASSBAYAR': 'Hazirah Razali'
+};
+```
+
+**How to run / check**
+```powershell
+Remove-Item Env:REPORT_DIR -ErrorAction SilentlyContinue; $env:DEMO='false'; $env:WORKBOOK_SYNC='false'
+node scripts/run-ids.js UAT-FASSBAYAR TC-COMP-004
+```
+
+---
+
+### 2026-12-28 16:30: Failure screenshots show where it failed: the failing component outlined on the screen of the failure
+
+**Why:** Derrick 28 Dec 2026: every failure screenshot of the Merchant Portal report must show where it failed and what failed,
+with the failing component circled / arrowed. Before, a soft check made after the test moved on was shot on the next page, and
+checks on values outlined nothing; rings laid over the card image afterwards sat 20-45 px off in Firefox.
+
+| File | Change |
+|---|---|
+| `common/utils/screenMarks.ts` | Changed: the failing element is marked ON the element (red outline + glow + "N. THIS FAILED" tag) right before the screenshot, then unmarked: the browser paints it exactly where the element is. Wide / flat elements get a box, not a flat oval. A `fallback` component is outlined when the checks name no element |
+| `common/utils/failTargets.ts` | Changed: `markFailTarget()` (the element a value check is about) and `setFailFallback()` / `takeFailFallback()` |
+| `common/fixtures/base.ts` | Changed: `captureFailuresHere()` takes the failure card now, on the current screen; `currentTestPage()`; `deferFailureShots()` holds the 200 ms timer while a step helper takes the card itself. No effect unless called (System Portal unchanged, except the better outline) |
+| `merchantPortal/flows/mpStep.ts` | New: `mpStep()` = test.step that takes the failure card at the end of the step, on the step's screen; when nothing else is outlined it outlines the component of the failure type: the row with the named value, the header row (columns), the page that should be Access Denied, "No record found", the list |
+| `merchantPortal/**` (17 files) | Changed: `test.step(` -> `mpStep(` (213 steps) |
+| `merchantPortal/tests/crossCutting/searchStandard.spec.ts`, `common/utils/searchStandard.ts` | Changed: each failed search rule is checked on its own result screen (`afterEach` hook), with the search box and the result outlined; "Should be / Portal shows" carry the real values |
+
+**Key code:**
+```ts
+// merchantPortal/flows/mpStep.ts
+if (fresh.length && page && !page.isClosed()) setFailFallback(await fallbackFor(page, fresh.join('\n')));
+deferFailureShots(false);
+await captureFailuresHere();
+```
+
+**How to run / check:** `node scripts/run-ids.js UAT-FASSBAYAR-MP TC-FB-MP-CMP-012 TC-FB-MP-RDR-019`, then open
+`execution-report-uat-fassbayar-mp/evidence/TC-FB-MP-CMP-012/*failed*.jpg`
+
+---
+
+### 2026-12-28 12:40: Merchant Portal: every sheet case has a test (124 more: Search Standard, change data, HAR)
+
+**Why:** Derrick 28 Dec 2026: include the 124 sheet cases that had no test; HAR cases are not run but must have a test case ID
+in the report and feed the Human Action Required table. Cher Lynn 28 Dec: the change-data cases may run anytime (test accounts).
+Now all 327 cases of FassBayar_Merchant_Portal_Baseline_Test_Cases_v1.3 (Test Case Library) have a test with the sheet's ID.
+
+| File | Change |
+|---|---|
+| `merchantPortal/tests/humanAction/humanAction.spec.ts` | New: 39 cases a person must do (34 HAR + XCUT-011/012/013 Export to CSV, which emails the authoriser + TXN-034/036, which need a device sale). Generated from the sheet; each is skipped with `humanAction()` and the sheet's reason, test data, steps and expected result, so it is one row of Human Action Required |
+| `merchantPortal/tests/crossCutting/searchStandard.spec.ts` | New: 24 Search Standard cases (CMP-012/013, MU-013-015, RDR-013-015, TXN-013-015, STL-013-015, ADM-013-015, ADM-055-057) and the search / filter field validation cases (CMP-014, MU-016, RDR-016, STL-019), with the sheet's step 8 (TXN Date range, ADM linked-company user) |
+| `common/utils/searchStandard.ts` | Changed: `opts.standard: 'wildcard'` = the Merchant Portal sheet's rule (% and _ wildcards, * ? plain, blank = default listing). Default (System Portal, plain text) unchanged |
+| `merchantPortal/flows/listing.ts` | Changed: `mpSearchListing()` (Search Standard adapter: the page's search box, reads later pages for the known record); `submitEmpty()` now lifts its request block afterwards (it stayed on the page and blocked the real Suspend that followed in ADM-038/039/040) |
+| `merchantPortal/flows/statusChange.ts`, `merchantPortal/flows/changeCases.ts` | New: suspend / reinstate helpers (form, Status History, Audit Trail by Action) and shared test bodies (suspend + reinstate, cross-level reinstate, reinstate form); always restore in a `finally` |
+| `merchantPortal/tests/manageMobileUsers/mobileUserChanges.spec.ts` | New: MU-032-038 on TD-08 hhacs / TD-05b automation1 |
+| `merchantPortal/tests/manageReaders/readerChanges.spec.ts` | New: RDR-024 / 031 on TD-05c; RDR-023/025/026/030/032 skipped (TD-09 is bank-suspended on purpose, Cher Lynn), RDR-034 skipped (TD-09b not in UAT) |
+| `merchantPortal/tests/administrator/webUserChanges.spec.ts` | New: ADM-031-034 edit (put back after), ADM-038-041 suspend / reinstate, ADM-052-054 Audit Trail, ADM-059/060 reset URL refused (all non-GET aborted, never continued); ADM-058 skipped (TD-07e itemid unknown) |
+| `merchantPortal/tests/allCompanies/companyChanges.spec.ts` | New: CMP-027/028 authoriser suspend / reinstate; CMP-041/042 link / unlink TD-16 in the FassBayar System Portal (always unlinked); CMP-039 skipped (TD-07 parent itemid unknown) |
+| `merchantPortal/tests/login/changePasswordErrors.spec.ts` | New: AUTH-039-041 on TD-01/03/04; Run 2 sends the current password as the new one, so the logins can never change |
+| `merchantPortal/tests/login/disposableUsers.spec.ts` | New: 24 cases that log in AS a disposable user (AUTH-006-019, 035-038, 042-044, XCUT-004-006), skipped "Precondition not met": the shared test password was refused by all of them on 28 Dec (not activated?), wei002 Suspended |
+| `portals.config.ts` | Changed: `mpScreens.searchStandard`, itemids TD-05b 8330, TD-05c 1715, TD-03a 2072, TD-16, TD-09b |
+| `.env.example` | Changed: `UAT_FASSBAYAR_MP_TEST_USERS_PASSWORD` (disposable users TD-02, TD-03a, TD-10, TD-12a/b/c) |
+| older MP specs | Changed: header notes point to the new files instead of "Not here" |
+
+**Key code:**
+```ts
+// common/utils/searchStandard.ts
+if (opts.standard === 'wildcard') {
+  await run('SR-06 % alone', '%', 'record', `${wild}: every record within the filters`);
+  await run('SR-07 blank', '', 'record', 'the default listing: every record within the filters');
+}
+// merchantPortal/tests/humanAction/humanAction.spec.ts
+humanAction(`${c.why} (test data: ${c.data}). Steps: ${c.steps} Expected: ${c.expected}`);
+```
+
+Findings of the first run (28 Dec): every search box searches its own watermark when left blank (SR-07: "No record found");
+the authoriser name search trims a leading space (SR-04); Transaction ID search ignores the Date filter (OQ-MP-20);
+Suspend / Reinstate Authoriser is not written to the company Status History; TD-10 cannot be edited (stored contact 342 23541345).
+
+**How to run / check:**
+```powershell
+$env:WORKBOOK_SYNC='false'; $env:DEMO='false'; $env:ADM_ALLOW_UAT_CHANGES='true'   # change-data cases only run with this
+node scripts/run-ids.js UAT-FASSBAYAR-MP TC-FB-MP-MU-032 TC-FB-MP-CMP-041
+$env:ENV_NAME='UAT-FASSBAYAR-MP'; npx playwright test merchantPortal/tests/crossCutting/searchStandard.spec.ts
+```
 
 ---
 

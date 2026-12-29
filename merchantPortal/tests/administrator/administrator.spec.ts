@@ -4,14 +4,16 @@ import { testCase } from '../../../common/utils/testCase';
 import { loginAsLevel, byLevel } from '../../flows/levelLogin';
 import { filterOnPage, openDenied, readList, rowItemId, rowsWith, searchBox, selectOptions, squash } from '../../flows/listing';
 import { MP_DATA as D, MP_LEVELS, mpScreens as S, type MerchantLevel } from '../../../portals.config';
+import { mpStep } from '../../flows/mpStep';
 
 // Merchant Portal - Administrator (sheet module ADM). Read-only: Manage Web Users list, Add a Web User form (Submit only,
 // never Confirm: nothing is saved), Web User Details, Status History, User Activities (Audit Trail).
 //   001-003 page | 004-006 own scope | 007-009 out-of-scope search | 010-012 out-of-scope URL | 016-018 filters, export
 //   019 field validation | 020-022 Add form | 026 mandatory | 027 format / length | 028-030 details | 042-044 status history
 //   045-047 Audit Trail page | 048-050 Audit Trail scope | 051 Action filter options
-// Not here: 013-015 / 055-057 (Search Standard rule to confirm), 023-025 / 035-037 (HAR), 031-034 / 038-041 (edit, suspend,
-// reinstate: change data, next batch), 052-054 (every action of a full run), 058-060 (out-of-scope itemids not in Test Data).
+// The other cases of this module (28 Dec 2026): Search Standard in crossCutting/searchStandard.spec.ts, HAR in
+// humanAction/humanAction.spec.ts, change-data cases in the *Changes.spec.ts files, logins as disposable users in
+// login/disposableUsers.spec.ts (skipped until their passwords are confirmed).
 // Run:  $env:ENV_NAME='UAT-FASSBAYAR-MP'; npx playwright test merchantPortal/tests/administrator
 
 const MODULE = 'Administrator';
@@ -46,13 +48,13 @@ test.describe('Merchant Portal Administrator', { tag: '@administrator' }, () => 
         await loginAsLevel({ loginPage, consolePage }, level);
         await page.goto('/admin');
         const r = await readList(page);
-        await test.step('Search "User ID"; Role, Status, Date', async () => {
+        await mpStep('Search "User ID"; Role, Status, Date', async () => {
           await expect.soft(page.locator('#search')).toHaveValue('User ID');
           expect.soft(await selectOptions(page, 'role'), 'Role options (the same at every level)').toEqual(S.webUserRoles);
           expect.soft(await selectOptions(page, 'status'), 'Status options').toEqual(S.webUserStatus);
           for (const n of ['from', 'to']) await expect.soft(page.locator(`form[name="filterForm"] [name="${n}"]`), `Date ${n}`).toBeVisible();
         });
-        await test.step('Columns User ID, Role, Status, Created Date, Quicklink; Quicklink View Details + Go; Export to CSV', async () => {
+        await mpStep('Columns User ID, Role, Status, Created Date, Quicklink; Quicklink View Details + Go; Export to CSV', async () => {
           expect.soft(squash(r.columns)).toEqual(squash(S.webUserColumns));
           const q = page.locator('#dataRow tr.dataListMid').first().locator('select');
           if (await q.count()) expect.soft((await q.locator('option').allInnerTexts()).map((t) => t.trim()), 'Quicklink').toContain('View Details');
@@ -75,10 +77,10 @@ test.describe('Merchant Portal Administrator', { tag: '@administrator' }, () => 
         const extra = sc.outScope.filter((u) => ids.includes(u));
         await homePage.captureStep(`${level}: ${ids.length} web users listed` +
           (missing.length ? ` | EXPECTED BUT NOT LISTED: ${missing.join(', ')}` : '') + (extra.length ? ` | OUT OF SCOPE BUT LISTED: ${extra.join(', ')}` : ''));
-        for (const u of sc.inScope) await test.step(`In scope: ${u} listed`, async () => {
+        for (const u of sc.inScope) await mpStep(`In scope: ${u} listed`, async () => {
           expect.soft(ids.includes(u), `${u} (in scope) is in the list of ${ids.length} users`).toBe(true);
         });
-        for (const u of sc.outScope) await test.step(`Out of scope: ${u} not listed`, async () => {
+        for (const u of sc.outScope) await mpStep(`Out of scope: ${u} not listed`, async () => {
           expect.soft(ids.includes(u), `${u} (out of scope) is NOT in the list`).toBe(false);
         });
       });
@@ -89,7 +91,7 @@ test.describe('Merchant Portal Administrator', { tag: '@administrator' }, () => 
       async ({ page, loginPage, consolePage, homePage }) => {
         await loginAsLevel({ loginPage, consolePage }, level);
         for (const u of SCOPE[level].outScope) {
-          await test.step(`Search "${u}" -> "No record found"`, async () => {
+          await mpStep(`Search "${u}" -> "No record found"`, async () => {
             const r = await searchBox(page, '/admin', u);
             expect.soft(rowsWith(r, u).length, `${u} not found`).toBe(0);
             expect.soft(r.noRecord, '"No record found"').toBe(true);
@@ -107,13 +109,13 @@ test.describe('Merchant Portal Administrator', { tag: '@administrator' }, () => 
         test.skip(!sc.outItemIds.length, `No itemid of an out-of-scope web user for the ${level} level in the Test Data (itemids of TD-05a / TD-07e to be noted from the System Portal)`);
         await loginAsLevel({ loginPage, consolePage }, level);
         for (const itemid of sc.outItemIds) {
-          await test.step(`/admin/details?itemid=${itemid} -> Access Denied`, async () => {
+          await mpStep(`/admin/details?itemid=${itemid} -> Access Denied`, async () => {
             const r = await openDenied(page, `/admin/details?itemid=${itemid}`);
             expect.soft(r.denied, `Access Denied (got ${r.url})`).toBe(true);
             await homePage.captureStep(`${level}: /admin/details?itemid=${itemid}`);
           });
         }
-        await test.step(`Own user ${MP_LEVELS[level].user} opens normally`, async () => {
+        await mpStep(`Own user ${MP_LEVELS[level].user} opens normally`, async () => {
           await page.goto('/admin');
           const own = await rowItemId(page, MP_LEVELS[level].user);
           const r = await openDenied(page, `/admin/details?itemid=${own}`);
@@ -128,7 +130,7 @@ test.describe('Merchant Portal Administrator', { tag: '@administrator' }, () => 
       async ({ page, loginPage, consolePage, homePage }) => {
         await loginAsLevel({ loginPage, consolePage }, level);
         for (const role of S.webUserRoles.slice(1)) {
-          await test.step(`Role = ${role}: every row has that role`, async () => {
+          await mpStep(`Role = ${role}: every row has that role`, async () => {
             await page.goto('/admin');
             const r = await filterOnPage(page, { role });
             expect.soft(r.error, 'no error page').toBe(false);
@@ -137,13 +139,13 @@ test.describe('Merchant Portal Administrator', { tag: '@administrator' }, () => 
           });
         }
         for (const status of S.webUserStatus.slice(1)) {
-          await test.step(`Status = ${status}: every row has that status`, async () => {
+          await mpStep(`Status = ${status}: every row has that status`, async () => {
             await page.goto('/admin');
             const r = await filterOnPage(page, { status });
             expect.soft(r.rows.filter((c) => (c[2] ?? '') !== status).map((c) => `${c[0]} (${c[2]})`), `rows not ${status}`).toEqual([]);
           });
         }
-        await test.step('Date = the Created Date of the first user: only users created that day', async () => {
+        await mpStep('Date = the Created Date of the first user: only users created that day', async () => {
           await page.goto('/admin');
           const all = await readList(page);
           const day = all.rows[0]?.[3] ?? '';
@@ -151,7 +153,7 @@ test.describe('Merchant Portal Administrator', { tag: '@administrator' }, () => 
           expect.soft(r.rows.filter((c) => c[3] !== day).map((c) => `${c[0]} (${c[3]})`), `rows not created ${day}`).toEqual([]);
           expect.soft(rowsWith(r, all.rows[0]?.[0] ?? '-').length, `${all.rows[0]?.[0]} listed`).toBe(1);
         });
-        await test.step('Export to CSV = the listed users', async () => {
+        await mpStep('Export to CSV = the listed users', async () => {
           await page.goto('/admin');
           const r = await readList(page);
           const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 60_000 }), page.getByText('Export to CSV', { exact: true }).click()]);
@@ -173,13 +175,13 @@ test.describe('Merchant Portal Administrator', { tag: '@administrator' }, () => 
     async ({ page, loginPage, consolePage, homePage }) => {
       await loginAsLevel({ loginPage, consolePage }, 'Merchant');
       for (const v of [`'`, `"`, '<script>', `<>`]) {
-        await test.step(`Search ${v}: plain text, no error page`, async () => {
+        await mpStep(`Search ${v}: plain text, no error page`, async () => {
           const r = await searchBox(page, '/admin', v);
           expect.soft(r.error, 'no error page').toBe(false);
           expect.soft(r.rows.filter((c) => !c[0].includes(v)).length, 'no unrelated rows').toBe(0);
         });
       }
-      await test.step('Role / Status options as the Field Registry; dates read-only (picker)', async () => {
+      await mpStep('Role / Status options as the Field Registry; dates read-only (picker)', async () => {
         await page.goto('/admin');
         expect.soft(await selectOptions(page, 'role')).toEqual(S.webUserRoles);
         expect.soft(await selectOptions(page, 'status')).toEqual(S.webUserStatus);
@@ -193,7 +195,7 @@ test.describe('Merchant Portal Administrator', { tag: '@administrator' }, () => 
       async ({ page, loginPage, consolePage, homePage }) => {
         await loginAsLevel({ loginPage, consolePage }, level);
         await page.goto('/admin/register');
-        await test.step(`Email (max 50), Role ${S.addUserRoles[level].join(' / ')}, Salutation, Name (max 20), Contact +6 prefix (3) + number (8), Submit`, async () => {
+        await mpStep(`Email (max 50), Role ${S.addUserRoles[level].join(' / ')}, Salutation, Name (max 20), Contact +6 prefix (3) + number (8), Submit`, async () => {
           await expect.soft(page.locator('#email'), 'Email max 50').toHaveAttribute('maxlength', '50');
           expect.soft(await selectOptions(page, 'role'), 'Role options of this level').toEqual(S.addUserRoles[level]);
           expect.soft(await selectOptions(page, 'salutation'), 'Salutation').toEqual(S.salutations);
@@ -213,7 +215,7 @@ test.describe('Merchant Portal Administrator', { tag: '@administrator' }, () => 
       await page.goto('/admin/register');
       for (const n of ['email', 'name', 'contact_prefix', 'contact_body']) { await page.locator(`#${n}`).click(); await page.locator(`#${n}`).fill(''); }
       await adm.submit();
-      await test.step('Each mandatory field shows its error; Review & Confirm not reached (nothing saved)', async () => {
+      await mpStep('Each mandatory field shows its error; Review & Confirm not reached (nothing saved)', async () => {
         const errors = await adm.visibleErrors();
         test.info().annotations.push({ type: 'info', description: `Errors: ${JSON.stringify(errors)}` });
         for (const e of ['emailError', 'nameError', 'contactError']) expect.soft(Object.keys(errors), `${e} shown`).toContain(e);
@@ -233,7 +235,20 @@ test.describe('Merchant Portal Administrator', { tag: '@administrator' }, () => 
         ['Number 6 digits', { contact_body: '123456' }, 'contactError']
       ];
       for (const [name, bad, errorId] of cases) {
-        await test.step(`${name}: refused with ${errorId}, Review not reached`, async () => {
+        // Name 21: since 25 Dec the field takes at most 20 characters (Hazirah 29 Dec), so the 21st cannot be typed.
+        // The sheet only says "invalid values refused": a field that stops at 20 refuses it, no message needed.
+        if (bad.name?.length === 21) {
+          await mpStep(`${name}: the field stops at 20 characters (21st refused)`, async () => {
+            await page.goto('/admin/register');
+            await page.locator('#name').click();
+            await page.locator('#name').pressSequentially(bad.name!, { delay: 0 });
+            const kept = await page.locator('#name').inputValue();
+            await adm.captureStep(`${name}: field kept ${kept.length} characters`);
+            expect.soft(kept.length, `${name}: characters kept in the Name field`).toBe(20);
+          });
+          continue;
+        }
+        await mpStep(`${name}: refused with ${errorId}, Review not reached`, async () => {
           await page.goto('/admin/register');
           for (const [k, v] of Object.entries({ ...valid, ...bad })) { await page.locator(`#${k}`).click(); await page.locator(`#${k}`).fill(v); }
           await adm.submit();
@@ -259,11 +274,11 @@ test.describe('Merchant Portal Administrator', { tag: '@administrator' }, () => 
         const main = page.locator('#rightMainContent');
         const text = (await main.innerText()).replace(/\s+/g, ' ');
         const suspended = /\bSuspended\b/.test(text);
-        await test.step(`${who.id}: User ID, Email Address, Role, Name, Contact No.`, async () => {
+        await mpStep(`${who.id}: User ID, Email Address, Role, Name, Contact No.`, async () => {
           for (const l of ['User ID', 'Email Address', 'Role', 'Name', 'Contact No.']) expect.soft(text, l).toContain(l);
           expect.soft(text, 'its User ID').toContain(who.id);
         });
-        await test.step(suspended ? 'Suspended: Edit, Status History, Reinstate only' : 'Active: Edit, Status History, Reset Password, Suspend', async () => {
+        await mpStep(suspended ? 'Suspended: Edit, Status History, Reinstate only' : 'Active: Edit, Status History, Reset Password, Suspend', async () => {
           const want = suspended ? ['Edit Web User Details', 'Status History', 'Reinstate Web User Access'] : ['Edit Web User Details', 'Status History', 'Reset Password', 'Suspend Web User Access'];
           const not = suspended ? ['Reset Password', 'Suspend Web User Access'] : ['Reinstate Web User Access'];
           for (const a of want) await expect.soft(main.getByText(a).first(), `"${a}" shown`).toBeVisible();
@@ -283,7 +298,7 @@ test.describe('Merchant Portal Administrator', { tag: '@administrator' }, () => 
         if (!itemid) { await page.goto('/admin'); itemid = await rowItemId(page, who.id); }
         await page.goto(`/admin/details?itemid=${itemid}`);
         const h = await adm.statusHistory();
-        await test.step(`${who.id}: 4 columns; the registration row first; each row with the acting user`, async () => {
+        await mpStep(`${who.id}: 4 columns; the registration row first; each row with the acting user`, async () => {
           test.info().annotations.push({ type: 'info', description: `Columns: ${h.columns.join(' | ')}; rows: ${h.rows.map((r) => Object.values(r).join(' / ')).join(' || ')}` });
           expect.soft(h.columns.length, '4 columns').toBe(4);
           expect.soft(h.rows.length, 'at least the registration row').toBeGreaterThan(0);
@@ -300,7 +315,7 @@ test.describe('Merchant Portal Administrator', { tag: '@administrator' }, () => 
         await loginAsLevel({ loginPage, consolePage }, level);
         await page.goto('/admin/auditTrail');
         const r = await readList(page);
-        await test.step('Search "User ID"; Action; Date; columns; paging; Export to CSV', async () => {
+        await mpStep('Search "User ID"; Action; Date; columns; paging; Export to CSV', async () => {
           await expect.soft(page.locator('#search')).toHaveValue('User ID');
           expect.soft((await selectOptions(page, 'action'))[0], 'Action filter').toBe('Select One');
           for (const n of ['from', 'to']) await expect.soft(page.locator(`form[name="filterForm"] [name="${n}"]`), `Date ${n}`).toBeVisible();
@@ -323,14 +338,14 @@ test.describe('Merchant Portal Administrator', { tag: '@administrator' }, () => 
       async ({ page, loginPage, consolePage, homePage }) => {
         await loginAsLevel({ loginPage, consolePage }, level);
         for (const u of sees[level]) {
-          await test.step(`Search ${u}: its activities are listed`, async () => {
+          await mpStep(`Search ${u}: its activities are listed`, async () => {
             const r = await searchBox(page, '/admin/auditTrail', u);
             expect.soft(rowsWith(r, u).length, `${u} activities listed`).toBeGreaterThan(0);
             await homePage.captureStep(`${level}: audit ${u} - ${r.total}`);
           });
         }
         for (const u of notSees[level]) {
-          await test.step(`Search ${u}: nothing (out of scope)`, async () => {
+          await mpStep(`Search ${u}: nothing (out of scope)`, async () => {
             const r = await searchBox(page, '/admin/auditTrail', u);
             expect.soft(rowsWith(r, u).length, `${u} activities not listed`).toBe(0);
             await homePage.captureStep(`${level}: audit ${u} - ${r.total}`);
@@ -345,11 +360,11 @@ test.describe('Merchant Portal Administrator', { tag: '@administrator' }, () => 
       await page.goto('/admin/auditTrail');
       const opts = await selectOptions(page, 'action');
       test.info().annotations.push({ type: 'info', description: `${opts.length} actions: ${opts.join(' | ')}` });
-      await test.step('Each action once', async () => {
+      await mpStep('Each action once', async () => {
         const twice = [...new Set(opts.filter((o, i) => opts.indexOf(o) !== i))];
         expect.soft(twice, 'actions listed more than once').toEqual([]);
       });
-      await test.step(`Not offered: ${S.auditNotSupported.join(', ')}`, async () => {
+      await mpStep(`Not offered: ${S.auditNotSupported.join(', ')}`, async () => {
         expect.soft(opts.filter((o) => S.auditNotSupported.includes(o)), 'unsupported actions offered').toEqual([]);
         await homePage.captureStep('Merchant: Action filter');
       });

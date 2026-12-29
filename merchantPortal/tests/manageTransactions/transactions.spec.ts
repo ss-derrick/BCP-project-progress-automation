@@ -4,13 +4,15 @@ import { portalDaysAgo, portalToday } from '../../../common/utils/portalDate';
 import { loginAsLevel, byLevel } from '../../flows/levelLogin';
 import { filterOnPage, fullPans, openDenied, rowsWith, searchBox, selectOptions, squash, transactionList } from '../../flows/listing';
 import { MP_DATA as D, mpScreens as S, type MerchantLevel } from '../../../portals.config';
+import { mpStep } from '../../flows/mpStep';
 
 // Merchant Portal - Transactions (sheet module TXN). Read-only: lists, searches, filters, details, export, direct URLs.
 //   001-003 page elements | 004-006 own scope listed | 007-009 out-of-scope not found | 010-012 out-of-scope URL refused
 //   016-018 filters | 019 field validation | 020-022 company / mobile user lists | 023-025 export | 026-028 details
 //   032-033 no void at Master / HQ | 039-041 Bill Payment Report filters
-// Not here: 013-015 (Search Standard: which SR-06 / SR-07 rule, to confirm), 029-031 / 035 / 037 / 038 / 042-044 (HAR),
-// 034 / 036 (need a fresh unsettled sale, TD-11).
+// The other cases of this module (28 Dec 2026): Search Standard in crossCutting/searchStandard.spec.ts, HAR in
+// humanAction/humanAction.spec.ts, change-data cases in the *Changes.spec.ts files, logins as disposable users in
+// login/disposableUsers.spec.ts (skipped until their passwords are confirmed).
 // Run:  $env:ENV_NAME='UAT-FASSBAYAR-MP'; npx playwright test merchantPortal/tests/manageTransactions
 
 const MODULE = 'Manage Transactions';
@@ -35,7 +37,7 @@ test.describe('Merchant Portal Transactions', { tag: '@transactions' }, () => {
       async ({ page, loginPage, consolePage, homePage }) => {
         await loginAsLevel({ loginPage, consolePage }, level);
         await page.goto('/transaction');
-        await test.step('Search box "Transaction ID"; filters MID, TID, Mobile User, Third Party Reference No, Scheme Ref Id; Status; Date (default today)', async () => {
+        await mpStep('Search box "Transaction ID"; filters MID, TID, Mobile User, Third Party Reference No, Scheme Ref Id; Status; Date (default today)', async () => {
           await expect.soft(page.locator('#search'), 'search box shows "Transaction ID"').toHaveValue('Transaction ID');
           for (const [name, label] of S.txnFilters) {
             await expect.soft(page.locator(`form[name="filterForm"] [name="${name}"]`), `${label} filter`).toBeVisible();
@@ -47,7 +49,7 @@ test.describe('Merchant Portal Transactions', { tag: '@transactions' }, () => {
           await homePage.captureStep(`${level}: All Transactions (filters)`);
         });
         const s = SCOPE[level].inScope[0];
-        await test.step(`Columns and Export to CSV (list of ${s.date}, the day of ${s.txn})`, async () => {
+        await mpStep(`Columns and Export to CSV (list of ${s.date}, the day of ${s.txn})`, async () => {
           const r = await transactionList(page, { from: s.date, to: s.date });
           expect.soft(squash(r.columns), 'columns').toEqual(squash(S.txnColumns));
           await expect.soft(page.getByText('Export to CSV', { exact: true }), 'Export to CSV').toBeVisible();
@@ -64,7 +66,7 @@ test.describe('Merchant Portal Transactions', { tag: '@transactions' }, () => {
     }] }),
       async ({ page, loginPage, consolePage, homePage }) => {
         await loginAsLevel({ loginPage, consolePage }, level);
-        await test.step(`Last month's list: no row of an out-of-scope MID / TID (${[...sc.outMids, ...sc.outTids].join(', ')})`, async () => {
+        await mpStep(`Last month's list: no row of an out-of-scope MID / TID (${[...sc.outMids, ...sc.outTids].join(', ')})`, async () => {
           const r = await transactionList(page);
           const companies = [...new Set(r.rows.map((c) => (c[1] ?? '').match(/\(([^)]*)\)\s*$/)?.[1] ?? ''))].filter(Boolean);
           test.info().annotations.push({ type: 'info', description: `${level}: ${r.total} transactions in the last month; companies: ${companies.join(', ') || '(none)'}` });
@@ -72,7 +74,7 @@ test.describe('Merchant Portal Transactions', { tag: '@transactions' }, () => {
           await homePage.captureStep(`${level}: last month - ${r.total} transactions`);
         });
         for (const s of sc.inScope) {
-          await test.step(`In-scope sample ${s.txn} (${s.company}) is listed: ${sc.note}`, async () => {
+          await mpStep(`In-scope sample ${s.txn} (${s.company}) is listed: ${sc.note}`, async () => {
             const found = rowsWith(await searchBox(page, '/transaction', s.txn), s.txn).length > 0;
             const r = await transactionList(page, { from: s.date, to: s.date });
             expect.soft(rowsWith(r, s.txn).length, `${s.txn} listed on ${s.date} (Search box ${found ? 'FINDS it' : 'does not find it either'})`).toBe(1);
@@ -88,7 +90,7 @@ test.describe('Merchant Portal Transactions', { tag: '@transactions' }, () => {
       async ({ page, loginPage, consolePage, homePage }) => {
         await loginAsLevel({ loginPage, consolePage }, level);
         for (const txn of sc.outTxn) {
-          await test.step(`Search "${txn}" -> "No record found"`, async () => {
+          await mpStep(`Search "${txn}" -> "No record found"`, async () => {
             const r = await searchBox(page, '/transaction', txn);
             expect.soft(r.error, 'no error page').toBe(false);
             expect.soft(rowsWith(r, txn).length, `${txn} not found`).toBe(0);
@@ -98,7 +100,7 @@ test.describe('Merchant Portal Transactions', { tag: '@transactions' }, () => {
         }
         for (const [name, values] of [['mid', sc.outMids], ['tid', sc.outTids]] as const) {
           for (const v of values) {
-            await test.step(`Filter ${name.toUpperCase()} = ${v} (last month) -> nothing`, async () => {
+            await mpStep(`Filter ${name.toUpperCase()} = ${v} (last month) -> nothing`, async () => {
               const r = await transactionList(page, { [name]: v });
               expect.soft(r.rows.length, `${name} ${v}: rows`).toBe(0);
             });
@@ -116,7 +118,7 @@ test.describe('Merchant Portal Transactions', { tag: '@transactions' }, () => {
         await loginAsLevel({ loginPage, consolePage }, level);
         for (const itemid of sc.outItemIds) {
           for (const path of [detailsUrl(itemid), `/transaction/getItemReceipt?itemid=${itemid}&type=merchant&withinRange=true`]) {
-            await test.step(`${path} -> Access Denied (/issue/401)`, async () => {
+            await mpStep(`${path} -> Access Denied (/issue/401)`, async () => {
               const r = await openDenied(page, path);
               expect.soft(r.denied, `${path}: Access Denied (got ${r.url})`).toBe(true);
               await homePage.captureStep(`${level}: ${path}`);
@@ -124,7 +126,7 @@ test.describe('Merchant Portal Transactions', { tag: '@transactions' }, () => {
           }
         }
         const own = sc.inScope[0];
-        await test.step(`Own record ${own.txn} opens normally`, async () => {
+        await mpStep(`Own record ${own.txn} opens normally`, async () => {
           const r = await openDenied(page, detailsUrl(own.itemid));
           expect.soft(r.denied, 'own record not refused').toBe(false);
           await expect.soft(page.locator('#rightMainContent')).toContainText(`Transaction ID: ${own.txn}`);
@@ -156,15 +158,21 @@ test.describe('Merchant Portal Transactions', { tag: '@transactions' }, () => {
         };
         for (const [name, v] of Object.entries(values)) {
           if (!v) { test.info().annotations.push({ type: 'info', description: `${name}: the sample has no value, not filtered` }); continue; }
-          await test.step(`Filter ${name} = "${v}" on ${s.date}: ${s.txn} listed, every row matches`, async () => {
+          await mpStep(`Filter ${name} = "${v}" on ${s.date}: ${s.txn} listed, every row matches`, async () => {
             const r = await transactionList(page, { from: s.date, to: s.date, [name]: v });
             expect.soft(rowsWith(r, s.txn).length, `${name}: sample listed`).toBe(1);
-            const other = r.rows.filter((c) => !c.join(' ').includes(v));
-            expect.soft(other.length, `${name}: rows without "${v}"`).toBe(0);
+            if (name === 'thirdPartyReferenceNo') {
+              // the list has no Third Party Ref column (Hazirah 29 Dec): the reference is not in the row text.
+              // A reference belongs to one sale, so the row must be that sale and no other.
+              expect.soft(r.rows.filter((c) => !c.join(' ').includes(s.txn)).length, `${name}: rows other than ${s.txn}`).toBe(0);
+            } else {
+              const other = r.rows.filter((c) => !c.join(' ').includes(v));
+              expect.soft(other.length, `${name}: rows without "${v}"`).toBe(0);
+            }
             await homePage.captureStep(`${level}: filter ${name} = ${v} - ${r.total} rows`);
           });
         }
-        await test.step('Status = Approved + today: every row is Approved', async () => {
+        await mpStep('Status = Approved + today: every row is Approved', async () => {
           const r = await transactionList(page, { status: 'Approved', from: portalToday(), to: portalToday() });
           const st = iCol(r.columns, /Status/);
           expect.soft(r.rows.filter((c) => !/^Approved/i.test(c[st] ?? '')).length, 'rows not Approved').toBe(0);
@@ -182,18 +190,18 @@ test.describe('Merchant Portal Transactions', { tag: '@transactions' }, () => {
       await loginAsLevel({ loginPage, consolePage }, 'Merchant');
       const special = `'"<>`;
       for (const [name, label] of S.txnFilters) {
-        await test.step(`${label}: ${special} is plain text (no error page, no rows)`, async () => {
+        await mpStep(`${label}: ${special} is plain text (no error page, no rows)`, async () => {
           const r = await transactionList(page, { [name]: special });
           expect.soft(r.error, `${label}: no error page`).toBe(false);
           expect.soft(r.rows.length, `${label}: no rows`).toBe(0);
         });
       }
-      await test.step(`Search box: ${special} is plain text`, async () => {
+      await mpStep(`Search box: ${special} is plain text`, async () => {
         const r = await searchBox(page, '/transaction', special);
         expect.soft(r.error, 'no error page').toBe(false);
         expect.soft(r.rows.length, 'no rows').toBe(0);
       });
-      await test.step('Status options as the Field Registry; dates picker-only (read-only)', async () => {
+      await mpStep('Status options as the Field Registry; dates picker-only (read-only)', async () => {
         await page.goto('/transaction');
         expect.soft(await selectOptions(page, 'status')).toEqual(S.txnStatus);
         for (const n of ['from', 'to']) await expect.soft(page.locator(`form[name="filterForm"] [name="${n}"]`), `${n} read-only`).toHaveAttribute('readonly', /.*/);
@@ -207,7 +215,7 @@ test.describe('Merchant Portal Transactions', { tag: '@transactions' }, () => {
     test(`Company- and mobile-user-scoped transaction lists - ${level}`, testCase({ id, module: MODULE, priority: 'Medium' }),
       async ({ page, loginPage, consolePage, homePage }) => {
         await loginAsLevel({ loginPage, consolePage }, level);
-        await test.step(`/transaction/company?itemid=${company.itemid} (${company.name}) on ${company.sample.date}: only that company, same filters and columns`, async () => {
+        await mpStep(`/transaction/company?itemid=${company.itemid} (${company.name}) on ${company.sample.date}: only that company, same filters and columns`, async () => {
           await page.goto(`/transaction/company?itemid=${company.itemid}`);
           await expect.soft(page.locator('#rightMainContent')).toContainText(`Company: ${company.name}`);
           for (const [name] of S.txnFilters) await expect.soft(page.locator(`form[name="filterForm"] [name="${name}"]`), `${name} filter`).toBeVisible();
@@ -217,11 +225,14 @@ test.describe('Merchant Portal Transactions', { tag: '@transactions' }, () => {
           if (r.rows.length) expect.soft(squash(r.columns), 'columns').toEqual(squash(S.txnColumns));
           await homePage.captureStep(`${level}: ${company.name} transactions`);
         });
-        await test.step(`/transaction/mobileUser?itemid=${mu.itemid} (${mu.id}) last month: only that mobile user`, async () => {
+        await mpStep(`/transaction/mobileUser?itemid=${mu.itemid} (${mu.id}) last month: only that mobile user`, async () => {
           await page.goto(`/transaction/mobileUser?itemid=${mu.itemid}`);
           const r = await filterOnPage(page, { from: portalDaysAgo(S.monthDays), to: portalToday() });
-          const col = iCol(r.columns, /^MobileUser/);
-          expect.soft(r.rows.filter((c) => (c[col] ?? '') !== mu.id).length, `rows of another mobile user`).toBe(0);
+          // this older page names the column "TID (Mobile User ID)" (All Transactions: "Mobile User"), value "10000841 (fpndps1)"
+          const col = iCol(r.columns, /MobileUser/);
+          if (r.rows.length) expect.soft(col, 'Mobile User column found').toBeGreaterThanOrEqual(0);   // no rows: no table
+          const muOf = (cell: string) => (cell.match(/\(([^)]+)\)/)?.[1] ?? cell).trim();
+          expect.soft(r.rows.filter((c) => muOf(c[col] ?? '') !== mu.id).map((c) => c[col]), `rows of another mobile user`).toEqual([]);
           expect.soft(r.error, 'no error page').toBe(false);
           test.info().annotations.push({ type: 'info', description: `${level}: ${mu.id} has ${r.total} transactions in the last month` });
           await homePage.captureStep(`${level}: ${mu.id} transactions`);
@@ -242,7 +253,7 @@ test.describe('Merchant Portal Transactions', { tag: '@transactions' }, () => {
         await loginAsLevel({ loginPage, consolePage }, level);
         let r = await transactionList(page);
         if (!r.rows.length) r = await transactionList(page, { from: s.date, to: s.date });
-        await test.step('Export to CSV shown on the filtered list (not clicked: it emails the list)', async () => {
+        await mpStep('Export to CSV shown on the filtered list (not clicked: it emails the list)', async () => {
           expect.soft(r.rows.length, 'rows listed (Export is shown only with rows)').toBeGreaterThan(0);
           const ex = page.locator('a').filter({ hasText: /^\s*Export to CSV\s*$/ }).first();
           await expect.soft(ex, 'Export to CSV').toBeVisible();
@@ -258,11 +269,11 @@ test.describe('Merchant Portal Transactions', { tag: '@transactions' }, () => {
       async ({ page, loginPage, consolePage, transactionDetailsPage: td }) => {
         await loginAsLevel({ loginPage, consolePage }, level);
         await page.goto(detailsUrl(s.itemid));
-        await test.step(`Header "Transaction ID: ${s.txn}" and "Transaction Date / Time: dd Mon yyyy / hh:mm:ss"`, async () => {
+        await mpStep(`Header "Transaction ID: ${s.txn}" and "Transaction Date / Time: dd Mon yyyy / hh:mm:ss"`, async () => {
           await expect.soft(td.content).toContainText(`Transaction ID: ${s.txn}`);
           await expect.soft(td.content).toContainText(/Transaction Date \/ Time:\s*\d{2} \w{3} \d{4} \/ \d{2}:\d{2}:\d{2}/);
         });
-        await test.step('Every field of the Field Registry; PAN first 6 / last 4; expiry xx/xx', async () => {
+        await mpStep('Every field of the Field Registry; PAN first 6 / last 4; expiry xx/xx', async () => {
           const text = ((await td.content.textContent()) ?? '').replace(/\s+/g, ' ');   // sections are collapsed: textContent, not innerText
           for (const l of S.txnDetailLabels) expect.soft(text, `label "${l}"`).toContain(l);
           const v = await td.values(S.txnDetailLabels);
@@ -274,7 +285,7 @@ test.describe('Merchant Portal Transactions', { tag: '@transactions' }, () => {
           if (expiry) expect.soft(expiry, 'expiry masked').toMatch(/^[xX*]{2}\/[xX*]{2}$/);
           expect.soft(fullPans(pan), 'no full PAN').toEqual([]);
         });
-        await test.step('Merchant / Customer Receipt (PDF)', async () => {
+        await mpStep('Merchant / Customer Receipt (PDF)', async () => {
           await expect.soft(page.getByRole('link', { name: 'Merchant Receipt (PDF)' })).toBeVisible();
           await expect.soft(page.getByRole('link', { name: 'Customer Receipt (PDF)' })).toBeVisible();
           await td.captureStep(`${level}: Transaction Details ${s.txn}`);
@@ -290,12 +301,12 @@ test.describe('Merchant Portal Transactions', { tag: '@transactions' }, () => {
     }] }),
       async ({ page, loginPage, consolePage, transactionDetailsPage: td }) => {
         await loginAsLevel({ loginPage, consolePage }, level);
-        await test.step(`${s.txn} (${s.status}): no "Void Payment Now"`, async () => {
+        await mpStep(`${s.txn} (${s.status}): no "Void Payment Now"`, async () => {
           await page.goto(detailsUrl(s.itemid));
           await expect.soft(td.voidPaymentNow).toHaveCount(0);
           await td.captureStep(`${level}: details without Void`);
         });
-        await test.step(`/transaction/void?itemid=${s.itemid} opened directly is refused`, async () => {
+        await mpStep(`/transaction/void?itemid=${s.itemid} opened directly is refused`, async () => {
           const r = await td.openVoidUrl(s.itemid);
           expect.soft(r.result, `void page: ${r.text.slice(0, 120)}`).toBe('refused');
           await td.captureStep(`${level}: void URL`);
@@ -308,13 +319,13 @@ test.describe('Merchant Portal Transactions', { tag: '@transactions' }, () => {
       async ({ page, loginPage, consolePage, homePage }) => {
         await loginAsLevel({ loginPage, consolePage }, level);
         await page.goto('/transaction/billPaymentBatchList');
-        await test.step(profile.allCompanies ? 'Business Name, MID, Status, Date from / to' : 'Status and Date only (no Business Name / MID)', async () => {
+        await mpStep(profile.allCompanies ? 'Business Name, MID, Status, Date from / to' : 'Status and Date only (no Business Name / MID)', async () => {
           for (const n of ['businessName', 'mid']) await expect.soft(page.locator(`[name="${n}"]`), `${n} ${profile.allCompanies ? 'shown' : 'not shown'}`).toHaveCount(profile.allCompanies ? 1 : 0);
           expect.soft(await selectOptions(page, 'status'), 'Status options').toEqual(S.billStatus);
           for (const n of ['from', 'to']) await expect.soft(page.locator(`[name="${n}"]`).first(), `${n} = today`).toHaveValue(portalToday());
           await homePage.captureStep(`${level}: Bill Payment Report`);
         });
-        await test.step('Date range limited to one month: picking From sets the latest To at one month later (the page\'s date picker)', async () => {
+        await mpStep('Date range limited to one month: picking From sets the latest To at one month later (the page\'s date picker)', async () => {
           const from = portalDaysAgo(40);
           const maxTo = await page.evaluate((d) => {
             const $ = (window as unknown as { jQuery: (s: string) => { datepicker: (...a: unknown[]) => unknown; 0: Element } }).jQuery;
