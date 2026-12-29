@@ -33,6 +33,22 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+### 2026-12-29 14:20: Review fixes for the qa-automation PR #4: no username in CHANGELOG, .gitignore comment
+
+**Why**: Cherlynn's review of softspace-my/qa-automation PR #4 (17 Dec 2026), before the suite is copied there again.
+
+| File | Change |
+|---|---|
+| `CHANGELOG.md` | Changed: a JDK21 run command had a real user ID in `APP_USERNAME`; now `'<username>'` |
+| `.gitignore` | Changed: comment "(repo is public)" left over from the old repo; now "(keep out of git)" |
+
+**Key code**
+```powershell
+$env:APP_USERNAME='<username>'
+```
+
+**How to run / check**: `git grep -n "APP_USERNAME='[a-z]"` finds nothing.
+
 ### 2026-12-29 11:18: TC-COMP-511 Edit Parent follows APH's new limits; Register waits for Complete (TC-TRM-004)
 
 **Why**: Kai Wen 29 Dec 2026, after the full run (09:37 - 10:54) and the rerun (11:10 - 11:13):
@@ -230,6 +246,7 @@ an error under each such field. The script's list was missing them.
 **How to run / check**: `$env:ENV_NAME='UAT-APH'; npx playwright test common/tests/allCompanies/addCompanyValidation.spec.ts -g "Submitting an empty form flags every mandatory field"`
 (dry run 28 Dec 15:43: pass). FassBayar unchanged.
 
+- [2026-12-29 14:20: Review fixes for the qa-automation PR #4: no username in CHANGELOG, .gitignore comment](#2026-12-29-1420-review-fixes-for-the-qa-automation-pr-4-no-username-in-changelog-gitignore-comment)
 - [2026-12-29 11:18: TC-COMP-511 Edit Parent follows APH's new limits; Register waits for Complete (TC-TRM-004)](#2026-12-29-1118-tc-comp-511-edit-parent-follows-aphs-new-limits-register-waits-for-complete-tc-trm-004)
 - [2026-12-29 09:33: TC-TRM-031 split per portal: APH IPP TID type, FassBayar TENURE](#2026-12-29-0933-tc-trm-031-split-per-portal-aph-ipp-tid-type-fassbayar-tenure)
 - [2026-12-29 09:28: TC-TRM-031 on APH checks the IPP TID type (no TENURE)](#2026-12-29-0928-tc-trm-031-on-aph-checks-the-ipp-tid-type-no-tenure)
@@ -1251,7 +1268,7 @@ await schemesLoaded;
 
 **How to run / check** (JDK21; type the password yourself)
 ```powershell
-$env:DEMO='false'; $env:ENV_NAME='UAT-APH'; $env:WORKBOOK_SYNC='false'; $env:BASE_URL='https://uat-aph-mpos.fasspay.net:8090'; $env:APP_USERNAME='cherlynn'; $env:APP_PASSWORD='<JDK21 password>'; $env:REPORT_DIR='execution-report-aph-jdk21-addcompany'; $env:RESULTS_DIR='test-results-aph-jdk21-addcompany'; npx playwright test common/tests/allCompanies/addCompany
+$env:DEMO='false'; $env:ENV_NAME='UAT-APH'; $env:WORKBOOK_SYNC='false'; $env:BASE_URL='https://uat-aph-mpos.fasspay.net:8090'; $env:APP_USERNAME='<username>'; $env:APP_PASSWORD='<JDK21 password>'; $env:REPORT_DIR='execution-report-aph-jdk21-addcompany'; $env:RESULTS_DIR='test-results-aph-jdk21-addcompany'; npx playwright test common/tests/allCompanies/addCompany
 ```
 
 ### 2026-12-15 16:05: TC-COMP-084 (CMP-113) accepts "{Business Name} (N/A)" in the Link Companies sub company list
