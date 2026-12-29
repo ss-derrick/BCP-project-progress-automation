@@ -504,6 +504,7 @@ test.describe('Manage Readers @readers', () => {
     async ({ readersPage: rdr }) => {
       requireUatChanges('suspends and reinstates two test readers');
       const readers = await testReaders(rdr, 2, 'RDR-012');
+      test.info().annotations.push({ type: 'finding', description: 'Portal correct (decision 28 Dec): reader shows the "Suspended Date" banner and Status Suspended in its details as the Suspended badge; no badge on the Reinstate Reader form' });
       for (const [serial, reason] of [[readers[0], 'Lost'], [readers[1], 'Others']]) {
         await test.step(`${serial}: Suspend (${reason}, "QA baseline suspend")`, async () => {
           await rdr.setStatus('Suspend', serial, reason, 'QA baseline suspend');
@@ -513,6 +514,10 @@ test.describe('Manage Readers @readers', () => {
           expect((await rdr.rowCells(row.first()))['Status']).toBe('Suspended');
           expect(await rdr.quicklinkOptions(row.first())).toContain('Reinstate Reader');
           await rdr.quicklinkGo(row.first(), 'View Details');
+          // Kai Wen 28 Dec 2026 (as TC-MU-016): the sheet's "Suspended" badge is the "Suspended Date:" banner and
+          // Status Suspended in the Reader Details; the Reinstate Reader form itself does not show it
+          await expect.soft(rdr.main, '"Suspended" badge = "Suspended Date" banner in the Reader Details').toContainText(/Suspended Date\s*:/);
+          expect.soft((await rdr.main.innerText()).replace(/\s+/g, ' '), 'Reader Details: Status Suspended').toMatch(/Status\s*Suspended/);
           await expect.soft(rdr.main, 'Suspended Date: today').toContainText(portalDate());
           await expect(rdr.button('Reinstate Reader')).toBeVisible();
           await expect(rdr.button('Suspend Reader')).toHaveCount(0);
@@ -522,7 +527,6 @@ test.describe('Manage Readers @readers', () => {
         await test.step(`${serial}: Reinstate ("QA baseline reinstate") -> Active, Suspend back, history Reinstate`, async () => {
           const row = await rdr.findSerial(serial);
           await rdr.quicklinkGo(row.first(), 'Reinstate Reader');
-          await expect.soft(rdr.main, '"Suspended" shown on the Reinstate form').toContainText('Suspended');
           await rdr.submitStatusForm('Reinstate', serial, 'Reinstate', 'QA baseline reinstate');
           expect(await statusOf(rdr, serial)).toBe('Active');
           await rdr.openDetails(serial);

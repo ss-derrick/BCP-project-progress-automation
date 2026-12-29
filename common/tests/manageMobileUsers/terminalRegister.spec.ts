@@ -274,40 +274,9 @@ test.describe('Manage Mobile Users > Register New Terminal (TRM)', { tag: '@term
       { tid: newTid(), role: 'TPA', type: T('preAuth'), expect: 'ok' }, { tid: newTid(), role: 'TPA', type: T('cashOut'), expect: 'ok' }]],
     ['TRM-030 run 2: a QR row on each MID', [{ tid: newTid(), role: 'UOB', type: T('qr'), expect: E('unmatchedType') }, { tid: newTid(), role: 'TPA', type: T('qr'), expect: E('unmatchedType') }]]]);
 
-  // TRM-031: TENURE required on Maybank IPP, not allowed on any other row (Maybank AMEX included); non-numeric rejected.
-  // Needs a TENURE column.
-  test('IPP row requires TENURE; TENURE not allowed on non-IPP rows', testCase({ id: 'TC-TRM-031', module: MODULE, priority: 'Medium' }),
-    async ({ loginPage, consolePage, terminalRegisterPage: reg, addCompanyFormPage: form }) => {
-      inThisSheet('TC-TRM-031');
-      requireUatChanges('uses the automation\'s TRM test companies (created on first use); Upload only');
-      test.setTimeout(45 * 60_000);
-      await loginAs({ loginPage, consolePage });
-      if (!hasCol('TENURE')) {
-        await reg.openRegister();
-        await shot(reg.page, `TRM-031: the ${PORTAL_PROFILE.name} template has no TENURE column (${REG().header.join(';')})`, [`TENURE cannot be given: the template is ${REG().header.join(';')} (QA Lead 22 Nov: the template needs a TENURE column)`]);
-        expect.soft(REG().header, 'template has a TENURE column (QA Lead 22 Nov: TENURE required for all IPP rows)').toContain('TENURE');
-        return;
-      }
-      // Derrick 23 Dec 2026 (with Hazirah): TENURE belongs to Maybank IPP only - required there, not allowed on any other
-      // row (Maybank AMEX included) (another host's IPP row goes without TENURE, as the portal's
-      // register_terminal_sample does: "GP;IPP006;;")
-      const mbbIpp = groupAvailable('MBB_IPP');
-      const rows: Row[] = [
-        ...(mbbIpp ? [
-          { tid: newTid(), role: 'MBB_IPP' as MidRole, type: 'IPP006', tenure: '', expect: E('tenure'), what: 'Maybank IPP006, blank TENURE (required)' },
-          { tid: newTid(), role: 'MBB_IPP' as MidRole, type: 'IPP006', tenure: 'six', expect: E('tenure'), what: "Maybank IPP006 with TENURE 'six' (not a number)" }] : []),
-        // Derrick 23 Dec 2026: Maybank AMEX takes no TENURE (portal: "TENURE is only applicable for IPP plan type, current: AMEX")
-        ...(groupAvailable('MBB_AMEX') ? [{ tid: newTid(), role: 'MBB_AMEX' as MidRole, type: T('amex'), tenure: '6', expect: E('tenure'), what: 'Maybank AMEX with TENURE 6 (not allowed)' }] : []),
-        { tid: newTid(), role: 'GP_IPP', type: 'IPP006', tenure: '', expect: 'ok', what: 'GP IPP006, blank TENURE (not Maybank: no TENURE)' },
-        { tid: newTid(), role: 'GP_IPP', type: 'IPP006', tenure: '6', expect: E('tenure'), what: 'GP IPP006 with TENURE 6 (TENURE is Maybank only)' },
-        { tid: newTid(), role: 'UOB', type: T('retail'), tenure: '6', expect: E('tenure'), what: 'UOB Retail with TENURE 6' }];
-      // each row in its own file: one bad row can refuse the whole file ("Invalid CSV format."), which counts as rejected
-      for (const [n, row] of rows.entries()) {
-        await test.step(`${n + 1}. ${row.what}: ${row.expect === 'ok' ? 'approved' : 'rejected'}`, async () => {
-          await uploadAndCheck({ reg, form }, `TRM-031 ${n + 1} ${row.what}`, [row], { fileRejectCounts: true });
-        });
-      }
-    });
+  // TRM-031 is portal-specific (29 Dec 2026): APH checks the IPP TID type against the MID's plan code type
+  // (aph/tests/manageMobileUsers/terminalRegisterIpp.spec.ts); FassBayar checks TENURE
+  // (fassbayar/tests/manageMobileUsers/terminalRegisterTenure.spec.ts).
 
   // ---------- FassBayar: MBB MUID & TENURE (TRM-032 .. 035) ----------
   // The MBB test company's own active mobile user (registered once: an MBB Retail TID, then Add a Mobile User with it)

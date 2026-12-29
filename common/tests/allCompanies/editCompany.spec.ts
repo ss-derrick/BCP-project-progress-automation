@@ -413,8 +413,10 @@ test.describe('All Companies > Edit Company Details', { tag: '@edit-company' }, 
         const review = await submitEdit(page);
         // a second-round field (EDIT.secondRound) is checked on Submit: its error may stay while typing and clear on
         // Submit (Business Contact No., Fassbayar run 23 Dec 2026). The review opening = every error cleared.
-        if (review && later.length) {
-          const onSubmit = stuck.filter((l) => later.some((f) => f.label === l));
+        // EDIT.clearOnSubmit: the same for a first-round field (Host Swing Priority, APH 28 Dec 2026)
+        const onSubmitFields = [...later, ...fields.filter((f) => EDIT.clearOnSubmit?.includes(f.name))];
+        if (review && onSubmitFields.length) {
+          const onSubmit = stuck.filter((l) => onSubmitFields.some((f) => f.label === l));
           if (onSubmit.length) test.info().annotations.push({ type: 'info', description: `Error cleared on Submit, not while typing: ${onSubmit.join(', ')}` });
           stuck.splice(0, stuck.length, ...stuck.filter((l) => !onSubmit.includes(l)));
         }

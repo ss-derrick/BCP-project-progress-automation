@@ -62,7 +62,8 @@ const run = (args, extra) => spawnSync('npx', ['playwright', 'test', '--list', .
 console.log(`\n[merge] rebuilding ${path.basename(A)}`);
 run([], { SUMMARY_ENVS: env });
 // the summary and the zip hold THIS portal only (Derrick, 16 Dec 2026: "dont put aph together, just Fassbayar")
-const portal = /FASSBAYAR/i.test(env) ? 'FassBayar' : env.replace(/^UAT-/i, '');
+// 24 Dec 2026: UAT-FASSBAYAR-MP (Merchant Portal) must not overwrite the System Portal's Test_Reports_FassBayar zip
+const portal = /FASSBAYAR-MP/i.test(env) ? 'FassBayar_MerchantPortal' : /FASSBAYAR/i.test(env) ? 'FassBayar' : env.replace(/^UAT-/i, '');
 console.log(`\n[merge] rebuilding test_summary.html (${env} only)`);
 run(['--reporter=./common/reporters/summaryReport.ts'], { SUMMARY_FOLDERS: path.basename(A) });
 // baseEnv: not the part B summary; zip = Downloads\Test_Reports_<portal>_<date>.zip

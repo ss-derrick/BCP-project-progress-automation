@@ -33,6 +33,216 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+### 2026-12-29 11:18: TC-COMP-511 Edit Parent follows APH's new limits; Register waits for Complete (TC-TRM-004)
+
+**Why**: Kai Wen 29 Dec 2026, after the full run (09:37 - 10:54) and the rerun (11:10 - 11:13):
+- TC-COMP-511 failed twice the same way: APH Edit Parent Company now REFUSES City 16 ("Please enter valid City") and its
+  contact box STOPS at 8 digits (Review opens with 12345678). On 24 Dec it accepted City 16 and refused 9 digits.
+  The portal now matches the sheet (City 15, QA Lead 19/22 Nov; contact 8, as Add a Parent Company): follow the portal.
+- TC-TRM-004 failed twice: after Submit of 10 TIDs the portal was still on /terminal/doRegister when the network went
+  quiet, so the test's page.goto(Terminal Summary) was "interrupted by another navigation to /terminal/doRegister".
+  register() now waits for "Your registration is successful" (Complete step), up to 3 minutes.
+
+| File / folder | Change |
+|---|---|
+| `portals.config.ts` | Changed: `parentEditContact9` takes `'stopsAt8'`; new optional `parentEditCity16` (not set = accepted). APH: `stopsAt8`, `refused`. FassBayar unchanged |
+| `common/tests/allCompanies/parentCompany.spec.ts` | Changed: TC-COMP-511 Edit Parent runs read both settings; "Contact 9 digits (box stops at 8)" checks the box keeps 12345678 |
+| `common/pages/TerminalRegisterPage.ts` | Changed: `register()` waits for "Your registration is successful" before returning (all callers: TRM-004, 021, 032, TID set-up) |
+
+**Key code**
+```ts
+// portals.config.ts (APH)
+parentEditContact9: 'stopsAt8', parentEditCity16: 'refused',
+// TerminalRegisterPage.register()
+await this.page.getByText(/Your registration is successful/i).first()
+  .waitFor({ state: 'visible', timeout: 180_000 }).catch(() => {});
+```
+
+**How to run / check** (dry run 29 Dec 11:16 - 11:18: TC-COMP-510, 511, TC-TRM-004 pass)
+```powershell
+$env:ENV_NAME='UAT-APH'; $env:DEMO='false'; $env:WORKBOOK_SYNC='false'; $env:ADM_ALLOW_UAT_CHANGES='true'
+$env:REPORT_DIR='execution-report-aph-fix-1229'; $env:RESULTS_DIR='test-results-aph-fix-1229'; $env:SUMMARY_FILE='test_summary_fix_1229.html'
+npx playwright test -g "Add a Parent Company as|Parent company field rules|Valid CSV registers all rows as Available"
+```
+
+### 2026-12-29 09:33: TC-TRM-031 split per portal: APH IPP TID type, FassBayar TENURE
+
+**Why**: Kai Wen 29 Dec 2026: APH and FassBayar have different rules for an IPP row (APH: TID type vs the MID's plan code
+type, no TENURE; FassBayar: TENURE), so one shared test with two rule sets was wrong for APH. Per the project rule, a
+scenario for one portal goes in `aph/` or `fassbayar/`. Both keep the ID TC-TRM-031 (each run sees only its own folder),
+so the workbook and report links (TC-APH-BP-TRM-031 / TC-FB-BP-TRM-031) are unchanged. Derrick's TENURE test is moved
+unchanged; the change of 09:28 (TENURE-column branch in the shared spec) is replaced by this.
+
+| File / folder | Change |
+|---|---|
+| `aph/tests/manageMobileUsers/terminalRegisterIpp.spec.ts` | New: APH TC-TRM-031 "IPP TID type must match the MID's plan code type (APH has no TENURE)", 4 upload-only rows |
+| `fassbayar/tests/manageMobileUsers/terminalRegisterTenure.spec.ts` | New: FassBayar TC-TRM-031 "IPP row requires TENURE; TENURE not allowed on non-IPP rows" (Derrick's rows, unchanged) |
+| `common/tests/manageMobileUsers/terminalRegister.spec.ts` | Removed: TC-TRM-031 (a comment points to the two portal files) |
+
+**Key code**
+```ts
+// aph/tests/manageMobileUsers/terminalRegisterIpp.spec.ts
+const form = new AphAddCompanyFormPage(page);   // aph fixtures have no addCompanyFormPage
+const rows: Row[] = [
+  { tid: newTid(), role: 'GP_IPP', type: 'IPP006', expect: 'ok', what: 'GP IPP MID with IPP006' },
+  { tid: newTid(), role: 'GP_R', type: 'IPP006', expect: E('unmatchedType'), what: 'GP Retail MID with IPP006' }, ...];
+```
+
+**How to run / check** (`--list` 29 Dec: APH run = the APH file only, FassBayar run = the TENURE file only; APH dry run 09:33: pass)
+```powershell
+$env:ENV_NAME='UAT-APH'; $env:DEMO='false'; $env:WORKBOOK_SYNC='false'; $env:ADM_ALLOW_UAT_CHANGES='true'
+$env:REPORT_DIR='execution-report-aph-trm031'; $env:RESULTS_DIR='test-results-aph-trm031'; $env:SUMMARY_FILE='test_summary_trm031.html'
+npx playwright test aph/tests/manageMobileUsers/terminalRegisterIpp.spec.ts
+```
+
+### 2026-12-29 09:28: TC-TRM-031 on APH checks the IPP TID type (no TENURE)
+
+**Why**: Kai Wen 29 Dec 2026, checked with the developer: APH has no TENURE; it checks only the TID type of an IPP row
+against the MID's plan code type (FassBayar checks TENURE). TC-TRM-031 failed on APH because the template has no TENURE column.
+An upload-only probe (29 Dec, nothing registered) showed: IPP006 approved on the GP IPP MID; refused on a Retail MID (GP, UOB,
+MBB, HLB) with "Unmatched TID type:IPP006 with MID plan code type: Retail", on the ACS Retail & QR MID the same way, and on
+CIMB with "TID type must be Retail only". FassBayar (TENURE column) runs the TENURE rows as before.
+
+| File / folder | Change |
+|---|---|
+| `common/tests/manageMobileUsers/terminalRegister.spec.ts` | Changed: TC-TRM-031 without a TENURE column uploads 4 IPP rows (each its own file, Upload only) and reports the decision as a finding |
+
+**Key code**
+```ts
+if (!hasCol('TENURE')) {
+  const ippRows: Row[] = [
+    { tid: newTid(), role: 'GP_IPP', type: 'IPP006', expect: 'ok', what: 'GP IPP MID with IPP006' },
+    { tid: newTid(), role: 'GP_R', type: 'IPP006', expect: E('unmatchedType'), what: 'GP Retail MID with IPP006' },
+    { tid: newTid(), role: 'UOB', type: 'IPP006', expect: E('unmatchedType'), what: 'UOB Retail MID with IPP006' },
+    ...(groupAvailable('ACS_RQ') ? [{ ..., role: 'ACS_RQ', type: 'IPP006', expect: E('unmatchedType') }] : [])];
+```
+
+**How to run / check** (dry run 29 Dec 09:28: pass)
+```powershell
+$env:ENV_NAME='UAT-APH'; $env:DEMO='false'; $env:WORKBOOK_SYNC='false'; $env:ADM_ALLOW_UAT_CHANGES='true'
+$env:REPORT_DIR='execution-report-aph-trm031'; $env:RESULTS_DIR='test-results-aph-trm031'; $env:SUMMARY_FILE='test_summary_trm031.html'
+npx playwright test common/tests/manageMobileUsers/terminalRegister.spec.ts -g "IPP row requires TENURE"
+```
+
+### 2026-12-28 16:24: TC-COMP-517 / 518: Edit Parent Company follows the portal (APH)
+
+**Why**: Kai Wen 28 Dec 2026: fix the last Edit Parent Company failures.
+- TC-COMP-517 (sheet TC-APH-BP-CMP-111): an empty Submit now also shows BRN, Postcode, City and Business Contact messages.
+  All four are in the sheet's Field IDs for CMP-111 (FR-CMP-S23-008, 011, 012, 014) with error elements: expected.
+- TC-COMP-518 (sheet TC-APH-BP-CMP-112): Business Name / Name lengths now follow the MPOS-6429 decision (16:20 entry);
+  Contact No. box is 8 on Edit Parent while the registry says 12 for FR-CMP-S23-019. Portal correct: 8 matches Add a Parent
+  Company (FR-CMP-S20-057) and the Validation Rule `regex_contact_body` (7-8 digits).
+
+| File | Change |
+|---|---|
+| `portals.config.ts` | APH `parentEditRequiredErrors` + 4 messages; `registryDecisions` + `FR-CMP-S23-019` maxlength 8 |
+| `common/tests/allCompanies/parentCompany.spec.ts` | TC-COMP-518 step 1 applies `registryDecisions` (as TC-COMP-516 does), noted as "Portal correct (decision)" |
+
+**Key code**
+```ts
+'FR-CMP-S23-019': { maxlength: '8', why: '... as on Add a Parent Company (FR-CMP-S20-057) and regex_contact_body (7-8) ...' },
+const decided = withDecisions(shown, PORTAL_PROFILE.companyScreens.registryDecisions);
+```
+
+**How to run / check**: `$env:ENV_NAME='UAT-APH'; npx playwright test common/tests/allCompanies/parentCompany.spec.ts -g "Edit Parent Company Details: mandatory fields|Edit Parent Company Details: field format"`
+(dry run 28 Dec 16:22: 2 passed; Submit only, never confirmed).
+
+### 2026-12-28 16:20: TC-COMP-516: Business Name 50, Name 50, User ID Prefix 47 follow MPOS-6429 (APH)
+
+**Why**: TC-COMP-516 (sheet TC-APH-BP-CMP-109) failed 9 checks: Add a Parent Company accepts Business Name and Authoriser
+Name up to 50 and User ID Prefix up to 47, while the workbook's Validation Rules say 1-25 (`regex_businessName`) and 3-20
+(`regex_name`). These are the limits the developer set in MPOS-6429 (commit a80ef02f, build 5.2.35, deployed 22 Dec; Kai Wen
+retest Pass 28 Dec). Kai Wen 28 Dec 2026: portal correct; the workbook rules are out of date (to be updated by its owner).
+
+| File | Change |
+|---|---|
+| `portals.config.ts` | New `companyScreens.ruleDecisions` (type + APH: `businessName` 50, `fullName` 50, `partnerPrefix` 47, why = MPOS-6429). FassBayar has none |
+| `common/tests/allCompanies/parentCompany.spec.ts` | `judgeByValidationRules` (TC-COMP-516 / 518): a field with a rule decision is judged with the decided max; noted as "Portal correct (decision)", added to an earlier finding since the report shows one per test |
+
+**Key code**
+```ts
+const decision = PORTAL_PROFILE.companyScreens.ruleDecisions?.[id];
+const widened = base && decision ? base.re.source.replace(/\{(\d+),(\d+)\}(\)?\$)$/, `{$1,${decision.max}}$3`) : '';
+```
+
+**How to run / check**: `$env:ENV_NAME='UAT-APH'; npx playwright test common/tests/allCompanies/parentCompany.spec.ts -g "Add a Parent Company: field format and length"`
+(dry run 28 Dec 16:18: pass; Submit only, never confirmed). 51 characters still stops at the box (50 / 47).
+
+### 2026-12-28 16:06: TC-COMP-515: BRN and Business Contact are mandatory on Add a Parent Company (APH)
+
+**Why**: TC-COMP-515 (sheet TC-APH-BP-CMP-108) failed: an empty Submit on Add a Parent Company now also shows "Please enter
+valid Business Registration Number" and "Please enter valid Business Contact", and with those two left blank Review & Confirm
+did not open. Kai Wen 28 Dec 2026: expected. The sheet's Field IDs for CMP-108 already list both (FR-CMP-S20-046, 052) and
+the Field Registry gives them error elements. Same decision as TC-COMP-013 for Add a Company.
+
+| File | Change |
+|---|---|
+| `portals.config.ts` | APH `companyScreens.parentRequiredErrors`: + the two messages, with the reason |
+| `common/tests/allCompanies/parentCompany.spec.ts` | Step 2 also fills BRN and Business Contact No.; a field the portal's parent form does not have is skipped |
+
+**Key code**
+```ts
+['businessRegistrationNo', d.business.registrationNo], ... ['businessContact', d.business.businessContact],
+if (!(await form.page.locator(`#${id}:visible`).count())) continue;   // not on this portal's parent form
+```
+
+**How to run / check**: `$env:ENV_NAME='UAT-APH'; npx playwright test common/tests/allCompanies/parentCompany.spec.ts -g "Add a Parent Company: mandatory fields"`
+(dry run 28 Dec 16:05: pass, 11 messages on an empty Submit, Review & Confirm opens once filled; never confirmed, nothing saved).
+
+### 2026-12-28 15:47: TC-COMP-068: Host Swing Priority error ID on Edit Company (APH)
+
+**Why**: TC-COMP-068 (sheet TC-APH-BP-CMP-103) failed with "No error for: Host Swing Priority (MID row 1)", but the screenshot
+shows "Please enter valid priority" under it. A read-only check (Submit only, never Confirm) found the form's message for MID
+row 1 is `#hostSwingPriority0Error`; `#hostSwingPriorityError` is the hidden row template outside `#step1`. After the fix the
+priority's message also stays while typing it back and clears on Submit (Review & Confirm opens), like Business Contact No.
+on FassBayar.
+
+| File | Change |
+|---|---|
+| `portals.config.ts` | APH edit mandatory field: error `hostSwingPriority0Error`; new `clearOnSubmit: ['hostSwingPriority0']` (+ type) |
+| `common/tests/allCompanies/editCompany.spec.ts` | Step 3: fields in `EDIT.clearOnSubmit` may clear on Submit, as second-round fields do |
+
+**Key code**
+```ts
+{ name: 'hostSwingPriority0', label: 'Host Swing Priority (MID row 1)', error: 'hostSwingPriority0Error' }
+const onSubmitFields = [...later, ...fields.filter((f) => EDIT.clearOnSubmit?.includes(f.name))];
+```
+
+**How to run / check**: `$env:ENV_NAME='UAT-APH'; npx playwright test common/tests/allCompanies/editCompany.spec.ts -g "Edit Company Details: mandatory fields"`
+(dry run 28 Dec 15:46: pass, 12 of 12 errors shown, Review & Confirm opens once filled; nothing saved). FassBayar unchanged.
+
+### 2026-12-28 15:43: TC-COMP-013: BRN and Business Contact are expected on an empty Submit (APH)
+
+**Why**: on 28 Dec APH flags "Please enter valid Business Registration Number" and "Please enter valid Business Contact"
+after an empty Submit on Add a Company. Kai Wen 28 Dec 2026: expected. Both fields have error elements in the Field Registry
+(FR-CMP-S02-046 `businessRegistrationNoError`, FR-CMP-S02-052 `businessContactError`), and the sheet (TC-APH-BP-CMP-031) expects
+an error under each such field. The script's list was missing them.
+
+| File | Change |
+|---|---|
+| `portals.config.ts` | APH `companyScreens.requiredErrors`: + the two messages, with the reason |
+
+**Key code**
+```ts
+'Please enter valid Business Registration Number', 'Please enter valid Business Contact'],
+```
+
+**How to run / check**: `$env:ENV_NAME='UAT-APH'; npx playwright test common/tests/allCompanies/addCompanyValidation.spec.ts -g "Submitting an empty form flags every mandatory field"`
+(dry run 28 Dec 15:43: pass). FassBayar unchanged.
+
+- [2026-12-29 11:18: TC-COMP-511 Edit Parent follows APH's new limits; Register waits for Complete (TC-TRM-004)](#2026-12-29-1118-tc-comp-511-edit-parent-follows-aphs-new-limits-register-waits-for-complete-tc-trm-004)
+- [2026-12-29 09:33: TC-TRM-031 split per portal: APH IPP TID type, FassBayar TENURE](#2026-12-29-0933-tc-trm-031-split-per-portal-aph-ipp-tid-type-fassbayar-tenure)
+- [2026-12-29 09:28: TC-TRM-031 on APH checks the IPP TID type (no TENURE)](#2026-12-29-0928-tc-trm-031-on-aph-checks-the-ipp-tid-type-no-tenure)
+- [2026-12-28 16:24: TC-COMP-517 / 518: Edit Parent Company follows the portal (APH)](#2026-12-28-1624-tc-comp-517--518-edit-parent-company-follows-the-portal-aph)
+- [2026-12-28 16:20: TC-COMP-516: Business Name 50, Name 50, User ID Prefix 47 follow MPOS-6429 (APH)](#2026-12-28-1620-tc-comp-516-business-name-50-name-50-user-id-prefix-47-follow-mpos-6429-aph)
+- [2026-12-28 16:06: TC-COMP-515: BRN and Business Contact are mandatory on Add a Parent Company (APH)](#2026-12-28-1606-tc-comp-515-brn-and-business-contact-are-mandatory-on-add-a-parent-company-aph)
+- [2026-12-28 15:47: TC-COMP-068: Host Swing Priority error ID on Edit Company (APH)](#2026-12-28-1547-tc-comp-068-host-swing-priority-error-id-on-edit-company-aph)
+- [2026-12-28 15:43: TC-COMP-013: BRN and Business Contact are expected on an empty Submit (APH)](#2026-12-28-1543-tc-comp-013-brn-and-business-contact-are-expected-on-an-empty-submit-aph)
+- [2026-12-28 10:58: TC-RDR-012: "Suspended" badge = "Suspended Date" banner + Status Suspended in the Reader Details](#2026-12-28-1058-tc-rdr-012-suspended-badge--suspended-date-banner--status-suspended-in-the-reader-details)
+- [2026-12-28 10:55: TC-MU-022: APH Status History is oldest first (portals.config.ts mobileUsers.statusHistoryOldestFirst)](#2026-12-28-1055-tc-mu-022-aph-status-history-is-oldest-first-portalsconfigts-mobileusersstatushistoryoldestfirst)
+- [2026-12-28 10:25: TC-MU-016: "Suspended" badge = the "Suspended Date" banner in the mobile user details](#2026-12-28-1025-tc-mu-016-suspended-badge--the-suspended-date-banner-in-the-mobile-user-details)
+- [2026-12-28 09:49: TC-CS-013: only Successful transactions count in the settlement total (Voided / Reversed not counted)](#2026-12-28-0949-tc-cs-013-only-successful-transactions-count-in-the-settlement-total-voided--reversed-not-counted)
+- [2026-12-28 09:26: Merge Derrick 7e890ce + 04a9822 + 69ba2c9: Merchant Portal 121 more tests, Search Standard spaces-only middle part](#2026-12-28-0926-merge-derrick-7e890ce--04a9822--69ba2c9-merchant-portal-121-more-tests-search-standard-spaces-only-middle-part)
 - [2026-12-24 16:28: TC-RDR-004 on APH: .xlsx refusal message follows the portal](#2026-12-24-1628-tc-rdr-004-on-aph-xlsx-refusal-message-follows-the-portal)
 - [2026-12-24 15:57: TC-COMP-074 / 076 on APH wait up to 15 minutes for the bulk-uploaded companies](#2026-12-24-1557-tc-comp-074--076-on-aph-wait-up-to-15-minutes-for-the-bulk-uploaded-companies)
 - [2026-12-24 15:49: TC-COMP-038 on APH: authoriser Status History not checked (developer decision)](#2026-12-24-1549-tc-comp-038-on-aph-authoriser-status-history-not-checked-developer-decision)
@@ -258,6 +468,131 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-11-18 14:25: New module: Company Summary](#2026-11-18-1425-new-module-company-summary)
 
 ---
+
+### 2026-12-28 10:58: TC-RDR-012: "Suspended" badge = "Suspended Date" banner + Status Suspended in the Reader Details
+
+**Why:** TC-RDR-012 failed on APH (24 and 28 Dec) on the sheet's '"Suspended" badge on the reinstate form': the Reinstate Reader form shows only Serial Number, Effective Date, Reason and remarks. The Reader Details of a suspended reader show "Suspended Date: <date>" and Status Suspended. Kai Wen (28 Dec 2026): same decision as TC-MU-016.
+
+| File | Change |
+|---|---|
+| `common/tests/manageReaders/readers.spec.ts` | Changed: TC-RDR-012 checks the "Suspended Date:" banner and "Status Suspended" in View Details (step 2) as the "Suspended" badge, with a "Portal correct (decision)" finding; the "Suspended" check on the Reinstate Reader form is removed |
+
+Shared test, no structure change.
+
+**Key code:**
+```ts
+await expect.soft(rdr.main, '"Suspended" badge = "Suspended Date" banner in the Reader Details').toContainText(/Suspended Date\s*:/);
+expect.soft((await rdr.main.innerText()).replace(/\s+/g, ' '), 'Reader Details: Status Suspended').toMatch(/Status\s*Suspended/);
+```
+
+**How to run / check:** (suspends and reinstates two QA test readers; 28 Dec 10:57: passed)
+```powershell
+$env:ENV_NAME='UAT-APH'; $env:DEMO='false'; $env:WORKBOOK_SYNC='false'; $env:ADM_ALLOW_UAT_CHANGES='true'
+$env:REPORT_DIR='execution-report-aph-rdr012'; $env:RESULTS_DIR='test-results-aph-rdr012'; $env:SUMMARY_FILE='test_summary_rdr012.html'
+npx playwright test common/tests/manageReaders/readers.spec.ts -g "Suspend Reader with reason"
+```
+
+### 2026-12-28 10:55: TC-MU-022: APH Status History is oldest first (portals.config.ts mobileUsers.statusHistoryOldestFirst)
+
+**Why:** TC-MU-022 failed on APH: the sheet expects Status History "newest first", the portal lists oldest first. Kai Wen (28 Dec 2026): Status History >> on the mobile user details (Manage Mobile Users, e.g. /mobileUser/details?itemid=74) records every action, newest at the bottom; follow the portal. Checked read-only 28 Dec: 5 entries, 03 Jan 2023 ... 28 Dec 2026 10:50, in date order.
+
+| File | Change |
+|---|---|
+| `portals.config.ts` | Changed: `MobileUserRules.statusHistoryOldestFirst?: boolean` (added); APH `true` (FassBayar not set = newest first; its sheet has no MU-022) |
+| `common/tests/manageMobileUsers/mobileUsers.spec.ts` | Changed: TC-MU-022 checks the entries are in date order oldest first when the setting is on, adds a "Portal correct (decision)" finding with the last entry; also checks the history is not empty |
+
+No structure change; no portal branch in the test (setting from portals.config.ts).
+
+**Key code:**
+```ts
+const oldestFirst = !!PORTAL_PROFILE.mobileUsers.statusHistoryOldestFirst;
+if (oldestFirst) expect.soft(times.every((t, i) => i === 0 || t >= times[i - 1]), `oldest first: ${list}`).toBe(true);
+```
+
+**How to run / check:** (read-only; 28 Dec 10:55: passed)
+```powershell
+$env:ENV_NAME='UAT-APH'; $env:DEMO='false'; $env:WORKBOOK_SYNC='false'; $env:ADM_ALLOW_UAT_CHANGES='false'
+$env:REPORT_DIR='execution-report-aph-mu022'; $env:RESULTS_DIR='test-results-aph-mu022'; $env:SUMMARY_FILE='test_summary_mu022.html'
+npx playwright test common/tests/manageMobileUsers/mobileUsers.spec.ts -g "Status History and Fassbayar Sync History pop-ups"
+```
+
+### 2026-12-28 10:25: TC-MU-016: "Suspended" badge = the "Suspended Date" banner in the mobile user details
+
+**Why:** TC-MU-016 failed on APH (24 and 28 Dec) on the sheet's '"Suspended" badge on the reinstate form': the Reinstate Mobile User Access form shows only Mobile User ID, Effective Date, Reason and remarks. Checked 28 Dec: only a suspended **company** shows "Suspended" beside the MID (company details, e.g. itemid=1640); the Suspend / Reinstate Authoriser form and the mobile user details do not. The mobile user details show a "Suspended Date : <date>" banner. Kai Wen (28 Dec 2026): use that banner as the badge.
+
+| File | Change |
+|---|---|
+| `common/tests/manageMobileUsers/mobileUsers.spec.ts` | Changed: TC-MU-016 checks the "Suspended Date :" banner in View Details (step 2) as the "Suspended" badge, with a "Portal correct (decision)" finding; the "Suspended" check on the Reinstate form is removed |
+
+Shared test, no structure change. TC-RDR-012 and TC-MU-022 unchanged (still fail: Reinstate Reader form badge, Status History oldest first).
+
+**Key code:**
+```ts
+await expect.soft(mu.main, '"Suspended" badge = "Suspended Date" banner in the record details').toContainText(/Suspended Date\s*:/);
+```
+
+**How to run / check:** (suspends and reinstates the QA test mobile user; 28 Dec 10:24: passed)
+```powershell
+$env:ENV_NAME='UAT-APH'; $env:DEMO='false'; $env:WORKBOOK_SYNC='false'; $env:ADM_ALLOW_UAT_CHANGES='true'
+$env:REPORT_DIR='execution-report-aph-mu016'; $env:RESULTS_DIR='test-results-aph-mu016'; $env:SUMMARY_FILE='test_summary_mu016.html'
+npx playwright test common/tests/manageMobileUsers/mobileUsers.spec.ts -g "Suspend Mobile User Access with reason and remarks, then reinstate"
+```
+
+### 2026-12-28 09:49: TC-CS-013: only Successful transactions count in the settlement total (Voided / Reversed not counted)
+
+**Why:** TC-CS-013 failed on APH (24 Dec): batch 000070 lists 1 transaction (Status "Reversed", 0.58) but its Total Amount and the settlement report's TOTAL are 0. The test added every listed transaction. Kai Wen (28 Dec 2026): Voided / Reversed amounts are not counted in the credit settlement total; only Successful transactions are.
+
+| File | Change |
+|---|---|
+| `common/tests/manageCreditSettlements/settlementActions.spec.ts` | Changed: TC-CS-013 counts only transactions whose Status starts with "Success": TOTAL count = Successful count, batch Total Amount = sum of Successful amounts; Voided / Reversed (and any other status) listed in a finding "not counted in the total", a status other than Successful / Voided / Reversed flagged for review |
+
+Both portals (shared test, same rule). No structure change.
+
+**Key code:**
+```ts
+const counted = trxs.filter((t) => /^success/i.test(statusOf(t)));
+expect.soft(totalCount, 'TOTAL count = Successful transactions in the batch ...').toBe(counted.length);
+expect.soft(sum, 'batch Total Amount = sum of its Successful transactions ...').toBeCloseTo(pageTotal, 2);
+```
+
+**How to run / check:** (read-only without ADM_ALLOW_UAT_CHANGES; dry run 28 Dec 09:49: passed, batch 000001 with 4 Reversed, TOTAL 0 / 0.00)
+```powershell
+$env:ENV_NAME='UAT-APH'; $env:DEMO='false'; $env:WORKBOOK_SYNC='false'; $env:ADM_ALLOW_UAT_CHANGES='false'
+$env:REPORT_DIR='execution-report-aph-cs013'; $env:RESULTS_DIR='test-results-aph-cs013'; $env:SUMMARY_FILE='test_summary_cs013.html'
+npx playwright test common/tests/manageCreditSettlements/settlementActions.spec.ts -g "Settlement report download and print"
+```
+
+### 2026-12-28 09:26: Merge Derrick 7e890ce + 04a9822 + 69ba2c9: Merchant Portal 121 more tests, Search Standard spaces-only middle part
+
+**Why:** Derrick's three new commits (24 Dec 10:31, 28 Dec 02:29, 28 Dec 09:14). Kai Wen (28 Dec): check and merge them into TRYOUTII. Taken as a patch of 7624f20..origin/main without CHANGELOG.md, explore/ and reports/ (applied cleanly).
+
+| File / folder | Change |
+|---|---|
+| `merchantPortal/tests/allCompanies/companies.spec.ts` | New: Merchant Portal All Companies |
+| `merchantPortal/tests/manageMobileUsers/mobileUsers.spec.ts` | New: Merchant Portal Mobile Users |
+| `merchantPortal/tests/manageReaders/readers.spec.ts` | New: Merchant Portal Readers |
+| `merchantPortal/tests/manageCreditSettlements/creditSettlements.spec.ts` | New: Merchant Portal Credit Settlements |
+| `merchantPortal/tests/setting/support.spec.ts` | New: Merchant Portal Setting |
+| `merchantPortal/tests/login/password.spec.ts` | New: Forgot / Change Password (disposable users only) |
+| `merchantPortal/flows/listing.ts` | Changed: listing helpers for the new modules |
+| `portals.config.ts` | Changed (Merchant Portal only): `MP_DATA` company / parents / mu / stl / forgot / rdr test data, `mpScreens` lists; APH / FassBayar System Portal blocks untouched |
+| `common/utils/searchStandard.ts` | Changed: SR-02 middle part that is only spaces expects "No record found" (TC-CS-020; same rule as searchStandardListing.ts, 18 Dec) |
+| `scripts/merge-report-parts.js` | Changed: UAT-FASSBAYAR-MP zips to FassBayar_MerchantPortal, not over the FassBayar System Portal zip |
+| `.env.example` | Changed: comment only (MP_LEVELS) |
+
+No structure change: the new specs sit in menu-module folders under `merchantPortal/tests/`. `--list`: Merchant Portal 203 tests (82 + 121), UAT-APH 320 (unchanged).
+
+**Key code:**
+```ts
+const part = async (rule: string, q: string) =>
+  q.trim() ? run(rule, q, 'record') : run(`${rule} = only spaces`, q, 'none', 'an empty search: "No record found"');
+```
+
+**How to run / check:**
+```powershell
+npx tsc --noEmit -p .
+$env:ENV_NAME='UAT-FASSBAYAR-MP'; npx playwright test --list
+```
 
 ### 2026-12-24 16:28: TC-RDR-004 on APH: .xlsx refusal message follows the portal
 
