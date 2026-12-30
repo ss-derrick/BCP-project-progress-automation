@@ -49,7 +49,8 @@ const stamp = () => {
 export interface BulkRow { values: string[]; businessName: string; mid: string; tid: string; muid: string; host: string }
 
 // One company row for one host. n = row number in the file (keeps values unique inside the file).
-export function bulkRow(t: BulkTemplate, host: BulkHost, n: number): BulkRow {
+// fixed = template columns whose sample value is replaced (portals.config.ts bulkUpload.fixedValues)
+export function bulkRow(t: BulkTemplate, host: BulkHost, n: number, fixed: Record<string, string> = {}): BulkRow {
   const values = [...t.sample];
   while (values.length < t.header.length) values.push('');
   // empty every host block: from the first "Service Provider" to the column before "Application Identifier"
@@ -69,6 +70,7 @@ export function bulkRow(t: BulkTemplate, host: BulkHost, n: number): BulkRow {
   set('MUID', `bulkmu${id}`.slice(0, 20));
   set('MU Email', `bulk.mu.${id}@example.com`);
   set('Company Prefix', `bulk${id}`.slice(0, 20));
+  for (const [name, v] of Object.entries(fixed)) set(name, v);
   // the host block
   const m = col(t, host.midHeader);
   if (m < 0) throw new Error(`Template has no column "${host.midHeader}"`);

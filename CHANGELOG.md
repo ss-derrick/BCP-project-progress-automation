@@ -33,6 +33,7 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-12-30 08:07: FassBayar bulk upload: valid test data, 20-minute wait, result by email (TC-COMP-074 / 075)](#2026-12-30-0807-fassbayar-bulk-upload-valid-test-data-20-minute-wait-result-by-email-tc-comp-074--075)
 - [2026-12-29 15:33: Merge Kai Wen 9edeafb (kaiwen/main): his 28-29 Dec APH fixes](#2026-12-29-1533-merge-kai-wen-9edeafb-kaiwenmain-his-28-29-dec-aph-fixes)
 - [2026-12-29 14:20: Review fixes for the qa-automation PR #4: no username in CHANGELOG, .gitignore comment](#2026-12-29-1420-review-fixes-for-the-qa-automation-pr-4-no-username-in-changelog-gitignore-comment)
 - [2026-12-29 11:18: TC-COMP-511 Edit Parent follows APH's new limits; Register waits for Complete (TC-TRM-004)](#2026-12-29-1118-tc-comp-511-edit-parent-follows-aphs-new-limits-register-waits-for-complete-tc-trm-004)
@@ -365,6 +366,41 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-11-18 14:25: New module: Company Summary](#2026-11-18-1425-new-module-company-summary)
 - [2026-11-18 afternoon: Old copied pages and specs removed](#2026-11-18-afternoon-old-copied-pages-and-specs-removed)
 - [2026-11-18: Structure built: one codebase, two portals](#2026-11-18-structure-built-one-codebase-two-portals)
+
+---
+
+### 2026-12-30 08:07: FassBayar bulk upload: valid test data, 20-minute wait, result by email (TC-COMP-074 / 075)
+
+**Why:** MPOS-6443 is now processed on UAT FassBayar. The result email for the 30 Dec 00:54 upload (01:10) rejected
+EVERY row for "Application Identifier can be Fasspay Bayar, NTech or Aeon360 only" and "The Bank name is invalid":
+the rows copied the template's sample, which holds "Fasspay Bayar;NTech" and the list of all 32 banks. The bad rows'
+own reasons (MID length, MCC, special field > 100) were listed and nothing was created. Hazirah 29 Dec: the result
+comes only by email, to the uploading user; the companies are created only after the background job (about 16 min).
+
+| File / folder | Change |
+|---|---|
+| `portals.config.ts` | Changed: `BulkUploadRules` gets `fixedValues` and `resultByEmail`; FassBayar `bulkUpload` sets `createdWaitMinutes: 20`, `fixedValues` (Application Identifier "Fasspay Bayar", Business Bank Name "MAYBANK"), `resultByEmail: true` |
+| `common/testdata/bulkCompanyCsv.ts` | Changed: `bulkRow(..., fixed)` replaces those template columns in every row |
+| `common/tests/allCompanies/bulkUpload.spec.ts` | Changed: rows use `BULK.fixedValues`; TC-COMP-075 with `resultByEmail` checks the "successfully uploaded" message and that the valid row is NOT created until the wait ends, and lists the email check in the Human Action table. `mobileUsersOf` waits for the page to leave the search after Go (08:25: the first rerun read the search page for the HLB / UOB rows; the 3 companies themselves were created within about 1 minute). TC-COMP-075 adds `resultEmailFinding` to the report Notes |
+| `portals.config.ts`, `bulkUpload.spec.ts` (08:55) | Changed: `rejectedWaitMinutes: 10` (FassBayar): TC-COMP-075 checks for 10 minutes (not 20) that the rejected file's valid row is not created (Derrick: result emails took 7-10 min this morning). TC-COMP-074 still waits up to 20 |
+| `portals.config.ts` (08:30) | Changed: `resultEmailFinding` (FassBayar): the 08:20 result email counted the duplicate business name row (SS FP TEST) as valid; bug MPOS-6509 raised |
+
+**Key code**
+```ts
+// portals.config.ts (FassBayar)
+createdWaitMinutes: 20,
+fixedValues: { 'Application Identifier': 'Fasspay Bayar', 'Business Bank Name': 'MAYBANK' },
+resultByEmail: true,
+// bulkCompanyCsv.ts
+for (const [name, v] of Object.entries(fixed)) set(name, v);
+```
+
+**How to run / check** (about 20 minutes each: they wait for the background job)
+```powershell
+Remove-Item Env:REPORT_DIR -ErrorAction SilentlyContinue; $env:DEMO='false'; $env:WORKBOOK_SYNC='false'
+node scripts/run-ids.js UAT-FASSBAYAR TC-COMP-074 TC-COMP-075
+```
+Then check the uploader's mailbox: TC-COMP-074's email should confirm the 3 companies; TC-COMP-075's should list the 4 bad rows.
 
 ---
 

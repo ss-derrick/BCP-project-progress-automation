@@ -152,6 +152,17 @@ export interface BulkUploadRules {
   // CMP-073 / 075 (TC-COMP-074, 076): minutes to keep searching All Companies for the uploaded companies (checked every
   // minute, stops as soon as they are listed). Unset = checked once right after the upload.
   createdWaitMinutes?: number;
+  // Template columns (trimmed header) whose sample value must be replaced in every row: the template's sample holds a
+  // list of the allowed values ("AFFIN;AGRO;..."), which the server rejects as one value.
+  fixedValues?: Record<string, string>;
+  // The page only says the file was received; the row checks run in the background and their result (with each bad
+  // row's reason) is emailed to the uploader. Then CMP-074 checks on screen only that nothing was created.
+  resultByEmail?: boolean;
+  // With resultByEmail, CMP-074 (TC-COMP-075): minutes to keep checking that the rejected file's valid row is NOT
+  // created (it must wait the whole time). Unset = createdWaitMinutes.
+  rejectedWaitMinutes?: number;
+  // With resultByEmail: what the last result email showed that the screen cannot (report Notes "Finding: ...")
+  resultEmailFinding?: string;
 }
 
 // Edit Company Details (baseline CMP-061, 062, 063, 103), from each portal's sheet + explore/scan/editCompany.scan.ts (2 Dec 2026)
@@ -746,6 +757,16 @@ export const portals: Record<Portal, PortalProfile> = {
     // FB sheet CMP-073 (TD-14 "3 rows, 3 hosts"), CMP-074 (duplicate business name, bad MID length, invalid MCC, special
     // field > 100), CMP-077 / 078 (Bulk Company Upload (Edit))
     bulkUpload: {
+      // Result email of the 30 Dec 2026 00:54 upload came at 01:10 (16 min); the companies are created only then
+      createdWaitMinutes: 20,
+      // 30 Dec 2026 result email (MPOS-6443): every row was rejected for "Application Identifier can be Fasspay Bayar, NTech
+      // or Aeon360 only" and "The Bank name is invalid" - the template sample has "Fasspay Bayar;NTech" and all 32 banks
+      fixedValues: { 'Application Identifier': 'Fasspay Bayar', 'Business Bank Name': 'MAYBANK' },
+      // Hazirah 29 Dec 2026 (MPOS-6443): the result comes only by email, to the uploading System Portal user's own email
+      resultByEmail: true,
+      // Derrick 30 Dec 2026: the result emails took 7-10 minutes this morning (16 the night before); 10 keeps the run short
+      rejectedWaitMinutes: 10,
+      resultEmailFinding: 'Result email 30 Dec 2026 08:20: the duplicate business name row (SS FP TEST) was counted as valid; only the MID length, MCC and special field rows were rejected (MPOS-6509)',
       validHosts: [
         { code: 'ACS', midHeader: 'ACS Retail MID', cardSchemes: 'Aeon Visa;Aeon Mastercard' },
         { code: 'HLB', midHeader: 'HLB Retail MID', cardSchemes: 'HLB VISA;HLB Mastercard' },

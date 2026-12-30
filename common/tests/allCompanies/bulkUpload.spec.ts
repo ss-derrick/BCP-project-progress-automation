@@ -94,14 +94,17 @@ async function listed(page: Page, name: string): Promise<string> {
 
 // Uploaded companies take a while to sync into the portal (APH: 13-15 minutes, developer 24 Dec 2026). Search every minute
 // until the company is listed or the deadline (upload time + BULK.createdWaitMinutes) passes; '' = still not listed.
-const createdDeadline = () => Date.now() + (BULK.createdWaitMinutes ?? 0) * 60_000;
+const createdDeadline = (minutes = BULK.createdWaitMinutes ?? 0) => Date.now() + minutes * 60_000;
+// TC-COMP-075 with the result by email: how long to check that the rejected file's valid row is NOT created
+const REJECTED_WAIT = BULK.rejectedWaitMinutes ?? BULK.createdWaitMinutes ?? 0;
 async function listedWithin(page: Page, name: string, deadline: number): Promise<string> {
   const start = Date.now();
+  const upTo = Math.round((deadline - start) / 60_000);
   for (;;) {
     const row = await listed(page, name);
     if (row || Date.now() >= deadline) {
       const mins = ((Date.now() - start) / 60_000).toFixed(1);
-      if (BULK.createdWaitMinutes) test.info().annotations.push({ type: 'info', description: `${name}: ${row ? `listed after ${mins} min` : `not listed after ${mins} min (waited up to ${BULK.createdWaitMinutes} min for the sync)`}` });
+      if (upTo > 0) test.info().annotations.push({ type: 'info', description: `${name}: ${row ? `listed after ${mins} min` : `not listed after ${mins} min (waited up to ${upTo} min for the sync)`}` });
       return row;
     }
     await page.waitForTimeout(Math.min(60_000, Math.max(1_000, deadline - Date.now())));
@@ -123,7 +126,10 @@ async function mobileUsersOf(page: Page, mid: string): Promise<string> {
   await page.goto(`/company/search?search=${encodeURIComponent(mid)}`);
   const row = page.locator('#dataRow tr.dataListMid').filter({ hasText: mid }).first();
   await row.locator('select').selectOption({ label: 'View Mobile Users' });
+  // wait for the page to leave the search: reading at once caught the search page (HLB / UOB rows, 30 Dec 2026)
+  const from = page.url();
   await row.locator('#buttonGo, a').filter({ hasText: /^\s*Go\s*$/ }).first().click();
+  await page.waitForURL((u) => u.href !== from, { timeout: 60_000 }).catch(() => undefined);
   await page.waitForLoadState('load');
   return text(page);
 }
@@ -183,7 +189,7 @@ test.describe('All Companies > Bulk Company Upload', { tag: '@bulk-upload' }, ()
       test.setTimeout((15 + (BULK.createdWaitMinutes ?? 0)) * 60_000);
       let deadline = 0;
       const tpl = parseTemplate((await downloadTemplate(page, CREATE_URL)).text);
-      const rows = BULK.validHosts.map((h, i) => bulkRow(tpl, h, i + 1));
+      const rows = BULK.validHosts.map((h, i) => bulkRow(tpl, h, i + 1, BULK.fixedValues));
       const file = outFile('bulk-valid.csv', bulkCsv(tpl, rows.map((r) => r.values)));
       await test.info().attach('bulk-valid.csv', { path: file, contentType: 'text/csv' });
       let result = { onChoose: '', after: '', url: '' };
@@ -220,13 +226,13 @@ test.describe('All Companies > Bulk Company Upload', { tag: '@bulk-upload' }, ()
     testCase({ id: 'TC-COMP-075', module: MODULE, priority: 'High' }),
     async ({ page }) => {
       requireUatChanges('uploads a file with a valid row (created if the portal does not reject the whole file)');
-      test.setTimeout(10 * 60_000);
+      test.setTimeout((10 + (BULK.resultByEmail ? REJECTED_WAIT : 0)) * 60_000);
       const td06 = referenceCompanyFor(ENV_NAME)!;
       const tpl = parseTemplate((await downloadTemplate(page, CREATE_URL)).text);
       const host = BULK.validHosts[0];
-      const valid = bulkRow(tpl, host, 1);
+      const valid = bulkRow(tpl, host, 1, BULK.fixedValues);
       const bad = BULK.invalid.map((b, i) => {
-        const r = bulkRow(tpl, host, i + 2);
+        const r = bulkRow(tpl, host, i + 2, BULK.fixedValues);
         const idx = b.header === '@mid' ? col(tpl, host.midHeader) : col(tpl, b.header);
         if (idx >= 0) r.values[idx] = b.value === '@td06' ? td06.businessName : b.value;
         if (b.header === 'Business Name' && b.value === '@td06') r.businessName = td06.businessName;
@@ -239,6 +245,27 @@ test.describe('All Companies > Bulk Company Upload', { tag: '@bulk-upload' }, ()
       if (blockedIfBroken(result.after, `file with 1 valid and ${bad.length} bad rows (no reasons listed)`)) {
         await shot(page, `Upload answer: "${UPLOAD_BROKEN}" (no row reasons)`);
         expect.soft(await listed(page, valid.businessName), 'valid row of the file not created').toBe('');
+        return;
+      }
+      if (BULK.resultByEmail) {
+        // The page only says the file was received; the bad rows and their reasons are in the result email to the
+        // uploader (the automation cannot read that mailbox): a tester checks it. On screen: nothing from the file is
+        // created, even after the background job had time to run.
+        const deadline = createdDeadline(REJECTED_WAIT);
+        const received = /successfully uploaded/i.test(result.after);
+        await shot(page, `Upload with ${bad.length} bad rows: ${result.after.slice(0, 140)}`, received ? [] : [`Expected the "file received" message, page: "${result.after.slice(0, 200)}"`]);
+        expect.soft(received, `file received for background checks (page: "${result.after.slice(0, 200)}")`).toBe(true);
+        test.info().annotations.push({ type: 'human-action', description: JSON.stringify({
+          title: 'TC-COMP-075: bulk upload result email lists each bad row with its reason',
+          reason: `The row checks run in the background and their result is emailed to the uploading System Portal user (MPOS-6443); the automation cannot read that mailbox. File: bulk-invalid.csv, valid row ${valid.businessName}.`,
+          handling: `Open the uploader's mailbox: the "bulk create company request is unsuccessful" email should list ${bad.map((b) => b.rule.label).join(', ')} (attached BulkCreateCompany_FailedRecords).`
+        }) });
+        if (BULK.resultEmailFinding) test.info().annotations.push({ type: 'finding', description: BULK.resultEmailFinding });
+        await test.step(`All or nothing: the valid row ${valid.businessName} is NOT created (checked until ${REJECTED_WAIT} min after the upload)`, async () => {
+          const row = await listedWithin(page, valid.businessName, deadline);
+          await shot(page, `Search ${valid.businessName}: ${row ? 'CREATED' : 'not created'}`, row ? [`${valid.businessName} was created although the file had bad rows (all or nothing)`] : []);
+          expect.soft(row, 'valid row of a rejected file not created').toBe('');
+        });
         return;
       }
       const rejected = REJECTED.test(result.after);
@@ -267,7 +294,7 @@ test.describe('All Companies > Bulk Company Upload', { tag: '@bulk-upload' }, ()
       requireUatChanges('creates 1 company with a CIMB MID, TID and mobile user');
       test.setTimeout((10 + (BULK.createdWaitMinutes ?? 0)) * 60_000);
       const tpl = parseTemplate((await downloadTemplate(page, CREATE_URL)).text);
-      const r = bulkRow(tpl, BULK.cimbHost!, 1);
+      const r = bulkRow(tpl, BULK.cimbHost!, 1, BULK.fixedValues);
       const file = outFile('bulk-cimb.csv', bulkCsv(tpl, [r.values]));
       await test.info().attach('bulk-cimb.csv', { path: file, contentType: 'text/csv' });
       const result = await upload(page, CREATE_URL, file);
