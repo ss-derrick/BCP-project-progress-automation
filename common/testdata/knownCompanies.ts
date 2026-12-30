@@ -40,6 +40,16 @@ export const searchByMidCompanies: Record<string, KnownCompany> = {
     businessName: 'EISR GS (Q) FIVKEH',
     authoriser: 'facepay one',
     status: 'ACTIVE'
+  },
+  // Derrick 30 Dec 2026: FassBayar uses Test Data TD-06 (read only, never edited by the tests) instead of the sync
+  // company, whose authoriser changes whenever it is edited on APH ("Testing" 23 Dec, "Hazirah Razali" 28 Dec).
+  // Read from the FassBayar list on 30 Dec 2026: search 800019000000001 -> 1 record, 22 MIDs, created 09 Sep 2025.
+  'UAT-FASSBAYAR': {
+    mid: '800019000000001',
+    midShown: '800019000000001-TPA',
+    businessName: 'SS FP Test',
+    authoriser: 'Tester',
+    status: 'ACTIVE'
   }
 };
 

@@ -86,7 +86,8 @@ test.describe('Add a Company - Pre-auth Type and NDPS Wallet', () => {
           await form.open();
           await form.fillCompany(data);
           const radio = form.midRow(0).locator(`#${type.radio}0`);
-          await expect(radio, 'Pre-auth Type shown after ticking Pre Auth').toBeVisible();
+          // 30 s, not the 10 s default: the 30 Dec 2026 full run failed here once ("expected visible") and passed on the rerun
+          await expect(radio, 'Pre-auth Type shown after ticking Pre Auth').toBeVisible({ timeout: 30_000 });
           if (i === 0) expect.soft(await form.midRow(0).locator('#preAuthTypeDisable0').isChecked(), 'default: Card Not Present Completion').toBe(true);
           await closeOpenLists(form);
           await radio.check();

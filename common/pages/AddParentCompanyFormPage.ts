@@ -91,10 +91,17 @@ export class AddParentCompanyFormPage extends AddCompanyFormPage {
     await this.scrollToElement(this.parentSubmit);
     await this.parentSubmit.click();
     let result = { review: false, errors: [] as string[] };
-    await expect.poll(async () => {
+    const answered = async () => {
       result = { review: await this.reviewOpened(), errors: await this.fieldErrors() };
       return result.review || result.errors.length > 0;
-    }, { message: 'Submit answered: field messages or Review & Confirm', timeout: 30_000 }).toBe(true);
+    };
+    // TC-COMP-511 timed out here in 3 full runs in a row (28-30 Dec 2026) and passed every rerun: the portal is slower
+    // during a full run, or the click did not reach the page. No answer in 20 s -> Submit once more (it creates
+    // nothing), then wait up to 60 s.
+    await expect.poll(answered, { timeout: 20_000 }).toBe(true).catch(async () => {
+      if (!(await answered())) await this.parentSubmit.click({ timeout: 10_000 }).catch(() => undefined);
+    });
+    await expect.poll(answered, { message: 'Submit answered: field messages or Review & Confirm', timeout: 60_000 }).toBe(true);
     await this.page.waitForTimeout(500);
     result = { review: await this.reviewOpened(), errors: await this.fieldErrors() };
     return result;

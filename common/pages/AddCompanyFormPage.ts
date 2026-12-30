@@ -58,7 +58,8 @@ export class AddCompanyFormPage extends BasePage {
       if (!/\/company\/register/.test(this.page.url())) await this.quicklink.click();
       await expect(this.page).toHaveURL(/\/company\/register/, { timeout: 10_000 });
     }, 'Quicklinks > Add a Company opens /company/register').toPass({ timeout: 45_000 });
-    await expect(this.page.locator('#businessName')).toBeVisible();
+    // 30 s (default 10 s): the portal is slower during a full run (30 Dec 2026)
+    await expect(this.page.locator('#businessName')).toBeVisible({ timeout: 30_000 });
     await this.page.waitForLoadState('load');
   }
 
@@ -330,7 +331,8 @@ export class AddCompanyFormPage extends BasePage {
     await this.page.waitForTimeout(1_000);
     expect(await this.visibleErrors(), 'Form validation errors after Submit').toEqual([]);
     await this.confirmButton.scrollIntoViewIfNeeded();
-    await expect(this.confirmButton).toBeInViewport();
+    // 30 s (default 10 s): Submit waits for the server's availability check, slower during a full run (30 Dec 2026)
+    await expect(this.confirmButton).toBeInViewport({ timeout: 30_000 });
   }
 
   // Submit when the form SHOULD refuse it: the review step must not open.

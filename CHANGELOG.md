@@ -33,6 +33,7 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 
 ## Changes
 
+- [2026-12-30 09:00: Full-run stability: longer waits (TC-COMP-091, TC-COMP-511); TC-COMP-004 on FassBayar uses TD-06](#2026-12-30-0900-full-run-stability-longer-waits-tc-comp-091-tc-comp-511-tc-comp-004-on-fassbayar-uses-td-06)
 - [2026-12-30 08:07: FassBayar bulk upload: valid test data, 20-minute wait, result by email (TC-COMP-074 / 075)](#2026-12-30-0807-fassbayar-bulk-upload-valid-test-data-20-minute-wait-result-by-email-tc-comp-074--075)
 - [2026-12-29 15:33: Merge Kai Wen 9edeafb (kaiwen/main): his 28-29 Dec APH fixes](#2026-12-29-1533-merge-kai-wen-9edeafb-kaiwenmain-his-28-29-dec-aph-fixes)
 - [2026-12-29 14:20: Review fixes for the qa-automation PR #4: no username in CHANGELOG, .gitignore comment](#2026-12-29-1420-review-fixes-for-the-qa-automation-pr-4-no-username-in-changelog-gitignore-comment)
@@ -366,6 +367,38 @@ and **how to run or check it**. Newest first. Times are Malaysia time (MYT).
 - [2026-11-18 14:25: New module: Company Summary](#2026-11-18-1425-new-module-company-summary)
 - [2026-11-18 afternoon: Old copied pages and specs removed](#2026-11-18-afternoon-old-copied-pages-and-specs-removed)
 - [2026-11-18: Structure built: one codebase, two portals](#2026-11-18-structure-built-one-codebase-two-portals)
+
+---
+
+### 2026-12-30 09:00: Full-run stability: longer waits (TC-COMP-091, TC-COMP-511); TC-COMP-004 on FassBayar uses TD-06
+
+**Why:** Derrick asked to stop failures that only happen in full runs. TC-COMP-511 timed out on "Submit answered" in the
+28, 29 and 30 Dec full runs and passed every rerun; TC-COMP-091 failed once on "expected visible" (30 Dec) and passed
+on the rerun: the portal is slower during a full run than the 10 s default allows. TC-COMP-004 on FassBayar searched
+the sync company, whose authoriser changes whenever it is edited on APH ("Testing" 23 Dec, "Hazirah Razali" 28 Dec).
+
+| File / folder | Change |
+|---|---|
+| `common/pages/AddParentCompanyFormPage.ts` | Changed: `submitParent` clicks Submit once more if nothing answers in 20 s (Submit creates nothing), then waits up to 60 s (was 30 s) |
+| `common/pages/AddCompanyFormPage.ts` | Changed: `open()` waits 30 s for the form; `submit()` waits 30 s for Review & Confirm (both were 10 s) |
+| `common/tests/allCompanies/addCompanyPreAuthNdps.spec.ts` | Changed: TC-COMP-091 waits 30 s for the Pre-auth Type radio after ticking Pre Auth |
+| `common/testdata/knownCompanies.ts` | Changed: `searchByMidCompanies['UAT-FASSBAYAR']` = TD-06 SS FP Test, MID 800019000000001 (-TPA), authoriser "Tester", ACTIVE (read from the FassBayar list 30 Dec 2026) |
+
+**Key code**
+```ts
+await expect.poll(answered, { timeout: 20_000 }).toBe(true).catch(async () => {
+  if (!(await answered())) await this.parentSubmit.click({ timeout: 10_000 }).catch(() => undefined);
+});
+await expect.poll(answered, { message: 'Submit answered: field messages or Review & Confirm', timeout: 60_000 }).toBe(true);
+// knownCompanies.ts
+'UAT-FASSBAYAR': { mid: '800019000000001', midShown: '800019000000001-TPA', businessName: 'SS FP Test', authoriser: 'Tester', status: 'ACTIVE' }
+```
+
+**How to run / check**
+```powershell
+Remove-Item Env:REPORT_DIR -ErrorAction SilentlyContinue; $env:DEMO='false'; $env:WORKBOOK_SYNC='false'
+node scripts/run-ids.js UAT-FASSBAYAR TC-COMP-004 TC-COMP-511
+```
 
 ---
 
